@@ -96,16 +96,16 @@
             <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>プログラムは正確なレシピからビルドされるので、あなたのどのマシンも別のマシンのためにビルドでき、結果は同じです。重い仕事は空いているマシンに回ります。</p><p class="eg"><span class="label">例</span> ノートPCが自宅のデスクトップに大きなプログラムのビルドを頼み、自分でビルドしたかのように結果を使います。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How do my own machines share work?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details></li>
           <li><p>将来は、他人のマシンの力を借りて支払いもできます。<a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></p>
             <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>仕事とその正確なレシピを、実行を申し出たマシンに送り、少額の支払いで精算します。仕事が本当に行われたかの確認は未解決です。未解決の点はOrbisのページに書いています。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details></li>
-          <li><p>身元とお金は、自分で持つ鍵です。<span class="st st-plan" data-why="keys-you-hold">計画中</span></p>
+          <li><p>身元とお金は、自分で持つ鍵です。<a class="st st-idea" href="ja/mission.html#rm-bitcoin-ipfs-zk">構想</a></p>
             <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>鍵とは、自分のマシンだけが知る秘密の数です。それを使ってマシンは、どのサービスのアカウントもなしに署名し、支払います。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details></li>
           <li><p>ハードウェアは、修理して受け継げるものです。<a class="st st-plan" href="ja/mission.html#rm-evig">計画中</a></p>
             <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>システム全体が記述なので、マシンを交換したり譲ったりしても、セットアップはそこで終わりません。次のマシンが同じ記述から同じシステムをビルドします。ファイルはバックアップから戻ります（バックアップは計画中です）。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details></li>
         </ul>
         <p class="more"><a href="ja/orbis.html">Orbis</a> · <a href="ja/hardware.html">ハードウェア</a></p></article>
       <article class="reveal"><span class="k">誠実であり続ける方法</span>
-        <p class="big">すべての機能には四つの表示のどれかが付きます：現在動作、開発中、計画中、構想。</p>
+        <p class="big">すべての機能には五つの表示のどれかが付きます：現在動作、現在動作（手作業）、開発中（またはプレビュー）、計画中、構想。</p>
         <p class="small">主張を確かめられる場合は、実行したコマンドを掲載します。すべての決定は日付とともに記録し、私たちの主張への外部レビューには、それを受けて直すページ上で回答します。</p>
-        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>ロードマップの項目と、間違えやすい事実は、一つの一覧<code>site/data/claims.json</code>に基づきます。一覧が認める以上のことをページが述べると、テストが失敗します。確認方法は、マニュアルで主張の横に掲載したコマンドです。</p><p class="eg"><span class="label">例</span> マニュアルの「flakeからインストール」は、1台のマシンで現在動作と表示し、まだほかの誰もインストールできないと書いています。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>ロードマップの項目と、間違えやすい事実は、一つの一覧<code>site/data/claims.json</code>に基づきます。一覧が認める以上のことをページが述べると、テストが失敗します。確認方法は、マニュアルで主張の横に掲載したコマンドです。</p><p class="eg"><span class="label">例</span> マニュアルの「flakeからインストール」は、1台のマシンで現在動作と表示し、まだほかの誰もインストールできないと書いています。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How do the five labels work, and where are the decisions logged?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
         <p class="more"><a href="ja/manual.html">マニュアル</a></p></article>
     </div>
   </div>
@@ -139,8 +139,8 @@
       <li class="reveal"><h3>すべてはあなたのもの。</h3><p>鍵、データ、構成、そして選んだモデル。私たちが提供するものはすべて、あなたが持ち込むもので置き換えられます。</p></li>
       <li class="reveal"><h3>既定でプライベート。</h3><p>私たちのコードが自ら行うリクエストは、天気と、毎時の更新確認の二種類です。<a href="ja/manual.html#ledger">台帳</a>には、これまでに見つけたネットワーク通信と送る内容を載せています。まだ完全ではなく、実際の通信を記録するテストを計画しています。</p></li>
       <li class="reveal"><h3>設計段階から安全。<a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></h3><p>インストーラーでディスク全体の暗号化を既定で有効にし、シークレットは保存時に暗号化し、案内役は最初の一行からプロンプトインジェクションを想定して設計します。</p></li>
-      <li class="reveal"><h3>望むなら複数の名前を。<span class="st st-idea" data-why="several-names">構想</span></h3><p>仮名や異名を正式に扱います。複数の身元を持て、求めないかぎり結び付けられることはありません。</p></li>
-      <li class="reveal"><h3>オープンソース、オープンウェイト。</h3><p>ディストリビューションはオープンソースで、MITライセンスです。ローカルのオープンウェイトモデルが、ホスト型と同じように十分に動くことを目指します<span class="st st-plan" data-why="local-as-full">計画中</span>。プロプライエタリなアプリは認め、表示を付け、自由に削除できます。</p></li>
+      <li class="reveal"><h3>望むなら複数の名前を。<a class="st st-idea" href="ja/mission.html#rm-several-names">構想</a></h3><p>仮名や異名を正式に扱います。複数の身元を持て、求めないかぎり結び付けられることはありません。</p></li>
+      <li class="reveal"><h3>オープンソース、オープンウェイト。</h3><p>ディストリビューションはオープンソースで、MITライセンスです。ローカルのオープンウェイトモデルが、ホスト型と同じように十分に動くことを目指します<a class="st st-plan" href="ja/mission.html#rm-local-full">計画中</a>。プロプライエタリなアプリは一つずつ名前を挙げて認め、自由に削除できます。</p></li>
       <li class="reveal"><h3>すべての主張には、実行したコマンドが付きます。</h3><p>構成が公開されれば、あなたも実行できます。それまでは私たちの言葉を信じてもらうほかありません。偽の数字も偽の状況もありません。</p></li>
       <li class="reveal"><h3>システムに関しては元に戻せます。</h3><p>記述への変更は一つの世代になり、元に戻せます。ファイル、アプリのデータ、送信したものは戻せないため、別の方法で守ります：<a href="ja/technology.html#what-undo-restores">元に戻すと何が戻るか</a>。</p></li>
       <li class="reveal"><h3>方針がはっきりしている。</h3><p>すぐに使える、しっかりした美しい既定。何でも頼めば変えられます。</p></li>
@@ -172,7 +172,7 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>次</div>
         <div><h3>ノートPCからディストリビューションへ。</h3>
-          <p class="story">構成を、共有するディストリビューションモジュールと個人のホストファイルに分けます。これはバージョン0.1で完了し、NixOSを使う人なら誰でもインストールできます。flakeからインストーラーイメージをビルドします。そして本当のテストです。3台目のコンピュータにインストールして復元し、二つのシステムをパッケージごとに比較します。</p></div>
+          <p class="story">構成を、共有するディストリビューションモジュールと個人のホストファイルに分けます。これはモジュールのバージョン0.1で完了し、NixOSを使う人なら誰でもインストールできます。（インストーラーイメージには別の番号、0.3.0-previewが付いています。）flakeからインストーラーイメージをビルドします。そして本当のテストです。3台目のコンピュータにインストールして復元し、二つのシステムをパッケージごとに比較します。</p></div>
         <div><ul class="statlist">
           <li id="rm-module"><span>共有モジュール＋ホストファイル（<a href="ja/install.html">バージョン0.1</a>）</span><span class="st st-today">現在動作</span></li>
           <li id="rm-installer-iso"><span>flakeからのインストーラーISO</span><span class="st st-dev">プレビュー</span></li>
@@ -186,17 +186,20 @@
       <article class="chapter reveal">
         <div class="when"><b>III</b>その次</div>
         <div><h3>誰にでも案内役を。</h3>
-          <p class="story">音声とホットキーに対応したウィンドウはできています。設定、ムード、アプリを扱うVirgilです。次は、あらゆる変更について安全な流れを端から端までつなぎます：flakeの差分、テストビルド、平易な説明、システムの承認ダイアログ、切り替え、元に戻す。その後は先回りする層です：初回起動のガイド、提案、教えること。</p></div>
+          <p class="story">音声とホットキーに対応したウィンドウはできています。設定、ムード、アプリを扱うVirgilです。安全な流れも端から端までつながっています。自分で選んだモデルでVirgilが提案するどの変更についても、差分の表示、テストビルド、リスクの明示、システム自身のパスワードダイアログ、切り替え、元に戻す、の順に進みます。次は先回りする層です：初回起動のガイド、提案、教えること。</p></div>
         <div><ul class="statlist">
           <li id="rm-guide-window"><span>ウィンドウ、音声、ホットキー</span><span class="st st-today">現在動作</span></li>
           <li id="rm-loop-apps"><span>安全な変更の流れ（アプリとタイムゾーン）</span><span class="st st-today">現在動作</span></li>
-          <li id="rm-loop-any"><span>安全な変更の流れ（あらゆる変更）</span><span class="st st-plan">計画中</span></li>
+          <li id="rm-loop-any"><span>安全な変更の流れ（自分で選んだモデルによるそのほかの変更）：ファイル4つまで、秘密には触れない</span><span class="st st-today">現在動作</span></li>
           <li id="rm-proactive"><span>先回りする層、初回起動のガイド</span><span class="st st-plan">計画中</span></li>
           <li id="rm-models"><span>ローカルモデル、自分の鍵、自分のClaude Code</span><span class="st st-today">現在動作</span></li>
           <li id="rm-other-keys"><span>ほかの提供元の鍵</span><span class="st st-today">現在動作</span></li>
           <li id="rm-guide-safety"><span>小さな変更を事前承認するポリシー。切り替え失敗後の自動復帰</span><span class="st st-plan">計画中</span></li>
           <li id="rm-world-change"><span>言葉で伝えてワールドを変える</span><span class="st st-plan">計画中</span></li>
           <li id="rm-world-share"><span>作ったものを共有する</span><span class="st st-plan">計画中</span></li>
+          <li id="rm-local-full"><span>ホスト型モデルにできることをすべてこなす、ローカルのオープンウェイトモデル</span><span class="st st-plan">計画中</span></li>
+          <li id="rm-measured"><span>計測した数値：待機時のプロセッサ、メモリ、起動時間を、方法と日付を添えて公開</span><span class="st st-plan">計画中</span></li>
+          <li id="rm-cache-rebuild"><span>バイナリキャッシュの一部を再ビルドして比較</span><span class="st st-plan">計画中</span></li>
           <li id="rm-network-test"><span>システムの実際のネットワーク通信を記録するテスト</span><span class="st st-plan">計画中</span></li>
         </ul></div>
       </article>
@@ -221,6 +224,8 @@
           <li id="rm-one-system"><span>ノートPC、サーバー、ロボットで同じシステム</span><span class="st st-plan">計画中</span></li>
           <li id="rm-distributed"><span>自分のマシン間の分散計算</span><span class="st st-plan">計画中</span></li>
           <li id="rm-bitcoin-ipfs-zk"><span>Bitcoin、IPFS、ゼロ知識証明</span><span class="st st-idea">構想</span></li>
+          <li id="rm-several-names"><span>複数の身元。求めないかぎり互いに結び付けない</span><span class="st st-idea">構想</span></li>
+          <li id="rm-hardware-further"><span>家庭用ノード、ロボットの土台、その下の層の一部</span><span class="st st-idea">構想</span></li>
           <li id="rm-self-config"><span>元に戻せるかたちで自らを構成するシステム</span><span class="st st-idea">構想</span></li>
           <li id="rm-orbis"><span>The Orbis：仕事ごとに支払う検証済みの計算</span><span class="st st-idea">構想</span></li>
           <li id="rm-shared-improvements"><span>案内役同士での、確認を経た改良の共有</span><span class="st st-idea">構想</span></li>
@@ -263,13 +268,13 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="料金">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">事業</span><span class="rule"></span><span class="st st-idea" data-why="services-state">構想 · 2026年12月18日提案</span></div>
-    <h2 class="title reveal" id="pricing-title">システムは永久に無料です。<span class="soft">サービスには実費がかかります。</span></h2>
-    <p class="intro reveal">すべてのモジュール、案内役、見た目は無料のオープンソースで（MITライセンス）、何も支払わなくても完全に使えます。収益は、運営に実際の費用がかかり、多くの人が自分では運用したくないサービスからだけ得ます。</p>
+    <div class="sh reveal"><span class="n">07</span><span class="t">事業</span><span class="rule"></span><a class="st st-plan" href="ja/mission.html#rm-services">計画中 · 2026年12月18日提案</a></div>
+    <h2 class="title reveal" id="pricing-title">システムは現在無料です。<span class="soft">サービスには実費がかかる予定です。</span></h2>
+    <p class="intro reveal">すべてのモジュール、案内役、見た目は現在、無料のオープンソースで（MITライセンス）、何も支払わなくても完全に使えます。計画では、運営に実際の費用がかかり、多くの人が自分では運用したくないサービスから収益を得ます。まだ何も販売しておらず、今後も一切費用がかからないとは約束しません。</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
-        <thead><tr><th scope="col">サービス</th><th scope="col">無料の方法（常に利用可能）</th><th scope="col">有料の方法</th></tr></thead>
+        <thead><tr><th scope="col">サービス</th><th scope="col">無料の方法</th><th scope="col">有料の方法</th></tr></thead>
         <tbody>
           <tr><th scope="row">案内役のAI</th><td data-k="Free path">自分の鍵、またはローカルモデル</td><td data-k="Paid path">推論込み：強力なモデルを共同で利用でき、鍵の管理は不要</td></tr>
           <tr><th scope="row">ワールド</th><td data-k="Free path">自分の鍵、無料の生成ツール、またはローカルモデル</td><td data-k="Paid path">依頼に応じた新しいワールドと、厳選した月替わりのコレクション</td></tr>
@@ -282,7 +287,7 @@
     </div>
 
     <div class="tiers reveal">
-      <div><b>無料</b><span>すべてがオープン。すべて持ち込みで。</span><p class="price">永久に無料</p></div>
+      <div><b>無料</b><span>すべてがオープン。すべて持ち込みで。</span><p class="price">無料</p></div>
       <div><b>個人</b><span>推論、ストレージ、新しいワールド。</span><p class="price">価格未定</p></div>
       <div><b>開発者</b><span>より多くの計算、より多くのモデル。</span><p class="price">価格未定</p></div>
       <div><b>チーム／ロボット群</b><span>サポート、管理、SLA。</span><p class="price">価格未定</p></div>
@@ -300,7 +305,7 @@
       <h3 class="h3">サービスの課金はLinuxの理念に反しませんか？</h3>
       <div>
         <p class="body">いいえ。オープンソースの約束は、コードが無料だということで、サーバーが無料だということではありません。健全なLinux企業はすでにこのやり方です。<a href="https://www.redhat.com/en/about/open-source">Red Hat</a>とSUSEは自由なコードをめぐるサポートとサービスを売り、Canonicalは<a href="https://ubuntu.com/pro">Ubuntu Pro</a>を売り、System76は<a href="https://system76.com/pop/">Pop!_OS</a>を載せたハードウェアを売っています。</p>
-        <p class="body">本当のリスクは信頼です。これが想定する利用者は、有料の層が監視したり、囲い込んだり、無料の方法を劣化させたりした日に、まさに去っていく人たちです。五つのルールは、それを不可能にし、しかも確かめられるようにするためのものです。</p>
+        <p class="body">本当のリスクは信頼です。これが想定する利用者は、有料の層が監視したり、囲い込んだり、無料の方法を劣化させたりした日に、まさに去っていく人たちです。五つのルールは私たちが自らに課すもので、確かめられるように書いてあります。</p>
       </div>
     </div>
   </div>
