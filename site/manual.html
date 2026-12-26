@@ -100,7 +100,7 @@
   <p>Log out and in.</p>
   <h3>Only the sky, on any Plasma 6 desktop with Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>On its own it makes two kinds of network call, each with one setting to turn it off: its hourly updates, and the weather, from <code>api.open-meteo.com</code>, for your place rounded to 0.1° (the sky while it is shown, the clock when you open it). The sky needs a graphics card with acceleration: drawn by the processor instead, it costs 1.6 to 2.8 processor cores. Its cost on a graphics card is not yet measured.</p>
+  <p>On its own it makes two kinds of network call, each with one setting to turn it off: its hourly updates, and the weather, from <code>api.open-meteo.com</code>, for your place rounded to 0.1° (the sky while it is shown, the clock when you open it). Without an accelerated graphics card the sky is held still and drawn again every two minutes; in our test that cost less than one percent of one processor core. Its cost on a graphics card is not yet measured.</p>
   <p>How to check every claim, and how to undo it: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Change anything, then rebuild</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -222,7 +222,7 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">works today</span></span>The flake, file by file</h2>
-  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
+  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, twelve Worlds, the Virgil guide and the preview ISO.</p>
 <div class="tree"><b>tlonix/</b>
 ├── <b>flake.nix</b>                 <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i>
 ├── <b>flake.lock</b>                <i>every input pinned to a commit and a hash</i>
@@ -230,7 +230,7 @@ home.packages = with pkgs; [
 │   ├── <b>modules/tlonix.nix</b>    <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i>
 │   ├── <b>pkgs/sky/</b>             <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i>
 │   ├── <b>pkgs/look/</b>            <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i>
-│   ├── <b>worlds/</b>               <i>eight painted Worlds rotating daily</i>
+│   ├── <b>worlds/</b>               <i>twelve painted Worlds rotating daily</i>
 │   ├── <b>iso/</b>                  <i>preview installer image (Calamares + LUKS2 encryption by default)</i>
 │   └── <b>tests/</b>                <i>automated NixOS VM checks run in CI on every commit</i>
 └── <b>guide/</b>                    <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
@@ -250,7 +250,7 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
-    <li><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
+    <li><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
     <li><strong>Switch.</strong>
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
       It sets the boot default first and activates second, so if activation fails half-way the system is left partly switched; returning by itself is planned (a health check, and systemd's boot counting, not enabled on the reference laptop).</li>
@@ -259,7 +259,7 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>What no policy can pre-approve</h3>
-  <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Assume the guide can be fooled by what it reads (web pages, mail, files, the output of programs). The design goal is that a fooled guide can only propose: a proposal traced to something it read is marked, always needs a yes, and cannot touch data, money or messages. <span class="st st-plan">planned</span></p>
+  <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Assume the guide can be fooled by what it reads (web pages, mail, files, the output of programs). The design goal is that a fooled guide can only propose: a proposal traced to something it read is marked, always needs a yes, and cannot touch data, money or messages. <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></p>
   <p>Virgil's window, with voice, <span class="st st-today">works today</span> for the settings, moods, apps and time zone he knows. The simulation on <a href="guide.html#try">the guide's page</a> walks through the same steps for other changes.</p>
 </section>
 
@@ -324,13 +324,13 @@ home.packages = with pkgs; [
       </tbody>
     </table>
   </div>
-  <p>This is the reference laptop's ledger, read from its configuration and its running timers and autostart entries; the upstream defaults of NixOS and KDE Plasma are listed as they are, not hidden. A full audit of every default service in the distribution, with a test that fails when a new one appears, is <span class="st st-plan">planned</span>.</p>
+  <p>This is the reference laptop's ledger, read from its configuration and its running timers and autostart entries; the upstream defaults of NixOS and KDE Plasma are listed as they are, not hidden. A full audit of every default service in the distribution, with a test that fails when a new one appears, is <a class="st st-plan" href="mission.html#rm-network-test">planned</a>.</p>
   <p>This website makes no request to anyone else: fonts, pictures and music are served from its own folder, and the sky is computed in the page. Its weather comes from this site's own server, which asks <a href="https://open-meteo.com/">Open-Meteo</a> for a cell of about 11 km, your guessed place rounded to one decimal, and keeps the answer for ten minutes. Open the network panel and see.</p>
 </section>
 
 <section id="sky" data-index="Sky" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">works today</span></span>Inside the living sky</h2>
-  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eight Worlds.</p>
+  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and twelve Worlds.</p>
 <div class="tree"><b>distro/pkgs/sky/package/</b>
 ├── metadata.json            <i>Plasma/Wallpaper, version 0.1</i>
 ├── preview.qml              <i>renders any moment offscreen</i>
@@ -343,7 +343,7 @@ home.packages = with pkgs; [
         ├── astro.js         <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i>
         ├── stars.js         <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i>
         ├── molecules.js     <i>thirteen skeletal formulas, in bond lengths</i>
-        ├── today.js         <i>daily World rotation across the eight shipped Worlds</i>
+        ├── today.js         <i>daily World rotation across the twelve shipped Worlds</i>
         ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
         └── config.qml</div>
   <h3>The sun and moon</h3>
@@ -382,13 +382,13 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
     <li><strong>Key</strong> the sky out: <code>make-world.py</code> flood-fills the near-white region connected to the top edge, so white things inside the land (a moon, a window) stay; feathers the edge and removes the white fringe so no pale halo shows against a night sky; drops a thin strip at the bottom where generators sign.
 <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
     <li><strong>Relight</strong>: the shader crossfades the World's day, dusk and night lights by the real sun, and lays rain, snow and fog over it.</li>
-    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eight shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
+    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the twelve shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
   </ol>
   <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or a hosted model, which is optional. Each shipped World will carry its prompt, model and licence next to the image.</p>
 </section>
 
 <section id="compute" data-index="Compute" aria-labelledby="compute-title">
-  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">guided: planned</span></span>Borrowing a stronger machine</h2>
+  <h2 id="compute-title"><span class="n">11 · <a class="st st-plan" href="mission.html#rm-distributed">guided: planned</a></span>Borrowing a stronger machine</h2>
   <p class="lead">A weak laptop can hand its builds to a stronger computer you own, over SSH. This is upstream Nix, and works by hand today; the guided version, and lending to machines you do not own, is <a href="orbis.html">the Orbis</a>.</p>
 <pre>nix.distributedBuilds = true;
 nix.buildMachines = [{
@@ -404,13 +404,13 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
 </section>
 
 <section id="reincarnation" data-index="Reincarnation" aria-labelledby="reincarnation-title">
-  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">planned</span></span>Secrets and reincarnation</h2>
+  <h2 id="reincarnation-title"><span class="n">12 · <a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></span>Secrets and reincarnation</h2>
   <p class="lead">A new laptop becomes the same machine from three things: the flake, the secrets, and the files.</p>
   <dl class="kv">
     <dt>configuration</dt><dd>the flake, from wherever you keep it. <span class="st st-today">works today, in principle</span></dd>
-    <dt>secrets</dt><dd>encrypted inside the flake, decrypted only on a machine holding the key: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> or <a href="https://github.com/ryantm/agenix">agenix</a>, not yet chosen. <span class="st st-plan">planned</span></dd>
-    <dt>files</dt><dd>an end-to-end-encrypted backup to a target you choose: a disk, your own server, any S3. <span class="st st-plan">planned</span></dd>
-    <dt>disk</dt><dd>full-disk encryption on by default, set up by the installer. <span class="st st-plan">planned</span></dd>
+    <dt>secrets</dt><dd>encrypted inside the flake, decrypted only on a machine holding the key: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> or <a href="https://github.com/ryantm/agenix">agenix</a>, not yet chosen. <a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></dd>
+    <dt>files</dt><dd>an encrypted backup to a drive you plug in, with <code>tlonix backup</code>: <span class="st st-today">works today</span> To your own server or any S3: <a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></dd>
+    <dt>disk</dt><dd>full-disk encryption on by default, set up by the installer. <span class="st st-dev">preview</span></dd>
   </dl>
   <p>The test that will decide when this is true: install on a third computer from the flake, restore, and run three checks. (Hashing the two closures' path lists would prove nothing: each machine's hardware file is an input, so the lists differ by construction.)</p>
   <ol>
@@ -424,12 +424,12 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <h2 id="scenarios-title"><span class="n">13</span>When things happen</h2>
   <p class="lead">Six situations, and where each stands.</p>
   <dl class="kv">
-    <dt>the laptop is lost or stolen</dt><dd>The disk is encrypted and its keys can be revoked elsewhere; any new laptop becomes the same machine from the flake, with secrets and files from end-to-end-encrypted backups kept where you choose. <span class="st st-today">disk encryption: works today</span> <span class="st st-plan">secrets, backup, revocation: planned</span></dd>
-    <dt>the laptop is weak</dt><dd>Heavy work goes to your bigger machines through Nix remote builders (<a href="#compute">below</a>). <span class="st st-plan">guided: planned</span></dd>
+    <dt>the laptop is lost or stolen</dt><dd>The disk is encrypted and its keys can be revoked elsewhere; any new laptop becomes the same machine from the flake, with secrets and files from end-to-end-encrypted backups kept where you choose. <span class="st st-today">disk encryption: works today</span> <a class="st st-plan" href="mission.html#rm-secrets-backup">secrets, backup, revocation: planned</a></dd>
+    <dt>the laptop is weak</dt><dd>Heavy work goes to your bigger machines through Nix remote builders (<a href="#compute">below</a>). <a class="st st-plan" href="mission.html#rm-distributed">guided: planned</a></dd>
     <dt>you are not technical</dt><dd>Press Meta+Space and ask Virgil in plain words; the setting changes while you watch, and Undo puts it back. A system change can be stepped back from too (your files and app data are not part of that). <span class="st st-today">works today</span></dd>
     <dt>you build software</dt><dd>Claude Code, Codex or OpenCode after one yes to Virgil, then <code>tlonix code</code> in your project; <code>nix develop</code> gives each project its exact toolchain; your machine is a repository you can diff, review and share. <span class="st st-today">works today</span></dd>
-    <dt>you build robots</dt><dd>ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, pinned and reproduced like the laptop. ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">profile: planned</span></dd>
-    <dt>you hold Bitcoin</dt><dd>Keys never leave a machine you control, and nothing phones home. <a href="https://bitcoincore.org/">Bitcoin Core</a> can be declared in the flake today; a ready node-and-wallet profile is <span class="st st-idea">idea</span>.</dd>
+    <dt>you build robots</dt><dd>ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, pinned and reproduced like the laptop. ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <a class="st st-plan" href="mission.html#rm-profiles">profile: planned</a></dd>
+    <dt>you hold Bitcoin</dt><dd>Keys never leave a machine you control, and nothing phones home. <a href="https://bitcoincore.org/">Bitcoin Core</a> can be declared in the flake today; a ready node-and-wallet profile is <span class="st st-idea" data-why="bitcoin-profile">idea</span>.</dd>
   </dl>
 </section>
 
@@ -475,17 +475,17 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         </div>
       <div>
         <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
-          <div><p>The one you choose. The installed AI apps talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account, and our own code makes two kinds of request by itself: the weather, and an hourly look for updates. The <a href="manual.html#ledger">ledger</a> lists the network calls we have found on the reference laptop, and why they happen; it is not yet complete.</p></div></details>
+          <div><p>The one you choose. AI apps you add talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account, and our own code makes two kinds of request by itself: the weather, and an hourly look for updates. The <a href="manual.html#ledger">ledger</a> lists the network calls we have found on the reference laptop, and why they happen; it is not yet complete.</p></div></details>
         <details><summary>What if I don't want AI at all?</summary>
           <div><p>Then don't use it. With no key and no hosted model (hosted models are optional) the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
         <details><summary>Is it safe to give an AI real power over my computer?</summary>
           <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes. Virgil switches only after the owner's password, asked by the system's own dialog; an agent in a terminal, after <code>sudo</code>. Running the guide under its own user id, so that nothing of his can answer that dialog, is planned, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
         <details><summary>Is it free? Will it stay free?</summary>
-          <div><p>The system will be open source; its licence is not chosen yet. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
+          <div><p>The system is open source, under the MIT licence. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
         <details><summary>Why are there proprietary apps in a free system?</summary>
           <div><p>Because they are what many people use: Claude, ChatGPT, Cursor and others. Each is labelled, each is the vendor's product and your choice, and one line removes it. Whether a fully-free profile without them ships as an option is an open question.</p></div></details>
         <details><summary>What licence is the distribution under?</summary>
-          <div><p>Not decided yet: MIT, which matches nixpkgs, or GPL-3. It will be open source either way.</p></div></details>
+          <div><p>MIT, which matches nixpkgs. The text is the file <code>LICENSE</code> in the repository.</p></div></details>
         <details><summary>Why “reincarnation”?</summary>
           <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
         <details><summary>Where does the website get its fonts, sky and music?</summary>

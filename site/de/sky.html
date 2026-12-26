@@ -111,7 +111,7 @@
       <li><b>Das Licht der Seite folgt der Sonne.</b><span>Über vier Grad ist Tag; bis zwölf Grad unter dem Horizont Morgen- oder Abenddämmerung; darunter Nacht. Die Farben dieser Website und des Desktops ändern sich im selben Moment.</span></li>
     </ol>
     <p class="body reveal" data-gap="s">Auf dem Desktop läuft dieselbe Ephemeride in QML und einem einzigen Fragment-Shader, in der vollen Auflösung deines Bildschirms.</p>
-    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p><code>astro.js</code> berechnet die Parallaxe von Sonne und Mond auf 0,03° genau gegenüber PyEphem (in der CI geprüft), liest deinen Ort aus deiner Zeitzone oder aus <code>tlonix.sky.location</code> und steuert <code>Sky.qml</code> und <code>sky.frag</code> über acht gemalte Welten. Auf schwächerer Hardware halten die Ansichten Calm und Still den Shader zwischen den Aktualisierungen des Himmels an. Das <a href="de/manual.html#sky">Handbuch</a> zeigt, wie du daraus jeden Moment renderst.</p></div></details>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p><code>astro.js</code> berechnet die Parallaxe von Sonne und Mond auf 0,03° genau gegenüber PyEphem (in der CI geprüft), liest deinen Ort aus deiner Zeitzone oder aus <code>tlonix.sky.location</code> und steuert <code>Sky.qml</code> und <code>sky.frag</code> über zwölf gemalte Welten. Auf schwächerer Hardware halten die Ansichten Calm und Still den Shader zwischen den Aktualisierungen des Himmels an. Das <a href="de/manual.html#sky">Handbuch</a> zeigt, wie du daraus jeden Moment renderst.</p></div></details>
   </div>
 </section>
 

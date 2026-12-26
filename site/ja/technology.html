@@ -89,7 +89,7 @@
       </figure>
       <ol class="layers reveal" reversed>
         <li data-n="05" data-layer="5" tabindex="0">
-          <div class="row"><h3>サービス（任意）</h3><span class="st st-idea">構想</span></div>
+          <div class="row"><h3>サービス（任意）</h3><span class="st st-idea" data-why="services-state">構想</span></div>
           <p>推論、暗号化バックアップ、計算、新しいワールド。自分で運用したくない人向けです。それぞれに、自分で運用する無料の方法があります。<a href="ja/mission.html#pricing">費用のまかない方</a>。</p>
         </li>
         <li data-n="04" data-layer="4" tabindex="0">
@@ -98,15 +98,15 @@
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3><span data-brand></span>モジュール</h3><span class="st st-today">現在動作</span></div>
-          <p>見た目（<span data-brand></span> Skyと8つのワールド）、LightとFullのプロファイル、案内役の配線。独立したNixOSモジュールとして<a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>で公開しています。</p>
+          <p>見た目（<span data-brand></span> Skyと12のワールド）、LightとFullのプロファイル、案内役の配線。独立したNixOSモジュールとして<a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>で公開しています。</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
-          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">現在動作</span></div>
+          <div class="row"><h3>NixOS</h3><span class="st st-today">現在動作</span></div>
           <p>システムとユーザーを含むマシン全体を、すべての入力を<code>flake.lock</code>で固定した一つのflakeにまとめます。</p>
-          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+          <code class="check">nix flake show github:bitbaum/tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>ハードウェア</h3><span class="legend-st"><span class="st st-today">x86-64のノートPC：現在動作</span><span class="st st-plan">プリインストール済みマシン：計画中</span></span></div>
+          <div class="row"><h3>ハードウェア</h3><span class="legend-st"><span class="st st-today">x86-64のノートPC：現在動作</span><a class="st st-plan" href="ja/mission.html#rm-evig">プリインストール済みマシン：計画中</a></span></div>
           <p>Wayland上のKDE Plasma 6が動く一般的なx86-64のノートPCで、コミットのたびにNixOSの自動VMで試験しています（2コア、4 GBのLightプロファイルを含む）。<a href="ja/hardware.html">ハードウェアの取り組み</a>。</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
@@ -140,8 +140,8 @@
       <ul>
         <li><b>戻るもの：</b>すべてのプログラム、すべての設定、見た目、サービス。以前の世代が残っている間（基準のノートPCでは2週間）、記述にあるものすべてです。<span class="st st-today">現在動作</span></li>
         <li><b>戻らないもの：</b>アプリ内で変えた設定と、切り替え時にサービスが新しい形式へ移したデータ（新しい形式に更新したデータベースは更新されたままです）。</li>
-        <li><b>途中で失敗した切り替え</b>では、システムが部分的に切り替わったままになり、新しい世代が起動時の既定になることがあります。その場合に自動で元に戻る仕組みは<span class="st st-plan">計画中</span>です。</li>
-        <li><b>自分のファイル</b>（文書、写真、メール）は記述の一部ではありません。スナップショットとバックアップが必要です。<span class="st st-plan">計画中</span></li>
+        <li><b>途中で失敗した切り替え</b>では、システムが部分的に切り替わったままになり、新しい世代が起動時の既定になることがあります。その場合に自動で元に戻る仕組みは<a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a>です。</li>
+        <li><b>自分のファイル</b>（文書、写真、メール）は記述の一部ではありません。<code>tlonix backup</code>が、接続したドライブに暗号化して保管します。スナップショットとネットワーク経由のバックアップ：<a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></li>
         <li><b>コンピュータの外：</b>送ったメール、アップロードしたファイル、行った支払いは、どんなコンピュータでも取り消せません。</li>
       </ul>
     </div>
@@ -178,7 +178,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">既定で入っているもの</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
     <h2 class="title reveal" id="defaults-title">既定はすっきり。<span class="soft">何でも一行で追加できます。</span></h2>
-    <p class="intro reveal">バージョン0.1に同梱するのは、基本システム、Plasma 6、8つのワールドを持つTlonix Sky、Virgilだけです。ベンダーのAIアプリやブラウザを押し付けることはありません。追加のアプリはすべて任意で、flakeで宣言します。</p>
+    <p class="intro reveal">バージョン0.1に同梱するのは、基本システム、Plasma 6、12のワールドを持つTlonix Sky、Virgilだけです。ベンダーのAIアプリやブラウザを押し付けることはありません。追加のアプリはすべて任意で、flakeで宣言します。</p>
     <div class="apps-wrap reveal">
       <table class="apps">
         <caption class="sr">同梱コンポーネントと、よく使われる任意のアプリ（ライセンスと出どころ付き）</caption>
@@ -186,7 +186,7 @@
         <tbody>
           <tr class="group"><th colspan="4" scope="colgroup">Tlonix 0.1に同梱</th></tr>
           <tr><th scope="row">NixOS</th><td data-k="What"><code>flake.lock</code>で固定した、宣言的なLinuxシステム</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">デスクトップ、<span data-brand></span> Skyと8つのワールド付き</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">デスクトップ、<span data-brand></span> Skyと12のワールド付き</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
           <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
           <tr><th scope="row">FullとLightのプロファイル</th><td data-k="What">zramスワップと、古いマシン向けのFull / Calm / Stillの外観</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">任意のアプリ（flakeに一行で追加。0.1には同梱していません）</th></tr>

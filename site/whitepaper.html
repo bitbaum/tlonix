@@ -211,7 +211,7 @@
 </section>
 
 <section id="safety" data-index="Safety" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>The guide's safety model <span class="st st-plan">planned</span></h2>
+  <h2 id="safety-title"><span class="n">5</span>The guide's safety model <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></h2>
   <p>Today Virgil runs the loop for apps, the time zone and, with a model, any other change he proposes, in the person's own account, and switches through <code>run0</code>, which asks for the person's password in the system's dialog. An agent in a terminal can also change the system, with <code>sudo</code> typed by the person. The design below is planned.</p>
   <h3>Privilege separation</h3>
   <p>Written first as an unprivileged process in the person's session, the guide would have that account's authority, and a process with the same user id can replace or drive the person's authentication agent, or draw a look-alike dialog. So the design is: the guide will run under its own user id, with no access to the person's session bus, input or autostart files. A root helper activates one store path, named in the request; the dialog is drawn on that helper's side and shows the closure difference computed from that path, so the flake cannot change between approval and activation. Whether a same-session process can still answer the dialog is an experiment that has not been run. Today none of this exists: Virgil and the agent run as the owner's account (section 8).</p>
@@ -228,7 +228,7 @@
 </section>
 
 <section id="reincarnation" data-index="Reincarnation" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>Reincarnation <span class="st st-plan">planned</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>Reincarnation <a class="st st-plan" href="mission.html#rm-reincarnation-test">planned</a></h2>
   <p>A machine is restored on new hardware from three artefacts:</p>
   <dl class="kv">
     <dt>configuration</dt><dd>the flake, from wherever the person keeps it. Rebuilding from it works today, in principle.</dd>
@@ -244,7 +244,7 @@
 </section>
 
 <section id="orbis" data-index="The Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>The Orbis: a protocol sketch <span class="st st-idea">idea</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>The Orbis: a protocol sketch <a class="st st-idea" href="mission.html#rm-orbis">idea</a></h2>
   <p>A network in which machines running the system lend each other build capacity, verify results instead of trusting the builder, and settle each job with a Lightning payment. Nothing in this section exists; it records the design space and the known problems.</p>
   <h3>Roles and messages</h3>
   <figure class="wp-fig">
@@ -291,14 +291,14 @@
       <thead><tr><th scope="col">Threat</th><th scope="col">Mitigation</th><th scope="col">Status</th></tr></thead>
       <tbody>
         <tr><th scope="row">The agent breaks the system</th><td data-k="Mitigation">changes via diff, build and approval, by convention: nothing enforces it today; rollback</td><td data-k="Status"><span class="st st-hand">works today, by hand</span></td></tr>
-        <tr><th scope="row">Prompt injection leads the agent to act</th><td data-k="Mitigation">provenance labels; content is data; approval for content-derived actions</td><td data-k="Status"><span class="st st-plan">planned</span></td></tr>
-        <tr><th scope="row">The agent deletes data or spends money</th><td data-k="Mitigation">irreversible classes need an explicit yes every time</td><td data-k="Status"><span class="st st-plan">planned</span></td></tr>
-        <tr><th scope="row">Secrets leak to a model provider</th><td data-k="Mitigation">secrets decrypted for services, not the agent; per-use consent</td><td data-k="Status"><span class="st st-plan">planned</span></td></tr>
+        <tr><th scope="row">Prompt injection leads the agent to act</th><td data-k="Mitigation">provenance labels; content is data; approval for content-derived actions</td><td data-k="Status"><a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></td></tr>
+        <tr><th scope="row">The agent deletes data or spends money</th><td data-k="Mitigation">irreversible classes need an explicit yes every time</td><td data-k="Status"><a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></td></tr>
+        <tr><th scope="row">Secrets leak to a model provider</th><td data-k="Mitigation">secrets decrypted for services, not the agent; per-use consent</td><td data-k="Status"><a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></td></tr>
         <tr><th scope="row">A tampered vendor package</th><td data-k="Mitigation">repository signature checked by hand at each update, then the hash pinned in the flake; the build enforces the hash only. Moving the signature check into the fetch is planned.</td><td data-k="Status"><span class="st st-hand">works today, by hand</span></td></tr>
-        <tr><th scope="row">A compromised binary cache</th><td data-k="Mitigation">not mitigated today. Signatures protect the transport, not the builder: a compromised cache signs with the real key. Planned: rebuild a sample and compare. Idea: several independent builders (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">planned</span></td></tr>
-        <tr><th scope="row">A stolen laptop</th><td data-k="Mitigation">full-disk encryption (LUKS); key revocation; restore elsewhere</td><td data-k="Status"><span class="st st-today">encryption: works today</span> <span class="st st-plan">the rest: planned</span></td></tr>
+        <tr><th scope="row">A compromised binary cache</th><td data-k="Mitigation">not mitigated today. Signatures protect the transport, not the builder: a compromised cache signs with the real key. Planned: rebuild a sample and compare. Idea: several independent builders (Trustix [7]).</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">planned</span></td></tr>
+        <tr><th scope="row">A stolen laptop</th><td data-k="Mitigation">full-disk encryption (LUKS); key revocation; restore elsewhere</td><td data-k="Status"><span class="st st-today">encryption: works today</span> <a class="st st-plan" href="mission.html#rm-secrets-backup">the rest: planned</a></td></tr>
         <tr><th scope="row">Telemetry and tracking</th><td data-k="Mitigation">our own code makes two kinds of request by itself: the weather, and an hourly look for updates. The ledger lists what we have found so far; it is not complete (time sync, the browsers' own background traffic and Tailscale's logs are being added). A capture-based test is planned.</td><td data-k="Status"><span class="st st-dev">in development</span></td></tr>
-        <tr><th scope="row">A dishonest Orbis builder</th><td data-k="Mitigation">random checking, comparison by hash, pay after verification</td><td data-k="Status"><span class="st st-idea">idea</span></td></tr>
+        <tr><th scope="row">A dishonest Orbis builder</th><td data-k="Mitigation">random checking, comparison by hash, pay after verification</td><td data-k="Status"><a class="st st-idea" href="mission.html#rm-orbis">idea</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -339,11 +339,11 @@
     <li><span>Shared distribution module (<a href="install.html">version 0.1</a>), installed on top of NixOS</span><span class="st st-today">works today</span></li>
     <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
     <li><span>The guide's window, with approval through the system's password dialog</span><span class="st st-today">works today</span></li>
-    <li><span>The guide under its own user id, pre-approval policy</span><span class="st st-plan">planned</span></li>
-    <li><span>Encrypted secrets, encrypted backup, reincarnation test</span><span class="st st-plan">planned</span></li>
-    <li><span>Remote builds between your own machines, guided</span><span class="st st-plan">planned</span></li>
-    <li><span>The Orbis: verified computation paid per job</span><span class="st st-idea">idea</span></li>
-    <li><span>Shared, reviewed improvements between guides</span><span class="st st-idea">idea</span></li>
+    <li><span>The guide under its own user id, pre-approval policy</span><a class="st st-plan" href="mission.html#rm-guide-safety">planned</a></li>
+    <li><span>Encrypted secrets, backup over the network, reincarnation test</span><a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></li>
+    <li><span>Remote builds between your own machines, guided</span><a class="st st-plan" href="mission.html#rm-distributed">planned</a></li>
+    <li><span>The Orbis: verified computation paid per job</span><a class="st st-idea" href="mission.html#rm-orbis">idea</a></li>
+    <li><span>Shared, reviewed improvements between guides</span><a class="st st-idea" href="mission.html#rm-shared-improvements">idea</a></li>
   </ul>
 </section>
 

@@ -292,7 +292,7 @@ self.MSG = {
 "Self-improving AI": "자기 개선 AI",
 "Sending…": "보내는 중…",
 "Serene": "고요한",
-"Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "압축 zram 스왑을 갖춘 Light 프로필(2코어 4 GB VM에서 유휴 시 RAM 약 0.96 GB, CPU 약 1.5%)과 Still, Calm 하늘 모드(GPU 없이 CPU 약 0.7%와 약 13.5%)를 제공하며, Nix 원격 빌드를 이어받습니다. Orbis 연산 자동 대여는 계획 중입니다.",
+"Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "압축 zram 스왑을 갖춘 Light 프로필과 Still, Calm 하늘 모드(GPU 없이 멈춰 둔 하늘은 우리 테스트에서 프로세서 코어 하나의 1% 미만을 썼습니다)를 제공하며, Nix 원격 빌드를 이어받습니다. Orbis 연산 자동 대여는 계획 중입니다.",
 "Show the controls (H)": "컨트롤 표시(H)",
 "Show {count} more": "{count}개 더 보기",
 "Show {n}": "{n}개 보기",

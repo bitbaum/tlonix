@@ -61,7 +61,7 @@
   <div class="sky" data-sky="band" aria-hidden="true"></div>
   <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
-    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">构想</span></p>
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></p>
     <h1 id="page-title">会分享、出借、付费<em>并互查工作的机器。</em></h1>
     <p class="lede">这是一个方向，不是产品，而且一点都还没有构建。运行 <span data-os></span> 的电脑可以分享它们写下的东西，互相借用算力，以小额互相支付，并核对彼此的工作。下文：名字的由来，哪些早已是别人的成果，哪些会是我们的，以及哪些还没有人解决。</p>
   </div>
@@ -69,7 +69,7 @@
 
 <section id="what" aria-labelledby="what-title" data-index="它是什么">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">它是什么，是谁的想法</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <div class="sh reveal"><span class="n">01</span><span class="t">它是什么，是谁的想法</span><span class="rule"></span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></div>
     <h2 class="title reveal" id="what-title">一个方向，<span class="soft">而非产品。</span></h2>
     <div class="split">
       <div class="reveal">
@@ -77,16 +77,16 @@
         <p class="body" data-gap="s">Orbis 是运行 <span data-os></span> 的机器可以一起做的事，分四个部分。互查工作只是其中之一。</p>
       </div>
       <ol class="orb-four reveal">
-        <li><b>分享描述</b><span>一个世界、一套配置、某人的向导学会的一个修复：每一项本来就是一段文本，因此可以提供给每一台同类机器。</span><span class="st st-idea">构想</span></li>
-        <li><b>出借算力</b><span>你的笔记本电脑请家里的机器构建。以后，在你设定的限度内，请陌生人的机器。</span><span class="st st-plan">计划中 · 目前需手动</span></li>
-        <li><b>小额支付</b><span>每个任务一笔付款，通过 Lightning，任何地方都无需账号。</span><span class="st st-idea">构想</span></li>
-        <li><b>互查工作</b><span>用同一配方再构建一次，比较结果的指纹。比较现在就是一条 Nix 命令；在陌生人之间这样做才是构想所在。</span><span class="st st-idea">构想</span></li>
+        <li><b>分享描述</b><span>一个世界、一套配置、某人的向导学会的一个修复：每一项本来就是一段文本，因此可以提供给每一台同类机器。</span><a class="st st-idea" href="zh/mission.html#rm-shared-improvements">构想</a></li>
+        <li><b>出借算力</b><span>你的笔记本电脑请家里的机器构建。以后，在你设定的限度内，请陌生人的机器。</span><a class="st st-plan" href="zh/mission.html#rm-distributed">计划中 · 目前需手动</a></li>
+        <li><b>小额支付</b><span>每个任务一笔付款，通过 Lightning，任何地方都无需账号。</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></li>
+        <li><b>互查工作</b><span>用同一配方再构建一次，比较结果的指纹。比较现在就是一条 Nix 命令；在陌生人之间这样做才是构想所在。</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></li>
       </ol>
     </div>
     <div class="orb-whose reveal">
       <div><h3>并非我们的</h3><p>每个部件都已存在。</p>
 <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>可复现构建（<a href="zh/library.html#e08">Lamb and Zacchiroli</a>；<a href="zh/library.html#e09">Malka et al.</a>）。以内容指纹存储程序（<a href="zh/library.html#e01">Dolstra 的 Nix</a>、<a href="zh/library.html#e15">IPFS</a>）。支付通道（<a href="zh/library.html#d09">Lightning 网络</a>）。计算机时间市场（自 <a href="zh/library.html#f12">1968 年的 Sutherland</a> 起）和志愿计算（<a href="zh/library.html#f10">BOINC</a>）。跨构建者比较构建结果（<a href="zh/library.html#f08">Trustix</a>），以及不重做计算就能核验它（<a href="zh/library.html#f02">Walfish and Blumberg</a>）。</p></div></details></div>
-      <div><h3>我们的</h3><p>把它们放到一个操作系统之下，这个系统的全部状态是一段文本，智能体可以读取、在一次事务中改动并撤销。于是一个修复、一个世界或一项构建任务就是同一类东西：可以分享、构建、核验和付费的描述。<span class="st st-idea">构想</span></p></div>
+      <div><h3>我们的</h3><p>把它们放到一个操作系统之下，这个系统的全部状态是一段文本，智能体可以读取、在一次事务中改动并撤销。于是一个修复、一个世界或一项构建任务就是同一类东西：可以分享、构建、核验和付费的描述。<a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></p></div>
       <div><h3>尚未解决</h3><p>可复现构建并不能证明机器确实做了这项工作。</p>
 <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>两个指纹一致只能说明答案正确，不能说明是谁算的：构建者可以抄别人的答案，或从缓存里取，然后为自己从没做过的工作收款。一个所有者还可以冒充许多构建者（<a href="zh/library.html#j06">女巫攻击</a>）。这个问题尚未解决。</p></div></details></div>
     </div>
@@ -114,7 +114,7 @@
 
 <section id="protocol" aria-labelledby="protocol-title" data-index="一项任务">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">一项任务的全过程</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">一项任务的全过程</span><span class="rule"></span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></div>
     <h2 class="title reveal" id="protocol-title">提出、构建、核验、付款、记录。</h2>
     <ol class="flow reveal">
       <li><b>提出</b><span>你的机器发布一个 derivation 以及它愿意付的金额。没有任何秘密外泄：构建的输入是公开源码，否则就不发布任务。</span></li>
@@ -129,7 +129,7 @@
 
 <section id="market" aria-labelledby="market-title" data-index="市场">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">可验证计算的市场</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">可验证计算的市场</span><span class="rule"></span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></div>
     <h2 class="title reveal" id="market-title">每台机器都是买家，<span class="soft">每台机器也是卖家。</span></h2>
     <div class="split">
       <div class="reveal">
@@ -138,11 +138,11 @@
         <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>你需要一个有已开通通道的 Lightning 钱包，以及一种寻找构建者的办法，而后者尚未设计。价格由买卖双方商定；系统只负责让工作可核验、付款即时到账。</p></div></details>
       </div>
       <ul class="statlist reveal">
-        <li><span>你的机器互相构建</span><span class="st st-plan">计划中 · 目前需手动</span></li>
-        <li><span>繁重任务交给你当时空闲的机器</span><span class="st st-plan">计划中</span></li>
-        <li><span>按任务租用陌生人的机器</span><span class="st st-idea">构想</span></li>
-        <li><span>在你的限度内出借自己的机器</span><span class="st st-idea">构想</span></li>
-        <li><span>用哈希或重建核验结果</span><span class="st st-idea">构想</span></li>
+        <li><span>你的机器互相构建</span><a class="st st-plan" href="zh/mission.html#rm-distributed">计划中 · 目前需手动</a></li>
+        <li><span>繁重任务交给你当时空闲的机器</span><a class="st st-plan" href="zh/mission.html#rm-distributed">计划中</a></li>
+        <li><span>按任务租用陌生人的机器</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></li>
+        <li><span>在你的限度内出借自己的机器</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></li>
+        <li><span>用哈希或重建核验结果</span><a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></li>
       </ul>
     </div>
   </div>
@@ -150,7 +150,7 @@
 
 <section id="learning" aria-labelledby="learning-title" data-index="学习">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">向导们学到的东西</span><span class="rule"></span><span class="st st-idea">构想 · 自愿加入</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">向导们学到的东西</span><span class="rule"></span><a class="st st-idea" href="zh/mission.html#rm-shared-improvements">构想 · 自愿加入</a></div>
     <h2 class="title reveal" id="learning-title">找到过一次的改进，<span class="soft">不必再找一次。</span></h2>
     <p class="intro reveal">一个修好了笔记本电脑 Wi-Fi，或为电池找到更好设置的向导，学到了同型号的每台机器都用得上的东西。在普通电脑上，这些知识只留在一个人脑子里。在这里它可以写下来，因为它本来就是写下来的：那个修复就是对 flake 的一份差异。</p>
     <div class="steps-3">

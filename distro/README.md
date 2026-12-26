@@ -33,7 +33,7 @@ What it is not, yet:
   calculator and a clock), and no binary cache
   of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
-- The **licence is being decided**. Until it is, this repository carries none.
+- The **licence is MIT**: the file `LICENSE` at the top of the repository.
 
 The page for somebody installing it is [`docs/install.md`](../docs/install.md).
 This file is the reference: every option, everything the module changes, how

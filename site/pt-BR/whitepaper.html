@@ -213,7 +213,7 @@
 </section>
 
 <section id="safety" data-index="Segurança" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>O modelo de segurança do guia <span class="st st-plan">planejado</span></h2>
+  <h2 id="safety-title"><span class="n">5</span>O modelo de segurança do guia <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></h2>
   <p>Hoje o Virgil roda o ciclo para apps, o fuso horário e, com um modelo, qualquer outra mudança que ele propõe, na própria conta da pessoa, e faz a troca pelo <code>run0</code>, que pede a senha da pessoa na caixa de diálogo do sistema. Um agente num terminal também pode mudar o sistema, com o <code>sudo</code> digitado pela pessoa. O projeto abaixo está planejado.</p>
   <h3>Separação de privilégios</h3>
   <p>Escrito primeiro como um processo sem privilégios na sessão da pessoa, o guia teria a autoridade dessa conta, e um processo com o mesmo user id pode substituir ou controlar o agente de autenticação da pessoa, ou desenhar uma caixa de diálogo de imitação. Por isso o projeto é este: o guia vai rodar com o seu próprio user id, sem acesso ao barramento de sessão, à entrada nem aos arquivos de inicialização automática da pessoa. Um auxiliar com root ativa um caminho no store, nomeado no pedido; a caixa de diálogo é desenhada do lado desse auxiliar e mostra a diferença de closure calculada a partir desse caminho, de modo que o flake não pode mudar entre a aprovação e a ativação. Se um processo da mesma sessão ainda consegue responder à caixa de diálogo é um experimento que não foi feito. Hoje nada disso existe: o Virgil e o agente rodam como a conta do dono (seção 8).</p>
@@ -230,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="Reencarnação" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>Reencarnação <span class="st st-plan">planejado</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>Reencarnação <a class="st st-plan" href="pt-BR/mission.html#rm-reincarnation-test">planejado</a></h2>
   <p>Uma máquina é restaurada em hardware novo a partir de três artefatos:</p>
   <dl class="kv">
     <dt>configuração</dt><dd>o flake, de onde quer que a pessoa o guarde. Reconstruir a partir dele funciona hoje, em princípio.</dd>
@@ -246,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="O Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>O Orbis: esboço de um protocolo <span class="st st-idea">ideia</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>O Orbis: esboço de um protocolo <a class="st st-idea" href="pt-BR/mission.html#rm-orbis">ideia</a></h2>
   <p>Uma rede em que máquinas rodando o sistema emprestam capacidade de build umas às outras, verificam os resultados em vez de confiar no builder e quitam cada trabalho com um pagamento Lightning. Nada nesta seção existe; ela registra o espaço de projeto e os problemas conhecidos.</p>
   <h3>Papéis e mensagens</h3>
   <figure class="wp-fig">
@@ -293,14 +293,14 @@
       <thead><tr><th scope="col">Ameaça</th><th scope="col">Mitigação</th><th scope="col">Situação</th></tr></thead>
       <tbody>
         <tr><th scope="row">O agente quebra o sistema</th><td data-k="Mitigation">mudanças por diff, build e aprovação, por convenção: nada impõe isso hoje; reversão</td><td data-k="Status"><span class="st st-hand">funciona hoje, à mão</span></td></tr>
-        <tr><th scope="row">Prompt injection leva o agente a agir</th><td data-k="Mitigation">rótulos de procedência; conteúdo é dado; aprovação para ações derivadas de conteúdo</td><td data-k="Status"><span class="st st-plan">planejado</span></td></tr>
-        <tr><th scope="row">O agente apaga dados ou gasta dinheiro</th><td data-k="Mitigation">classes irreversíveis precisam de um sim explícito todas as vezes</td><td data-k="Status"><span class="st st-plan">planejado</span></td></tr>
-        <tr><th scope="row">Segredos vazam para um provedor de modelo</th><td data-k="Mitigation">segredos descriptografados para os serviços, não para o agente; consentimento a cada uso</td><td data-k="Status"><span class="st st-plan">planejado</span></td></tr>
+        <tr><th scope="row">Prompt injection leva o agente a agir</th><td data-k="Mitigation">rótulos de procedência; conteúdo é dado; aprovação para ações derivadas de conteúdo</td><td data-k="Status"><a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></td></tr>
+        <tr><th scope="row">O agente apaga dados ou gasta dinheiro</th><td data-k="Mitigation">classes irreversíveis precisam de um sim explícito todas as vezes</td><td data-k="Status"><a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></td></tr>
+        <tr><th scope="row">Segredos vazam para um provedor de modelo</th><td data-k="Mitigation">segredos descriptografados para os serviços, não para o agente; consentimento a cada uso</td><td data-k="Status"><a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></td></tr>
         <tr><th scope="row">Um pacote de fornecedor adulterado</th><td data-k="Mitigation">assinatura do repositório conferida à mão a cada atualização, depois o hash fixado no flake; o build impõe só o hash. Levar a conferência da assinatura para dentro do download está planejado.</td><td data-k="Status"><span class="st st-hand">funciona hoje, à mão</span></td></tr>
-        <tr><th scope="row">Um cache binário comprometido</th><td data-k="Mitigation">não mitigado hoje. As assinaturas protegem o transporte, não o builder: um cache comprometido assina com a chave verdadeira. Planejado: reconstruir uma amostra e comparar. Ideia: vários builders independentes (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">planejado</span></td></tr>
-        <tr><th scope="row">Um laptop roubado</th><td data-k="Mitigation">criptografia de disco completo (LUKS); revogação de chaves; restauração em outro lugar</td><td data-k="Status"><span class="st st-today">criptografia: funciona hoje</span> <span class="st st-plan">o resto: planejado</span></td></tr>
+        <tr><th scope="row">Um cache binário comprometido</th><td data-k="Mitigation">não mitigado hoje. As assinaturas protegem o transporte, não o builder: um cache comprometido assina com a chave verdadeira. Planejado: reconstruir uma amostra e comparar. Ideia: vários builders independentes (Trustix [7]).</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">planejado</span></td></tr>
+        <tr><th scope="row">Um laptop roubado</th><td data-k="Mitigation">criptografia de disco completo (LUKS); revogação de chaves; restauração em outro lugar</td><td data-k="Status"><span class="st st-today">criptografia: funciona hoje</span> <a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">o resto: planejado</a></td></tr>
         <tr><th scope="row">Telemetria e rastreamento</th><td data-k="Mitigation">o nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O registro lista o que encontramos até agora; ele não está completo (sincronização de horário, o tráfego de fundo dos próprios navegadores e os logs do Tailscale estão sendo acrescentados). Um teste baseado em captura de tráfego está planejado.</td><td data-k="Status"><span class="st st-dev">em desenvolvimento</span></td></tr>
-        <tr><th scope="row">Um builder desonesto no Orbis</th><td data-k="Mitigation">conferência aleatória, comparação por hash, pagamento depois da verificação</td><td data-k="Status"><span class="st st-idea">ideia</span></td></tr>
+        <tr><th scope="row">Um builder desonesto no Orbis</th><td data-k="Mitigation">conferência aleatória, comparação por hash, pagamento depois da verificação</td><td data-k="Status"><a class="st st-idea" href="pt-BR/mission.html#rm-orbis">ideia</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -341,11 +341,11 @@
     <li><span>Módulo de distribuição compartilhado (<a href="pt-BR/install.html">versão 0.1</a>), instalado sobre o NixOS</span><span class="st st-today">funciona hoje</span></li>
     <li><span>Imagem de instalação em prévia (Calamares + criptografia LUKS2 por padrão, testada em CI)</span><span class="st st-dev">prévia</span></li>
     <li><span>A janela do guia, com aprovação pela caixa de diálogo de senha do sistema</span><span class="st st-today">funciona hoje</span></li>
-    <li><span>O guia com o seu próprio id de usuário, política de pré-aprovação</span><span class="st st-plan">planejado</span></li>
-    <li><span>Segredos criptografados, backup criptografado, teste de reencarnação</span><span class="st st-plan">planejado</span></li>
-    <li><span>Builds remotos entre as suas próprias máquinas, guiados</span><span class="st st-plan">planejado</span></li>
-    <li><span>O Orbis: computação verificada paga por trabalho</span><span class="st st-idea">ideia</span></li>
-    <li><span>Melhorias compartilhadas e revisadas entre guias</span><span class="st st-idea">ideia</span></li>
+    <li><span>O guia com o seu próprio id de usuário, política de pré-aprovação</span><a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></li>
+    <li><span>Segredos criptografados, backup pela rede, teste de reencarnação</span><a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">planejado</a></li>
+    <li><span>Builds remotos entre as suas próprias máquinas, guiados</span><a class="st st-plan" href="pt-BR/mission.html#rm-distributed">planejado</a></li>
+    <li><span>O Orbis: computação verificada paga por trabalho</span><a class="st st-idea" href="pt-BR/mission.html#rm-orbis">ideia</a></li>
+    <li><span>Melhorias compartilhadas e revisadas entre guias</span><a class="st st-idea" href="pt-BR/mission.html#rm-shared-improvements">ideia</a></li>
   </ul>
 </section>
 

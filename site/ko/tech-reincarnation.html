@@ -79,7 +79,7 @@
     <p class="intro reveal">기존 백업은 어지러운 디스크 이미지 전체를 복사해 망가진 캐시와 지난 실수까지 끌고 가거나, 벤더의 조건에 따라 파일을 벤더의 클라우드 계정에 가둡니다. 깔끔한 구조는 컴퓨터가 <em>무엇인지</em>, 무엇을 <em>만들었는지</em>, 누가 <em>잠금을 풀</em> 수 있는지를 분리합니다.</p>
     <p class="intro reveal"><strong>계층 1(시스템 레시피):</strong> 일반 텍스트 파일이 담긴 작은 폴더(<code>flake.nix</code>와 <code>flake.lock</code>)가 모든 프로그램, 드라이버, 글꼴, 서비스, 데스크톱 설정을 이름으로 적습니다. 개인 문서도 암호도 없으므로 어떤 Git 저장소나 여분의 USB 메모리에든 안전하게 둘 수 있습니다.</p>
     <p class="intro reveal"><strong>계층 2(개인 파일):</strong> 홈 폴더의 모든 것은 LUKS2로 암호화한 로컬 드라이브에 있고, <a href="https://restic.net/">restic</a>이나 <a href="https://www.borgbackup.org/">BorgBackup</a> 같은 공개 도구로 클라이언트 측에서 종단간 암호화한 스냅샷을 컴퓨터 밖에 백업합니다. 암호화된 블록을 저장할 곳은 직접 고릅니다. 외장 드라이브, 가정용 NAS, VPS, 임의의 S3 버킷, 또는 <a href="https://ipfs.tech/">IPFS</a>.</p>
-    <p class="intro reveal"><strong>계층 3(비밀 정보):</strong> SSH 키, API 키, Wi-Fi 암호, 복구 자격 증명은 <a href="https://age-encryption.org/">age</a>와 <a href="https://github.com/Mic92/sops-nix">sops-nix</a>로 로컬에서 암호화하며, 내 하드웨어 키(YubiKey / FIDO2), 패스키, 오프라인 복구 문구로만 잠금을 풉니다.</p>
+    <p class="intro reveal"><strong>계층 3(비밀 정보):</strong> SSH 키, API 키, Wi-Fi 암호, 복구 자격 증명은 <a href="https://age-encryption.org/">age</a>와 <a href="https://github.com/Mic92/sops-nix">sops-nix</a>로 로컬에서 암호화할 예정이며, 내 하드웨어 키(YubiKey / FIDO2), 패스키, 오프라인 복구 문구로만 잠금을 풀게 됩니다. 시스템에는 아직 이 기능이 없습니다. <a class="st st-plan" href="ko/mission.html#rm-secrets-backup">계획 중</a></p>
   </div>
 </section>
 
