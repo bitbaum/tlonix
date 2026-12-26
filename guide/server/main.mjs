@@ -61,6 +61,8 @@ import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts, weatherThen } from "./maker.mjs";
+import { plus } from "./model/used.mjs";
+import { Spent } from "./spent.mjs";
 import { Beside } from "./beside.mjs";
 import { Helpers, inWords as helpersInWords } from "./helpers.mjs";
 import { Law } from "./law.mjs";
@@ -317,6 +319,8 @@ async function serve() {
     canOfferLocal: true, // the window leads to the Models page, which has one for every computer
     log,
   });
+  // What the models used (spent.mjs): counted here, shown on the Models page.
+  const spent = await new Spent({ file: join(stateDir, "spent.json") }).load();
   const thinkDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/thinking");
   const thinking = new Thinking({ dir: thinkDir, engine: new Engine({ paths: env.TLONIX_GUIDE_THINK_ENGINE, dir: thinkDir, parts: 1 }), events, log });
   const compare = new Compare();
@@ -584,6 +588,7 @@ async function serve() {
   // Worlds from a sentence (maker.mjs). They join the choices of the catalogue.
   const worldSetting = catalogue.byId.get("world");
   const shipped = worldSetting?.options ?? [];
+  let lookedUse = null;
   const maker = new Maker({
     parts: makerParts(env),
     home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/worlds"),
@@ -591,6 +596,13 @@ async function serve() {
     // "Weather from the internet" switched off means this too.
     then: async (when) => ((await state.read("weather").catch(() => false)) === true ? await weatherThen(when) : null),
     changed: (draft) => void joinWorlds().then(() => events.emit("draft", draft)),
+    sketched: (set) => events.emit("sketches", set),
+    // Fresh eyes: the same model, in a session that knows nothing of this one. Paid for like the answer.
+    eyes: async (q) => {
+      const r = await provider.look(q);
+      lookedUse = plus(lookedUse, r?.used);
+      return r?.text;
+    },
   });
   ownWorlds.list = () => maker.list();
   const joinWorlds = async () => {
@@ -869,9 +881,9 @@ async function serve() {
   }
   /** Two lines into a conversation: what was said, and the answer. */
   // `where`: { id, after, again } as the window asked it (see /api/ask).
-  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again, lost, model } = {}) => {
+  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again, lost, model, used, drew } = {}) => {
     if (!chat || !answer || dropped.delete(chat)) return;
-    const said = { id: `a${id}`, role: "assistant", content: answer, ...(model ? { model } : {}) };
+    const said = { id: `a${id}`, role: "assistant", content: answer, ...(model ? { model } : {}), ...(used ? { used } : {}), ...(drew ? { drew } : {}) };
     const asked = { id: lost || `u${id}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) };
     await (again ? chats.add(chat, [said], again) : chats.add(chat, [asked, said], after)).catch((e) => log(`conversation not saved: ${e.message}`));
   };
@@ -894,6 +906,8 @@ async function serve() {
     turnBusy = true;
     unwanted = false;
     events.emit("draft", null);
+    maker.begin(wish);
+    lookedUse = null;
     lastly = null; // a "yes" said from now on is no answer to what was asked before
     const doneBefore = products.did.length;
     const proposals = new Set(system.proposals.keys());
@@ -1002,6 +1016,10 @@ async function serve() {
         beside + known,
       ).catch((e) => ({ ok: false, threw: true, error: e.message, text: "" }));
       if (unwanted) r.stopped = true;
+      r.used = plus(r.used, lookedUse);
+      const drew = maker.answer;
+      if (r.used) spent.add(r.used, { model: r.model ?? provider.served, worlds: [...drew.worlds], sketched: drew.sketched, from: drew.from });
+      if (r.used && (drew.worlds.size || drew.sketched)) r.drew = true;
       log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
       const changes = changed();
       // A mood the model chose is named, as when it is typed.
@@ -1022,7 +1040,7 @@ async function serve() {
       lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0 || inAccount.length > 0, proposal: proposed(), ask: one?.id };
       if (r.threw && !r.stopped) send("error", { message: r.error });
       else send("done", { ...r, text: honest.text, corrected: honest.dropped.length + (one ? 1 : 0), ...(minded.length ? { undo: true } : {}), ...(looked.size ? { apps } : {}) });
-      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments, { ...spot, model: r.model });
+      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments, { ...spot, model: r.model, used: r.used, drew: r.drew });
       // Stopped: what stood there until then is kept, as it is seen.
       else if (r.stopped && !spoken) await remember(chat, wish, partly.trim() || "Stopped.", attachments, spot);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
@@ -1032,6 +1050,7 @@ async function serve() {
       return { ok: false, error: e.message };
     } finally {
       if (other) provider.giveBack();
+      maker.end();
       turnBusy = false;
       unwanted = false;
       namesStay = false;
@@ -1295,6 +1314,15 @@ async function serve() {
     // What online models cost: OpenRouter's public list, asked for when the
     // person opens the comparison and at no other time (server/compare.mjs).
     "GET /api/models/compare": () => compare.list(),
+    "GET /api/spent": () => spent.view(),
+    // A press on one of the drafts: it counts, and stands on the desktop if its World does.
+    "POST /api/world/draft": async (req) => {
+      if (turnBusy) return { error: "He is still at work. When he is done, choose any of the drafts." };
+      const { id, version } = await readJson(req);
+      const { version: now } = await maker.pickDraft(String(id), Number(version));
+      const stands = (await state.read("world").catch(() => null)) === id;
+      return { version: now, ...(stands ? { card: await state.preview([{ id: "world", value: String(id) }], "window") } : {}) };
+    },
     // Past conversations: on this computer only (server/chats.mjs).
     "GET /api/chats": async () => ({ chats: await chats.list() }),
     "GET /api/chats/holding": async (_req, _res, u) => ({ ids: await chats.holding((u.searchParams.get("words") || "").slice(0, 200)) }),
@@ -1458,7 +1486,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "loki", "ask", "desk", "draft", "memory", "trying"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "loki", "ask", "desk", "draft", "sketches", "memory", "trying"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -1529,8 +1557,10 @@ async function serve() {
   };
 
   const pictures = (rel) => {
-    const id = /^worlds\/([a-z0-9-]+)\.jpg$/.exec(rel)?.[1];
-    return id && OWN_WORLD.test(id) ? join(maker.built(id), "preview.jpg") : null;
+    // worlds/my-x.jpg is the draft that counts, worlds/my-x.3.jpg the third.
+    const [, id, n] = /^worlds\/([a-z0-9-]+)(?:\.(\d{1,4}))?\.jpg$/.exec(rel) ?? [];
+    if (!id || !OWN_WORLD.test(id)) return null;
+    return join(n ? join(maker.home, "built", id, n) : maker.built(id), "preview.jpg");
   };
   const web = makeServer({ routes, token, uiDir, port: PORT, log, own: pictures });
   await new Promise((resolve, reject) => web.once("error", reject).listen(PORT, "127.0.0.1", resolve));

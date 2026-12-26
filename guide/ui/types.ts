@@ -34,8 +34,13 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 export type Ask = { id: string; product: string; title: string; lines: string[]; hard: boolean; status: "waits" | "doing" | "done" | "failed" | "no"; said?: string; over?: boolean };
 /** A program on trial, without being installed (server/trying.mjs). */
 export type Trial = { id: string; name: string; attr: string; status: "looking" | "loading" | "asks" | "open" | "over" | "failed"; about: string; size: string; notes: string[]; line: string; gone?: boolean };
-/** A World he is writing: its picture at dusk, noon, night and in snow. */
-export type Draft = { id: string; name: string; png: string; version?: number; day?: boolean } | null;
+/** A World he is writing: its picture at dusk, noon, night and in snow. `drafts`: all that are kept; `looking`: fresh eyes are on it. */
+export type Draft = { id: string; name: string; png: string; version?: number; drafts?: number[]; day?: boolean; looking?: boolean } | null;
+/** Ideas for a World, to choose from. */
+export type Sketches = { items: { n: number; name: string; idea: string; png?: string; drawing?: boolean; failed?: boolean }[] } | null;
+/** What a model used: tokens, and dollars where the price is known (server/model/used.mjs). */
+export type Use = { in: number; cached: number; out: number; usd: number | null; plan?: boolean };
+export type SpentView = { months: { month: string; models: (Use & { model: string; answers: number })[] }[]; world: (Use & { id: string; model: string; answers: number }) | null };
 /** His own desktop, as he sees it now (server/desk.mjs). */
 export type DeskView = { on: boolean; png?: string; at?: number };
 /** This computer on the person's Loki account. `said` is the state in words, the same as in the chat. */

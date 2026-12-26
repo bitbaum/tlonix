@@ -40,7 +40,7 @@ export const SPOKEN = `
 export function stepLine(name, input = {}) {
   if (name === "search_web") return `Searching the web: ${String(input?.query ?? "").slice(0, 80)}`;
   if (name === "world_guide" && input?.plan) return String(input.plan).slice(0, 200);
-  if (name === "world_guide" || name === "make_world") return "Making a World";
+  if (name === "world_guide" || name === "sketch_worlds" || name === "make_world") return "Making a World";
   if (/^desk_/.test(name)) return "Working on his own desktop";
   if (name === "read_page") {
     try {

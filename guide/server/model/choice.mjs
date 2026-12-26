@@ -92,7 +92,7 @@ export class Chosen {
     if (pick === "own" && own) {
       const opts = { ...this.shared, model: own.model, key: () => this.keys.read(own.vendor) };
       const vendor = byokVendor(own.vendor);
-      this.p = new Fixed(`own:${own.vendor}`, own.vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: vendor.baseUrl }));
+      this.p = new Fixed(`own:${own.vendor}`, own.vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: vendor.baseUrl, vendor: own.vendor }));
     } else if (this.localModel) {
       // `call` starts the engine and asks it on the port it got, whatever the address says.
       const model = new Ollama({ ...this.shared, ...this.small, model: this.localModel.tag, fetch: this.local.call });
@@ -180,6 +180,9 @@ export class Chosen {
     const r = await this.p.ask(...a);
     if (r.model) this.served = r.model;
     return r;
+  }
+  look(q) {
+    return this.p.look(q);
   }
   stop() {
     this.p.stop();

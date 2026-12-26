@@ -74,7 +74,12 @@ is the same as Meta+Alt+Space.
   password and runs them as the person, on `127.0.0.1`; only models measured
   with `scripts/measure-model.mjs` are in that list. `server/compare.mjs` asks
   for OpenRouter's public price list when the comparison is opened, never
-  before. A key is entered in the app window, which stays while the browser is
+  before. At its end stands what the models have used, by month
+  (`server/spent.mjs`, kept in `spent.json` beside the conversations): counted
+  from what each company sends back (`server/model/used.mjs`), in money where
+  the company names it or its price is in `@bitbaum/ai-kit`, else in tokens
+  only. On a Claude plan nothing is billed for one answer, and it says so; the
+  same stands under each World. A key is entered in the app window, which stays while the browser is
   in front.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
@@ -152,9 +157,17 @@ is the same as Meta+Alt+Space.
   and is timed beside our heaviest World: what costs more is refused. The
   person sees every draft, and the desktop changes only with the preview, which
   Undo takes back. After the first draft the model sends only what changes, and
-  every draft is kept ("the second one was better"), in
-  `~/.local/share/tlonix-guide/worlds`. A World of one evening stands in that
-  hour for good: its sun, moon and stars, and the weather there was, asked of
+  every draft is kept ("the second one was better", or a press on it), in
+  `~/.local/share/tlonix-guide/worlds`. Before the first draft come three
+  sketches of truly different ideas, to take or to mix; "just make it" skips
+  them. After each draft fresh eyes look (`server/model/eyes.md`): the same
+  model in a session that knows only the wish, the pictures and the drawing. It
+  names faults, and says which of two drafts is better: that one counts. One
+  answer draws four drafts at most, and is told to stop after three: in a
+  trial with six ($1.61) the last three changed little. Measured on 2026-12-26
+  with Claude Opus 5.6 from two paintings: five and a half minutes, 25,000
+  tokens written, $1.27 at list price, of it 7 cents for the fresh eyes. A
+  World of one evening stands in that hour for good: its sun, moon and stars, and the weather there was, asked of
   Open-Meteo by day and place (0.1 degree) unless the person told it or the
   weather from the internet is switched off.
 - **OrangeCat and Loki**: one sign-in in the person's browser

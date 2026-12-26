@@ -12,8 +12,10 @@
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { anthropicContent } from "./attachments.mjs";
+import { anthropicContent, anthropicLook } from "./attachments.mjs";
+import { LOOK } from "./limits.mjs";
 import { TOOLS } from "./tools.mjs";
+import { anthropicUse, plus } from "./used.mjs";
 
 const BUILTINS = ["Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Glob", "Grep", "LS", "NotebookEdit", "NotebookRead", "WebFetch", "Task", "Agent", "TodoWrite", "ExitPlanMode", "SlashCommand", "Skill", "PowerShell", "Monitor"];
 
@@ -27,6 +29,9 @@ export class ClaudeCli {
     this.turn = null;
     this.turns = 0;
     this.idleTimer = null;
+    this.eyes = null; // a second session, for one look (below)
+    this.plan = false; // a Claude plan, not a key that pays for each answer
+    this.paid = 0; // what this session has cost: Claude Code tells the sum, not the answer
   }
 
   args() {
@@ -60,6 +65,7 @@ export class ClaudeCli {
     const proc = spawn(this.command, this.args(), { cwd: this.workDir, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" } });
     this.proc = proc;
     this.turns = 0;
+    this.paid = 0;
     createInterface({ input: proc.stdout }).on("line", (line) => this.onLine(line));
     let err = "";
     proc.stderr.on("data", (b) => (err = (err + b).slice(-2000)));
@@ -82,9 +88,14 @@ export class ClaudeCli {
     } catch {
       return;
     }
-    if (ev.type === "system" && ev.model) this.served = ev.model;
+    if (ev.type === "system" && ev.model) {
+      this.served = ev.model;
+      this.plan = ev.apiKeySource === "none";
+    }
     const t = this.turn;
     if (!t) return;
+    // Each message as it stands, for an answer that is stopped before its bill.
+    if (ev.type === "assistant" && ev.message?.usage) t.used.set(ev.message.id, ev.message.usage);
     if (ev.type === "stream_event") {
       const d = ev.event?.delta;
       if (ev.event?.type === "content_block_delta" && d?.type === "text_delta") {
@@ -103,7 +114,9 @@ export class ClaudeCli {
       for (const c of [ev.message?.content].flat()) if (c?.type === "tool_result" && t.searches.has(c.tool_use_id)) t.on({ type: "found", urls: results.flatMap((r) => (Array.isArray(r?.content) ? r.content : [])).map((x) => x.url) });
     } else if (ev.type === "result") {
       this.turn = null;
-      t.resolve({ ok: !ev.is_error, model: this.served, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined });
+      const used = this.bill(ev, this.paid);
+      this.paid = ev.total_cost_usd ?? this.paid;
+      t.resolve({ ok: !ev.is_error, model: this.served, used, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined });
     }
   }
 
@@ -116,7 +129,7 @@ export class ClaudeCli {
     this.turns++;
     clearTimeout(this.idleTimer);
     return new Promise((resolve, reject) => {
-      this.turn = { at: Date.now(), on: onEvent, resolve, reject, firstToken: null, searches: new Set() };
+      this.turn = { at: Date.now(), on: onEvent, resolve, reject, firstToken: null, searches: new Set(), used: new Map() };
       this.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: [anthropicContent(said, attachments)].flat().map((c) => (typeof c === "string" ? { type: "text", text: c } : c)) } }) + "\n");
     }).finally(() => {
       // A session left idle for long is let go; the next window warms a new one.
@@ -125,12 +138,44 @@ export class ClaudeCli {
     });
   }
 
+  /** One result of Claude Code in our words. `before`: what the session had cost until then. */
+  bill(ev, before = 0) {
+    const u = anthropicUse(ev.usage, this.served);
+    return u && { ...u, usd: Number.isFinite(ev.total_cost_usd) ? Math.max(0, ev.total_cost_usd - before) : u.usd, ...(this.plan ? { plan: true } : {}) };
+  }
+
+  /** Fresh eyes: one question about pictures, in a session of its own that knows nothing of the conversation and has no tools. */
+  look({ system, text, images }) {
+    const a = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--system-prompt", system, "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--permission-prompts", "none", "--no-session-persistence"];
+    const model = this.model || this.served;
+    if (model) a.push("--model", model);
+    return new Promise((resolve, reject) => {
+      const p = (this.eyes = spawn(this.command, a, { cwd: this.workDir, stdio: ["pipe", "pipe", "ignore"], timeout: LOOK, env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" } }));
+      p.on("error", reject);
+      p.on("exit", () => reject(new Error("the second look did not end")));
+      createInterface({ input: p.stdout }).on("line", (line) => {
+        let ev = null;
+        try {
+          ev = JSON.parse(line);
+        } catch {}
+        if (ev?.type !== "result") return;
+        if (ev.is_error) reject(new Error(String(ev.result || ev.subtype).slice(0, 200)));
+        else resolve({ text: ev.result, used: this.bill(ev) });
+      });
+      p.stdin.on("error", () => {});
+      p.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content: anthropicLook(text, images) } }) + "\n");
+    });
+  }
+
   /** Stop the current answer (and the session; the next ask starts a fresh one). */
   stop() {
+    this.eyes?.kill("SIGTERM");
     const p = this.proc;
     this.proc = null;
     if (this.turn) {
-      this.turn.resolve({ ok: false, stopped: true });
+      let used = null;
+      for (const u of this.turn.used.values()) used = plus(used, anthropicUse(u, this.served));
+      this.turn.resolve({ ok: false, stopped: true, model: this.served, used: used && { ...used, ...(this.plan ? { plan: true } : {}) } });
       this.turn = null;
     }
     p?.kill("SIGTERM");

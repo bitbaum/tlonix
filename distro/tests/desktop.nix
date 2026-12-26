@@ -376,6 +376,34 @@
           }
         ]
       );
+      # Three ideas for a World, as a model sends them before the first draft.
+      threeSketches = builtins.toFile "three-sketches.jsonl" (
+        lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
+          { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
+          {
+            id = 2;
+            method = "tools/call";
+            params = {
+              name = "sketch_worlds";
+              arguments = {
+                sentence = "the sea in winter";
+                sketches =
+                  let
+                    sketch = name: idea: show: red: {
+                      inherit name idea show;
+                      shader = "vec4 world(vec2 uv) { float a = smoothstep(0.31, 0.29, uv.y); return vec4(vec3(${red}, 0.12, 0.2) * a, a); }";
+                    };
+                  in
+                  [
+                    (sketch "Paper sea" "Folded paper, wave behind wave" "dusk" "0.05")
+                    (sketch "Only its blue" "Three blues that breathe" "noon" "0.02")
+                    (sketch "A door in the ice" "Light from below the ice" "night" "0.3")
+                  ];
+              };
+            };
+          }
+        ]
+      );
       asAlice =
         cmd:
         "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
@@ -1234,6 +1262,16 @@
           machine.wait_until_succeeds(since("the-first-draft", "Tlonix Sky: from my-test-village to my-test-village (a cross-fade"), timeout=120)
           machine.sleep(6)
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World my-test-village did not load'")
+          # Both drafts stand in a row in his window; then three sketches to choose from.
+          machine.succeed("${asAlice "tlonix-guide open"}")
+          machine.sleep(6)
+          machine.screenshot("a-made-world-its-drafts")
+          sketched = machine.succeed("${asAlice "tlonix-guide mcp < ${threeSketches}"}")
+          assert sketched.count('"type":"image"') == 3 and "Only its blue" in sketched, sketched[:2000]
+          machine.sleep(3)
+          machine.screenshot("a-made-world-sketches")
+          machine.succeed("${asAlice "tlonix-guide toggle"}")
+          machine.sleep(2)
           machine.succeed("logger back-to-babel")
           assert "World babel" in machine.succeed("${asAlice "tlonix-sky world babel"}")
           machine.wait_until_succeeds(since("back-to-babel", "Tlonix Sky: from my-test-village to babel (a cross-fade"), timeout=120)

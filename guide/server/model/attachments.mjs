@@ -54,6 +54,10 @@ export function openAiContent(text, attachments = []) {
   return [{ type: "text", text: words }, ...pics.map((p) => ({ type: "image_url", image_url: { url: `data:${p.mimeType};base64,${p.dataBase64}` } }))];
 }
 
+/** For fresh eyes (maker.mjs): each picture after a line that says what it is, the question last. */
+export const anthropicLook = (text, images) => [...images.flatMap((p) => [{ type: "text", text: p.name }, ...anthropicContent("", [p]).slice(0, 1)]), { type: "text", text }];
+export const openAiLook = (text, images) => [...images.flatMap((p) => [{ type: "text", text: p.name }, ...openAiContent("", [p]).slice(1)]), { type: "text", text }];
+
 /** Ollama /api/chat: the words, and `images` as bare base64. */
 export function ollamaMessage(text, attachments = []) {
   const pics = images(attachments);
