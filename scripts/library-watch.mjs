@@ -8,7 +8,8 @@
 //
 // Run weekly by .github/workflows/library-watch.yml. The searching, the pace
 // (arXiv one request per 3 s, OpenAlex's polite pool), relevance and the merge
-// across sources are @bitbaum/sciencekit's; what is searched is SHELVES below.
+// across sources are @bitbaum/sciencekit's; what is searched is TOPICS in
+// scripts/lib/research-topics.mjs, the list the Frontier page shows too.
 // Who is asking: LIBRARY_WATCH_CONTACT if the repository sets one, else this
 // repository's address; no personal address is written here. OPENALEX_API_KEY,
 // if set, gives the job its own OpenAlex allowance.
@@ -17,6 +18,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { arxivIdOf, newSince, relevance, snippet, titleKey } from "@bitbaum/sciencekit";
 import { parseHTML } from "linkedom";
+import { TOPICS } from "./lib/research-topics.mjs";
+
+/** The Library's weekly watch asks every topic: the list is one, with the Frontier page. */
+export const SHELVES = TOPICS;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86_400_000;
@@ -34,154 +39,6 @@ export const MAX_CITED = 5;
 export const MIN_SCORE = 3;
 /** Deposit services anyone can post to unmoderated; listed after everything else. */
 const UNMODERATED = /\bzenodo\b|\bfigshare\b/i;
-
-/**
- * One query per shelf. `shelf` is the Library's letter where the shelf exists
- * (site/library.html), null for a shelf the Library does not have yet.
- * Phrases are searched quoted; context words in a title raise relevance;
- * an excluded word drops the item.
- */
-export const SHELVES = [
-  {
-    name: "Intelligence explosion and recursive self-improvement",
-    shelf: null,
-    query: {
-      phrases: [
-        "recursive self-improvement",
-        "intelligence explosion",
-        "self-improving agent",
-        "self-improving AI",
-        "automated AI research",
-      ],
-      context: ["agent", "agents", "ai", "model", "models", "recursive"],
-    },
-  },
-  {
-    name: "Agents that run computers",
-    shelf: null,
-    query: {
-      phrases: [
-        "computer use agent",
-        "computer-use agent",
-        "GUI agent",
-        "OS agents",
-        "operating system agent",
-        "software engineering agent",
-        "SWE-bench",
-      ],
-      context: ["agent", "agents", "desktop", "gui", "benchmark", "software"],
-    },
-  },
-  {
-    name: "Open-endedness and generated worlds",
-    shelf: null,
-    query: {
-      phrases: [
-        "open-endedness",
-        "open-ended learning",
-        "open-ended evolution",
-        "generative world model",
-        "interactive world model",
-        "procedural content generation",
-      ],
-      context: ["world", "worlds", "environment", "environments", "agents", "open ended"],
-    },
-  },
-  {
-    name: "Declarative, reproducible systems",
-    shelf: "E",
-    query: {
-      phrases: [
-        "reproducible builds",
-        "bit-for-bit reproducible",
-        "NixOS",
-        "Nix package manager",
-        "GNU Guix",
-        "functional package management",
-        "declarative configuration",
-        "hermetic build",
-      ],
-      context: ["reproducible", "build", "builds", "package", "packages", "nix", "deployment"],
-    },
-  },
-  {
-    name: "Machines that verify each other",
-    shelf: "F",
-    query: {
-      phrases: [
-        "verifiable computation",
-        "zero-knowledge proof",
-        "zkSNARK",
-        "succinct argument",
-        "Byzantine fault tolerance",
-        "consensus protocol",
-      ],
-      context: ["proof", "proofs", "verifiable", "consensus", "zero knowledge", "snark"],
-      // "consensus" in control theory: agents agreeing on a state, not machines on a ledger
-      exclude: ["multiagent", "multi agent systems", "flocking", "formation control"],
-    },
-  },
-  {
-    name: "Models and agents",
-    shelf: "G",
-    query: {
-      phrases: [
-        "small language model",
-        "on-device language model",
-        "local LLM",
-        "tool use",
-        "function calling",
-        "tool-augmented language model",
-      ],
-      context: ["language model", "llm", "llms", "agent", "agents", "model"],
-      exclude: ["primate", "primates", "chimpanzee", "crow", "crows", "monkey", "hominin"],
-    },
-  },
-  {
-    name: "Acceleration and progress studies",
-    shelf: null,
-    query: {
-      phrases: [
-        "progress studies",
-        "AI for science",
-        "automated scientific discovery",
-        "AI-driven scientific discovery",
-        "transformative AI",
-        "explosive growth",
-      ],
-      context: ["ai", "artificial intelligence", "growth", "science", "progress", "discovery"],
-    },
-  },
-  {
-    name: "Minds joined (brain-computer interfaces)",
-    shelf: "I",
-    query: {
-      phrases: [
-        "brain-computer interface",
-        "brain–computer interface",
-        "neural interface",
-        "speech neuroprosthesis",
-        "intracortical",
-      ],
-      context: ["bci", "neural", "decoding", "speech", "implant", "cortex"],
-    },
-  },
-  {
-    name: "The sky and astronomy computation",
-    shelf: "H",
-    query: {
-      phrases: [
-        "planetary ephemerides",
-        "ephemeris",
-        "star catalog",
-        "night sky brightness",
-        "light pollution",
-        "sky rendering",
-      ],
-      context: ["sky", "star", "stars", "planet", "planets", "ephemeris", "catalog", "telescope"],
-    },
-  },
-];
 
 /** What the Library already holds: arXiv ids, DOIs and title keys of every entry. */
 export function libraryHoldings(html) {
@@ -305,7 +162,7 @@ export function issueBody({ now, results, held, failed }) {
   }
   lines.push(
     "---",
-    `<sub>Weekly, by .github/workflows/library-watch.yml. Searches are in \`SHELVES\` in scripts/library-watch.mjs.</sub>`,
+    `<sub>Weekly, by .github/workflows/library-watch.yml. Searches are in \`TOPICS\` in scripts/lib/research-topics.mjs.</sub>`,
   );
   return lines.join("\n");
 }

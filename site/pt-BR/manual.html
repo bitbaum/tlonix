@@ -48,7 +48,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Overview</a> · <a href="pt-BR/sky.html">The sky</a> · <a href="pt-BR/worlds.html">Worlds</a> · <a href="pt-BR/music.html">Music</a> · <a href="pt-BR/spiral.html">The spiral</a> · <a href="pt-BR/start.html">Primeiros passos</a> · <a href="pt-BR/install.html">Install</a> · <a href="pt-BR/apps.html">Apps &amp; switching</a> · <a href="pt-BR/guide.html">Virgil, the guide</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Mission and roadmap</a> · <a href="pt-BR/technology.html">How it works</a> · <a href="pt-BR/sovereignty.html">Technologies of freedom</a> · <a href="pt-BR/thesis.html">Where this is going</a> · <a href="pt-BR/orbis.html">The Orbis</a> · <a href="pt-BR/library.html">Library</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribute</a> · <a href="pt-BR/log.html">Log</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/privacy.html">Privacidade</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/music.html">Música</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/start.html">Primeiros passos</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/apps.html">Aplicativos e migração</a> · <a href="pt-BR/guide.html">Virgil, o guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Missão e roteiro</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/sovereignty.html">Tecnologias da liberdade</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/frontier.html">Fronteira</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -220,10 +220,10 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funciona hoje</span></span>O flake, arquivo por arquivo</h2>
-  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
+  <p class="lead">O flake público da distribuição, em <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>, expõe o módulo NixOS, o papel de parede do céu, oito Mundos, o guia Virgil e a ISO em prévia.</p>
 <div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
-  <h3>Using the module</h3>
-  <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
+  <h3>Usar o módulo</h3>
+  <p>Importe <code>tlonix.nixosModules.tlonix</code> no flake do seu sistema (ou instale pela ISO em prévia). Os padrões do sistema continuam mínimos: Plasma 6 no Wayland, <code>systemd-boot</code> (quinze gerações mantidas), PipeWire, <code>com.tlonix.sky</code> e Virgil. Daemons propensos a telemetria, como <code>fwupd</code> e <code>geoclue2</code>, vêm desligados por padrão; navegadores, editores e agentes de IA extras são opcionais e entram de forma limpa no seu próprio flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
 </section>
 
@@ -277,10 +277,10 @@ home.packages = with pkgs; [
     <table class="ledger">
       <thead><tr><th scope="col">Quem</th><th scope="col">Para onde</th><th scope="col">O que envia</th><th scope="col">Quando</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>a cada 15 minutos enquanto a área de trabalho mostra o céu vivo</td></tr>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude e longitude arredondadas para uma casa decimal (cerca de 11 km), e os quatro valores que ele pede: temperatura, código do tempo, cobertura de nuvens, vento</td><td>a cada 15 minutos enquanto a área de trabalho mostra o céu vivo</td></tr>
         <tr><th scope="row">O relógio da barra</th><td><code>api.open-meteo.com</code>, e os feeds de notícias que você adiciona a ele (no começo, nenhum)</td><td>latitude e longitude arredondadas a uma casa decimal, e quais valores quer; a um feed, só a requisição</td><td>quando você o abre: o tempo, no máximo a cada 15 minutos; os feeds, a cada 30</td></tr>
         <tr><th scope="row">Sincronização de horário (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>uma requisição de horário</td><td>periodicamente; um padrão do NixOS</td></tr>
-        <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
+        <tr><th scope="row">Atualizações de firmware (fwupd) e geoclue2</th><td>desligado por padrão no Tlonix 0.1</td><td>nada é enviado, a menos que você os ative explicitamente no seu flake</td><td>desativado por padrão</td></tr>
         <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
         <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo, as atualizações e os feeds acima, e nenhum outro lugar</td><td>nenhuma telemetria, e nenhuma conta necessária</td><td>veja a primeira linha</td></tr>
       </tbody>
@@ -300,8 +300,8 @@ home.packages = with pkgs; [
         <tr><th scope="row">Virgil, para os modelos</th><td>a biblioteca do Ollama, para um modelo neste computador; a lista pública de preços do OpenRouter; a empresa cuja chave você deu</td><td>quando você aperta Get; quando abre a comparação; quando a chave é verificada e quando o Virgil pensa com ela</td></tr>
         <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
         <tr><th scope="row">A sua conta neste site, se você vincular o computador a ela</th><td><code>tlonix.com</code></td><td>uma vez por hora enquanto a sua sessão está aberta: a versão do Tlonix, como vão as atualizações e desde quando ela roda; e a sua configuração, criptografada, quando você a guarda lá</td></tr>
-        <tr><th scope="row">Sua página neste site, se você permitir no computador</th><td><code>tlonix.com</code></td><td>que ele está ligado e quais de algumas coisas você permitiu; e o resultado do que você pediu pela sua página</td><td>a cada meio minuto enquanto sua sessão está aberta, só depois de <code>tlonix account steer on</code></td></tr>
-        <tr><th scope="row">Um site que você transforma em aplicativo</th><td>o endereço que você informa</td><td>um pedido da página e da imagem dele, e nada sobre você; como qualquer site, ele vê o seu endereço de internet</td><td>uma vez, quando você digita <code>tlonix web add</code>; depois, só quando você o abre</td></tr>
+        <tr><th scope="row">Sua página neste site, se você permitir no computador</th><td><code>tlonix.com</code></td><td>que ele está ligado e quais de algumas coisas você permitiu; e o resultado do que você pediu pela sua página</td><td>a cada meio minuto enquanto você está com a sessão aberta, só depois de <code>tlonix account steer on</code></td></tr>
+        <tr><th scope="row">Um site que você transforma em aplicativo</th><td>o endereço que você informa</td><td>um pedido da página e da imagem dele, e nada sobre você; como qualquer site, ele vê o seu endereço de internet</td><td>uma vez, quando você digita <code>tlonix web add</code>; depois só quando você o abre</td></tr>
         <tr><th scope="row">Impressão</th><td>a rede ao redor do computador, depois a impressora que você escolheu</td><td>só depois do seu sim ao Virgil: quando você procura impressoras e quando imprime</td></tr>
         <tr><th scope="row">Flatpak, Discover (desligados por padrão)</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
       </tbody>
@@ -313,10 +313,10 @@ home.packages = with pkgs; [
 
 <section id="sky" data-index="Céu" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">funciona hoje</span></span>Por dentro do céu vivo</h2>
-  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eight Worlds.</p>
+  <p class="lead">O <span data-brand></span> Sky é um plugin de papel de parede do Plasma 6, <code>com.tlonix.sky</code>: QML, um fragment shader, um catálogo de estrelas e oito Mundos.</p>
 <div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
-  <h3>The sun and moon</h3>
-  <p>The desktop sky uses low-precision Astronomical Almanac solar coordinates and Meeus ch. 47 lunar parallax (checked within 0.03° against PyEphem in CI), reading your place from your time zone or <code>tlonix.sky.location</code>. On machines without GPU acceleration, or when set to Calm or Still look, the shader redraws only when the sky changes (under 1% CPU in Still mode).</p>
+  <h3>O sol e a lua</h3>
+  <p>O céu da área de trabalho usa coordenadas solares de baixa precisão do Astronomical Almanac e a paralaxe lunar de Meeus cap. 47 (conferida em CI com o PyEphem, com diferença de até 0,03°), e lê o seu lugar do seu fuso horário ou de <code>tlonix.sky.location</code>. Em máquinas sem aceleração por GPU, ou com o visual Calm ou Still, o shader só redesenha quando o céu muda (menos de 1% de CPU no modo Still).</p>
   <h3>As estrelas</h3>
   <p>A ascensão reta e a declinação de cada estrela viram altitude e azimute por meio do tempo sideral local; o plano galáctico é traçado do mesmo jeito a partir do polo norte galáctico (AR 192,859°, Dec 27,128°). A área de trabalho é um panorama voltado para o sul, do azimute 70° ao 290°, então o leste fica à esquerda e o oeste à direita, como por uma janela que dá para o sul.</p>
 <pre><span class="c">// stars.js: equatorial → horizontal</span>
@@ -329,12 +329,12 @@ az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
 cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
 sidereal, latRad                       <span class="c">// the turning of the stars</span>
 world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
-  <p>It is compiled at Nix build time with <code>qsb</code> (GLSL 300es and 150, HLSL 5.0, Metal 1.2) so translation happens at build time. The frame clock adapts between 2 and 30 fps while motion is active, and holds still in Still mode or when animations are reduced.</p>
+  <p>Ele é compilado durante o build do Nix com <code>qsb</code> (GLSL 300es e 150, HLSL 5.0, Metal 1.2), então a tradução acontece no momento do build. O relógio de quadros se adapta entre 2 e 30 fps enquanto há movimento, e fica parado no modo Still ou quando as animações são reduzidas.</p>
   <h3>Dia e noite, em todo o resto</h3>
-  <p><code>tlonix-look</code> is a systemd user timer that wakes periodically, checks where the sun is, and switches between the <code>TlonixDay</code> and <code>TlonixNight</code> colour schemes, derived from Breeze and checked for contrast.</p>
+  <p><code>tlonix-look</code> é um timer de usuário do systemd que acorda periodicamente, verifica onde está o sol e alterna entre os esquemas de cores <code>TlonixDay</code> e <code>TlonixNight</code>, derivados do Breeze e com o contraste conferido.</p>
   <code class="check">systemctl --user list-timers tlonix-look.timer</code>
   <h3>Renderizar qualquer momento</h3>
-  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="pt-BR/sky.html#desktop">Sky page</a> were made this way.</p>
+  <p>A própria ferramenta de pré-visualização do plugin renderiza uma imagem estática, fora da tela, para qualquer hora e qualquer tempo. As imagens da <a href="pt-BR/sky.html#desktop">página do céu</a> foram feitas assim.</p>
 <pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
@@ -344,13 +344,13 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Mundos" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">works today</span></span>How a painting becomes a World</h2>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">funciona hoje</span></span>Como uma pintura se torna um Mundo</h2>
   <p class="lead">Um Mundo é uma pintura cujo céu foi removido, para que o céu real apareça através dela.</p>
   <ol>
     <li><strong>Pinte</strong> com o bloco de estilo compartilhado, numa luz do dia suave, com um céu branco e liso (veja <a href="pt-BR/worlds.html#making">Como se faz um Mundo</a>).</li>
     <li><strong>Recorte</strong> o céu: <code>make-world.py</code> preenche a região quase branca ligada à borda de cima, de modo que as coisas brancas dentro da terra (uma lua, uma janela) permanecem; suaviza a borda e remove a franja branca para que nenhum halo pálido apareça contra um céu noturno; descarta uma faixa fina embaixo, onde os geradores assinam. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
     <li><strong>Reilumine</strong>: o shader faz a transição entre as luzes de dia, de crepúsculo e de noite do Mundo pelo sol real, e põe chuva, neve e neblina por cima.</li>
-    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eight shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
+    <li><strong>Escolha</strong>: com a configuração de Mundo em <code>auto</code>, <code>today.js</code> percorre os oito Mundos incluídos, um por dia; ou você pode escolher um nas configurações do papel de parede ou pedir ao Virgil que teletransporte.</li>
   </ol>
   <p>De onde os Mundos vão vir em grande escala está em aberto: um gerador hospedado usado à mão, um modelo local (FLUX.2-klein-4B pelo stable-diffusion.cpp, lento na CPU de um laptop) ou um modelo hospedado, que é opcional. Cada Mundo incluído vai trazer o seu prompt, o seu modelo e a sua licença ao lado da imagem.</p>
 </section>
