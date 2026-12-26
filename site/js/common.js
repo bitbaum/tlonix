@@ -222,6 +222,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   // the guide's name, as the visitor called it (demos.js keeps it), wherever the page names it
   onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
+    // what its button says, in the page's language
+    window.tlonixAskWords = (name) => ({ ask: t("Ask {name}", { name }), page: t("Ask {name} about this page", { name }), verb: t("Ask") });
     // the panel itself is the server's (/ask/loader.js): it defines window.tlonixAskPanel(question?) and .close(),
     // mounts the single floating Ask pill into #ask-root and sets html.ask-open; survives soft navigation
     document.head.append(Object.assign(document.createElement("script"), { src: "ask/loader.js", defer: true }));

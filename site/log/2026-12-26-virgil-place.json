@@ -1,0 +1,70 @@
+{
+  "id": "virgil-place",
+  "at": "2026-12-26T21:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Ask Virgil has his own place, and the Frontier has its filter back",
+      "body": [
+        "<p>The button used to float over what you were reading. On a phone it is now a line in the bar at the bottom, beside the music, and on a computer it stands in the margin. It speaks the page's language.</p>",
+        "<p><a href=\"frontier.html\">The Frontier</a> had lost its filter and its search in the Library's rebuilding. Both are back, in the same bar as the Library's. Its topic Money and freedom now finds papers on Bitcoin, stablecoins, digital identity and censorship, and leaves out those on trading.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil hat seinen eigenen Platz, und die Frontier hat ihren Filter wieder",
+      "body": [
+        "<p>Der Knopf schwebte bisher über dem, was du gerade liest. Auf dem Telefon ist er jetzt eine Zeile in der Leiste unten, neben der Musik, am Computer steht er am Rand. Er spricht die Sprache der Seite.</p>",
+        "<p><a href=\"frontier.html\">Die Frontier</a> hatte beim Umbau der Bibliothek ihren Filter und ihre Suche verloren. Beide sind zurück, in derselben Leiste wie in der Bibliothek. Das Thema Geld und Freiheit findet jetzt Arbeiten über Bitcoin, Stablecoins, digitale Identität und Zensur und lässt die über Börsenhandel weg.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil a sa place, et la Frontière a retrouvé son filtre",
+      "body": [
+        "<p>Le bouton flottait sur ce que vous étiez en train de lire. Sur un téléphone, c'est maintenant une ligne dans la barre du bas, à côté de la musique ; sur un ordinateur, il se tient dans la marge. Il parle la langue de la page.</p>",
+        "<p><a href=\"frontier.html\">La Frontière</a> avait perdu son filtre et sa recherche pendant la refonte de la Bibliothèque. Les deux sont revenus, dans la même barre qu'à la Bibliothèque. Son thème Argent et liberté trouve maintenant des articles sur Bitcoin, les stablecoins, l'identité numérique et la censure, et laisse de côté ceux sur le trading.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil tiene su propio sitio y la Frontera recupera su filtro",
+      "body": [
+        "<p>El botón flotaba sobre lo que estabas leyendo. En un teléfono es ahora una línea en la barra de abajo, junto a la música, y en un ordenador está en el margen. Habla el idioma de la página.</p>",
+        "<p><a href=\"frontier.html\">La Frontera</a> había perdido su filtro y su búsqueda al rehacer la Biblioteca. Ambos han vuelto, en la misma barra que la Biblioteca. Su tema Dinero y libertad encuentra ahora artículos sobre Bitcoin, stablecoins, identidad digital y censura, y deja fuera los de inversión especulativa.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil tem seu próprio lugar, e a Fronteira tem o filtro de volta",
+      "body": [
+        "<p>O botão flutuava sobre o que você estava lendo. No celular ele agora é uma linha na barra de baixo, ao lado da música, e no computador fica na margem. Ele fala o idioma da página.</p>",
+        "<p><a href=\"frontier.html\">A Fronteira</a> tinha perdido o filtro e a busca na reforma da Biblioteca. Os dois voltaram, na mesma barra da Biblioteca. O tema Dinheiro e liberdade agora encontra artigos sobre Bitcoin, stablecoins, identidade digital e censura, e deixa de fora os de especulação.</p>"
+      ]
+    },
+    "ru": {
+      "title": "У Virgil появилось своё место, а на Frontier вернулся фильтр",
+      "body": [
+        "<p>Раньше кнопка висела поверх того, что вы читаете. Теперь на телефоне это строка в нижней панели, рядом с музыкой, а на компьютере она стоит на полях. Она говорит на языке страницы.</p>",
+        "<p>При перестройке Библиотеки <a href=\"frontier.html\">Frontier</a> потеряла фильтр и поиск. Они вернулись, в такой же панели, как в Библиотеке. Тема о деньгах и свободе теперь находит работы о биткойне, стейблкоинах, цифровой личности и цензуре и пропускает работы о биржевой торговле.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilに決まった場所ができ、フロンティアに絞り込みが戻りました",
+      "body": [
+        "<p>これまでボタンは、読んでいる文章の上に浮かんでいました。スマートフォンでは下のバーの音楽の隣の一行に、パソコンでは余白に収まります。言葉もページの言語に合わせます。</p>",
+        "<p><a href=\"frontier.html\">フロンティア</a>は、図書館の改装のときに絞り込みと検索を失っていました。どちらも図書館と同じバーで戻りました。お金と自由のテーマは、ビットコイン、ステーブルコイン、デジタルID、検閲の論文を見つけ、売買取引の論文は除きます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 有了自己的位置，前沿页的筛选也回来了",
+      "body": [
+        "<p>以前，这个按钮浮在你正在读的内容上面。现在，它在手机上是底栏里音乐旁边的一行，在电脑上站在页边。它也说页面的语言。</p>",
+        "<p><a href=\"frontier.html\">前沿页</a>在图书馆改版时丢了筛选和搜索。两者都回来了，和图书馆用同一条栏。“金钱与自由”这个主题现在能找到关于比特币、稳定币、数字身份和审查的论文，并略去关于交易炒作的论文。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil에게 제자리가 생기고, 프런티어에 필터가 돌아왔습니다",
+      "body": [
+        "<p>전에는 버튼이 읽고 있는 글 위에 떠 있었습니다. 이제 휴대전화에서는 아래쪽 막대의 음악 옆 한 줄이고, 컴퓨터에서는 여백에 있습니다. 페이지의 언어로 말합니다.</p>",
+        "<p><a href=\"frontier.html\">프런티어</a>는 도서관을 고칠 때 필터와 검색을 잃었습니다. 둘 다 도서관과 같은 막대로 돌아왔습니다. 돈과 자유 주제는 이제 비트코인, 스테이블코인, 디지털 신원, 검열에 관한 논문을 찾고, 매매 거래에 관한 논문은 뺍니다.</p>"
+      ]
+    }
+  }
+}
