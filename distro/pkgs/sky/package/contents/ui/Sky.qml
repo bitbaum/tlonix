@@ -235,8 +235,8 @@ Item {
     readonly property bool falling: rain > 0 || snow > 0
     readonly property real calmFps: entry ? entry.calmFps : 4
     readonly property real wantedFps: falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : calmFps
-    // The drops fall thirty times a second in front of a World that needs far less: ten for the rings in its puddles.
-    readonly property real worldFps: falling ? Math.max(10, calmFps) : wantedFps
+    // The drops fall thirty times a second in front of a World that needs far less: eight, for the rings in its puddles.
+    readonly property real worldFps: falling ? Math.max(8, calmFps) : wantedFps
     readonly property real skyFps: falling ? 15 : weatherNow.wind >= 0.5 ? 8 : 2
     // Fast weather: drawn so often that every desktop's share of the graphics card counts.
     readonly property bool fast: wantedFps >= 15
@@ -887,6 +887,8 @@ Item {
         property variant world: worldOut
         property vector2d grid: Qt.vector2d(worldOut.textureSize.width, worldOut.textureSize.height)
         property real keen: sky.tier > 0 ? 0.7 : 0.2
+        // While something falls in front of it, it is kept as a picture: painted when the World is, not with every drop.
+        layer.enabled: sky.falling
     }
     Loader {
         id: veilFx
