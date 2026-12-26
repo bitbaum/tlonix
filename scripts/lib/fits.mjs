@@ -142,6 +142,7 @@ export function faults({ width: vw, height: vh, touch, letters }) {
     let held = el;
     while (held && getComputedStyle(held).position !== "fixed") held = held.parentElement;
     if (!held) return false;
+    if (document.querySelector("dialog:modal")) return true; // the dialog lies over everything, and closes
     const r = el.getBoundingClientRect();
     return held.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
   };
