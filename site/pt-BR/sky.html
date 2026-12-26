@@ -111,7 +111,7 @@
       <li><b>A luz da página segue o Sol.</b><span>Acima de quatro graus é dia; até doze abaixo do horizonte, aurora ou crepúsculo; abaixo disso, noite. As cores deste site, e da área de trabalho, mudam no mesmo instante.</span></li>
     </ol>
     <p class="body reveal" data-gap="s">Na área de trabalho, as mesmas efemérides rodam em QML e em um único fragment shader, na resolução completa da sua tela.</p>
-    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p><code>astro.js</code> calcula a paralaxe do Sol e da Lua com diferença de até 0,03° em relação ao PyEphem (conferido em CI), lê o seu lugar do seu fuso horário ou de <code>tlonix.sky.location</code> e move <code>Sky.qml</code> e <code>sky.frag</code> pelos oito Mundos pintados. Em hardware mais fraco, os visuais Calm e Still mantêm o shader parado entre as atualizações do céu. O <a href="pt-BR/manual.html#sky">manual</a> mostra como renderizar qualquer momento a partir dele.</p></div></details>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p><code>astro.js</code> calcula a paralaxe do Sol e da Lua com diferença de até 0,03° em relação ao PyEphem (conferido em CI), lê o seu lugar do seu fuso horário ou de <code>tlonix.sky.location</code> e move <code>Sky.qml</code> e <code>sky.frag</code> pelos doze Mundos pintados. Em hardware mais fraco, os visuais Calm e Still mantêm o shader parado entre as atualizações do céu. O <a href="pt-BR/manual.html#sky">manual</a> mostra como renderizar qualquer momento a partir dele.</p></div></details>
   </div>
 </section>
 

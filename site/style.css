@@ -156,6 +156,7 @@ html:is(:lang(ja), :lang(zh), :lang(ko)) * { font-style: normal !important; }
 .st-idea::before { border: 1px dashed var(--ink-4); }
 .st-hand::before { background: var(--color-accent); box-shadow: 0 0 0.6em color-mix(in srgb, var(--accent) 40%, transparent); }
 .st-hand { color: var(--color-text); }
+a.st { text-decoration-style: dotted; } /* a planned or idea label leads to its line on the roadmap */
 .legend-st { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* how to check: a command as a small control. One click copies it, and it looks like something to press */

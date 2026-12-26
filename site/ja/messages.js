@@ -299,7 +299,7 @@ self.MSG = {
 "Self-improving AI": "自己改善するAI",
 "Sending…": "送信中…",
 "Serene": "穏やか",
-"Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "圧縮zramスワップを備えた軽量プロファイル（2コア4GBのVMで待機時のRAM約0.96GB、CPU約1.5%）と、空の表示のStillとCalm（GPUなしでCPU約0.7%と約13.5%）があり、Nixのリモートビルドも引き継ぎます。The Orbisの計算能力を自動で借りる機能は計画中です。",
+"Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "圧縮zramスワップを備えた軽量プロファイルと、空の表示のStillとCalm（GPUなしで静止させた空の負荷は、私たちのテストでプロセッサコア1個の1%未満でした）があり、Nixのリモートビルドも引き継ぎます。The Orbisの計算能力を自動で借りる機能は計画中です。",
 "Show the controls (H)": "操作部を表示（H）",
 "Show {count} more": "あと{count}件を表示",
 "Show {n}": "{n}件を表示",

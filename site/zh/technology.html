@@ -89,7 +89,7 @@
       </figure>
       <ol class="layers reveal" reversed>
         <li data-n="05" data-layer="5" tabindex="0">
-          <div class="row"><h3>服务，可选</h3><span class="st st-idea">构想</span></div>
+          <div class="row"><h3>服务，可选</h3><span class="st st-idea" data-why="services-state">构想</span></div>
           <p>推理、加密备份、算力和新世界，面向不想自己运行它们的人。每项都有免费的自托管途径。<a href="zh/mission.html#pricing">费用如何支付</a>。</p>
         </li>
         <li data-n="04" data-layer="4" tabindex="0">
@@ -98,15 +98,15 @@
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3><span data-brand></span> 模块</h3><span class="st st-today">现已可用</span></div>
-          <p>外观（<span data-brand></span> Sky 和八个世界）、Light 和 Full 配置，以及向导的接线，作为独立的 NixOS 模块发布在 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>。</p>
+          <p>外观（<span data-brand></span> Sky 和十二个世界）、Light 和 Full 配置，以及向导的接线，作为独立的 NixOS 模块发布在 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>。</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
-          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">现已可用</span></div>
+          <div class="row"><h3>NixOS</h3><span class="st st-today">现已可用</span></div>
           <p>整台机器，系统和用户，在一个 flake 中，每个输入都由 <code>flake.lock</code> 锁定。</p>
-          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+          <code class="check">nix flake show github:bitbaum/tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>硬件</h3><span class="legend-st"><span class="st st-today">x86-64 笔记本电脑：现已可用</span><span class="st st-plan">预装机器：计划中</span></span></div>
+          <div class="row"><h3>硬件</h3><span class="legend-st"><span class="st st-today">x86-64 笔记本电脑：现已可用</span><a class="st st-plan" href="zh/mission.html#rm-evig">预装机器：计划中</a></span></div>
           <p>在 Wayland 上运行 KDE Plasma 6 的常见 x86-64 笔记本电脑，每次提交都在自动化 NixOS 虚拟机中测试（包括 2 核、4 GB 的 Light 配置）。<a href="zh/hardware.html">硬件路线</a>。</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
@@ -140,8 +140,8 @@
       <ul>
         <li><b>会恢复：</b>每个程序、每项设置、外观、服务：描述所说的一切，前提是较早的世代还在（参考笔记本电脑上为两周）。<span class="st st-today">现已可用</span></li>
         <li><b>不会恢复：</b>在应用内部更改的设置，以及服务在切换时向前迁移过的数据（升级到新格式的数据库保持升级后的状态）。</li>
-        <li><b>中途失败的切换</b>可能让系统停在部分切换状态，且新世代成为启动默认项。此种情况下自动退回尚在<span class="st st-plan">计划中</span>。</li>
-        <li><b>你自己的文件</b>（文档、照片、邮件）不属于描述。它们需要快照和备份。<span class="st st-plan">计划中</span></li>
+        <li><b>中途失败的切换</b>可能让系统停在部分切换状态，且新世代成为启动默认项。此种情况下自动退回尚在<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a>。</li>
+        <li><b>你自己的文件</b>（文档、照片、邮件）不属于描述。<code>tlonix backup</code> 会把它们加密保存到你插上的硬盘。快照和通过网络的备份：<a class="st st-plan" href="zh/mission.html#rm-secrets-backup">计划中</a></li>
         <li><b>电脑之外：</b>已发出的邮件、已上传的文件、已完成的付款，任何电脑都无法撤销。</li>
       </ul>
     </div>
@@ -178,7 +178,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">默认带什么</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
     <h2 class="title reveal" id="defaults-title">默认干净。<span class="soft">一行即可添加任何东西。</span></h2>
-    <p class="intro reveal">0.1 版只随附基础系统、Plasma 6、带八个世界的 Tlonix Sky 和 Virgil。不会强塞任何厂商 AI 应用或浏览器；每个额外应用都是可选的，并在你的 flake 中声明。</p>
+    <p class="intro reveal">0.1 版只随附基础系统、Plasma 6、带十二个世界的 Tlonix Sky 和 Virgil。不会强塞任何厂商 AI 应用或浏览器；每个额外应用都是可选的，并在你的 flake 中声明。</p>
     <div class="apps-wrap reveal">
       <table class="apps">
         <caption class="sr">随附组件和常见可选应用及其许可证和来源</caption>
@@ -186,7 +186,7 @@
         <tbody>
           <tr class="group"><th colspan="4" scope="colgroup">随 Tlonix 0.1 提供</th></tr>
           <tr><th scope="row">NixOS</th><td data-k="What">声明式 Linux 系统，由 <code>flake.lock</code> 锁定</td><td data-k="Status" class="lic free">已包含</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">桌面，带 <span data-brand></span> Sky 和八个世界</td><td data-k="Status" class="lic free">已包含</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">桌面，带 <span data-brand></span> Sky 和十二个世界</td><td data-k="Status" class="lic free">已包含</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
           <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">已包含</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
           <tr><th scope="row">Full 与 Light 配置</th><td data-k="What">面向旧机器的 zram 交换和 Full / Calm / Still 外观</td><td data-k="Status" class="lic free">已包含</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">可选应用（在 flake 中加一行，0.1 版未捆绑）</th></tr>

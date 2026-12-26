@@ -142,7 +142,7 @@
     <dl class="inst-req reveal">
       <div><dt>系统</dt><dd>任何 64 位 Intel 或 AMD 的 PC/Mac，用预览版 U 盘安装程序（无需先装 Linux）。或者现有的 NixOS 加三行配置，或任何带 Plasma 6 和 <a href="https://nixos.org/download/">Nix</a> 的 Linux（仅天空）。</dd></div>
       <div><dt>处理器</dt><dd>64 位 Intel 或 AMD，或 64 位 ARM。</dd></div>
-      <div><dt>显卡</dt><dd><b>有没有 GPU 都能运行。</b>有 GPU 加速时（在 Intel Iris Xe 上实测），Full 动态天空运行流畅。没有 GPU 或在较旧的笔记本上，Light 配置和“静止/平静”外观会让天空在两次更新之间保持不动（在 2 核 4 GB 虚拟机上，静止模式 CPU 约 0.7%，Light 配置内存约 0.96 GB）。</dd></div>
+      <div><dt>显卡</dt><dd><b>有没有 GPU 都能运行。</b>有 GPU 加速时（在 Intel Iris Xe 上实测），Full 动态天空运行流畅。没有 GPU 或在较旧的笔记本上，Light 配置和“静止/平静”外观会让天空在两次更新之间保持不动（保持静止时，在一台内存 4 GiB 的虚拟机上，我们的测试中它占用不到一个处理器核心的百分之一）。</dd></div>
       <div><dt>磁盘</dt><dd>约 8 GiB 可用空间。测试系统为 7.6 GiB，几乎全是 Plasma；切换前的纯 NixOS 为 1.0 GiB。</dd></div>
       <div><dt>内存</dt><dd>桌面有 4 GiB 就够了：测试机就是这么多。</dd></div>
       <div><dt>版本</dt><dd>在 NixOS 26.11 上测试过。这些命令会让你的机器使用 NixOS 26.11；如果原来的 NixOS 版本较旧，这就是一次整个系统的升级，适用 NixOS 的发行说明。</dd></div>
@@ -206,7 +206,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="夜里的 0.1 壁纸：深蓝天空，半月，猎户座和昴星团挂在层叠的黑色山丘之上。" loading="lazy"><figcaption>夜晚，22:00</figcaption></figure>
       <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="白天薄云下的 0.1 壁纸：淡蓝天空，太阳是一个柔和的圆盘，山丘翠绿。" loading="lazy"><figcaption>白天，12:30，薄云</figcaption></figure>
     </div>
-    <p class="inst-note">由 0.1 壁纸本身绘制（其预览程序 <code>distro/pkgs/sky/preview.qml</code>），按 2026 年 12 月 18 日的苏黎世。桌面的天空比本网站的简单：66 颗亮星及其星座连线，没有行星，太阳和月亮与星历表的偏差在 0.03 度以内。带完整星表和行星的网站天空在<a href="zh/sky.html">这里</a>。</p>
+    <p class="inst-note">由 0.1 壁纸本身绘制（其预览程序 <code>distro/pkgs/sky/preview.qml</code>），按 2026 年 12 月 18 日的苏黎世。这些图片比如今桌面的天空要旧；如今桌面绘制的与本网站相同：肉眼可见的每一颗星、星座和行星，太阳和月亮与星历表的偏差在 0.03 度以内。网站的天空在<a href="zh/sky.html">这里</a>。</p>
   </div>
 </section>
 
@@ -231,8 +231,8 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>第一条打
 <section id="network" aria-labelledby="network-title" data-index="网络请求">
   <div class="wrap">
     <div class="sh reveal"><span class="n">08</span><span class="t">网络请求</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">天气和更新，<span class="soft">仅此而已。</span></h2>
-    <p class="intro">显示天空时，它每 15 分钟向 <code>api.open-meteo.com</code> 查询一次天气，发送四舍五入到 0.1 度的位置。和任何网络连接一样，该服务器能看到请求来自哪个地址。打开任务栏里的时钟时，它向同一服务器查询，新闻只从你添加的订阅源读取。机器还每小时让自己保持最新：向 GitHub 查询最新的 NixOS 和 <span data-os></span>，从 <code>cache.nixos.org</code> 下载有变化的部分，在后台构建新版本，供下次启动时使用，或在你对 Virgil 说“立即使用”时使用（仅在接通电源且网络不按流量计费时；<code>tlonix.updates.enable = false;</code> 可停止它）。这些是 <span data-os></span> 自身代码（模块、壁纸、时钟、配色切换器和安装程序）中仅有的网络请求；NixOS 本身仍会通过网络校时，Nix 下载你让它构建的内容，你的程序也各自建立连接。太阳、月亮和星星在你的机器上计算。用 <code>tlonix.sky.weather.enable = false;</code> 关闭天气；若要同时关闭天空和时钟的天气，用 Virgil“隐私”页面上的“联网获取天气”。Klangy 在你第一次播放某段录音时向我们的网站请求它，并保存在你的磁盘上。</p>
+    <h2 class="title reveal" id="network-title">天气和更新，<span class="soft">未经你要求，仅此而已。</span></h2>
+    <p class="intro">显示天空时，它每 15 分钟向 <code>api.open-meteo.com</code> 查询一次天气，发送四舍五入到 0.1 度的位置。和任何网络连接一样，该服务器能看到请求来自哪个地址。打开任务栏里的时钟时，它向同一服务器查询，新闻只从你添加的订阅源读取。机器还每小时让自己保持最新：向 GitHub 查询最新的 NixOS 和 <span data-os></span>，从 <code>cache.nixos.org</code> 下载有变化的部分，在后台构建新版本，供下次启动时使用，或在你对 Virgil 说“立即使用”时使用（仅在接通电源且网络不按流量计费时；<code>tlonix.updates.enable = false;</code> 可停止它）。这些是 <span data-os></span> 自身代码（模块、壁纸、时钟、配色切换器和安装程序）主动发起的仅有的网络请求；Virgil 只为你要求的事情联网（你选的模型、电台、你做成应用的网站，以及在你把电脑关联到本站账号时的账号），<a href="zh/manual.html#ledger">账目</a>逐项列出；NixOS 本身仍会通过网络校时，Nix 下载你让它构建的内容，你的程序也各自建立连接。太阳、月亮和星星在你的机器上计算。用 <code>tlonix.sky.weather.enable = false;</code> 关闭天气；若要同时关闭天空和时钟的天气，用 Virgil“隐私”页面上的“联网获取天气”。Klangy 在你第一次播放某段录音时向我们的网站请求它，并保存在你的磁盘上。</p>
     <p class="intro">纯 NixOS 加 Plasma 默认开启的两样东西在这里保持关闭，因为它们使用网络时不会每次征求同意：定位服务（<code>services.geoclue2</code>）和固件更新器（<code>services.fwupd</code>）。要在系统内更新固件，添加 <code>services.fwupd.enable = true;</code>。</p>
     <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
