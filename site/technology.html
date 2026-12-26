@@ -87,7 +87,7 @@
       </figure>
       <ol class="layers reveal" reversed>
         <li data-n="05" data-layer="5" tabindex="0">
-          <div class="row"><h3>Services, optional</h3><span class="st st-idea">idea</span></div>
+          <div class="row"><h3>Services, optional</h3><span class="st st-idea" data-why="services-state">idea</span></div>
           <p>Inference, encrypted backup, compute and new Worlds, for people who would rather not run them. Each has a free, self-hosted path. <a href="mission.html#pricing">How it is paid for</a>.</p>
         </li>
         <li data-n="04" data-layer="4" tabindex="0">
@@ -96,15 +96,15 @@
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3><span data-brand></span> modules</h3><span class="st st-today">works today</span></div>
-          <p>The look (<span data-brand></span> Sky and eight Worlds), the Light and Full profiles, and the guide's wiring, published as a standalone NixOS module at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
+          <p>The look (<span data-brand></span> Sky and twelve Worlds), the Light and Full profiles, and the guide's wiring, published as a standalone NixOS module at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
-          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">works today</span></div>
+          <div class="row"><h3>NixOS</h3><span class="st st-today">works today</span></div>
           <p>The whole machine, system and user, in one flake whose every input is pinned by <code>flake.lock</code>.</p>
-          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+          <code class="check">nix flake show github:bitbaum/tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">x86-64 laptops: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">x86-64 laptops: works today</span><a class="st st-plan" href="mission.html#rm-evig">preinstalled machines: planned</a></span></div>
           <p>Common x86-64 laptops running KDE Plasma 6 on Wayland, tested in automated NixOS VMs on every commit (including a 2-core, 4 GB Light profile). <a href="hardware.html">The hardware track</a>.</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
@@ -138,8 +138,8 @@
       <ul>
         <li><b>Restored:</b> every program, every setting, the look, the services: all that the description says, while the earlier generation exists (two weeks on the reference laptop). <span class="st st-today">works today</span></li>
         <li><b>Not restored:</b> settings changed inside apps, and data a service migrated forward when it was switched (a database upgraded to a new format stays upgraded).</li>
-        <li><b>A switch that fails half-way</b> can leave the system partly switched, with the new generation as the boot default. Going back by itself in that case is <span class="st st-plan">planned</span>.</li>
-        <li><b>Your own files</b> (documents, photos, mail) are not part of the description. They need snapshots and a backup. <span class="st st-plan">planned</span></li>
+        <li><b>A switch that fails half-way</b> can leave the system partly switched, with the new generation as the boot default. Going back by itself in that case is <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a>.</li>
+        <li><b>Your own files</b> (documents, photos, mail) are not part of the description. <code>tlonix backup</code> keeps them, encrypted, on a drive you plug in. Snapshots and a backup over the network: <a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></li>
         <li><b>Outside the computer:</b> an email that was sent, a file that was uploaded, a payment that was made cannot be undone by any computer.</li>
       </ul>
     </div>
@@ -176,7 +176,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">What comes by default</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="defaults-title">Clean by default. <span class="soft">Add anything in one line.</span></h2>
-    <p class="intro reveal">Version 0.1 ships only the base system, Plasma 6, Tlonix Sky with eight Worlds, and Virgil. No vendor AI apps or browsers are forced on you; every extra app is optional and declared in your flake.</p>
+    <p class="intro reveal">Version 0.1 ships only the base system, Plasma 6, Tlonix Sky with twelve Worlds, and Virgil. No vendor AI apps or browsers are forced on you; every extra app is optional and declared in your flake.</p>
     <div class="apps-wrap reveal">
       <table class="apps">
         <caption class="sr">Included components and common optional apps with licence and source</caption>
@@ -184,7 +184,7 @@
         <tbody>
           <tr class="group"><th colspan="4" scope="colgroup">Ships in Tlonix 0.1</th></tr>
           <tr><th scope="row">NixOS</th><td data-k="What">declarative Linux system, pinned by <code>flake.lock</code></td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky and eight Worlds</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky and twelve Worlds</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
           <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
           <tr><th scope="row">Full &amp; Light profiles</th><td data-k="What">zram swap and Full / Calm / Still looks for older machines</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">Optional apps (add in one flake line, not bundled in 0.1)</th></tr>

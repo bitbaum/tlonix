@@ -111,7 +111,7 @@
       <li><b>ページの光は太陽に従います。</b><span>太陽の高度が4度を超えれば昼、そこから地平線下12度までは夜明けか夕暮れ、それより下は夜です。このサイトとデスクトップの色は、同じ瞬間に変わります。</span></li>
     </ol>
     <p class="body reveal" data-gap="s">デスクトップでは、同じ天体暦がQMLと一つのフラグメントシェーダーで、画面のフル解像度で動きます。</p>
-    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p><code>astro.js</code>は太陽と月の視差をPyEphemと0.03°以内で計算し（CIで確認）、タイムゾーンか<code>tlonix.sky.location</code>から場所を読み取り、8つの描かれたワールドの<code>Sky.qml</code>と<code>sky.frag</code>を動かします。性能の低いハードウェアでは、CalmとStillの外観が、空の更新の合間はシェーダーを静止させます。<a href="ja/manual.html#sky">マニュアル</a>に、任意の瞬間を描画する方法があります。</p></div></details>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p><code>astro.js</code>は太陽と月の視差をPyEphemと0.03°以内で計算し（CIで確認）、タイムゾーンか<code>tlonix.sky.location</code>から場所を読み取り、12の描かれたワールドの<code>Sky.qml</code>と<code>sky.frag</code>を動かします。性能の低いハードウェアでは、CalmとStillの外観が、空の更新の合間はシェーダーを静止させます。<a href="ja/manual.html#sky">マニュアル</a>に、任意の瞬間を描画する方法があります。</p></div></details>
   </div>
 </section>
 

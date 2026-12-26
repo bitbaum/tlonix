@@ -1,0 +1,70 @@
+{
+  "id": "loki-undo",
+  "at": "2026-12-26T14:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Work from Loki can be taken back",
+      "body": [
+        "<p>Before Loki starts work in one of your folders, Tlonix now keeps the folder as it is, and again each time the work pauses. “tlonix code --undo” in that folder shows what changed, asks, and puts it back. Commits and anything already sent out stay as they are. At Protected and Locked, a helper cannot reach these copies.</p>",
+        "<p>And a correction: until now, a new level of “tlonix safety” reached work from Loki only after you logged in again. The screen did not say so. Now it counts at once, or as soon as the work going on there pauses.</p>"
+      ]
+    },
+    "de": {
+      "title": "Arbeit aus Loki lässt sich zurücknehmen",
+      "body": [
+        "<p>Bevor Loki in einem deiner Ordner zu arbeiten beginnt, hält Tlonix den Ordner jetzt so fest, wie er ist, und nochmals bei jeder Pause der Arbeit. „tlonix code --undo“ in diesem Ordner zeigt, was sich geändert hat, fragt nach und stellt es wieder her. Commits und was schon verschickt ist, bleiben, wie sie sind. In Protected und Locked kommt kein Helfer an diese Kopien.</p>",
+        "<p>Und eine Korrektur: Bisher galt eine neue Stufe von „tlonix safety“ für Arbeit aus Loki erst, wenn du dich neu angemeldet hattest. Der Bildschirm sagte das nicht. Jetzt gilt sie sofort oder sobald die laufende Arbeit dort pausiert.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le travail venu de Loki peut être annulé",
+      "body": [
+        "<p>Avant que Loki commence à travailler dans l’un de vos dossiers, Tlonix garde maintenant ce dossier tel qu’il est, puis de nouveau à chaque pause du travail. « tlonix code --undo » dans ce dossier montre ce qui a changé, demande votre accord et le remet en état. Les commits et ce qui est déjà parti restent tels quels. En Protected et en Locked, aucun assistant n’atteint ces copies.</p>",
+        "<p>Et une correction : jusqu’ici, un nouveau niveau de « tlonix safety » ne valait pour le travail venu de Loki qu’après une nouvelle connexion à votre session. L’écran ne le disait pas. Il vaut maintenant tout de suite, ou dès que le travail en cours fait une pause.</p>"
+      ]
+    },
+    "es": {
+      "title": "El trabajo de Loki se puede deshacer",
+      "body": [
+        "<p>Antes de que Loki empiece a trabajar en una de tus carpetas, Tlonix guarda ahora la carpeta tal como está, y otra vez en cada pausa del trabajo. «tlonix code --undo» en esa carpeta muestra qué ha cambiado, te pregunta y lo devuelve a su sitio. Los commits y lo que ya se ha enviado se quedan como están. En Protected y Locked, ningún ayudante llega a esas copias.</p>",
+        "<p>Y una corrección: hasta ahora, un nivel nuevo de «tlonix safety» solo valía para el trabajo de Loki cuando volvías a iniciar sesión. La pantalla no lo decía. Ahora vale al momento, o en cuanto el trabajo en curso hace una pausa.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O trabalho vindo do Loki pode ser desfeito",
+      "body": [
+        "<p>Antes de o Loki começar a trabalhar em uma das suas pastas, o Tlonix agora guarda a pasta como ela está, e de novo a cada pausa do trabalho. “tlonix code --undo” nessa pasta mostra o que mudou, pergunta e coloca tudo de volta. Commits e o que já foi enviado ficam como estão. Em Protected e Locked, nenhum ajudante alcança essas cópias.</p>",
+        "<p>E uma correção: até agora, um novo nível de “tlonix safety” só valia para o trabalho vindo do Loki depois que você entrasse de novo na sua conta do computador. A tela não dizia isso. Agora ele vale na hora, ou assim que o trabalho em andamento fizer uma pausa.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Работу из Loki можно отменить",
+      "body": [
+        "<p>Прежде чем Loki начнёт работать в одной из ваших папок, Tlonix теперь сохраняет её такой, какая она есть, и ещё раз при каждой паузе в работе. «tlonix code --undo» в этой папке покажет, что изменилось, спросит и вернёт всё назад. Коммиты и то, что уже отправлено, остаются как есть. В Protected и Locked помощник не может добраться до этих копий.</p>",
+        "<p>И поправка: до сих пор новый уровень «tlonix safety» действовал для работы из Loki только после нового входа в систему. На экране об этом не говорилось. Теперь он действует сразу или как только текущая работа приостановится.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Lokiからの作業を元に戻せます",
+      "body": [
+        "<p>Lokiがあなたのフォルダーで作業を始める前に、Tlonixがそのフォルダーを今のまま保存するようになりました。作業が一段落するたびにも保存します。そのフォルダーで「tlonix code --undo」を使うと、変わった点を示し、確認してから元に戻します。コミットと、すでに送信されたものはそのままです。ProtectedとLockedでは、ヘルパーはこの控えに触れません。</p>",
+        "<p>訂正もあります。これまで「tlonix safety」の新しいレベルは、ログインし直すまでLokiからの作業には効いていませんでした。画面にはその説明がありませんでした。今はすぐに、または進行中の作業が一段落したときに効きます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "来自 Loki 的工作可以撤销",
+      "body": [
+        "<p>现在，在 Loki 开始处理你的某个文件夹之前，Tlonix 会先把它原样保存下来，之后每次工作暂停时也会再保存一次。在该文件夹中运行“tlonix code --undo”，会显示改动，征得你同意后再恢复。提交记录和已经发送出去的内容保持不变。在 Protected 和 Locked 级别，助手无法接触这些副本。</p>",
+        "<p>另外更正一点：此前，“tlonix safety”的新级别要等你重新登录后才对来自 Loki 的工作生效，而屏幕上没有说明。现在它会立即生效，或在正在进行的工作暂停时生效。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Loki에서 온 작업을 되돌릴 수 있습니다",
+      "body": [
+        "<p>이제 Loki가 내 폴더에서 작업을 시작하기 전에 Tlonix가 폴더를 그대로 보관하고, 작업이 멈출 때마다 다시 보관합니다. 그 폴더에서 “tlonix code --undo”를 쓰면 바뀐 내용을 보여 주고, 확인을 받은 뒤 되돌립니다. 커밋과 이미 보낸 것은 그대로 남습니다. Protected와 Locked에서는 도우미가 이 사본에 접근할 수 없습니다.</p>",
+        "<p>바로잡을 점도 있습니다. 지금까지 “tlonix safety”의 새 단계는 다시 로그인한 뒤에야 Loki에서 온 작업에 적용되었고, 화면에는 그 설명이 없었습니다. 이제는 바로 적용되거나, 진행 중인 작업이 멈추는 즉시 적용됩니다.</p>"
+      ]
+    }
+  }
+}

@@ -91,7 +91,7 @@
       <article class="sov-card">
         <span class="sov-k">Layer 3 · Secrets</span>
         <h3>Keys, passwords and tokens</h3>
-        <p>API keys, SSH keys, Wi-Fi credentials, and backup passphrases are encrypted before they ever touch disk or Git, using <a href="https://age-encryption.org/">age</a> and <a href="https://github.com/Mic92/sops-nix">sops-nix</a>.</p>
+        <p>API keys, SSH keys, Wi-Fi credentials, and backup passphrases are to be encrypted before they ever touch disk or Git, using <a href="https://age-encryption.org/">age</a> and <a href="https://github.com/Mic92/sops-nix">sops-nix</a>; nothing in the system does it yet. <a class="st st-plan" href="mission.html#rm-secrets-backup">planned</a></p>
         <p class="sov-where"><strong>Who can open them:</strong> only your hardware key (YubiKey / FIDO2), your passkey, or your offline recovery phrase. Neither <span data-os></span> nor any storage provider can read them.</p>
       </article>
     </div>

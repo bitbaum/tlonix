@@ -22,7 +22,7 @@ import sys
 import tempfile
 import time
 
-from . import box, doors, helpers, virgil
+from . import box, doors, helpers, loki, virgil
 
 FIRST = "open"
 LEVELS = [
@@ -62,6 +62,7 @@ LEVELS = [
         ],
     },
 ]
+FOLLOWS = "Work from Loki follows at once, or as soon as what is at work there pauses."
 APPLIES = ["Helpers started with tlonix code", "Work sent from Loki"]
 IDS = [v["id"] for v in LEVELS]
 
@@ -140,7 +141,13 @@ def _group(gid):
 
 def state():
     d = _kept()
-    return {"level": d["level"], "folders": d.get("folders", []), "since": d.get("since"), "levels": LEVELS, "applies_to": APPLIES, "not": "It does not change what Virgil may do.", "weak": weak(), "notes": notes()}
+    late = loki.behind(d)
+    told = [f"Loki's agent still works at {_named(late['level'])}. It follows as soon as the work in it pauses."] if late else []
+    return {"level": d["level"], "folders": d.get("folders", []), "since": d.get("since"), "levels": LEVELS, "applies_to": APPLIES, "not": "It does not change what Virgil may do.", "loki": late, "weak": weak(), "notes": told + notes()}
+
+
+def _named(level):
+    return next((v["name"] for v in LEVELS if v["id"] == level), level)
 
 
 def level():
@@ -178,7 +185,7 @@ def choose(level, folders=()):
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump({"level": level, "folders": kept, "since": int(time.time())}, f)
     os.replace(new, _file())
-    return state() | {"running": len(helpers.running())}
+    return state() | {"running": sum(not loki.ours(r["pid"]) for r in helpers.running())}
 
 
 def _common():
@@ -231,7 +238,7 @@ def locked_loki(argv, folders, opened):
     b = [*_common(), "--unshare-pid", "--proc", "/proc", "--bind", own, home]
     for p in (*FOR_LOKI, *folders):
         b += ["--bind-try", f"{home}/{p}", f"{home}/{p}"]
-    for p in (".config/git", ".gitconfig", ".config/agent-projects.conf", ".local/bin", ".nix-profile", ".local/state/nix"):
+    for p in (".config/git", ".gitconfig", ".config/agent-projects.conf", ".local/bin", ".local/share/claude/versions", ".nix-profile", ".local/state/nix"):
         b += ["--ro-bind-try", f"{home}/{p}", f"{home}/{p}"]
     return [*b, *_told(opened, "locked"), "--chdir", home, "--", *argv]
 
@@ -240,6 +247,8 @@ def start(what, *argv):
     """`tlonix code` and Loki's agent start through here."""
     d = _kept()
     level = d["level"]
+    if what == "loki":
+        loki.started(level, d.get("folders", []))
     if level == "open":
         os.execvp(argv[0], argv)
     if cannot := weak():
@@ -282,12 +291,14 @@ def main(as_json, words):
     try:
         if words[:1] == ["set"] and len(words) >= 2:
             s = choose(words[1], words[2:])
-            name = next(v["name"] for v in LEVELS if v["id"] == s["level"])
-            said = [f"Coding helpers: {name}, for those that start from now on."]
+            said = [f"Coding helpers: {_named(s['level'])}, for those that start from now on."]
             if s["level"] == "locked" and not s["folders"]:
                 said.append("Work from Loki does not start until you name the folders it may use: tlonix safety set locked Projects")
             if s["running"]:
                 said.append(f"{s['running']} at work already: as before, until {'it ends' if s['running'] == 1 else 'they end'}.")
+            if s["loki"]:
+                said.append(FOLLOWS)
+            s["words"] = said
         elif not words:
             s = state()
             said = show(s)

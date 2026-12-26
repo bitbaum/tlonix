@@ -244,7 +244,7 @@ today:
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
   place you are in, and under them a World: a place that does not exist,
-  lit by your sky. There are eight, and each day has its own.
+  lit by your sky. There are twelve, and each day has its own.
 
 ## What 0.1 is not
 
@@ -256,7 +256,7 @@ today:
   else. He does nothing you did not
   ask for, and nothing to the system without your password.
 - Beyond what Plasma brings it adds a video player, a calculator and a clock.
-- The licence is being decided. Until it is, the repository carries none.
+- The licence is MIT: the file `LICENSE` in the repository.
 
 ## Before you start
 

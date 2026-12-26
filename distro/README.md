@@ -33,7 +33,7 @@ What it is not, yet:
   calculator and a clock), and no binary cache
   of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
-- The **licence is being decided**. Until it is, this repository carries none.
+- The **licence is MIT**: the file `LICENSE` at the top of the repository.
 
 The page for somebody installing it is [`docs/install.md`](../docs/install.md).
 This file is the reference: every option, everything the module changes, how
@@ -402,6 +402,14 @@ takes a key you made in Loki instead.) The computer is
 then on Loki's Compute page while that person is logged in here, with its
 graphics cards (NVIDIA only: the agent asks `nvidia-smi`) and AI tools.
 `tlonix-loki status` says whether it is, `tlonix-loki sign-out` takes it off.
+
+Before a session from Loki starts in a project, the project is kept as it is,
+and again each time the session pauses: `tlonix code --undo` in that folder
+shows what changed since, asks, and puts it back (the same copies as for
+`tlonix code`, and the same limits; commits and what was pushed stay). No
+helper in Protected or Locked can reach these copies. A new level of
+`tlonix safety` counts for work from Loki at once, or as soon as what is at
+work there pauses; `tlonix safety` says so while it waits.
 
 - What runs is Loki's own agent, built from a pinned commit of
   [its repository](https://github.com/bitbaum/loki) (`pkgs/loki`), as the

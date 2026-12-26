@@ -78,7 +78,7 @@ const ROWS = [
     check: "tlonix.profile = \"light\"; · nix.distributedBuilds = true;",
     src: [L("Tlonix Light + Looks", "https://github.com/bitbaum/tlonix/tree/main/distro"), L("Nix: distributed builds", "https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds"), L("Windows 11", "https://www.microsoft.com/en-us/windows/windows-11-specifications")],
     c: [
-      ["yes", t("Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.")],
+      ["yes", t("Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.")],
       ["yes", t("Minimal installs run lean on old hardware, and Nix remote builders can be configured by hand.")],
       ["part", t("Runs well on modest hardware; remote build offloading requires your own setup.")],
       ["part", t("Lean by default on older hardware; build offloading requires your own setup.")],

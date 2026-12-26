@@ -142,7 +142,7 @@
     <dl class="inst-req reveal">
       <div><dt>システム</dt><dd>プレビュー版USBインストーラーなら、64ビットのIntelまたはAMDのPC/Macであれば何でも（先にLinuxを入れる必要はありません）。既存のNixOSには三行で、空だけならPlasma 6と<a href="https://nixos.org/download/">Nix</a>のあるどのLinuxでも。</dd></div>
       <div><dt>プロセッサ</dt><dd>64ビットのIntelまたはAMD、または64ビットのARM。</dd></div>
-      <div><dt>グラフィックス</dt><dd><b>GPUがあってもなくても動きます。</b>GPUアクセラレーションがあれば（Intel Iris Xeで測定）、Fullのライブの空は滑らかに動きます。GPUがない場合や古いノートPCでは、LightプロファイルとStill／Calmの表示が、更新の合間は空を静止させます（Stillモードで約0.7%のCPU、2コア4 GBの仮想マシンのLightプロファイルで約0.96 GBのRAM）。</dd></div>
+      <div><dt>グラフィックス</dt><dd><b>GPUがあってもなくても動きます。</b>GPUアクセラレーションがあれば（Intel Iris Xeで測定）、Fullのライブの空は滑らかに動きます。GPUがない場合や古いノートPCでは、LightプロファイルとStill／Calmの表示が、更新の合間は空を静止させます（静止させた場合の負荷は、メモリ4 GiBの仮想マシンでの私たちのテストで、プロセッサコア1個の1%未満でした）。</dd></div>
       <div><dt>ディスク</dt><dd>約8 GiBの空き。テストシステムは7.6 GiBで、そのほとんどがPlasmaです。切り替え元の素のNixOSは1.0 GiBでした。</dd></div>
       <div><dt>メモリ</dt><dd>デスクトップには4 GiBで足ります。テスト機の容量がそれです。</dd></div>
       <div><dt>バージョン</dt><dd>NixOS 26.11でテストしています。コマンドを実行すると、マシンはNixOS 26.11になります。古いNixOSからはシステム全体のアップグレードになるので、NixOSのリリースノートが適用されます。</dd></div>
@@ -206,7 +206,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="夜の0.1の壁紙。深い青の空に半月、重なる暗い丘の上にオリオン座とプレアデス星団。" loading="lazy"><figcaption>夜、22:00</figcaption></figure>
       <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="薄雲の昼の0.1の壁紙。淡い青の空、やわらかな円盤のような太陽、緑の丘。" loading="lazy"><figcaption>昼、12:30、薄雲</figcaption></figure>
     </div>
-    <p class="inst-note">0.1の壁紙そのもの（プレビュープログラム<code>distro/pkgs/sky/preview.qml</code>）で、2026年12月18日のチューリッヒを描いたものです。デスクトップの空はこのウェブサイトより簡素で、66の明るい恒星とその星座の形があり、惑星はありません。太陽と月は天体暦との誤差0.03度以内です。全恒星カタログと惑星を備えたウェブサイトの空は<a href="ja/sky.html">こちら</a>です。</p>
+    <p class="inst-note">0.1の壁紙そのもの（プレビュープログラム<code>distro/pkgs/sky/preview.qml</code>）で、2026年12月18日のチューリッヒを描いたものです。この画像は現在のデスクトップの空より古いものです。現在のデスクトップは、このウェブサイトと同じものを描きます。肉眼で見えるすべての恒星、星座、惑星です。太陽と月は天体暦との誤差0.03度以内です。ウェブサイトの空は<a href="ja/sky.html">こちら</a>です。</p>
   </div>
 </section>
 
@@ -231,8 +231,8 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>一つ目は
 <section id="network" aria-labelledby="network-title" data-index="ネットワーク通信">
   <div class="wrap">
     <div class="sh reveal"><span class="n">08</span><span class="t">ネットワーク通信</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">天気と更新、<span class="soft">それだけです。</span></h2>
-    <p class="intro">空を表示している間は、15分ごとに<code>api.open-meteo.com</code>へ天気を問い合わせ、0.1度に丸めた場所を送ります。どんな接続でもそうですが、そのサーバーには要求元のアドレスがわかります。バーの時計は開いたときに同じサーバーに問い合わせ、ニュースは自分で追加したフィードからだけ読みます。マシンは1時間ごとに自身を最新にします。GitHubに最新のNixOSと<span data-os></span>を問い合わせ、<code>cache.nixos.org</code>から変更分をダウンロードし、次の起動用、またはVirgilに「今すぐ使う」と伝えたときのために、新しい版を裏でビルドします（電源接続時で従量制でない回線の場合のみ。<code>tlonix.updates.enable = false;</code>で停止します）。<span data-os></span>自身のコード（モジュール、壁紙、時計、配色の切り替え、インストーラー）の通信はこれだけです。NixOS自体は引き続きネットワークで時刻を合わせ、Nixはビルドを頼まれたものをダウンロードし、各プログラムは独自に接続します。太陽、月、星はあなたのマシンで計算します。天気は<code>tlonix.sky.weather.enable = false;</code>でオフにできます。空と時計をまとめてオフにするには、Virgilのプライバシーのページの「インターネットの天気」を使います。Klangyは録音を初めて再生するときに当サイトに要求し、ディスクに保存します。</p>
+    <h2 class="title reveal" id="network-title">天気と更新、<span class="soft">頼まれないかぎり、それだけです。</span></h2>
+    <p class="intro">空を表示している間は、15分ごとに<code>api.open-meteo.com</code>へ天気を問い合わせ、0.1度に丸めた場所を送ります。どんな接続でもそうですが、そのサーバーには要求元のアドレスがわかります。バーの時計は開いたときに同じサーバーに問い合わせ、ニュースは自分で追加したフィードからだけ読みます。マシンは1時間ごとに自身を最新にします。GitHubに最新のNixOSと<span data-os></span>を問い合わせ、<code>cache.nixos.org</code>から変更分をダウンロードし、次の起動用、またはVirgilに「今すぐ使う」と伝えたときのために、新しい版を裏でビルドします（電源接続時で従量制でない回線の場合のみ。<code>tlonix.updates.enable = false;</code>で停止します）。<span data-os></span>自身のコード（モジュール、壁紙、時計、配色の切り替え、インストーラー）が自分から行う通信はこれだけです。Virgilは、頼まれたことのためにネットワークを使います（選んだモデル、ラジオ、アプリにするウェブサイト、コンピューターを結び付けた場合のこのサイトのアカウント）。<a href="ja/manual.html#ledger">台帳</a>にそれぞれを載せています。NixOS自体は引き続きネットワークで時刻を合わせ、Nixはビルドを頼まれたものをダウンロードし、各プログラムは独自に接続します。太陽、月、星はあなたのマシンで計算します。天気は<code>tlonix.sky.weather.enable = false;</code>でオフにできます。空と時計をまとめてオフにするには、Virgilのプライバシーのページの「インターネットの天気」を使います。Klangyは録音を初めて再生するときに当サイトに要求し、ディスクに保存します。</p>
     <p class="intro">Plasma付きの素のNixOSがオンにする二つは、毎回の確認なしにネットワークを使うため、オフにしています。位置情報サービス（<code>services.geoclue2</code>）とファームウェア更新ツール（<code>services.fwupd</code>）です。システム内からファームウェアを更新するには、<code>services.fwupd.enable = true;</code>を追加してください。</p>
     <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
