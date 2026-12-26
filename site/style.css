@@ -1698,6 +1698,19 @@ html.lib-sheet-open body > .mpill, html.lib-sheet-open .ask-fab { visibility: hi
 }
 @keyframes lib-rise { from { transform: translateY(1.5rem); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lib-rail { animation: none; } }
+/* with room for it, the filter stands open beside the search */
+.lib-pick { display: none; }
+@media (min-width: 1000px) {
+  .lib-bar { max-width: none; }
+  .lib-open, .lib-rail, .lib-rail.open { display: none; }
+  .lib-pick { display: block; flex: 0 1 11.5rem; min-width: 0; min-height: 44px; padding: 0 2.2rem 0 1.1rem; appearance: none; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%) right 1.35rem center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--color-text-muted) 50%) right 1.05rem center / 5px 5px no-repeat, var(--color-surface); color: var(--color-text); font: 400 var(--step--1)/1 var(--font-sans); text-overflow: ellipsis; cursor: pointer; }
+  .lib-bar .lib-search { min-width: 15rem; }
+  .lib-pick[data-lib-pick="rec"] { flex-basis: 13.5rem; }
+  .lib-pick:hover, .lib-pick.on { border-color: var(--color-accent); }
+  .lib-pick:disabled { opacity: 0.45; cursor: default; }
+  .lib-pick:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .lib-pick option { background: var(--color-surface); color: var(--color-text); }
+}
 /* above the works: how many, and each active filter as a chip that removes itself */
 /* the kinds of work, and the shelves of a room: one line of tabs with counts, which slides on a phone */
 .lib-types { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-2); }

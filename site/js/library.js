@@ -78,6 +78,15 @@ onPage((signal) => {
   const openBtn = document.querySelector("[data-lib-open]");
   const scrim = document.querySelector("[data-lib-scrim]");
   const showBtn = rail.querySelector("[data-lib-show]");
+  // on a wide screen the filter is not behind a button: each of its groups is a menu beside the search, made of the same words
+  const picks = [...rail.querySelectorAll(".lib-facet")].map((g) => {
+    const name = g.querySelector(".lib-facet-t").textContent, menu = document.createElement("select");
+    menu.className = "lib-pick"; menu.dataset.libPick = g.querySelector("[data-f]").dataset.f.split(":")[0];
+    menu.setAttribute("aria-label", name);
+    menu.append(new Option(name, ""), ...[...g.querySelectorAll("[data-f]")].map((b) => new Option("", b.dataset.f.slice(b.dataset.f.indexOf(":") + 1))));
+    openBtn.before(menu);
+    return menu;
+  });
   const clearBtn = rail.querySelector("[data-lib-clear]");
   const active = document.querySelector("[data-lib-active]");
   // a shelf shows its first works and a way to the rest
@@ -216,6 +225,17 @@ onPage((signal) => {
       b.querySelector(".n").textContent = String(n);
       b.classList.toggle("none", !n && !picked);
     }
+    for (const menu of picks) {
+      const key = menu.dataset.libPick, chosen = query.facets[key] || [];
+      for (const o of [...menu.options].slice(1)) {
+        const n = counts[key]?.[o.value] ?? 0;
+        o.textContent = `${label(key, o.value)} (${n})`;
+        o.hidden = o.disabled = !n && !chosen.includes(o.value);
+      }
+      menu.value = chosen[0] ?? "";
+      menu.classList.toggle("on", chosen.length > 0);
+      menu.disabled = [...menu.options].slice(1).every((o) => o.disabled);
+    }
     // a question and Start here have an order of their own
     const own = query.sort === "path" || query.sort === "start";
     sortBox.hidden = home || own || on.size < 2;
@@ -265,13 +285,17 @@ onPage((signal) => {
     // walking in or out begins at the top of what is there now
     if (was !== atHomeLast) typesRow.scrollIntoView({ block: "start", behavior: "instant" });
   }
+  // the filter looks across the library: a question is left behind, the room is kept
+  function narrow(key, values) {
+    const left = query.facets.path?.length || query.facets.start?.length;
+    commit({ ...query, facets: { ...query.facets, path: [], start: [], [key]: values }, ...(left ? { sort: "shelf", dir: "asc" } : {}) }, true);
+  }
+  for (const menu of picks) menu.addEventListener("change", () => narrow(menu.dataset.libPick, menu.value ? [menu.value] : []), { signal });
   rail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-f]");
     if (b) {
       const [key, v] = b.dataset.f.split(":");
-      // the filter looks across the library: a question is left behind, the room is kept
-      const left = query.facets.path?.length || query.facets.start?.length;
-      commit({ ...query, facets: { ...query.facets, path: [], start: [], [key]: toggleInSet(query.facets[key] || [], v) }, ...(left ? { sort: "shelf", dir: "asc" } : {}) }, true);
+      narrow(key, toggleInSet(query.facets[key] || [], v));
     }
     if (e.target.closest("[data-lib-clear]")) commit({ ...query, facets: { ...query.facets, level: [], era: [], vibe: [], rec: [] } }, true);
     if (e.target.closest("[data-lib-show], [data-lib-close]")) sheet(false);
@@ -387,6 +411,8 @@ onPage((signal) => {
   addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("open")) sheet(false); }, { signal });
   signal.addEventListener("abort", () => document.documentElement.classList.remove("lib-sheet-open", "lib-in"));
   phone.addEventListener("change", render, { signal });
+  matchMedia("(min-width: 1000px)").addEventListener("change", () => sheet(false), { signal }); // the menus take over
+  signal.addEventListener("abort", () => picks.forEach((menu) => menu.remove()));
 
   // a link to one entry (library.html#g09, or from the thesis) always shows it, whatever was filtered
   const reveal = () => {
