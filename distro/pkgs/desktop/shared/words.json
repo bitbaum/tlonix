@@ -677,11 +677,17 @@
     "fr": "Élevée",
     "pt-BR": "Alto"
   },
-  "How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily.": {
-    "de": "Wie fein die Welt gezeichnet wird. Automatisch misst, wie schnell dieser Computer sie zeichnet, und wählt das Feinste, das ihm leichtfällt.",
-    "es": "Con qué detalle se dibuja el Mundo. Automático mide la rapidez con que lo dibuja este ordenador y elige el mayor detalle que le resulta fácil.",
-    "fr": "Avec quelle finesse le Monde est dessiné. Automatique mesure la vitesse à laquelle cet ordinateur le dessine et choisit le plus fin qu’il dessine aisément.",
-    "pt-BR": "Com quanto detalhe o Mundo é desenhado. Automático mede a rapidez com que este computador o desenha e escolhe o maior detalhe que ele desenha com facilidade."
+  "How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily, the same on every screen. Finest is for a strong graphics card.": {
+    "de": "Wie fein die Welt gezeichnet wird. Automatisch misst, wie schnell dieser Computer sie zeichnet, und wählt das Feinste, das ihm leichtfällt, auf jedem Bildschirm gleich. „Am feinsten“ ist für eine starke Grafikkarte.",
+    "es": "Con qué detalle se dibuja el Mundo. Automático mide la rapidez con que lo dibuja este ordenador y elige el mayor detalle que le resulta fácil, igual en todas las pantallas. «Máximo» es para una tarjeta gráfica potente.",
+    "fr": "Avec quelle finesse le Monde est dessiné. Automatique mesure la vitesse à laquelle cet ordinateur le dessine et choisit le plus fin qu’il dessine aisément, le même sur chaque écran. « La plus fine » est pour une carte graphique puissante.",
+    "pt-BR": "Com quanto detalhe o Mundo é desenhado. Automático mede a rapidez com que este computador o desenha e escolhe o maior detalhe que ele desenha com facilidade, igual em todas as telas. “Máximo” é para uma placa de vídeo potente."
+  },
+  "Finest": {
+    "de": "Am feinsten",
+    "es": "Máximo",
+    "fr": "La plus fine",
+    "pt-BR": "Máximo"
   },
   "Place:": {
     "de": "Ort:",

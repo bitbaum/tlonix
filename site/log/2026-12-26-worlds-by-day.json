@@ -1,0 +1,79 @@
+{
+  "id": "worlds-by-day",
+  "at": "2026-12-26T17:29:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Worlds by day, and stars on every night",
+      "body": [
+        "<p>Three Worlds are drawn anew: Hearth lane, the Rain quarter and The steam works. They were flat cut-outs; now they are places, with walls, windows and shadows. By day the light now falls on what you see in all the others too, and a cloudy day keeps its colours.</p>",
+        "<p>At night the stars stay out. On the desktop, cloud and fog used to hide them all; now they only dim them. The weather is still the real one.</p>",
+        "<p>Every screen is equally sharp. Tlonix measures what your computer can draw and chooses for all its screens together: every pixel or more where there is power to spare, a soft picture where there is little. It remembers the answer for the next start. You can also choose it yourself: right-click the desktop, wallpaper settings, Detail.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Welten bei Tag, und Sterne in jeder Nacht",
+      "body": [
+        "<p>Drei Welten sind neu gezeichnet: Herdgasse, Regenviertel und Das Dampfwerk. Sie waren flache Scherenschnitte; jetzt sind es Orte mit Mauern, Fenstern und Schatten. Auch in allen anderen fällt das Licht am Tag jetzt auf das, was du siehst, und ein trüber Tag behält seine Farben.</p>",
+        "<p>Nachts bleiben die Sterne da. Auf dem Desktop haben Wolken und Nebel sie bisher ganz verdeckt; jetzt dämpfen sie sie nur. Das Wetter ist weiterhin das echte.</p>",
+        "<p>Jeder Bildschirm ist gleich scharf. Tlonix misst, was dein Computer zeichnen kann, und wählt für alle seine Bildschirme gemeinsam: jeden Bildpunkt oder mehr, wo Kraft übrig ist, ein weiches Bild, wo wenig da ist. Das Ergebnis merkt es sich für den nächsten Start. Du kannst auch selbst wählen: Rechtsklick auf den Desktop, Einstellungen des Hintergrundbilds, Feinheit.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Les Mondes de jour, et des étoiles chaque nuit",
+      "body": [
+        "<p>Trois Mondes sont redessinés : Ruelle des âtres, Quartier de pluie et L’usine à vapeur. C’étaient des silhouettes plates ; ce sont maintenant des lieux, avec des murs, des fenêtres et des ombres. Dans tous les autres aussi, la lumière du jour tombe désormais sur ce que vous voyez, et un jour gris garde ses couleurs.</p>",
+        "<p>La nuit, les étoiles restent visibles. Sur le bureau, les nuages et le brouillard les cachaient toutes ; ils ne font plus que les adoucir. La météo reste la vraie.</p>",
+        "<p>Tous les écrans sont aussi nets les uns que les autres. Tlonix mesure ce que votre ordinateur peut dessiner et choisit pour tous ses écrans à la fois : chaque pixel ou davantage quand il y a de la puissance à revendre, une image douce quand il y en a peu. Il s’en souvient au démarrage suivant. Vous pouvez aussi choisir vous-même : clic droit sur le bureau, réglages du fond d’écran, Finesse.</p>"
+      ]
+    },
+    "es": {
+      "title": "Los Mundos de día, y estrellas todas las noches",
+      "body": [
+        "<p>Tres Mundos están dibujados de nuevo: Callejuela del hogar, Barrio de lluvia y La fábrica de vapor. Eran siluetas planas; ahora son lugares, con paredes, ventanas y sombras. También en todos los demás la luz del día cae ahora sobre lo que ves, y un día nublado conserva sus colores.</p>",
+        "<p>De noche las estrellas siguen ahí. En el escritorio, las nubes y la niebla las tapaban todas; ahora solo las atenúan. El tiempo sigue siendo el real.</p>",
+        "<p>Todas las pantallas se ven igual de nítidas. Tlonix mide lo que tu ordenador puede dibujar y elige para todas sus pantallas a la vez: cada píxel o más donde sobra potencia, una imagen suave donde hay poca. Recuerda la respuesta para el siguiente arranque. También puedes elegirlo tú: clic derecho en el escritorio, ajustes del fondo de pantalla, Detalle.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Os Mundos de dia, e estrelas em todas as noites",
+      "body": [
+        "<p>Três Mundos foram desenhados de novo: Viela das lareiras, Bairro da chuva e A usina a vapor. Eram silhuetas planas; agora são lugares, com paredes, janelas e sombras. Em todos os outros também, a luz do dia agora cai sobre o que você vê, e um dia nublado mantém suas cores.</p>",
+        "<p>À noite as estrelas continuam lá. Na área de trabalho, nuvens e neblina escondiam todas elas; agora apenas as suavizam. O tempo continua sendo o real.</p>",
+        "<p>Todas as telas ficam igualmente nítidas. O Tlonix mede o que o seu computador consegue desenhar e escolhe para todas as telas juntas: cada pixel ou mais onde sobra potência, uma imagem suave onde há pouca. Ele guarda a resposta para a próxima inicialização. Você também pode escolher: clique com o botão direito na área de trabalho, configurações do papel de parede, Detalhe.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Миры при свете дня и звёзды каждую ночь",
+      "body": [
+        "<p>Три Мира нарисованы заново: «Переулок очагов», «Квартал дождя» и «Паровые мастерские». Раньше это были плоские силуэты, теперь это места со стенами, окнами и тенями. Во всех остальных Мирах дневной свет теперь тоже падает на то, что вы видите, а пасмурный день сохраняет краски.</p>",
+        "<p>Ночью звёзды остаются на месте. На рабочем столе облака и туман раньше скрывали их полностью, теперь лишь приглушают. Погода по-прежнему настоящая.</p>",
+        "<p>Все экраны одинаково чёткие. Tlonix измеряет, что способен рисовать ваш компьютер, и выбирает сразу для всех его экранов: каждый пиксель или больше, если есть запас мощности, и мягкую картинку, если её мало. Ответ он запоминает до следующего запуска. Можно выбрать и самому: правый щелчок по рабочему столу, настройки обоев, детализация.</p>"
+      ]
+    },
+    "ja": {
+      "title": "昼のWorldと、毎晩の星",
+      "body": [
+        "<p>3つのWorldを描き直しました。炉端の小道、雨の街区、蒸気工場です。これまでは平らな切り絵でしたが、壁と窓と影のある場所になりました。ほかのすべてのWorldでも、昼の光が見えている側に当たるようになり、曇りの日にも色が残ります。</p>",
+        "<p>夜は星が消えません。デスクトップではこれまで雲や霧が星をすべて隠していましたが、今は弱めるだけです。天気はこれまでどおり本物です。</p>",
+        "<p>どの画面も同じ鮮明さです。Tlonixはそのコンピューターが描ける量を測り、すべての画面について一度に決めます。余力があれば全ピクセルかそれ以上、少なければやわらかな絵です。結果は次の起動のために覚えておきます。自分で選ぶこともできます。デスクトップを右クリックし、壁紙の設定で細かさを選んでください。</p>"
+      ]
+    },
+    "zh": {
+      "title": "白天的 World,和每晚的星星",
+      "body": [
+        "<p>三个 World 重新画过:炉火小巷、雨区和蒸汽工场。它们原本是扁平的剪影,现在是有墙、有窗、有影子的地方。其他所有 World 里,白天的光也会照在您看得见的一面,阴天也保留了色彩。</p>",
+        "<p>夜里星星不再消失。以前在桌面上,云和雾会把星星全部遮住,现在只会让它们变淡。天气仍然是真实的。</p>",
+        "<p>每块屏幕都一样清晰。Tlonix 会测量您的电脑能画多少,并为所有屏幕一起作出选择:性能有余时画满每个像素甚至更多,性能不足时给出柔和的画面。结果会记住,供下次启动使用。您也可以自己选:右键点击桌面,在壁纸设置中选择精细度。</p>"
+      ]
+    },
+    "ko": {
+      "title": "낮의 World, 그리고 매일 밤의 별",
+      "body": [
+        "<p>세 World를 새로 그렸습니다. 난롯가 골목, 비 내리는 구역, 증기 공장입니다. 예전에는 납작한 실루엣이었지만 이제는 벽과 창과 그림자가 있는 장소입니다. 다른 모든 World에서도 낮의 빛이 눈에 보이는 쪽을 비추고, 흐린 날에도 색이 남습니다.</p>",
+        "<p>밤에는 별이 사라지지 않습니다. 데스크톱에서는 구름과 안개가 별을 모두 가렸지만, 이제는 조금 흐리게 할 뿐입니다. 날씨는 여전히 실제 날씨입니다.</p>",
+        "<p>모든 화면이 똑같이 선명합니다. Tlonix는 컴퓨터가 얼마나 그릴 수 있는지 재고 모든 화면에 대해 함께 고릅니다. 여유가 있으면 모든 픽셀 또는 그 이상을, 적으면 부드러운 그림을 그립니다. 그 결과를 다음 시작을 위해 기억합니다. 직접 고를 수도 있습니다. 바탕 화면을 마우스 오른쪽 버튼으로 누르고 배경 화면 설정에서 세밀함을 고르세요.</p>"
+      ]
+    }
+  }
+}

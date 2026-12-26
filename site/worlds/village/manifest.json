@@ -2,12 +2,13 @@
   "spec": 1,
   "id": "village",
   "name": "Hearth lane",
-  "description": "A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.",
-  "prompt": "quiet alpine European village at dusk under the real stars, pitched slate roofs, dark valley ridge, stone church spire, cobblestone lane glistening softly, warm amber hearth windows glowing through evening mist",
+  "description": "A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.",
+  "prompt": "a village street under the real sky, half-timbered plaster cottages in warm colours, tiled gable roofs, a church spire at the end of the lane, cobblestones, green hills behind, hearth windows and door lanterns lit after dusk",
   "author": "Tlonix",
   "licence": "MIT",
   "tier": 1,
   "calmFps": 4,
+  "bake": "frame",
   "composition": {
     "landscape": {
       "horizon": 0.36,

@@ -348,7 +348,7 @@ vec4 world(vec2 uv) {
     deep = mix(deep, vec3(0.03, 0.05, 0.05) * (uAmbient * 1.5 + uKeyColor * 0.35 * max(uKeyDir.y, 0.0)), shelf * 0.8);
     vec3 col = mix(deep, refl * (1.0 - 0.25 * uSnowCover), F);
     // the road of light: facets that happen to face the sun or the Moon
-    vec3 mm = normalize(uKeyDir - rd);
+    vec3 mm = normalize(wSeenLight() - rd);
     vec2 need = -mm.xz / max(mm.y, 0.05);
     float glint = exp(-dot(slope - need, slope - need) / 0.0007) + 0.2 * exp(-dot(need, need) / 0.01);
     col += uKeyColor * glint * 0.5 * step(0.0, uKeyDir.y) * (hr.t > 0.0 ? 0.0 : 1.0 - hr.cov);

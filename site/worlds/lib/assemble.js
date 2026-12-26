@@ -105,4 +105,4 @@ export function assemble({ source, lib, dialect = "web", entry = "world" }) {
 }
 
 // The chunks of the shared library, by include name.
-export const LIB_CHUNKS = ["hash", "noise", "sdf", "camera", "color", "sky", "light", "march", "post"];
+export const LIB_CHUNKS = ["hash", "noise", "sdf", "camera", "color", "sky", "light", "march", "land", "post"];

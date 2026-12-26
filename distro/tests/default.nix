@@ -666,6 +666,10 @@ in
       test "$(grep -c '^DESKS end: measured, .*look full' $out/small)" = 3
       test "$(grep -c 'Tlonix Sky: the World keeps tier' $out/small)" -ge 3
       test "$(at small 'Tlonix Sky: the World (keeps|is drawn at) tier')" -ge 25
+      # Side by side, all of them equally sharp.
+      test "$(grep '^DESKS end: ' $out/small | grep -o 'tier [0-9]' | sort -u | wc -l)" = 1
+      # And what is kept of a World between two starts, and who may ask for more.
+      ${pkgs.nodejs}/bin/node ${./levels.mjs} contents/ui/desks.js
 
       run large garden - 300 1 2560 1600 0 card
       rested=$(at large 'Tlonix Sky: the World came too slowly; it rests for a minute')
@@ -803,11 +807,12 @@ in
 
   # The sky really draws: the compiled shaders are loaded by Qt and render a
   # day, a night and a snowfall without a graphics card, then every World at
-  # dusk and at night, the sky alone, and rain over a World; the settings
+  # dusk, at night, at noon and under cloud (with colour and shape in each), the sky alone, and rain over a World; the settings
   # page loads; and so does what is shown when no place is known. The
   # pictures are the result: result/*.png.
   preview =
-    pkgs.runCommand "tlonix-sky-preview" inSoftware
+    pkgs.runCommand "tlonix-sky-preview"
+      (inSoftware // { nativeBuildInputs = inSoftware.nativeBuildInputs ++ [ pkgs.imagemagick ]; })
       ''
         export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
         mkdir -p $XDG_RUNTIME_DIR $out work
@@ -851,6 +856,28 @@ in
         for world in ${lib.concatStringsSep " " worldIds}; do
           shot world-$world-dusk  2026-12-18T15:50:00Z clear 51.5 0.0 $world
           shot world-$world-night 2026-12-18T21:30:00Z clear 51.5 0.0 $world
+        done
+        # And by day, when a World is all surface: at a winter noon and under a summer's cloud. A World
+        # that turns grey there, or flat, is not done (until 2026-12-26 eleven of twelve did: every
+        # one was looked at by night only). What is under the sky has to have colour and shape.
+        for world in ${lib.concatStringsSep " " worldIds}; do
+          shot world-$world-noon  2026-12-18T12:30:00Z clear  51.5 0.0 $world
+          shot world-$world-cloud 2026-06-21T10:00:00Z clouds 51.5 0.0 $world
+        done
+        ground() { magick "$out/$1.png" -alpha off -gravity south -crop 100%x55%+0+0 +repage "''${@:2}" info:; }
+        for picture in $(cd $out && ls world-*-noon.png world-*-cloud.png | sed 's/\.png$//'); do
+          colour=$(ground $picture -colorspace HSL -channel G -separate -format '%[fx:mean*1000]')
+          shape=$(ground $picture -colorspace gray -format '%[fx:standard_deviation*1000]')
+          echo "$picture: colour $colour, shape $shape" | tee -a $out/by-day.txt
+          case $picture in *-cloud) least=38 ;; *) least=30 ;; esac
+          awk "BEGIN { exit !($colour >= $least && $shape >= 45) }" || { echo "$picture is grey or flat by day"; exit 1; }
+        done
+        # The stars stay out: at night, no Moon, under fog and under cloud, something in the sky still shines.
+        for weather in mist clouds; do
+          shot stars-$weather 2027-01-07T21:30:00Z $weather 51.5 0.0 none
+          shine=$(magick "$out/stars-$weather.png" -alpha off -gravity north -crop 100%x45%+0+0 +repage -colorspace gray -format '%[fx:maxima*1000]' info:)
+          echo "stars under $weather: $shine" | tee -a $out/by-day.txt
+          awk "BEGIN { exit !($shine >= 450) }" || { echo "no star is to be seen under $weather"; exit 1; }
         done
         shot sky-alone  2026-12-18T21:30:00Z clear 51.5 0.0 none
         shot world-rain 2026-12-18T21:30:00Z rain  51.5 0.0 lake

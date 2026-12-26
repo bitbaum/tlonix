@@ -38,10 +38,13 @@ vec3 skyDir(vec3 rd) {
     float w = (1.0 - smoothstep(0.0, 0.2, max(out2.x, out2.y))) * smoothstep(uHorizon - 0.004, uHorizon + 0.006, p.y);
     return w > 0.0 ? mix(f, toLinear(wSky(clamp(p.xy, 0.001, 0.999)).rgb), w) : f;
 }
+// Where the light is seen, for a glitter path, a halo or a shaft: the Sun by day, else what lights the World.
+// (By day uKeyDir stands beside us, so that things show their lit side: skystate.js.)
+vec3 wSeenLight() { return uSunElev > 4.0 ? uSunDir : uKeyDir; }
 // The colour distance dissolves into: the sky just above the horizon in that direction, without
 // the discs' aureoles, with a little forward scatter toward the light.
 vec3 fogColor(vec3 rd) {
     vec3 c = skyBase(normalize(vec3(rd.x, 0.03 + 0.25 * max(rd.y, 0.0), rd.z)));
-    float toward = max(dot(normalize(rd), uKeyDir), 0.0);
+    float toward = max(dot(normalize(rd), wSeenLight()), 0.0);
     return c + uKeyColor * 0.06 * toward * toward;
 }

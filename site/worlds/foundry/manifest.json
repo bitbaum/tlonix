@@ -2,12 +2,13 @@
   "spec": 1,
   "id": "foundry",
   "name": "The steam works",
-  "description": "A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.",
-  "prompt": "Eraserhead-like monochrome industrial yard, wet brick factory roofs, tall riveted smokestacks venting slow steam into the real sky, cracked concrete puddles reflecting a solitary warm work lamp at night",
+  "description": "A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.",
+  "prompt": "an old brick works under the real sky, bottle kilns, a hall with a saw-tooth roof and tall arched windows, three chimneys breathing steam, pipes on trestles, rails and puddles in the yard, furnace light and one tungsten lamp after dark",
   "author": "Tlonix",
   "licence": "MIT",
   "tier": 1,
   "calmFps": 4,
+  "bake": "frame",
   "composition": {
     "landscape": {
       "horizon": 0.34,

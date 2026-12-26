@@ -13,12 +13,22 @@
 // alone here; that is why they also begin at different moments (Sky.qml: by
 // the number of their screen).
 var holder = "", since = 0, quiet = 0, joined = 0, tried = 0, last = {};
-var fast = 2, most = 30;
+var fast = 1, most = 30;
+// How finely a World can be drawn. pixels: how many each way, for one of the
+// screen's. work: how much a World does for each of them (its uTier: how far it
+// looks, how soft its shadows are). Every computer finds its own level by being
+// measured; none is told apart by its name or its age.
+//   0  half the pixels, put on the screen softly (shaders/soft.frag): mist, not steps
+//   1  three quarters
+//   2  every pixel
+//   3  more pixels than the screen has, so that no edge anywhere shows a step:
+//      only where the graphics card has power to spare
+var LEVELS = [{ pixels: 0.5, work: 0 }, { pixels: 0.75, work: 1 }, { pixels: 1, work: 2 }, { pixels: 1.35, work: 2 }];
 // The paces there are, in frames a second.
 var paces = [30, 20, 15, 10, 6, 4];
 
 function join() { joined += 1; return "desk " + joined; }
-function leave(id) { delete last[id]; gone(id); if (holder === id) holder = ""; }
+function leave(id) { delete last[id]; delete sizes[id]; delete managed[id]; gone(id); if (holder === id) holder = ""; }
 
 // A desktop has drawn a frame.
 function drew(id, now) { last[id] = now; }
@@ -41,6 +51,52 @@ function quietAt() { return quiet; }
 
 function fastTier() { return fast; }
 function setFastTier(tier, now) { fast = tier; quiet = now; }
+
+// In calm weather every screen shows a World equally finely too: two screens
+// side by side, one sharp and one soft, look like a fault. What was learnt of a
+// World is kept as long as the shell runs, so coming back to it begins there.
+// A tier that proved too much is not asked for again for an hour.
+var calm = {}, news = 0;
+// All of it as one word, to be kept in the wallpaper's settings: the next time this computer starts, its
+// Worlds are drawn as finely as it can from the first second. It is measured again all the same.
+function learnt() { return JSON.stringify(calm); }
+function remember(text) {
+    try {
+        const all = JSON.parse(text || "{}");
+        for (const id in all) if (!calm[id] && all[id].tier >= 0 && all[id].tier < LEVELS.length) calm[id] = all[id];
+    } catch (e) { /* not ours: measured anew */ }
+}
+function calmTier(world, begin) { return calm[world] ? calm[world].tier : begin; }
+function setCalmTier(world, tier, now) {
+    const was = calm[world], down = !was || tier < was.tier;
+    calm[world] = { tier: tier, tooFine: down ? tier + 1 : was.tooFine, since: down ? now : was.since };
+    quiet = now; news += 1;
+}
+function mayBeFiner(world, tier, now) { const c = calm[world]; return !c || c.tooFine !== tier || now - c.since > 3600000; }
+function refused(world, tier, now) { const c = calm[world]; calm[world] = { tier: c ? c.tier : tier - 1, tooFine: tier, since: now }; news += 1; }
+// The screen with the most to draw asks for all of them: what it can do, the others can.
+var sizes = {};
+function size(id, world, pixels) { sizes[id] = { world: world, pixels: pixels }; }
+function largest(id) {
+    const mine = sizes[id];
+    if (!mine) return true;
+    for (const other in sizes) {
+        const s = sizes[other];
+        if (other !== id && s.world === mine.world && (s.pixels > mine.pixels || (s.pixels === mine.pixels && other < id))) return false;
+    }
+    return true;
+}
+// A tier one screen has just managed, another as large manages too: if it seems not to, something was in the way.
+var managed = {};
+function manages(id, world, tier, now) { const s = sizes[id]; if (s) managed[id] = { world: world, tier: tier, pixels: s.pixels, at: now }; }
+function managedBy(id, world, tier, now) {
+    const mine = sizes[id];
+    for (const other in managed) {
+        const m = managed[other];
+        if (mine && other !== id && m.world === world && m.tier >= tier && m.pixels >= mine.pixels && now - m.at < 120000) return true;
+    }
+    return false;
+}
 function pace() { return most; }
 function setPace(fps, now) { most = fps; quiet = now; }
 // The next pace under this one, or 0 when there is none.

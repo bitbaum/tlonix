@@ -104,8 +104,8 @@ test("without its parts it is said, and the guide holds what a writer needs", as
   const short = await trial(t).maker.guide();
   assert.ok(short.includes("#include <noise>") && !/vec3 wheel\(|vec4 villageLayer/.test(short), "before sketches no long example");
   const dream = await trial(t).maker.guide("dream");
-  assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec4 villageLayer"));
-  for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec4 villageLayer"]) assert.ok(g.includes(x), x);
+  assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec3 facade("));
+  for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec3 facade("]) assert.ok(g.includes(x), x);
 });
 
 test("a World grows by edits, also from a draft that was refused; every drawn one is kept and can count again", async (t) => {

@@ -56,6 +56,11 @@ function checkSource(src, name, entry, errs) {
     const n = bound && (/^\d+$/.test(bound[1]) ? Number(bound[1]) : Number((new RegExp(`const\\s+int\\s+${bound[1]}\\s*=\\s*(\\d+)`).exec(bare) || new RegExp(`#define\\s+${bound[1]}\\s+(\\d+)`).exec(bare) || [])[1]));
     if (bound && Number.isFinite(n) && n > LIMITS.loopBound) errs.push(`${name}: a loop runs ${n} times; the limit is ${LIMITS.loopBound}`);
   }
+  // a structure chosen with ?: compiles for the desktop, and a browser refuses the whole World
+  for (const [, type] of bare.matchAll(/\bstruct\s+(\w+)/g)) {
+    const makes = [type, ...[...bare.matchAll(new RegExp(`\\b${type}\\s+(\\w+)\\s*\\(`, "g"))].map((m) => m[1])];
+    if (new RegExp(`[?:]\\s*(${makes.join("|")})\\s*\\(`).test(bare)) errs.push(`${name}: chooses a ${type} with ?:, which browsers refuse; use if and else`);
+  }
   for (const inc of includesOf(src)) if (!(inc in chunks)) errs.push(`${name}: unknown include <${inc}>`);
 }
 
@@ -83,7 +88,9 @@ export async function readWorld(dir) {
   const world = await read(join(dir, "world.frag")).catch(() => null);
   if (world == null) errs.push("world.frag is missing"); else checkSource(world, "world.frag", "world", errs);
   let bake = null;
-  if (m.bake) {
+  if (m.bake === "frame") { // kept once for every pixel of the frame, by the World's own keep(uv)
+    if (world != null) checkSource(world, "world.frag", "keep", errs);
+  } else if (m.bake) {
     const [bw, bh] = m.bake.size || [];
     if (!(bw >= 16 && bw <= LIMITS.bakeSide && bh >= 16 && bh <= LIMITS.bakeSide)) errs.push(`manifest.bake.size must be [w, h], each 16..${LIMITS.bakeSide}`);
     bake = await read(join(dir, "bake.frag")).catch(() => null);
@@ -189,7 +196,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const reg = worlds.filter((w) => w.manifest.status === "registered" && !w.errors.length);
   const REGISTRY = {
     spec: 1,
-    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
+    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
   };
   const json = JSON.stringify(REGISTRY, null, 2) + "\n";
   if (!flag("--no-registry")) {
@@ -203,6 +210,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const d of ["web", "qt"]) await mkdir(join(resolve(dist), d), { recursive: true });
     for (const w of worlds.filter((x) => !x.errors.length)) for (const dialect of ["web", "qt"]) {
       await writeFile(join(resolve(dist), dialect, `${w.id}.frag`), assemble({ source: w.world, lib, dialect, entry: "world" }));
+      if (w.manifest.bake === "frame") await writeFile(join(resolve(dist), dialect, `${w.id}.bake.frag`), assemble({ source: w.world, lib, dialect, entry: "keep" }));
       if (w.bake) await writeFile(join(resolve(dist), dialect, `${w.id}.bake.frag`), assemble({ source: w.bake, lib, dialect, entry: "bake" }));
     }
     for (const name of ["backdrop", "veil"]) { // the engine's own two passes, for hosts that have no sky of their own
