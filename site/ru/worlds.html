@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Миры · Tlonix</title>
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Миры · Tlonix">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night.">
+<meta property="og:url" content="https://tlonix.com/ru/worlds.html">
+<link rel="canonical" href="https://tlonix.com/ru/worlds.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/worlds.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/worlds.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/worlds.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/worlds.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/worlds.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/worlds.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/worlds.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/worlds.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/worlds.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/worlds.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
+<script src="js/worlds-stage.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это работает</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё движется</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="Миры">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Миры</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">Мир под вашим небом. <em>Освещённый настоящим.</em></h1>
+    <p class="lede">Выберите Мир и войдите в него. Каждый рисуется вживую под небом, каким оно сейчас над вами.</p>
+    <details class="how"><summary>Как?</summary><div class="how-body"><p>Каждый Мир здесь — это небольшая программа, написанная нами; ваш браузер рисует его, а настоящее небо освещает, и каждый день появляется новый. Дальше — изменить Мир, сказав об этом, а после этого — создать свой; то и другое <span class="st st-plan">запланировано</span> и пока не сделано.</p><p>Тот же порядок работы уже меняет сам компьютер — настройки, настроения и приложения, которые знает <span data-guide-name>Virgil</span>: вы говорите, <span data-guide-name>Virgil</span> предлагает изменение описания, а вы оставляете его или отменяете.</p></div></details>
+    <ul class="wcards" aria-label="Все Миры">
+      <li id="w-lake"><a class="wcard" href="ru/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Озеро звёзд</b><span class="wd">Тихая вода под старыми елями, в которой отражается настоящее небо, звезда в звезду; одно освещённое окно на дальнем берегу.</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="ru/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Биомеханический собор</b><span class="wd">Неф из рёбер-позвонков, открытый настоящему небу, над полом из неподвижной чёрной воды; с наступлением темноты — одна лампа.</span></a></li>
+      <li id="w-playa"><a class="wcard" href="ru/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Укбар</b><span class="wd">Высохшее дно озера, ровное до горизонта, а на нём один геодезический купол. Его тень ложится на пыль; после заката внутри горит один костёр.</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="ru/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Лес нейронов</b><span class="wd">Деревья-нейроны, которые медленно думают. С наступлением темноты можно увидеть, как бежит мысль.</span></a></li>
+      <li id="w-babel"><a class="wcard" href="ru/worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Вавилонская библиотека</b><span class="wd">Шестигранный колодец без дна: галереи книг за арками, этаж за этажом, лампа в каждом пролёте, лестница вокруг каждого угла, один мост поперёк; над краем — небо.</span></a></li>
+      <li id="w-garden"><a class="wcard" href="ru/worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Сад молекул</b><span class="wd">Цветы кристаллических решёток на стеклянных стеблях, стоящие в тонком слое неподвижной воды, которая отражает их целиком. С наступлением темноты один хранит зерно света.</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="ru/worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Колесо над морем</b><span class="wd">Неподвижное море. Вокруг Солнца, а ночью вокруг Луны — кольца света шириной в небо, одно внутри другого и без общего центра; они отражаются в воде и вращаются так медленно, что этого не увидеть.</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="ru/worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Циклическая ночь</b><span class="wd">Снова настала рождественская ночь: фигура в бронзовых очках, чьи линзы полны звёзд, кованое солнце из спиралей, вращающееся на золотом диске над ней, одна розовая свеча и море оранжевых облаков, на которое ложатся тени.</span></a></li>
+      <li id="w-forking"><a class="wcard" href="ru/worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Сад расходящихся тропок</b><span class="wd">Одна бледная тропа, которая раздваивается и снова раздваивается, уходя к горизонту; после сумерек на каждой развилке горит фонарь.</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="ru/worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Паровые мастерские</b><span class="wd">Монохромный заводской двор с кирпичными печами, железными трубами и решётчатыми мостами под настоящим небом; медленные клубы пара плывут над лужами, в которых после темноты отражается одна вольфрамовая рабочая лампа.</span></a></li>
+      <li id="w-village"><a class="wcard" href="ru/worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Переулок очагов</b><span class="wd">Тихая деревня с крутыми шиферными крышами и каменным шпилем на тёмном гребне долины под настоящими звёздами, с тёплым светом очагов в окнах и дымом из труб после сумерек.</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="ru/worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Мир дня</span><b class="wname">Квартал дождя</b><span class="wd">Ступенчатые бетонные башни и надземные переходы на фоне настоящего неба; одинокие тёплые окна горят далеко за полночь над мокрым от дождя асфальтом.</span></a></li>
+    </ul>
+    <p class="wmake"><a href="ru/contribute.html">Делаются новые. <span>Нарисуйте свой: Мир — это картинка и несколько строк кода.</span></a></p>
+  </div>
+</section>
+
+<section class="wstage" aria-label="Мир">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <div class="wintro">
+    <p class="wtoday" hidden>Мир дня</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wcap-line"></p>
+  </div>
+  <p class="wtag" aria-hidden="true"></p>
+  <p class="sr" id="wsay" aria-live="polite"></p>
+  <div class="wbar" role="group" aria-label="Этот Мир и час">
+    <a class="wall" href="ru/worlds.html" aria-label="Все Миры"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>Все Миры</span></a>
+    <div class="wturn">
+      <button type="button" class="wprev wico" aria-label="Предыдущий Мир"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <p class="wbar-name" aria-hidden="true"></p>
+      <button type="button" class="wnext wico" aria-label="Следующий Мир"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">Час</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">Сейчас</p>
+      <button type="button" class="wnow" id="stage-now">Сейчас</button>
+    </div>
+    <div class="wtools">
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="Скрыть управление (H)" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="Во весь экран (F)" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="wpill-slot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="Как">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Как устроен Мир</span><span class="rule"></span><span class="st st-dev">в разработке</span></div>
+    <h2 class="title reveal" id="how-title">Внизу земля, а над ней настоящее небо.</h2>
+    <p class="intro reveal">Мир — это пейзаж, который показывается под настоящим небом и освещается им.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>Небо вычисляется для вашего места и времени, а земля берёт свет у тех же солнца и луны: в сумерках она теплеет, ночью темнеет и освещённые предметы на ней начинают светиться, а в тумане растворяется в воздухе. На рабочем столе будет по одному Миру в день, выбранному для вас; можно переключиться на другой или принести свой.</p></div></details>
+    <p class="intro reveal">Выберите один, затем перетаскивайте час. Стрелки и свайп переключают Миры; H скрывает управление, а F разворачивает на весь экран.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>The twelve above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>Каждый Мир — это один фрагментный шейдер: маленькая программа, которую ваша видеокарта выполняет для каждого пикселя картинки. Небо передаётся ему дважды: числами (где стоят Солнце и Луна, облачность, дождь) и уже нарисованной картинкой, чтобы тихая вода могла отражать настоящие звёзды. Какой Мир сегодняшний, определяет одно правило, общее для сайта и рабочего стола, так что в один день все видят один и тот же.</p><p class="eg"><span class="label">Пример</span>: перетащите час за закат в Укбаре. Солнце опускается за горизонт, купол темнеет на фоне последнего света, и внутри него зажигается костёр.</p><p class="how-ask"><a href="ru/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Спросите об этом <span data-guide-name>Virgil</span></a></p></div></details>
+    <figure class="still reveal">
+      <img src="img/sky/summer-night.webp" alt="Живые обои рабочего стола ясной июльской ночью в 23:30 без загруженного Мира: Млечный Путь вдоль своей настоящей плоскости." width="1600" height="900" loading="lazy">
+      <figcaption class="plate-cap">Рабочий стол сегодня: его обои, нарисованные собственным инструментом предпросмотра без загруженного Мира, так что видно только настоящее небо. Другие моменты — на <a href="ru/sky.html#desktop">странице о небе</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-title" data-index="Однажды">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Миры, которые приходят один раз</span><span class="rule"></span><span class="st st-idea">идея</span></div>
+    <h2 class="title reveal" id="days-title">Некоторые утра принадлежат дате.</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">На один день</span><p class="small">Мир может принадлежать одной дате: солнцестоянию, затмению, запуску, годовщине, о которой знаете только вы. В это утро он здесь, а на следующее его уже нет.</p></article>
+      <article class="reveal"><span class="k">На событие</span><p class="small">Что-то, происходящее в мире или в вашей жизни, может оставить после себя Мир, написанный для того дня и больше не показываемый.</p></article>
+      <article class="reveal"><span class="k">В вашем вкусе</span><p class="small">Система замечает, какие Миры вы оставляете, а какие пропускаете, и, если вы разрешите, пишет новые в этом направлении. Ваш вкус остаётся на вашей машине.</p></article>
+    </div>
+    <p class="cite reveal">Записано как идеи 18.12.2026; ничего из этого пока не существует. Сама ежедневная смена Миров в разработке.</p>
+  </div>
+</section>
+
+<section id="making" aria-labelledby="making-title" data-index="Создание">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Как создать Мир</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="making-title">Одна рука. Одна цветокоррекция. <span class="soft">И под всем этим одно небо.</span></h2>
+    <div class="rules2">
+      <div class="reveal">
+        <span class="label">Как делается Мир</span>
+        <ol class="ol-rules" data-gap="3">
+          <li><b>Небо — ровное, сплошное белое.</b> Система убирает его и ставит на это место настоящее небо.</li>
+          <li><b>Написан при мягком, ровном дневном свете.</b> Никакого заката и ночи: система переосвещает картину по настоящему часу, а уже тёмную картину переосветить нельзя.</li>
+          <li><b>Каждый запрос заканчивается одним общим блоком стиля,</b> чтобы все Миры выглядели так, будто их сделала одна рука.</li>
+        </ol>
+<pre class="styleblock"><span class="c"># the shared style block</span>
+fantasy matte painting, enchanted storybook magical realism,
+surreal and dreamlike, painterly, rich detail, soft even overcast
+daylight, wide cinematic landscape filling the lower half of the
+image, the entire sky above the horizon is empty plain flat pure
+white, 16:9</pre>
+        <p class="body" data-gap="3">Делается с вашими собственными ключами для генерации изображений, бесплатным генератором, локальной моделью или моделью у провайдера, что необязательно. Позже проводник будет делать Мир по просьбе. Отобранные Миры поставляются вместе с запросом, моделью и лицензией, записанными рядом с изображением.</p>
+      </div>
+      <div class="reveal">
+        <span class="label">Одна картинка, никогда не два стиля</span>
+        <ol class="ol-rules" data-gap="3">
+          <li>Мир переосвещается теми же солнцем и луной, что окрашивают небо.</li>
+          <li>Дальняя земля растворяется в цвете горизонта: воздушная перспектива.</li>
+          <li>Одна цветокоррекция и одно зерно на весь кадр.</li>
+          <li>Все Миры одного набора берутся из одного генератора, с одним стилем запроса и цветокоррекцией; разнородные источники подгоняются или отклоняются.</li>
+          <li>Созвездия и молекулы — это слабый свет, а не элементы интерфейса.</li>
+        </ol>
+        <ul class="statlist" data-gap="4">
+          <li><span>Движок, который переосвещает Мир</span><span class="st st-today">работает сегодня</span></li>
+          <li><span>Первые написанные Миры</span><span class="st st-dev">в разработке</span></li>
+          <li><span>Выбор из списка и каждый день новый Мир</span><span class="st st-dev">в разработке</span></li>
+          <li><span>Миры для одной даты или одного события</span><span class="st st-idea">идея</span></li>
+          <li><span>Новые Миры в вашем вкусе, изученном с вашего согласия</span><span class="st st-idea">идея</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal" data-gap="4">Как вычисляется небо и как картина становится Миром — в <a href="ru/manual.html#sky">руководстве</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

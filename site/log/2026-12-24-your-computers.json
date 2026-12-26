@@ -37,6 +37,34 @@
         "<p>Digite <code>tlonix account link</code>, e em tlonix.com o código que aparece, e a sua conta diz qual versão roda nesse computador e como vão as atualizações dele. Nada é enviado antes de você vincular, você vê o que é enviado, e você pode desvincular quando quiser. Ninguém precisa de conta para usar o Tlonix.</p>",
         "<p><code>tlonix setup save</code> põe os aplicativos que você adicionou com o Virgil, o seu visual e as teclas que você mudou em um arquivo pequeno que você pode ler. Outro computador com Tlonix os traz de lá, depois de mostrar o que mudaria. Na sua conta ele fica criptografado, e só a sua frase o abre.</p>"
       ]
+    },
+    "ru": {
+      "title": "Ваши компьютеры в учётной записи и ваши настройки на следующем",
+      "body": [
+        "<p>Наберите <code>tlonix account link</code> и введите показанный код на tlonix.com — и в вашей учётной записи будет видно, какую версию использует этот компьютер и как идут его обновления. Пока вы его не привяжете, ничего не отправляется, вы видите, что отправляется, и можете отвязать его в любой момент. Никому не нужна учётная запись ради Tlonix.</p>",
+        "<p><code>tlonix setup save</code> складывает приложения, добавленные через Virgil, ваш внешний вид и изменённые клавиши в один небольшой читаемый файл. Другой компьютер с Tlonix перенимает их из него, сначала показав, что изменится. В вашей учётной записи он хранится зашифрованным, и открывает его только ваша фраза.</p>"
+      ]
+    },
+    "ja": {
+      "title": "アカウントに自分のコンピューター、次の1台に自分の設定",
+      "body": [
+        "<p><code>tlonix account link</code>と入力し、tlonix.comに表示されるコードを使うと、アカウントでそのコンピューターのバージョンと更新の状況が分かります。連携するまで何も送らず、送る内容は確認でき、いつでも連携を解除できます。Tlonixにアカウントは誰も必要ありません。</p>",
+        "<p><code>tlonix setup save</code>は、Virgilで追加したアプリ、外観、変更したキーを、読める小さな1つのファイルにまとめます。別のTlonixコンピューターは、何が変わるかを示した後、そこから引き継ぎます。アカウントには暗号化して保存し、開けるのはあなたのフレーズだけです。</p>"
+      ]
+    },
+    "zh": {
+      "title": "账户里的你的电脑，下一台电脑上的你的配置",
+      "body": [
+        "<p>输入 <code>tlonix account link</code>，再把它显示的代码输入 tlonix.com，你的账户就会显示那台电脑运行的版本以及更新情况。关联之前什么都不发送，发送内容你看得到，随时可以解除关联。使用 Tlonix 谁都不需要账户。</p>",
+        "<p><code>tlonix setup save</code> 把你用 Virgil 添加的应用、你的外观和改过的快捷键存入一个可阅读的小文件。另一台 Tlonix 电脑从中接手，并先展示会改变什么。存在账户中时它是加密的，只有你的口令短语能打开。</p>"
+      ]
+    },
+    "ko": {
+      "title": "계정에서 보는 내 컴퓨터, 그리고 다음 컴퓨터로 옮기는 설정",
+      "body": [
+        "<p><code>tlonix account link</code>를 입력하고 표시되는 코드를 tlonix.com에 입력하면, 계정에서 그 컴퓨터가 어떤 버전을 실행하고 업데이트가 어떻게 되고 있는지 알려 줍니다. 연결하기 전에는 아무것도 보내지 않으며, 무엇을 보내는지 볼 수 있고, 언제든 연결을 해제할 수 있습니다. Tlonix를 쓰는 데 계정이 필요한 사람은 없습니다.</p>",
+        "<p><code>tlonix setup save</code>는 Virgil로 추가한 앱, 모양 설정, 바꾼 단축키를 읽을 수 있는 작은 파일 하나에 담습니다. 다른 Tlonix 컴퓨터는 무엇이 바뀔지 보여 준 뒤 그 파일에서 가져옵니다. 계정에는 암호화해 보관하며, 당신의 암호 문구로만 열립니다.</p>"
+      ]
     }
   }
 }

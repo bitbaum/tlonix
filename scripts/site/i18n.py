@@ -109,6 +109,8 @@ def check():
     for p in pages():
         if M.with_alternates(p.read_text(), p.name, locs) != p.read_text():
             problems.append(f"{p.name}: its links to other languages are stale: run --build")
+    if not (SITE / "sitemap.xml").exists() or (SITE / "sitemap.xml").read_text() != sitemap(locs):
+        problems.append("sitemap.xml is not what the pages and the languages make: run --build")
     for loc in locs[1:]:
         f = I18N / f"{loc['code']}.json"
         if not f.exists():
@@ -139,6 +141,22 @@ def check():
           f" a message; {len(now)} sentences in scripts still English-only (i18n/js-untranslated.txt)")
 
 
+def sitemap(locs):
+    """sitemap.xml: every page in every language, each naming the others. A front page is its folder."""
+    at = lambda code, name: M.ORIGIN + ("" if code == "en" else code + "/") + name
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for p in pages():
+        alts = [f'    <xhtml:link rel="alternate" hreflang="{l["code"]}" href="{at(l["code"], p.name)}"/>' for l in locs]
+        alts.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{at("en", p.name)}"/>')
+        for l in locs:
+            loc = at(l["code"], p.name)
+            if p.name == "index.html":
+                loc = M.ORIGIN + ("" if l["code"] == "en" else l["code"])
+            out += ["  <url>", f"    <loc>{loc}</loc>", *alts, "  </url>"]
+    return "\n".join(out + ["</urlset>"]) + "\n"
+
+
 def build_locale(code, dir_, tr, out, locs):
     (out / code).mkdir(parents=True, exist_ok=True)
     for p in pages():
@@ -167,6 +185,7 @@ def main():
         for loc in locs[1:]:
             build_locale(loc["code"], loc.get("dir", "ltr"), json.loads((I18N / f"{loc['code']}.json").read_text()), SITE, locs)
             print(f"i18n: built {loc['code']}/")
+        (SITE / "sitemap.xml").write_text(sitemap(locs))
     else:
         sys.exit(__doc__)
 

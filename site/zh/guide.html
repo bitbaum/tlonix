@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>向导 · Tlonix</title>
+<meta name="description" content="Virgil，Tlonix 里的向导：按 Meta+Space，说出或点出你想要的，桌面就当着你的面改变，并提供“保留”和“撤销”。59 项设置和 45 种氛围可直呼其名，应用在输入密码后安装，模型任选，不用也行。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="向导 · Tlonix">
+<meta property="og:description" content="Virgil，Tlonix 里的向导：按 Meta+Space，说出或点出你想要的，桌面就当着你的面改变，并提供“保留”和“撤销”。59 项设置和 45 种氛围可直呼其名，应用在输入密码后安装，模型任选，不用也行。">
+<meta property="og:url" content="https://tlonix.com/zh/guide.html">
+<link rel="canonical" href="https://tlonix.com/zh/guide.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/guide.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/guide.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/guide.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/guide.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/guide.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/guide.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/guide.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/guide.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="2"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>向导</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
+    <h1 id="page-title"><span data-guide>Virgil</span> 认得路。<em>去哪儿由你定。</em></h1>
+    <p class="lede">按 Meta+Space，说出或点出你想要的：更大的文字、更暖的傍晚、秋天。桌面当着你的面改变，一张卡片问你“保留”还是“撤销”。对整个系统的改动会先构建，并需要你的密码。在你给他另起名字之前，他叫 <span data-guide>Virgil</span>。</p>
+    <p class="rename"><label for="guide-name">叫他</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">仅保存在本浏览器中</span></p>
+  </div>
+</section>
+
+<section id="today" aria-labelledby="today-title" data-index="今天">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">今天的 Virgil</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="today-title">说出来，看得见，<span class="soft">留下或收回。</span></h2>
+    <p class="intro reveal">Virgil 是 Tlonix 0.1 的一部分，每天都在参考笔记本上运行。设置和氛围不需要模型：你打字或拖动的同时，不到一秒就变了。</p>
+    <div class="stills-wrap">
+      <figure class="stills reveal" data-stills>
+        <div class="stills-frame">
+          <img class="on" src="img/guide/01-welcome.webp" width="680" height="1000" alt="Virgil 的窗口：一个写着“说出你想要什么”的输入框、三个可以试的例子，以及浅色/深色、文字大小、亮度、夜间护眼、音量和强调色的滑块。">
+          <img src="img/guide/02-typing-autumn.webp" width="680" height="1000" alt="窗口里输入了“让它有秋天的感觉”，下方是找到的“秋天”氛围。" loading="lazy">
+          <img src="img/guide/03-autumn-card.webp" width="680" height="1000" alt="一张卡片，写着“秋天：月金色强调色，The garden of forking paths，温暖的傍晚光线”，带有“保留”“撤销”“淡一点”和“浓一点”。" loading="lazy">
+          <img src="img/guide/04-autumn-less.webp" width="680" height="1000" alt="点了“淡一点”之后的同一张卡片：整个氛围一次性收敛了一些。" loading="lazy">
+          <img src="img/guide/05-cosy.webp" width="680" height="1000" alt="另一种氛围，“惬意傍晚：深色、月金色强调色、很暖的傍晚光线、调暗、动效放慢”，带有自己的“保留”和“撤销”。" loading="lazy">
+        </div>
+        <ol class="stills-steps">
+          <li><button type="button" aria-current="true">Meta+Space 打开窗口。</button></li>
+          <li><button type="button">边打字，边按词语找到氛围。</button></li>
+          <li><button type="button">立即生效，合成一张卡片。</button></li>
+          <li><button type="button">淡一点：整个氛围一起收敛。</button></li>
+          <li><button type="button">另一种氛围，另一张卡片。</button></li>
+        </ol>
+        <figcaption class="cite">取自 Virgil 自身测试运行的静帧。显示的数值是示例，并非任何人的桌面。</figcaption>
+      </figure>
+      <ul class="traits reveal">
+        <li><b>窗口</b><span>Meta+Space 打开一行输入框，用完即收起。点一下 Virgil，他会以聊天形式打开：侧栏是你以前的聊天和他的页面，中间是对话。聊天记录保存在这台电脑上。</span></li>
+        <li><b>对话</b><span>整段对话他都记得。可以把你问过的问题换个说法再问，或让他重答：第一个版本保留着，随时能回去看。他还在回答时，你就可以写下一个问题，或去看别的聊天。搜索能查到聊天内容。你自己电脑上的模型记得少一些。</span></li>
+        <li><b>他对你的了解</b><span>说一句“记住我吃素”，从此每次聊天他都记得。你顺口提到的事，比如五月要搬家，他也可以记下；每次都会告诉你，点“撤销”就收回。问“你对我了解多少？”，可以看到用你原话记下的每一条，让他忘掉，或只让本机上的模型知道。</span></li>
+        <li><b>报名字放音乐</b><span>说“给我放 Aphex Twin”。如果音乐在你的文件夹里，就直接播放。如果你的应用里有音乐服务，它会打开到这位艺人的页面，由你按播放。如果两者都没有，他会放同类音乐的电台直播，并告诉你那不是 Aphex Twin。名字拼错也没关系。</span></li>
+        <li><b>来点安静的</b><span>音乐播放时，说“来点安静的”“来点带劲的”或“多来点这样的”。他从正在播的内容接着往下放，并告诉你选了什么。“撤销”会换回之前的。</span></li>
+        <li><b>先试用一个程序</b><span>说“让我试试 Blender”。不用安装就能打开。关掉它，它就消失了；你保存的文件会留下。然后他问你要不要保留它。下载量大，或程序的开发者不公开源代码时，他会先问你。</span></li>
+        <li><b>问问别的 AI</b><span>在回答下方按“问问别的 AI”并选一个。它回答同一个问题；第一个回答仍留在旁边。你平常用的 AI 不会变。</span></li>
+        <li><b>把聊天置顶</b><span>在聊天列表里，按某个聊天旁的“…”，再选“置顶”。不管多旧，它都留在最上面。选“取消置顶”即可放开。</span></li>
+        <li><b>聊天的名字</b><span>聊天按你开头说的话命名，去掉“Hey Virgil，能不能请你”之类。想换一个名字，按它旁边的“…”，再选“重命名”。</span></li>
+        <li><b>设置</b><span>共八页，每一页都有 Virgil：打字查找设置项，或直接问，不用离开页面就能得到答案。</span></li>
+        <li><b>电脑卡住时</b><span>桌面优先于所有程序。如果它仍然不得不等待，Tlonix 会记下当时最忙的是什么，这些记录在按电源键强制重启后依然保留。</span></li>
+        <li><b>时钟</b><span>点击时间：月历、天气、闹钟、计时器、其他城市，以及只来自你添加的来源的新闻。</span></li>
+        <li><b>Settings by name</b><span>59 of them, from text size, displays, power and region to the World and look under the sky. He finds them by their everyday names; you change them by touch.</span></li>
+        <li><b>氛围</b><span>45 种人们常说的氛围，<q>秋天</q>、<q>惬意傍晚</q>、<q>影院</q>、<q>夜猫子</q>，每种同时调整几项设置，以一张带“淡一点”和“浓一点”的卡片显示。它们也能听懂德语、法语、西班牙语和葡萄牙语。</span></li>
+        <li><b>保留或撤销</b><span>你说的或打的，立即执行并保留；“撤销”先收回最新的一项，再收回前一项。你点选或拖动的改动要等你按“保留”，关闭窗口也算保留。保留的设置在每次登录时应用，“更改”里一一列出，每项都可单独撤销。</span></li>
+        <li><b>系统</b><span>安装应用或改时区时：他展示确切的配置行，先构建新系统，只有在你把密码输入系统自己的对话框后才切换。他从不持有 root。</span></li>
+        <li><b>语音</b><span>可选功能。按住 Meta+Alt+Space 说话，说完松开；或轻按一下进入对话：他回答完接着听，直到你说“就这些”。由什么来听由你选，并先看到它的大小：本机上的模型（下载约 150 MB 起），或用你自己的密钥连接某家在线公司。</span></li>
+        <li><b>查资料</b><span>接入在线模型后：他搜索网络、阅读页面，并说明出处。让他写报告，他会写一页附带来源的内容，放进你的“文档”文件夹。</span></li>
+        <li><b>他自己的桌面</b><span>遇到必须实际操作的网页：他打开自己的浏览器，查日期、设筛选条件、填表单。你可以看着他、随时叫停，你的鼠标仍归你用。超出搜索词的内容，他在键入前会先给你看。需要 Firefox 和在线模型。</span></li>
+        <li><b>一个新世界</b><span>描述一个地方：“冰封海面上的灯塔”。他把它写出来，画出黄昏、正午、夜晚和雪中的样子，并当着你的面改进。这需要几分钟。之后它就出现在你桌面的真实天空之下，“撤销”可换回之前那个。需要能力较强的在线模型。</span></li>
+        <li><b>你的账户</b><span>永远不是必需的。登录 OrangeCat 后，他知道你的日历和待办事项，并能把工作交给你的机器人和 Loki 里的项目。任何会触及他人的事，都要等你同意。</span></li>
+        <li><b>把这台电脑接入 Loki</b><span>说“把这台电脑连到我的 Loki”。他显示一个代码，你在 Loki 里输入，Loki 就能向这台电脑派活。随时可以问他是否已连接。设置里有按钮可以断开。</span></li>
+        <li><b>作为应用的 Loki 和 OrangeCat</b><span>各自在独立窗口中打开：你的项目、代理和网站，或你的一天、待办和机器人。两者和 Virgil 共用一次登录。其余功能在它们的网站上，一按即达。</span></li>
+        <li><b>你的终端在 Virgil 旁边</b><span>如果你在终端里工作，就说“把我的终端放到你旁边”。当你问那里的某样东西是什么意思时，他会去读；只有在你看过并说“好”之后，他才会运行一行命令，而且是在他自己的标签页里。他改动你的电脑并不需要终端。</span></li>
+      </ul>
+    </div>
+    <figure class="shot-desk reveal">
+      <img src="img/guide/desktop-night-owl.webp" width="1280" height="800" alt="测试机上的 Tlonix 桌面，深色且色温很暖，上面是 Virgil 的卡片“夜猫子：深色、很暖的傍晚光线、调暗”。" loading="lazy">
+      <figcaption class="cite">测试机上的“夜猫子”氛围：深色、很暖的傍晚光线、调暗。</figcaption>
+    </figure>
+    <p class="cite reveal">安装方法见<a href="zh/install.html">安装页面</a>。</p>
+  </div>
+</section>
+
+<section id="leaves" aria-labelledby="leaves-title" data-index="外发内容">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">哪些内容会离开电脑</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="leaves-title">默认什么都不发出。<span class="soft">发不发，由你决定。</span></h2>
+    <p class="intro reveal">没有默认的付费服务，也不需要账户。完全不用模型时，他照样能改所有他认得名字的东西。</p>
+    <ul class="statlist reveal">
+      <li><span>设置、氛围、保留与撤销</span><span class="quiet">什么都不发出</span></li>
+      <li><span>对他说话：在本机转成文字</span><span class="quiet">什么都不发出</span></li>
+      <li><span>本机上的模型（默认关闭）</span><span class="quiet">什么都不发出</span></li>
+      <li><span>你自己的 API 密钥</span><span class="quiet">你说的话，以及他为回答而读取的内容，会发给该服务商：设置、电脑运行状况（含日志最后几行错误）、去除密钥后的配置，以及当你询问屏幕上的内容时的屏幕截图</span></li>
+      <li><span>你自己的 Claude Code</span><span class="quiet">同样的内容，发给 Anthropic，使用你自己的账户</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="manner" aria-labelledby="manner-title" data-index="风格">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">他的风格</span><span class="rule"></span><span class="st st-plan">计划中</span></div>
+    <h2 class="title reveal" id="manner-title">它走在前面，<span class="soft">也会回过头来解释。</span></h2>
+    <p class="intro reveal">好向导不会守在门口等你问路。它留意你走到了哪里，说出它看到的，主动提议。它也知道什么时候该安静。</p>
+    <ul class="traits reveal">
+      <li><b>教</b><span>用大白话说明它在做什么、机器是怎么运转的，按你的节奏来。随时可以问为什么。</span></li>
+      <li><b>提议</b><span>下一件有用的事，只提一次：<q>这台笔记本上的东西还没有任何备份。要我设置备份到你自己的磁盘吗？</q></span></li>
+      <li><b>引路</b><span>带你走过首次启动、登录和各种选择：它摆出选项和各自的代价，由你决定。</span></li>
+      <li><b>记住</b><span>经你同意，在你的机器上记住你的喜好、习惯，以及你拒绝过的事。</span></li>
+      <li><b>说话</b><span>用自己的声音回应你的声音。只在要紧时打断你。</span></li>
+    </ul>
+    <p class="cite reveal">如今，你按 Meta+Space 时 Virgil 才出现，并且只用屏幕上的文字说话。上面描述的风格是计划。</p>
+  </div>
+</section>
+
+<section id="loop-section" aria-labelledby="loop-title" data-index="循环">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">改动循环</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="loop-title">八个步骤。<span class="soft">只要旧世代还在，最后一步就有效。</span></h2>
+    <p class="intro reveal">Virgil 对他认得的设置和氛围、应用和时区，以及在你选定模型后他提出的任何其他改动，都走这个循环。</p>
+    <p class="intro reveal" data-gap="3"><b>为什么是整个操作系统。</b>别的助手拿到的是一台为人手而造的电脑：它们点击、打字、打开文件，改动散落各处，很难收回。而在这里，电脑本身就是写下来的。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>向导可以读到它的全部，因为整个系统就是一份文本；它以一次事务来修改，要么完整构建成功，要么完全不生效；而每个更早的版本都只差一步。这就是“会用你电脑的助手”和“能读懂你电脑的助手”之间的区别。</p></div></details>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>向导从不改动正在运行的系统。它把改动写进电脑的描述里，在旧系统旁边构建一个全新的系统，构建成功才切换。然后它查看屏幕来核对结果。对应用和时区，以及在你选定模型后提出的任何其他改动，Virgil 都是这样做的。终端里的代理要遵守这些步骤，靠的只是约定。</p><p class="eg"><span class="label">例如</span>你说文字太小。它在描述里调大字体缩放，构建，切换，再给你看一张截图。如果你说不行，它就切回之前的版本。退回的是系统，而不是你的文件或任何已发出的东西；见<a href="zh/technology.html#what-undo-restores">回退能恢复什么</a>。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details>
+    <div class="split">
+      <figure class="loop reveal" id="loop">
+        <svg viewBox="0 0 400 380" aria-hidden="true">
+          <circle class="ring" cx="200" cy="200" r="125"/>
+          <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+          <g class="node" data-i="0"><circle cx="200.0" cy="75.0" r="5"/><text x="200" y="58" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="288.4" cy="111.6" r="5"/><text x="304" y="101" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="325.0" cy="200.0" r="5"/><text x="347" y="205" text-anchor="start">Build</text></g>
+          <g class="node" data-i="3"><circle cx="288.4" cy="288.4" r="5"/><text x="304" y="309" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="200.0" cy="325.0" r="5"/><text x="200" y="360" text-anchor="middle">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="111.6" cy="288.4" r="5"/><text x="96" y="309" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="75.0" cy="200.0" r="5"/><text x="53" y="205" text-anchor="end">Check</text></g>
+          <g class="node" data-i="7"><circle cx="111.6" cy="111.6" r="5"/><text x="96" y="101" text-anchor="end">Undo</text></g>
+          <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+          <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+        </svg>
+        <figcaption class="sr">改动循环的八个步骤，列在旁边。</figcaption>
+      </figure>
+      <ol class="loop-steps reveal" id="loop-steps">
+        <li><b>意图</b><span>你用自己的话说出想要什么。</span></li>
+        <li><b>计划</b><span>它编辑 flake。整个提议就是一份文本差异。</span></li>
+        <li><b>构建</b><span>它构建新系统，但不切换过去。构建失败的话，什么都没变。构建只证明改动能构建成功，不证明它做到了你要求的事。</span></li>
+        <li><b>解释</b><span>一两句大白话，差异内容一点即看。</span></li>
+        <li><b>批准</b><span>你说“可以”。对 Virgil 改系统的操作，是在系统自己的对话框里输入密码；他从不持有 root。计划中：由你自定的策略，可预先批准小的、可撤回的改动。终端里的代理只受你的 <code>sudo</code> 密码约束。</span></li>
+        <li><b>切换</b><span>新世代成为正在运行的系统。如果切换到一半失败，系统可能停在部分切换的状态；自动退回尚在计划中。</span></li>
+        <li><b>检查</b><span>检查改动是否做到了你要求的事：服务在运行、设置已显示、东西能用。目前靠手动，看截图。</span></li>
+        <li><b>撤销</b><span>只要上一个世代还在（参考笔记本保留两周），“撤销那个”就让系统回到它。它不会撤销文件、消息、付款或数据迁移；见<a href="zh/guide.html#safety">它绝不能独自做的事</a>。</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-title" data-index="试一试">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">试一试</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="try-title">问一问。<span class="soft">看看它会怎么做。</span></h2>
+    <p class="intro reveal">一个在本页面里运行的模拟：不安装任何东西，没有内容离开你的浏览器。差异里是真实的 NixOS 选项；构建输出有删节。</p>
+    <div class="sim reveal" id="sim">
+      <div class="sim-asks" role="group" aria-label="可以问的事">
+        <button type="button" class="chip" data-demo="wifi">我的 Wi-Fi 老是掉线。</button>
+        <button type="button" class="chip" data-demo="model">我想要一个能离线运行的 AI 模型。</button>
+        <button type="button" class="chip" data-demo="blender">安装 Blender。</button>
+        <button type="button" class="chip" data-demo="delete">删掉我以前下载的东西。</button>
+      </div>
+      <div class="sim-thread" aria-live="polite">
+        <p class="sim-empty">挑一件事问问。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" aria-labelledby="safety-title" data-index="安全">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">它绝不能独自做的事</span><span class="rule"></span><span class="st st-plan">计划中</span></div>
+    <h2 class="title reveal" id="safety-title">改动能退回的地方，给它权力。<span class="soft">不能退回的地方，设下界限。</span></h2>
+    <p class="intro reveal">只要较早的世代还保留着，回滚就覆盖系统。它覆盖不了外部世界：删掉的文件、发出的消息、付出的款项，启动昨天的世代也撤销不了。这些事被围了起来。</p>
+    <div class="never reveal">
+      <div>
+        <span class="label">每一次都要明确同意</span>
+        <ul data-gap="s">
+          <li>删除你的数据</li>
+          <li>花钱</li>
+          <li>以你的名义发消息或发布内容</li>
+          <li>转移资金或密钥</li>
+        </ul>
+        <p class="body" data-gap="s">任何策略都不能预先批准这些。</p>
+      </div>
+      <div>
+        <span class="label">从第一行起就防范提示注入</span>
+        <ul data-gap="s">
+          <li>假定向导可能被它读到的东西骗到：网页、邮件、文件、程序输出。没人能保证不会。设计目标是：被骗的向导也只能提议。</li>
+          <li>能追溯到它所读内容的提议会被标记，永远需要你同意，并且碰不到数据、金钱和消息。人们批准这类提议的频率将靠实测，而不是靠假设。</li>
+          <li>只有任务需要时，密钥才进入模型的上下文；未经同意，绝不发给第三方。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal">完整的信任与威胁模型见<a href="zh/whitepaper.html#safety">白皮书</a>。</p>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title" data-index="模型">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">它用什么思考</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="models-title">任何模型。<span class="soft">包括从不离开本机的那种。</span></h2>
+    <p class="intro reveal">设置和氛围不需要模型。至于其他愿望（<q>让它看起来像一艘潜艇</q>），由谁来思考由你决定，在 Virgil 窗口的一个页面里选：本机上的模型、用你自己密钥的某家公司，或你自己的 Claude Code。一个都不选，这台电脑完全没有 AI 也是完整的。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>向导只是众多程序中的一个，并不是其他程序赖以立足的地基。本地模型在你自己的机器上运行；托管模型只有在你添加了它的密钥后才会调用。</p><p class="eg"><span class="label">例如</span>关掉网络。电脑和上面的程序照常工作，如果你开启了本机模型，它也照常工作；只有托管模型需要联网。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details>
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">语言，本地</span><span class="st st-today">现已可用</span></div>
+        <h3>你自己电脑上的模型。</h3>
+        <p>系统不自带任何模型。在 Virgil 窗口里打开“模型”，查看某个模型要下载多少、占多少内存，然后按“获取”。无需密码，按“移除”即可收回空间。要给这台电脑上的所有人用，只需一行：<code>tlonix.ai.local.enable = true;</code></p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>提供两个模型，在一台 2021 年的四核笔记本上用十六个需要模型的愿望做过实测。较大的那个适用于 16 GB 内存的电脑，答对 11 个，每个约 7 秒。小的那个适用于 8 GB，答对 4 个，每个约 4 秒。启动后的第一个回答最长要半分钟。Virgil 会告诉你哪个适合你的电脑。</p></div></details>
+        <div class="facts"><span>Ollama</span><span>默认关闭</span><span>可离线使用</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">图像，本地</span><span class="st st-dev">开发中</span></div>
+        <h3>在你自己的硬件上作画。</h3>
+        <p>stable-diffusion.cpp 搭配 FLUX.2-klein-4B（一个 Apache-2.0 模型）。其公开发布的权重需要约 13 GB 显存；这里实际运行的文件约 5 GB，具体是哪种量化还有待写明。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>它已经能在参考笔记本的 CPU 上运行，只是很慢：一张图要十多分钟。新的世界就是这样画出来的，不需要任何密钥。</p></div></details>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>文件约 5 GB</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">模型卡</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">托管模型，用你的密钥</span><span class="legend-st"><span class="st st-today">Anthropic 密钥、Claude Code：现已可用</span><span class="st st-plan">其他服务商：计划中</span></span></div>
+        <h3>带上你的密钥。不带也行。</h3>
+        <p>你自己的 Anthropic 密钥（保存在系统密钥环中），或你自己的 Claude Code。这样，你说的话以及他为回答而读取的内容会发给该服务商。GPT、Grok 和 Gemini 在计划中。各厂商自己的桌面应用已经预装。</p>
+        <div class="facts"><span>系统密钥环</span><span>你自己的账户</span><span>没有默认付费服务</span></div>
+        <div class="links"><a href="zh/technology.html#defaults">目前已交付的内容</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">重活</span><span class="st st-plan">计划中</span></div>
+        <h3>借一台更强的机器。</h3>
+        <p>性能弱的笔记本通过 Nix 远程构建器，把构建和模型交给你拥有的另一台更强的电脑。这是上游已有的功能，现在就可以手动设置；带引导的版本在计划中，而借给陌生人用则是 <a href="zh/orbis.html">Orbis</a> 的事。</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>通过 SSH</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix：分布式构建</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="guide-status" aria-labelledby="gs-title" data-index="状态">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">各部分的状态</span><span class="rule"></span></div>
+    <h2 class="sr" id="gs-title">向导的状态</h2>
+    <ul class="statlist reveal">
+      <li><span>一键唤出的窗口（Meta+Space）；59 项设置直呼其名、实时生效，可保留或撤销</span><span class="st st-today">现已可用</span></li>
+      <li><span>45 种氛围合成一张卡片，可淡一点或浓一点，支持五种语言</span><span class="st st-today">现已可用</span></li>
+      <li><span>按流派或名称播放电台，按名称打开应用和网络服务，保存你过去的对话，让你选择模型</span><span class="st st-today">现已可用</span></li>
+      <li><span>应用和时区：先构建，在系统自己的对话框里输入密码后切换</span><span class="st st-today">现已可用</span></li>
+      <li><span>对他说话，在本机转成文字</span><span class="st st-today">现已可用</span></li>
+      <li><span>本机模型、你自己的密钥、你自己的 Claude Code</span><span class="st st-today">现已可用</span></li>
+      <li><span>任何其他改动：编辑 flake、测试构建、切换、验证</span><span class="st st-hand">现已可用，手动完成</span></li>
+      <li><span>地区、电源和显示器的设置；用其他语言对话</span><span class="st st-plan">计划中</span></li>
+      <li><span>他自己的声音；会教、会提议、会引路</span><span class="st st-plan">计划中</span></li>
+      <li><span>预先批准小改动的策略；切换失败后自动退回</span><span class="st st-plan">计划中</span></li>
+      <li><span>经同意记住用户本人的情况</span><span class="st st-plan">计划中</span></li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="zh/whitepaper.html#safety">完整的安全模型</a> <a class="btn" href="zh/manual.html#change-loop">用命令走一遍循环</a></div>
+    <div data-signup="guide"></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

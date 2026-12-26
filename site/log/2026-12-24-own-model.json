@@ -37,6 +37,34 @@
         "<p>Digite <code>tlonix code --here</code> em um projeto, e o OpenCode, o Codex ou o Claude Code trabalha com um modelo que roda no seu computador: sem conta, sem fatura, e funciona sem rede. O Tlonix pega o maior modelo que você tem e que cabe, e dá a ele a memória que esse trabalho pede e que quase sempre é esquecida. Se você não tem nenhum, ele indica um que cabe e só baixa depois do seu sim. Precisa de cerca de 16 GB de memória e é mais fraco que os melhores modelos on-line: dê a ele tarefas menores.</p>",
         "<p><code>tlonix ports</code> diz o que está rodando em cada porta, em qual projeto, e se outros computadores poderiam alcançá-lo. <code>tlonix ports stop 3000</code> encerra.</p>"
       ]
+    },
+    "ru": {
+      "title": "Ваш помощник по коду с моделью на вашем компьютере",
+      "body": [
+        "<p>Наберите в проекте <code>tlonix code --here</code>, и OpenCode, Codex или Claude Code будут работать с моделью, запущенной на вашем компьютере: без учётной записи, без счетов и без сети. Tlonix берёт самую большую из ваших моделей, которая помещается, и отдаёт ей память, нужную для такой работы, о чём большинство настроек забывают. Если моделей нет, он называет подходящую и скачивает её только после вашего «да». Нужно около 16 ГБ памяти, и эта модель слабее лучших сетевых: давайте ей задачи поменьше.</p>",
+        "<p><code>tlonix ports</code> говорит, что работает на каком порту, в каком проекте и могут ли другие компьютеры до этого добраться. <code>tlonix ports stop 3000</code> останавливает это.</p>"
+      ]
+    },
+    "ja": {
+      "title": "自分のコンピューター上のモデルを使うコーディング助手",
+      "body": [
+        "<p>プロジェクトで<code>tlonix code --here</code>と入力すると、OpenCode、Codex、Claude Codeが、コンピューター上で動くモデルで作業します。アカウントも請求もなく、ネットワークなしで動きます。Tlonixは、手元のモデルのうち収まる最大のものを使い、そうした作業に必要なメモリー（多くの構成では忘れられています）を割り当てます。モデルがなければ、収まるものを提示し、「はい」と答えた後にだけダウンロードします。約16GBのメモリーが必要で、最良のオンラインモデルより力は劣るので、小さな作業を任せてください。</p>",
+        "<p><code>tlonix ports</code>は、どのポートで何が、どのプロジェクトで動いていて、他のコンピューターから接続できるかを示します。<code>tlonix ports stop 3000</code>で終了します。</p>"
+      ]
+    },
+    "zh": {
+      "title": "你的编程助手，用你自己电脑上的模型",
+      "body": [
+        "<p>在项目中输入 <code>tlonix code --here</code>，OpenCode、Codex 或 Claude Code 就使用在你电脑上运行的模型工作：无需账户、没有账单，无网络也能用。Tlonix 选用你已有的、装得下的最大模型，并给它这类工作所需的内存，而大多数配置都忘了这一点。如果你没有模型，它会推荐一个合适的，经你同意才下载。大约需要 16 GB 内存，它比最好的在线模型弱：交给它小一些的任务。</p>",
+        "<p><code>tlonix ports</code> 说明哪个端口在运行什么、属于哪个项目，以及其他电脑能否访问。<code>tlonix ports stop 3000</code> 将其结束。</p>"
+      ]
+    },
+    "ko": {
+      "title": "당신의 컴퓨터에 있는 모델로 일하는 코딩 도우미",
+      "body": [
+        "<p>프로젝트에서 <code>tlonix code --here</code>를 입력하면 OpenCode, Codex 또는 Claude Code가 당신의 컴퓨터에서 실행되는 모델로 작업합니다. 계정도 요금도 없고 네트워크 없이 작동합니다. Tlonix는 가진 것 중 컴퓨터에 맞는 가장 큰 모델을 쓰고, 그런 작업에 필요한 메모리를 줍니다. 대부분의 설정이 잊는 부분입니다. 모델이 없으면 맞는 것을 하나 알려 주고, 동의한 뒤에만 내려받습니다. 약 16 GB의 메모리가 필요하며, 가장 좋은 온라인 모델보다 약하므로 작은 작업을 맡기십시오.</p>",
+        "<p><code>tlonix ports</code>는 어느 포트에서 무엇이 어느 프로젝트에서 실행 중이며 다른 컴퓨터가 접근할 수 있는지 알려 줍니다. <code>tlonix ports stop 3000</code>은 그것을 종료합니다.</p>"
+      ]
     }
   }
 }

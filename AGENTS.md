@@ -74,7 +74,7 @@ Repo-only notes live below this line.
   names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
   `account/`, `me`, `manage`, `sign-in` (`scripts/stage.mjs` fails the build if one
   does).
-- **A log entry is a file of its own**: `site/log/<day>-<id>.json`, in all five
+- **A log entry is a file of its own**: `site/log/<day>-<id>.json`, in all nine
   languages (`scripts/lib/log.mjs` says how, and refuses one that is not
   whole). The log's pages and its feed are made of them; never write an entry
   into `log.html` or `log.xml`.

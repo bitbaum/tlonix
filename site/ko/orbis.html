@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbis · Tlonix</title>
+<meta name="description" content="Tlonix를 위한 구상: 컴퓨터들이 서로 연산을 빌려주고, 해시나 다시 빌드하는 방식으로 결과를 확인하며, 작업마다 Lightning으로 값을 치릅니다. 신뢰가 아니라 검증.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbis · Tlonix">
+<meta property="og:description" content="Tlonix를 위한 구상: 컴퓨터들이 서로 연산을 빌려주고, 해시나 다시 빌드하는 방식으로 결과를 확인하며, 작업마다 Lightning으로 값을 치릅니다. 신뢰가 아니라 검증.">
+<meta property="og:url" content="https://tlonix.com/ko/orbis.html">
+<link rel="canonical" href="https://tlonix.com/ko/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/orbis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/orbis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/orbis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/orbis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/orbis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/figures.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/apps.html">앱과 갈아타기</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 방식</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">구상</span></p>
+    <h1 id="page-title">나누고, 빌려주고, 값을 치르며, <em>서로의 작업을 확인하는 컴퓨터.</em></h1>
+    <p class="lede">제품이 아니라 방향이며, 아직 아무것도 만들지 않았습니다. <span data-os></span>를 실행하는 컴퓨터들은 적어 둔 것을 공유하고, 서로 연산을 빌려주고, 소액을 주고받고, 서로의 작업을 확인할 수 있습니다. 아래에서 이름의 유래, 이미 남의 것인 부분, 우리 몫이 될 부분, 아무도 풀지 못한 문제를 다룹니다.</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="무엇인가">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">무엇이며, 누구의 생각인가</span><span class="rule"></span><span class="st st-idea">구상</span></div>
+    <h2 class="title reveal" id="what-title">제품이 아니라 <span class="soft">방향입니다.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">이름은 Borges의 소설 <a href="ko/library.html#a01">Tlön, Uqbar, Orbis Tertius</a>에서 왔습니다. 학자들의 비밀 결사 Orbis Tertius가 가상의 세계를 백과사전에 써 넣는데, 너무나 정교해 그 세계의 물건이 우리 세계에 나타나기 시작합니다. <i>Orbis</i>는 라틴어로 원, 고리, 세계를 뜻합니다. <span data-os></span>도 같은 소설에서 이름을 따왔습니다.</p>
+        <p class="body" data-gap="s">Orbis는 <span data-os></span>를 실행하는 컴퓨터들이 함께 할 수 있는 일이며, 네 부분으로 되어 있습니다. 서로의 작업 확인은 그중 하나일 뿐입니다.</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>기술 공유</b><span>월드, 설정, 누군가의 안내자가 익힌 해결책은 각각 이미 텍스트이므로, 비슷한 모든 컴퓨터에 제공할 수 있습니다.</span><span class="st st-idea">구상</span></li>
+        <li><b>연산 빌려주기</b><span>노트북이 집의 컴퓨터에 빌드를 부탁합니다. 나중에는 직접 정한 한도 안에서 낯선 사람의 컴퓨터에도.</span><span class="st st-plan">계획 중 · 현재는 수동</span></li>
+        <li><b>소액 결제</b><span>작업마다 한 번, Lightning으로, 어디에도 계정 없이.</span><span class="st st-idea">구상</span></li>
+        <li><b>서로의 작업 확인</b><span>같은 레시피를 다시 빌드해 결과의 지문을 비교합니다. 비교는 지금도 Nix 명령 하나이며, 낯선 사람 사이에서 하는 것이 이 구상입니다.</span><span class="st st-idea">구상</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>우리 것이 아닌 것</h3><p>모든 조각은 이미 있습니다.</p>
+<details class="how"><summary>어떻게?</summary><div class="how-body"><p>재현 가능한 빌드(<a href="ko/library.html#e08">Lamb and Zacchiroli</a>; <a href="ko/library.html#e09">Malka et al.</a>). 내용의 지문으로 저장하는 프로그램(<a href="ko/library.html#e01">Dolstra's Nix</a>, <a href="ko/library.html#e15">IPFS</a>). 결제 채널(<a href="ko/library.html#d09">the Lightning Network</a>). <a href="ko/library.html#f12">Sutherland in 1968</a> 이래의 컴퓨터 시간 시장, 그리고 자원봉사 컴퓨팅(<a href="ko/library.html#f10">BOINC</a>). 빌더 간 빌드 결과 비교(<a href="ko/library.html#f08">Trustix</a>), 그리고 다시 계산하지 않고 계산 확인하기(<a href="ko/library.html#f02">Walfish and Blumberg</a>).</p></div></details></div>
+      <div><h3>우리 것</h3><p>에이전트가 읽고, 한 번의 트랜잭션으로 바꾸고, 되돌릴 수 있는 텍스트가 상태 전체인 운영 체제 아래에 이 조각들을 두는 것입니다. 그러면 해결책, 월드, 빌드 작업은 모두 같은 종류, 즉 공유하고, 빌드하고, 확인하고, 값을 치를 수 있는 기술이 됩니다. <span class="st st-idea">구상</span></p></div>
+      <div><h3>풀리지 않은 것</h3><p>재현 가능한 빌드는 어떤 컴퓨터가 그 일을 했다는 증거가 아닙니다.</p>
+<details class="how"><summary>어떻게?</summary><div class="how-body"><p>두 지문이 일치한다는 것은 답이 맞다는 뜻이지 누가 계산했다는 뜻이 아닙니다. 빌더는 남의 답을 베끼거나 캐시에서 가져와, 하지도 않은 일의 값을 받을 수 있습니다. 한 소유자가 여러 빌더 행세를 할 수도 있습니다(<a href="ko/library.html#j06">Sybil 공격</a>). 이는 풀리지 않은 문제입니다.</p></div></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="논증">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">논증</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>“…신뢰 대신 암호학적 증명에 기반한 전자 결제 시스템…”</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">빌드는 <span class="soft">답을 확인할 수 있는 질문입니다.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">완전히 기술됨</span><p>Nix 빌드는 derivation입니다. 정확한 소스, 도구, 플래그, 의존성이 각각 해시로 고정되어 있습니다. 빌드가 쓸 수 있는 것 중 말해지지 않은 것은 없습니다.</p></article>
+      <article class="reveal"><span class="k">밀폐됨</span><p>네트워크 없이, 선언한 입력 밖의 컴퓨터는 보지 못하는 샌드박스에서 실행됩니다. 빌더 자신의 파일이 새어 들어올 수 없고, 그 컴퓨터의 특이점도 대부분 들어올 수 없습니다.</p></article>
+      <article class="reveal"><span class="k">비교 가능</span><p>결과물은 그 입력의 해시로 이름 붙인 경로에 놓입니다.</p>
+<details class="how"><summary>어떻게?</summary><div class="how-body"><p>같은 derivation을 받은 두 번째 컴퓨터는 같은 내용을 만들어야 하며, nixpkgs 대부분에서 그렇게 됩니다. 두 결과가 다르면 빌드가 결정적이지 않거나 한 빌더가 틀린 것입니다. 가리려면 세 번째 빌드가 필요하며, 그때까지는 어느 결과도 쓰지 않습니다.</p></div></details></article>
+    </div>
+    <p class="intro reveal" data-gap="4">그래서 믿어야 할 것이 줄어듭니다. 어떤 결과든 직접 또는 두 번째 컴퓨터가 다시 빌드해 해시를 비교하면 확인할 수 있습니다. 모두 확인하는 비용은 모두 빌드하는 비용과 같고, 표본만 확인하면 나머지는 믿음에 맡깁니다. 무엇을 확인하든 믿어야 하는 것도 있습니다. derivation의 소스, nixpkgs, 확인하는 이들의 독립성입니다.</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="작업 하나">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">작업 하나, 처음부터 끝까지</span><span class="rule"></span><span class="st st-idea">구상</span></div>
+    <h2 class="title reveal" id="protocol-title">요청하고, 빌드하고, 확인하고, 지불하고, 기억합니다.</h2>
+    <ol class="flow reveal">
+      <li><b>요청</b><span>내 컴퓨터가 derivation과 지불할 금액을 게시합니다. 비밀은 나가지 않습니다. 빌드의 입력은 공개 소스이며, 아니면 그 작업은 내놓지 않습니다.</span></li>
+      <li><b>빌드</b><span>여유 있는 컴퓨터가 작업을 맡아, 자기 일처럼 샌드박스에서 빌드합니다.</span></li>
+      <li><b>확인</b><span>결과의 해시를 두 번째 빌더의 것이나 집에서 다시 빌드한 표본과 비교합니다. 일치하지 않으면 쓰지 않습니다. 결과가 다를 때 누가 돈을 받는지, 거짓말하는 요청자로부터 빌더를 어떻게 보호하는지는 아직 정해지지 않았습니다.</span></li>
+      <li><b>지불</b><span>그 작업 하나에 대해 Lightning으로 지불합니다. 걸린 수수료는 작습니다. 틀린 결과로 인한 피해는 작지 않습니다. 그것을 실행하게 되기 때문입니다. 그러므로 결과는 모든 사본을 직접 다시 빌드하거나, 독립적이라고 믿을 별도의 이유가 있는 빌더들의 합의로 확인한 경우에만 씁니다.</span></li>
+      <li><b>기억</b><span>양쪽이 서명한 기록을 보관합니다. 평판은 누구에게 맡길지를 정할 뿐, 확인할지 말지를 정하지 않습니다. 천 번의 작업을 잘한 빌더도 백도어 하나를 돌려줄 수 있습니다. Sybil 신원(한 소유자가 여러 이름으로 서로에게 좋은 기록을 써 주는 것)은 풀리지 않았습니다.</span></li>
+    </ol>
+    <p class="cite reveal">프로토콜과 실패 양상, 위협 모델은 <a href="ko/whitepaper.html#orbis">백서</a>에 개략적으로 적었습니다. 선행 연구: <a href="https://github.com/nix-community/trustix">Trustix</a>는 독립 빌더들의 Nix 빌드 결과를 비교합니다. <a href="https://reproducible-builds.org/">Reproducible Builds</a>는 그런 비교를 가능하게 하려는 더 넓은 노력입니다.</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="시장">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">검증 가능한 연산 시장</span><span class="rule"></span><span class="st st-idea">구상</span></div>
+    <h2 class="title reveal" id="market-title">모든 컴퓨터가 구매자이고, <span class="soft">모든 컴퓨터가 판매자입니다.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">먼저 내 컴퓨터입니다. 노트북이 가정 노드에 무료로 부탁합니다. 내 것 중 비어 있는 것이 없으면, 작업 하나 동안 낯선 사람의 것을 빌립니다. 내 것이 쉬고 있으면, 직접 정한 한도(시간, 전력, 온도, 작업 종류) 안에서 빌려줄 수 있습니다.</p>
+        <p class="body" data-gap="s">작업 단위가 derivation이고 결제 단위가 Lightning 결제이므로, 우리에게 만드는 계정은 없습니다.</p>
+        <details class="how"><summary>어떻게?</summary><div class="how-body"><p>채널이 열린 Lightning 지갑과 빌더를 찾는 방법이 필요한데, 후자는 아직 설계하지 않았습니다. 가격은 구매자와 판매자가 정하는 대로이며, 시스템은 작업을 확인 가능하게 하고 결제를 즉시 이루어지게 할 뿐입니다.</p></div></details>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>내 컴퓨터끼리 서로를 위해 빌드</span><span class="st st-plan">계획 중 · 현재는 수동</span></li>
+        <li><span>무거운 작업은 내 것 중 비어 있는 컴퓨터로</span><span class="st st-plan">계획 중</span></li>
+        <li><span>작업마다 낯선 사람의 컴퓨터 빌리기</span><span class="st st-idea">구상</span></li>
+        <li><span>정한 한도 안에서 내 것 빌려주기</span><span class="st st-idea">구상</span></li>
+        <li><span>해시나 다시 빌드로 결과 확인</span><span class="st st-idea">구상</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="배움">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">안내자들이 배우는 것</span><span class="rule"></span><span class="st st-idea">구상 · 선택 참여</span></div>
+    <h2 class="title reveal" id="learning-title">한 번 찾은 개선은 <span class="soft">다시 찾을 필요가 없습니다.</span></h2>
+    <p class="intro reveal">노트북의 Wi-Fi를 고치거나 배터리에 더 좋은 설정을 찾은 안내자는, 같은 모델의 모든 컴퓨터가 쓸 수 있는 것을 배운 것입니다. 보통 컴퓨터에서 그 지식은 한 사람의 머릿속에 남습니다. 여기서는 적어 둘 수 있습니다. 이미 그렇기 때문입니다. 해결책은 flake에 대한 diff입니다.</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">패키지처럼 게시</span><p>동의를 받으면 안내자가 해결책을 작은 모듈로 내놓습니다. 무엇을, 어떤 하드웨어를 위해, 왜 바꾸는지입니다. 개인 정보는 컴퓨터를 벗어나지 않으며, diff와 그 근거만 나갑니다.</p></article>
+      <article class="reveal"><span class="k">퍼지기 전에 검토</span><p>다른 안내자가 시험 빌드하고, 사람과 안내자가 검토하며, 기록은 공개됩니다. 무언가를 망가뜨리는 해결책은 나쁜 패키지처럼 철회합니다.</p></article>
+      <article class="reveal"><span class="k">적용된 곳에서 되돌릴 수 있음</span><p>내 컴퓨터에는 다른 모든 것과 같은 루프로 들어옵니다. diff, 빌드, 내 승인, 그리고 되돌아갈 수 있는 세대입니다.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">각 컴퓨터는 되돌릴 수 있는 한 걸음씩 스스로 개선하고, 검증된 걸음은 비슷한 모든 컴퓨터에 제공됩니다. 네트워크는 도서관이 자라듯, 배운 것을 간직하며 나아집니다.</p>
+    <p class="cite reveal">여러 사람에게 흩어져 조각으로만 존재하는 지식에 관하여: F. A. Hayek, <a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>, 1945.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="한계">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">아직 할 수 없는 것</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">솔직한 한계.</h2>
+    <ul class="limits reveal">
+      <li><b>모든 빌드가 재현 가능한 것은 아닙니다.</b> nixpkgs의 크고 점점 늘어나는 부분은 동일한 비트로 다시 빌드되지만(<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), 전부는 아닙니다. 일부 패키지는 여전히 타임스탬프를 담거나 컴퓨터에 따라 달라집니다. 이런 것은 비교가 아무것도 말해 주지 않으므로 내놓지 않습니다.</li>
+      <li><b>추론은 빌드가 아닙니다.</b> GPU에서 언어 모델을 실행한 결과는 비트 단위로 반복되는 일이 드물어 해시 확인이 적용되지 않습니다. 모델용 GPU 대여에는 다른 종류의 확인이 필요하며, 나중의 문제입니다.</li>
+      <li><b>입력은 공개여야 합니다.</b> 낯선 사람의 컴퓨터에서 비공개 코드를 빌드하면 그 코드가 보입니다. 비공개 작업은 내 컴퓨터에만 둡니다.</li>
+      <li><b>공모.</b> 부정직한 빌더 둘이 틀린 답에 합의할 수 있습니다. 내 컴퓨터와의 대조, 무작위 표본, 무작위로 고른 빌더가 그 비용을 높이지만 불가능하게 만들지는 못합니다.</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ko/whitepaper.html#orbis">프로토콜 개요</a> <a class="btn" href="ko/manual.html#compute">지금 내 컴퓨터 빌려 쓰기</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

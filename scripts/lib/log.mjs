@@ -1,4 +1,4 @@
-// The log's entries, one file each: site/log/<day>-<id>.json. The five pages
+// The log's entries, one file each: site/log/<day>-<id>.json. The nine pages
 // and the feed are put together from them when the site is staged, so two pull
 // requests that both tell something never meet in the same lines.
 //
@@ -17,6 +17,10 @@ const PAGES = {
   es: { page: "es/log.html", works: "funciona hoy" },
   fr: { page: "fr/log.html", works: "fonctionne aujourd'hui" },
   "pt-BR": { page: "pt-BR/log.html", works: "funciona hoje" },
+  ru: { page: "ru/log.html", works: "работает сегодня" },
+  ja: { page: "ja/log.html", works: "現在動作" },
+  zh: { page: "zh/log.html", works: "现已可用" },
+  ko: { page: "ko/log.html", works: "현재 작동" },
 };
 const MARK = /^ *<!-- the entries: site\/log\/.*-->\n/m;
 

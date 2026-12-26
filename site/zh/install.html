@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>安装 · Tlonix</title>
+<meta name="description" content="安装 Tlonix 0.1：在 NixOS 上用三条命令，或在任意 Plasma 6 桌面上用一行命令只装天空。0.1 是什么、不是什么，你会看到什么，如何核实每一项说法，以及如何撤销。无需账户，无需邮箱。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="安装 · Tlonix">
+<meta property="og:description" content="0.1 版：在 NixOS 上三条命令，或在任意 Plasma 6 桌面上用一行命令装天空。">
+<meta property="og:url" content="https://tlonix.com/zh/install.html">
+<link rel="canonical" href="https://tlonix.com/zh/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/install.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/install.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/install.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/install.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/install.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/install-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.3.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">用 U 盘试用。<em>电脑上的任何东西都不会被抹掉。</em></h1>
+    <p class="lede">选择你现在用的系统（Windows、Mac、Linux 或 NixOS）以及想要多详细的说明。我们会带你用 U 盘安全试用 <span data-os></span>，或用三行配置把它加到现有的 NixOS 机器上。以 MIT 许可证自由开源。无需账户，无需邮箱。</p>
+    <div class="cta">
+      <a class="btn primary" href="zh/install.html#iso">开始安装指南</a>
+      <button type="button" class="btn" data-ask="帮我在电脑上安装 Tlonix">向 Virgil 求助</button>
+      <a class="btn quiet" href="zh/install.html#nixos">已经在用 NixOS</a>
+    </div>
+  </div>
+</section>
+
+<section id="iso" aria-labelledby="iso-title" data-index="开始">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">你通往 <span data-os></span> 的路</span><span class="rule"></span><span class="st st-dev">预览</span></div>
+    <h2 class="title reveal" id="iso-title">两个小问题。<span class="soft">然后给出你的确切步骤。</span></h2>
+    <div class="inst-wizard reveal" data-install-wizard>
+      <div class="inst-q-grid">
+        <div class="inst-q">
+          <span class="label" id="q-os-label">1. 你现在用的是什么电脑？</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-os-label">
+            <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
+            <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">其他 Linux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">已经在用 NixOS</button>
+          </div>
+        </div>
+        <div class="inst-q" data-lvl-row>
+          <span class="label" id="q-lvl-label">2. 你对 Linux 有多熟悉？</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">第一次用（分步指导）</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">熟悉终端操作</button>
+          </div>
+        </div>
+      </div>
+      <div class="inst-out" data-install-out>
+        <div class="inst-safe"><b>可以放心试：电脑上的任何东西都不会被抹掉。</b>从 U 盘启动时，<span data-os></span> 在内存中运行。拔掉 U 盘重启，你原来的系统原样回来。</div>
+        <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">Download Tlonix 0.3.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+        <p class="inst-note">在上方启用 JavaScript，可查看 Windows、Mac、Linux 和 NixOS 的交互式步骤；或直接按 <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a> 操作。</p>
+      </div>
+      <div class="inst-sha" id="sha256">
+        <p><b>检查下载文件：它的 SHA-256</b></p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627</code></pre></div>
+        <p class="inst-note">在 Linux 或 Mac 上，<code>sha256sum</code> 或 <code>shasum -a 256</code> 会打印你文件的指纹；在 Windows 上用 <code>Get-FileHash</code>。它应与上面那行一致。<a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256">校验和文件</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="你将得到什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">它是什么，不是什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">桌面、天空，<span class="soft">还有一键即达的向导。</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>你将得到什么</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">预览</span><b>独立的 U 盘安装镜像。</b>用 U 盘启动任意 x86-64 UEFI 笔记本，直接试用桌面，并以 LUKS2 全盘加密安装。</li>
+          <li><span class="st st-today">现已可用</span><b>在 NixOS 上装全套 <span data-os></span>。</b>三行配置把一台 NixOS 电脑变成 <span data-os></span>：带定制 Tlonix 图标的 Plasma 6 桌面、实时天空和世界、世界之间的瞬移，以及随太阳切换的配色。</li>
+          <li><span class="st st-today">现已可用</span><b>向导 Virgil。</b>Meta+Space 打开一个小窗口：说出或点出你想要的，桌面就当着你的面改变。不绑定模型：可在本地运行（Ollama），或用你自己的 API 密钥（OpenAI、Anthropic、Gemini、OpenRouter、DeepSeek、Groq，或本地 llama.cpp）。<a href="zh/guide.html">向导</a>。</li>
+          <li><span class="st st-today">现已可用</span><b>MIT 许可证。</b>在 <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a> 自由开源。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>它暂时还不是什么</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">预览</span><b>硬件实测还不多。</b>ISO 通过了自动化虚拟机测试；在各种 Wi-Fi 网卡、睡眠状态和 GPU 上的真机测试仍在增加。</li>
+          <li><b>没有预装垃圾软件。</b>只附带精简的 Plasma 基础系统；你想要的每个应用，在 flake 里加一行或跟 Virgil 说一声就行。</li>
+          <li><b>带引导的备份同步。</b>系统本身可从 flake 重建；加密的个人数据同步后端（你自己的硬盘、NAS、S3 或 IPFS）在<a href="zh/sovereignty.html#reincarnation">自由的技术</a>中有说明，带引导的自动化是下一步。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="开始之前">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">开始之前</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">你的电脑需要什么。</h2>
+    <dl class="inst-req reveal">
+      <div><dt>系统</dt><dd>任何 64 位 Intel 或 AMD 的 PC/Mac，用预览版 U 盘安装程序（无需先装 Linux）。或者现有的 NixOS 加三行配置，或任何带 Plasma 6 和 <a href="https://nixos.org/download/">Nix</a> 的 Linux（仅天空）。</dd></div>
+      <div><dt>处理器</dt><dd>64 位 Intel 或 AMD，或 64 位 ARM。</dd></div>
+      <div><dt>显卡</dt><dd><b>有没有 GPU 都能运行。</b>有 GPU 加速时（在 Intel Iris Xe 上实测），Full 动态天空运行流畅。没有 GPU 或在较旧的笔记本上，Light 配置和“静止/平静”外观会让天空在两次更新之间保持不动（在 2 核 4 GB 虚拟机上，静止模式 CPU 约 0.7%，Light 配置内存约 0.96 GB）。</dd></div>
+      <div><dt>磁盘</dt><dd>约 8 GiB 可用空间。测试系统为 7.6 GiB，几乎全是 Plasma；切换前的纯 NixOS 为 1.0 GiB。</dd></div>
+      <div><dt>内存</dt><dd>桌面有 4 GiB 就够了：测试机就是这么多。</dd></div>
+      <div><dt>版本</dt><dd>在 NixOS 26.11 上测试过。这些命令会让你的机器使用 NixOS 26.11；如果原来的 NixOS 版本较旧，这就是一次整个系统的升级，适用 NixOS 的发行说明。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="在 NixOS 上">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">在 NixOS 上装全套 <span data-os></span></span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="nixos-title">打开终端。<span class="soft">粘贴三行。</span></h2>
+    <p class="intro">第一行进入 NixOS 存放你机器描述的文件夹。第二行在那里写入一个新文件 <code>flake.nix</code>：用那里已有的 <code>configuration.nix</code> 构建本机，并加上 <span data-os></span>。文件里的每一行都在文件中有解释。第三行构建这台机器并切换过去；它要下载桌面，所以耗时取决于你的网络下载几个 GB 需要多久。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">复制</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">然后注销重新登录，或重启。你就到了 <span data-os></span> 桌面。</p>
+
+    <details class="how"><summary>已经在用 flake？</summary><div class="how-body">
+      <p>你不需要模板。添加输入，添加模块，然后启用：</p>
+      <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>可以设置什么</summary><div class="how-body">
+      <p>全部可选；每项在 <code>flake.nix</code> 中都有一行带注释的示例。</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> 指定天空所在的位置。不设的话，取你时区命名所用的城市。无论你写得多精确，使用时都四舍五入到 0.1 度，即约十一公里见方的区域。</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> 为天空和时钟关闭天气，除非你在时钟里另有选择。</li>
+        <li><code>tlonix.look.enable = false;</code> 保留你自己的桌面，只取基础设置。</li>
+        <li><code>tlonix.ai.local.enable = true;</code> 在你自己的机器上运行一个语言模型（Ollama），用于处理你用自己的话向 Virgil 提的愿望。默认关闭；开启时会一次性下载模型，约 1 GB。</li>
+        <li><code>tlonix.guide.enable = false;</code> 移除 Virgil。</li>
+        <li><code>tlonix.guide.voice.enable = true;</code> 把一个语音模型（148 MB）放进系统本身，适用于必须能听懂、且以后绝不下载的机器。否则，按 Virgil 窗口里的麦克风，选一个即可。</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="只装天空">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">只装天空，适用于任何 Plasma 6 桌面</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="sky-title">一行命令。<span class="soft">无需 root，别的什么都不改。</span></h2>
+    <p class="intro">这会把壁纸只为你安装到 <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>。然后右键点击桌面，选“桌面和壁纸”，把“壁纸类型”设为“Tlonix Sky”。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">复制</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>或者让同一个程序在所有桌面上选用它：</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
+      <div><p>要把它移除：</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">如果 Nix 回复说 <code>nix-command</code> 或 <code>flakes</code> 未启用，就在 <code>nix</code> 这个词后面加上 <code>--extra-experimental-features 'nix-command flakes'</code>。在壁纸设置里，你可以手动指定地点、关闭天气。</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="你会看到什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">你会看到什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">你的桌面，<span class="soft">黄昏、夜里、白天。</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="黄昏时的 0.1 壁纸：紫色天空在太阳落下的黑色山丘后泛着玫红，月亮高悬，两个淡淡的星座连线。" loading="lazy"><figcaption>黄昏，16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="夜里的 0.1 壁纸：深蓝天空，半月，猎户座和昴星团挂在层叠的黑色山丘之上。" loading="lazy"><figcaption>夜晚，22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="白天薄云下的 0.1 壁纸：淡蓝天空，太阳是一个柔和的圆盘，山丘翠绿。" loading="lazy"><figcaption>白天，12:30，薄云</figcaption></figure>
+    </div>
+    <p class="inst-note">由 0.1 壁纸本身绘制（其预览程序 <code>distro/pkgs/sky/preview.qml</code>），按 2026 年 12 月 18 日的苏黎世。桌面的天空比本网站的简单：66 颗亮星及其星座连线，没有行星，太阳和月亮与星历表的偏差在 0.03 度以内。带完整星表和行星的网站天空在<a href="zh/sky.html">这里</a>。</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="检查">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">核实</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">这里没有什么是<span class="soft">因为本页这么说</span>才成立的。</h2>
+    <p class="intro">每项说法都有一条命令。每次改动时，我们的测试都在一台刚装好的机器上敲同样的命令。</p>
+    <dl class="inst-checks">
+      <div><dt>它是 <span data-os></span>，底下仍然是 NixOS</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>天空已安装，并且是你的壁纸</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>天空确实在绘制</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>它回答“the shader is running”。</p></dd></div>
+      <div><dt>配色随太阳变化</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>第一条打印当前时刻、你所在地太阳的高度，以及这意味着哪套配色，不做任何改动。第二条显示每十分钟查看一次的定时器。</p></dd></div>
+      <div><dt>系统的较早版本会保留</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>没有人被授予新权限</dt><dd><div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>nix config show trusted-users</code></pre></div><p>它回答 <code>root</code>。<span data-os></span> 不创建用户，不把任何人加入任何组，不让 Nix 信任你的账户，也不开启 Docker：后两者任何一个都会让普通账户等同于 root。</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="网络请求">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">网络请求</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">天气和更新，<span class="soft">仅此而已。</span></h2>
+    <p class="intro">显示天空时，它每 15 分钟向 <code>api.open-meteo.com</code> 查询一次天气，发送四舍五入到 0.1 度的位置。和任何网络连接一样，该服务器能看到请求来自哪个地址。打开任务栏里的时钟时，它向同一服务器查询，新闻只从你添加的订阅源读取。机器还每小时让自己保持最新：向 GitHub 查询最新的 NixOS 和 <span data-os></span>，从 <code>cache.nixos.org</code> 下载有变化的部分，在后台构建新版本，供下次启动时使用，或在你对 Virgil 说“立即使用”时使用（仅在接通电源且网络不按流量计费时；<code>tlonix.updates.enable = false;</code> 可停止它）。这些是 <span data-os></span> 自身代码（模块、壁纸、时钟、配色切换器和安装程序）中仅有的网络请求；NixOS 本身仍会通过网络校时，Nix 下载你让它构建的内容，你的程序也各自建立连接。太阳、月亮和星星在你的机器上计算。用 <code>tlonix.sky.weather.enable = false;</code> 关闭天气；若要同时关闭天空和时钟的天气，用 Virgil“隐私”页面上的“联网获取天气”。Klangy 在你第一次播放某段录音时向我们的网站请求它，并保存在你的磁盘上。</p>
+    <p class="intro">纯 NixOS 加 Plasma 默认开启的两样东西在这里保持关闭，因为它们使用网络时不会每次征求同意：定位服务（<code>services.geoclue2</code>）和固件更新器（<code>services.fwupd</code>）。要在系统内更新固件，添加 <code>services.fwupd.enable = true;</code>。</p>
+    <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">前两条列出 <span data-os></span> 自身代码里的每一个网址，以及其程序中建立连接的每一处：共有三处，即天空的天气、时钟的天气，和你添加到时钟里的新闻订阅源。更新由系统服务 tlonix-update 完成。第三条什么都不输出。</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="撤销">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">撤销</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">每个更早的系统<span class="soft">都只差一步。</span></h2>
+    <p class="intro">回到上次重建之前的系统。NixOS 启动菜单里也列出了更早的版本。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">复制</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">你的壁纸和配色是主目录里的设置，回滚不会改变它们。如果在桌面仍指向天空壁纸时把天空移除，面板后面的桌面会是一片黑色，直到你另选壁纸。要避免这种情况，请在移除 <span data-os></span> 之前输入下面的命令；它把桌面交还给 Plasma 自己的壁纸、配色和面板样式（<code>tlonix-look --join</code> 则相反）：</p>
+    <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note">要彻底移除 <span data-os></span>，把它的相关行从 <code>/etc/nixos/flake.nix</code> 中删掉，或设置 <code>tlonix.enable = false;</code>，然后重建。也可以保留它、只改其中一部分：每一项都只是默认值，如果你在系统设置里选了别的壁纸、配色方案或面板样式，<span data-os></span> 不会动你的选择。</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="已知限制">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">已知限制</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">哪些还没测试过，<span class="soft">直说。</span></h2>
+    <ul class="inst-limits">
+      <li>仅在搭配 Plasma 6.8 的 NixOS 26.11 上测试过。</li>
+      <li>单独的天空只在 NixOS 上配合运行中的 Plasma 测试过。在 Ubuntu 上只测试了安装；其他发行版完全没测。如果选中它之后桌面一直是黑的，<code>journalctl --user -b | grep "Tlonix Sky"</code> 会说明着色器是否已加载。</li>
+      <li>在 64 位 ARM 上，所有内容都能构建，小型检查能运行；启动整台机器的测试只在 Intel 和 AMD 上运行。</li>
+      <li>如果你的时区没有对应任何城市（例如 UTC），壁纸会提示没有地点，请你在它的设置里指定，配色保持原样。</li>
+      <li>Nix 使用仓库的任何部分都要下载整个仓库：约 100 MB，几乎全是本网站。</li>
+      <li>测试机没有网络，所以天气请求本身没有被测试覆盖；它的地址和开关靠阅读代码来核对。</li>
+    </ul>
+    <p class="inst-note">三条 NixOS 命令和回滚由测试 <code>becomes</code> 敲入，它在虚拟机里启动一个纯 NixOS；上面的检查和 <code>tlonix-look</code> 由测试 <code>desktop</code> 以普通用户身份敲入；<code>install-sky</code> 在仓库的工作流中于 Ubuntu 上运行，并在 <code>desktop</code> 测试中配合运行中的 Plasma 运行。每次改动时，所有这些都会重新运行。全文见 <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>。</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="另一条路径">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">想先装纯 NixOS？</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">从 NixOS 开始。<span class="soft">然后加三行。</span></h2>
+    <p class="intro">如果你想用 NixOS 自带的安装程序（例如用于 ARM 硬件或自定义磁盘分区），先安装 NixOS，再回到<a href="zh/install.html#nixos">那三条命令</a>，把 <span data-os></span> 叠加上去。</p>
+    <div class="cta"><a class="btn primary" href="zh/install.html#iso">改用 Tlonix ISO</a> <a class="btn" href="https://nixos.org/download/">获取纯 NixOS</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS 手册</a></div>
+    <p class="inst-note">在其他带 Plasma 6 的 Linux 上，今天无需重装就能试用天空：安装 <a href="https://nixos.org/download/">Nix</a>，然后运行<a href="zh/install.html#sky-only">一行命令</a>。</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

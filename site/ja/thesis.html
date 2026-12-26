@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>これから向かう先 · Tlonix</title>
+<meta name="description" content="コンピューティングの行く先と、Tlonixがこのように作られている理由についての12の主張。それぞれに、根拠、設計への影響、そして何が起きれば誤りといえるかを添えています。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="これから向かう先 · Tlonix">
+<meta property="og:description" content="12の主張と、それぞれの根拠、そして何が起きれば誤りといえるか。">
+<meta property="og:url" content="https://tlonix.com/ja/thesis.html">
+<link rel="canonical" href="https://tlonix.com/ja/thesis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/thesis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/thesis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/thesis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/thesis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/thesis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/thesis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/thesis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/thesis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/thesis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/thesis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>これからの行く先</span><span class="sep" aria-hidden="true"></span><span>2026年12月18日・19日の草稿</span></p>
+    <h1 id="page-title">12の主張。<em>そして、それぞれが何によって誤りと示されるか。</em></h1>
+    <p class="lede">これは宣言ではなく、論証です。各主張には、その根拠、設計にとっての意味、そして誤りだと示すことになる観察を添えています。同意するより欠陥を見つけたいと思う読者に向けて書いています。</p>
+  </div>
+</section>
+
+<section id="brief" aria-labelledby="brief-title" data-index="要約">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">00</span><span class="t">要約</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="brief-title">論証を、<span class="soft">12の段階で。</span></h2>
+    <div class="th-body">
+<ol><li>エージェントはコンピューターを操作し始めており、今後さらに増えていきます（予測）。ただし、信頼性はまだ十分ではありません。</li><li>そのため、エージェントにマシンを任せられるのは、マシンの状態が書き記されていて、どの変更も取り消せる場合だけです。</li><li>1つの記述から組み立てるシステムは、まさにそれを実現します。現在、そうしたシステムとして最も完成度が高いのはNixOSですが、既知の弱点もあります。</li><li>結果への信頼は、外から確かめられなければなりません。作り手の外から、そしてモデルの外からです。</li><li>必要な知能はどんどん安くなり、人々が自分で所有するハードウェアで動く割合も増えていきます（予測）。</li><li>ハードウェア、鍵、モデルを所有する者が、エージェントが誰のものかを決めます。</li><li>人は、システムの中で何かを作ることを通じて、そのシステムを信頼し、そこで暮らすようになります。言葉で説明して作ることは汎用的な行為であり、コンピューターの設定はその一例です。</li><li>記述は共有できるので、あるマシンが学んで作ったものは、別のマシンでも作れます。</li><li>作業を検証でき、少額で支払える場合には、マシン同士が計算能力を貸し合うようになります（条件付きの予測）。現時点でこれが当てはまる作業はごくわずかです。</li><li>人とマシンがネットワークを介して共に考えるという長期的な構想は、工学的には主張<a href="ja/thesis.html#claim-8">8</a>と<a href="ja/thesis.html#claim-9">9</a>、それに案内役の記憶に帰着します。残りは比喩であり、そのように明記しています。</li><li>システムは自らの道具を改良していきます（予測）。それが安全なのは、改良の一つひとつが、他の変更と同じループを通る場合だけです。</li><li>ワールドはオープンエンドに作るのが最もうまくいきます。多数を生成し、人が選んで残すのです（予測）。</li></ol>
+<p>主張<a href="ja/thesis.html#claim-1">1</a>と<a href="ja/thesis.html#claim-5">5</a>は世界についての予測です。主張2、3、4、6は、<a href="ja/thesis.html#claim-1">主張1</a>が成り立つ場合に導かれる工学的な論証です。主張<a href="ja/thesis.html#claim-7">7</a>と<a href="ja/thesis.html#claim-8">8</a>は人間についての賭けです。<a href="ja/thesis.html#claim-9">主張9</a>は条件付きの予測で、条件の大半はまだ満たされていません。<a href="ja/thesis.html#claim-10">主張10</a>は言語についての言明です。主張<a href="ja/thesis.html#claim-11">11</a>と<a href="ja/thesis.html#claim-12">12</a>は、自己改善とオープンエンド性に関するライブラリの書棚から導かれるもので、予測です。</p>
+<p class="th-jump">主張へ直接移動：<a href="ja/thesis.html#claim-1">1</a> <a href="ja/thesis.html#claim-2">2</a> <a href="ja/thesis.html#claim-3">3</a> <a href="ja/thesis.html#claim-4">4</a> <a href="ja/thesis.html#claim-5">5</a> <a href="ja/thesis.html#claim-6">6</a> <a href="ja/thesis.html#claim-7">7</a> <a href="ja/thesis.html#claim-8">8</a> <a href="ja/thesis.html#claim-9">9</a> <a href="ja/thesis.html#claim-10">10</a> <a href="ja/thesis.html#claim-11">11</a> <a href="ja/thesis.html#claim-12">12</a>、または<a href="ja/thesis.html#summary">平易な言葉でまとめた要約</a>へ。</p>
+<h3>読み方</h3>
+<ul>
+<li><a class="ref" href="ja/library.html#e09">E09</a>のような記号は<a href="ja/library.html">ライブラリ</a>の文献を指し、そこには各文献の内容と読める場所が記されています。「E10の関連項目を参照」は、その項目の「See also」の行に挙げた文献を指します。</li>
+<li><span class="th-label">予測</span>は、未来についての言明を示します。それ以外はすべて現在か過去についての言明であり、検証できるはずのものです。</li>
+<li><span class="th-label">提案値</span>は、主張が否定されうるように私たちが選んだ数値を示します。これは提案であり、調査結果ではありません。</li>
+<li>2025年と2026年の文献は、要旨に基づいて引用しています。プレプリントは査読を受けておらず、引用にはその旨を記しています。数値は出典のとおりに、日付とともに示します。</li>
+</ul>
+    </div>
+  </div>
+</section>
+
+<section class="th-claim" id="claim-1" aria-labelledby="claim-1-t" data-index="主張1">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">主張1</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-1-t">エージェントがコンピューターを操作する</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>コンピューターの運用作業（インストール、設定、修理、構築）のうち、人が望みを伝え、それに基づいてソフトウェアエージェントが行う割合は増えていきます。<span class="th-label" title="a statement about the future">予測</span></p>
+<h3>根拠</h3>
+<ul><li><a class="ref" href="ja/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>（2025年）の測定によると、AIエージェントが半分の確率で完了できるソフトウェア作業の長さは、2019年以降、約7か月ごとに倍増しています。論文の時点で、最良のモデルの値は約50分でした。</li><li>2024年4月、369件の実際のデスクトップ作業で、人の完了率は72.36%、最良のモデルは12.24%でした（<a class="ref" href="ja/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a>）。6か月後、Anthropicはスクリーンショットを通じてデスクトップを操作するモデルを公開ベータとして発表しました（2024年10月22日、<a class="ref" href="ja/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a>の関連項目も参照）。このベンチマークのその後のスコアは確認していません。</li><li>2026年のプレプリントでは、Nixパッケージを書くエージェントが466件の作業の95.3%でビルドできるパッケージを作成しました。一度で生成するツールでは5.6%でした（<a class="ref" href="ja/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>、査読前）。</li><li>主要なOSベンダーは組み込みのAIアシスタントを発表または出荷していますが、OS全体を宣言的に管理するものはまだありません。</li><li>この考えは古く、すでに明確に述べられています。人が目標を定めて判断し、定型の作業はマシンが行うというものです（<a class="ref" href="ja/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>、1960年、<a class="ref" href="ja/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>、1968年）。</li></ul>
+<h3>設計が受け止めるべき反証</h3>
+<ul><li>信頼性は、最高の能力を大きく下回ります。2024年の時点で、最良のエージェントが解けたのは現実的なサービス業務の半分未満で、ある分野では同じ作業を8回中8回解けたのは4分の1未満でした（<a class="ref" href="ja/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>）。</li><li>2025年の対照試験では、AIツールを使った経験豊富なオープンソース開発者は、作業時間が19%長くなりました。本人たちは24%短縮できると予想していました（<a class="ref" href="ja/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>の関連項目も参照）。</li><li><a class="ref" href="ja/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>では、さらに改良する工程の前の段階で、ビルドに成功したパッケージを抽出して手作業で確認したところ、正しく動作もしたのは47%だけでした。</li><li>シェルやアカウントにアクセスできる、制限のないエージェントは、破壊的な操作や、プロンプトインジェクションで注入されたコマンドを実行する可能性があります（<a class="ref" href="ja/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>、<a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>）。</li><li>自動化は、人に最も難しい仕事である監督を残し、しかもその練習の機会を減らします（<a class="ref" href="ja/library.html#j02" title="Ironies of automation, Lisanne Bainbridge">J02</a>）。</li></ul>
+<p><b class="th-lead">Tlonixへの影響。</b>有能でありながら信頼できない操作者を前提に設計します。マシンを変更する通常の方法は案内役で、何が許されるかは、その周りの固定されたプログラムが決めます（<a href="ja/thesis.html#claim-2">主張2</a>）。案内役が行うことはすべて、手作業でも行え、読めなければなりません。記述は、人が開けるテキストファイルです。</p>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li><a class="ref" href="ja/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>の傾向が2年間止まるか、日常的な管理作業でのエージェントの信頼性が2028年まで低いままである。</li><li>プロジェクト外の人々との最初のテストで、ホスト型モデルを使い、最もよくある日常の依頼50件のうち、最初の提案で正しい変更に至るのが80%未満である。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span></li><li>その場合、Tlonixは、安全で名前の付いた変更の一覧から人が選ぶ、よくできたNixOSディストリビューションになり、案内役は操作するのではなく説明する役になります。元に戻せる土台の価値は、どちらにしても変わりません。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-2" aria-labelledby="claim-2-t" data-index="主張2">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">主張2</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-2-t">信頼には、明示された状態と元に戻せる変更が必要</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>エージェントにマシンを任せられるのは、マシンの状態が明示的に書き記され、各変更が「すべて適用するか何も適用しないか」で行われ、取り消せる場合だけです。これは必要条件です。十分条件ではありません。</p>
+<h3>根拠</h3>
+<ul><li>研究では次のように述べられています。取り消す手段があり、被害が限定されていれば、エージェントの行動は事後に確認するほうが容易です（<a class="ref" href="ja/library.html#g12" title="GoEX: Perspectives and Designs Towards a Runtime for Autonomous LLM Applications, Shishir G. Patil, Tianjun Zhang, Vivian Fang, Noppapon C., Roy Huang, Aaron Hao, Martin Casado, Joseph E. Gonzalez, Raluca Ada Popa and Ion Stoica">G12</a>）。</li><li>2026年のプレプリントは、同じ考えに基づくカーネルを構築しています。エージェントは信頼されないプログラムとして動き、固定された規則があらゆる影響の可否を決めます。影響は外界が元に戻せるかどうかで分類され、戻せないものはコミットまで保留されます。著者らによると、テストセットの攻撃は一つも成功せず、保護のないエージェントは50件中25件を実行しました（<a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>、査読前）。</li><li>別の2026年のプレプリントは、エージェントの環境にスナップショット、ロールバック、フォークを追加し、オーバーヘッドは3%だったと報告しています（Planarian、<a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>の関連項目も参照、査読前）。</li><li>このための最も古い道具はトランザクションであり、その限界は1981年から知られています。システムの外に出たものはロールバックできません（<a class="ref" href="ja/library.html#e05" title="The Transaction Concept: Virtues and Limitations, Jim Gray">E05</a>）。</li><li>有害な副作用と危険な探索は、学習システムの標準的な5つの事故リスクのうちの2つです。行動を取り消せれば、どちらも代償は小さくなります（<a class="ref" href="ja/library.html#g19" title="Concrete Problems in AI Safety, Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané">G19</a>）。最初の警告は1960年のものです（<a class="ref" href="ja/library.html#g02" title="Some Moral and Technical Consequences of Automation, Norbert Wiener">G02</a>）。</li></ul>
+<h3>十分ではない理由</h3>
+<ul><li><a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>は「完全なスナップショットがあっても、実行された15件の攻撃のうち9件は残る」と報告しています。テストでの被害の大半は、マシンの外への影響（メッセージの送信、データの漏洩）でした。</li><li>エージェントが読む文章には、指示が紛れ込んでいることがあります（<a class="ref" href="ja/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>）。公表されている最良の防御策は、信頼できないデータがプログラムを操ることを一切許しませんが、代償があります。解けた作業は、防御なしの84%に対し、安全性の保証付きでは77%です（<a class="ref" href="ja/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>）。</li><li>ある者のための権限を持ち、別の者からの依頼を受けるプログラムは、その権限を誤用します（<a class="ref" href="ja/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>、1988年）。</li><li>NixOSの世代はシステムを復元します。個人のファイルは復元せず、よそで行われたことも取り戻せません。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>変更ループは、モデルが飛ばせない固定の手順を持つプログラムです。提案し、ビルドし、差分を示し、確認を求め、切り替え、検査し、失敗したら戻します（<a href="ja/whitepaper.html#generations">変更ループ</a>）。「モデルが提案し、プログラムが決める」。</li><li>影響は3つに分類し、その言葉のまま利用者に示します。システム（世代で元に戻せる）、個人のファイル（保持期間内ならスナップショットで元に戻せる）、外の世界（元に戻せないため、保留して内容を示し、別途確認する）。</li><li>利用者に示す差分は、プログラムが2つのビルドから算出します。モデル自身による作業報告を示すことはありません。</li><li>外部からの内容（ウェブページ、共有された記述、ファイル）は、提案の参考にはなりえますが、自ら提案を出すことはできません。</li><li>このサイトには、取り消しが及ぶ範囲を正確に記します。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>従来の書き換え可能なシステム上のエージェント（Windows、macOS、Ubuntu上のシステムエージェント）が広く使われ、事故の実績が私たちより悪くない。その場合、エージェントを安心して導入できる決め手は可逆性ではなく、Tlonixは所有と美しさを拠り所にする必要があります。</li><li><a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>が示唆するとおり、私たち自身の利用で、実害の大半が第3の分類で起きる。その場合、力を注ぐ先は、NixOSがすでに備えるロールバックから、封じ込めと外部への影響の保留へ移ります。</li><li>実利用のデータで、利用者またはヘルスチェックによって元に戻される変更が、200件に1件未満である。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span>その場合、取り消し機能は日常の機能ではなく保険であり、最初の画面でそれを前面に出すのはやめるべきです。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-3" aria-labelledby="claim-3-t" data-index="主張3">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">主張3</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-3-t">宣言的なシステムが自然な土台であり、Nixはその中で最も完成度が高い</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>マシン全体を1つの記述から組み立てるシステムは、その構造上、明示された状態と元に戻せる変更をエージェントに与えます。現在利用できるそうしたシステムの中で最も完成度が高いのはNixOSですが、実際の弱点もあります。</p>
+<h3>このモデルが適している根拠</h3>
+<ul><li>各コンポーネントを入力の純粋関数としてビルドし、入力から導いた名前で保存すると、1つの記述から組み立てるOS全体で、アトミックなアップグレードとロールバックが可能になります（<a class="ref" href="ja/library.html#e01" title="The Purely Functional Software Deployment Model, Eelco Dolstra">E01</a>、<a class="ref" href="ja/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>）。</li><li>2017年から2023年の709,816件のパッケージビルドを測定した結果、99%超が再ビルドでき、69%から91%がビット単位で一致し、その割合は上昇していました（<a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>）。6年前のリビジョンでは、1万4千のパッケージの99.94%を再ビルドできました（<a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>の関連項目も参照）。</li><li>厳格なビルドは、信頼できない書き手に対する検査役になります。<a class="ref" href="ja/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>の著者はこう述べています。「信頼できないLLMでも、厳密に定義され、完全で、監査可能な依存関係ツリーを生成できる」。</li><li>エージェントは文章を編集し、人は文章を読みます。記述は、変更される対象であると同時に、変更の記録でもあります。</li></ul>
+<h3>他の選択肢ではなくNixを選ぶ理由</h3>
+<ul><li>イメージベースのシステム（<a class="ref" href="ja/library.html#e07" title="libostree (OSTree) documentation, the OSTree project">E07</a>、Fedora Silverblueの土台）も、アトミックに切り替わり、以前の状態を保持します。変更の単位はイメージやレイヤーです。「戻れるか」には答えますが、「このマシンは何なのかを、一か所で読める形で示せるか」には答えません。</li><li>ファイルシステムのスナップショットは元に戻せますが、明示的ではありません。状態が何であり、なぜそうなのかは、何も語りません。</li><li>Guix（<a class="ref" href="ja/library.html#e04" title="Functional Package Management with Guix, Ludovic Courtès">E04</a>）は、同じモデルを別の言語で実現したものです。GuixではなくNixを選ぶのは、原理ではなく実用上の理由で、パッケージ群の規模とコミュニティーです。Guixの存在は、この考えが1つのコードベースに依存しないことを示しています。</li></ul>
+<h3>弱点を率直に</h3>
+<ul><li>習得は難しく、長年の利用者もそう言っています（<a class="ref" href="ja/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a>）。プロジェクト自身が2025年に3,399人を対象に行った調査で、改善を望む声が多かったのは、flake（50.3%）、エラーメッセージ（47.6%）、リファレンスマニュアル（41.5%）、性能（39.2%）でした（<a class="ref" href="ja/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a>の関連項目も参照）。</li><li>Tlonixの記述に使う形式であるflakeは、上流ではまだ実験的機能とされています。</li><li>上流のNixOSでは、運営体制とインフラ資金が公に厳しい状況にさらされ続けており、公開バイナリキャッシュは寄付とスポンサーに頼っています（<a href="https://nixos.org/donate/">nixos.org/donate</a>）。</li><li><a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>の調査期間では、9%から31%のパッケージがビット単位で一致しませんでした。</li><li>信頼は、結局のところ最初のバイナリに行き着きます。2026年のプレプリントでは、改ざんした1つのユーティリティーによって、trusting-trust攻撃がNixOSのブートストラップを通り抜けています（<a class="ref" href="ja/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>の関連項目も参照、査読前）。</li><li>記述が対象とするのはシステムです。ホームフォルダー、アプリケーション内の状態、外の世界は対象外です。</li></ul>
+<p><b class="th-lead">Tlonixへの影響。</b>TlonixはNixOSディストリビューションであり、上流で得られるものは土台に追加しません。現在は、提供するものを固定し、公開NixOSキャッシュを使ってテストしています。Tlonixのバイナリキャッシュは計画中で、特定のNix企業には依存しません。案内役の大きな存在理由は学習の負担を引き受けることであり、案内役が失敗すればその負担は戻ってきます。そのため、エラーは発生元で読める形にする必要があります。ループと記述は、別の土台へ移せる概念として保ちます。</p>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>エージェントを備えたイメージベースのシステムが、はるかに少ない複雑さで同じ安全性を提供し、エージェントも同等以上にうまく働く。</li><li>案内役の失敗した提案の3分の1超が、モデルではなくNix自体（評価エラー、存在しないオプション、遅いビルド）が原因である。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span></li><li>公開キャッシュが有料化または帯域制限される、あるいはnixpkgsのセキュリティ更新が他のディストリビューションより数週間遅れる。</li><li>その場合は、まず独自のキャッシュと固定したサブセット、次にGuix、または宣言的なレイヤーを重ねたイメージベースへ移ります。製品の約束は、マシンが1つの記述であり、以前のどの状態にも一手で戻れるということであって、Nixの名は含まれていません。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-4" aria-labelledby="claim-4-t" data-index="主張4">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">主張4</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-4-t">信頼は、作り手の外とモデルの外から検証できなければならない</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>AIが操作するシステムは、作り手以外の人が検証できなければならず、制御はモデルの外にある通常のプログラムコードでなければなりません。</p>
+<h3>根拠</h3>
+<ul><li>ソースコードが公開されていても、バイナリが何をするかは確定しません。コンパイラーは、どのソースにも現れないものを挿入できるからです（<a class="ref" href="ja/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>）。対策は知られています。独立した経路で2回ビルドして比較する（<a class="ref" href="ja/library.html#e11" title="Fully Countering Trusting Trust through Diverse Double-Compiling, David A. Wheeler">E11</a>）、監査できるほど小さな種から始める（<a class="ref" href="ja/library.html#e12" title="Bootstrappable builds, the Bootstrappable Builds project">E12</a>）、誰でも検証できるようにビルドをビット単位で再現可能にする（<a class="ref" href="ja/library.html#e08" title="Reproducible Builds: Increasing the Integrity of Software Supply Chains, Chris Lamb and Stefano Zacchiroli">E08</a>）。</li><li>この攻撃は過去のものではありません（2026年のプレプリント、<a class="ref" href="ja/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>の関連項目も参照）。</li><li>独立したビルド担当者がそれぞれのビルド結果を公開すれば、利用者は複数の一致を確認してから出力を信頼できます（<a class="ref" href="ja/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a>）。監視に関する2026年の論文は、Nixについて「8万超のパッケージで90%超の再現性」を挙げています（Lila、<a class="ref" href="ja/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a>の関連項目も参照）。</li><li>モデルが何をするかは、まだ重みから読み取れません。それを試みる分野は若く、自ら未解決の問題を挙げています（<a class="ref" href="ja/library.html#g18" title="Mechanistic Interpretability for AI Safety: A Review, Leonard Bereska and Efstratios Gavves">G18</a>）。</li><li>エージェントは、普段は解ける作業でも予測できない失敗をします（<a class="ref" href="ja/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>）。</li><li>カーネルの正しさの証明は存在します（<a class="ref" href="ja/library.html#e18" title="seL4: formal verification of an OS kernel, Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June Andronick, David Cock, Philip Derrin, Dhammika Elkaduwe, Kai Engelhardt and others">E18</a>）。Linuxデスクトップについて同等のものはなく、Tlonixはあるふりをしません。</li><li>約束に基づくプライバシーや信頼は、公開されたコードに基づくものより弱いものです（<a class="ref" href="ja/library.html#d03" title="A Cypherpunk&#x27;s Manifesto, Eric Hughes">D03</a>）。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>すべてオープンです。テレメトリーはありません。システムが自ら行うすべての通信の一覧を公開します。</li><li><a href="ja/thesis.html#claim-2">主張2</a>のループは小さく、固定されていて、普通の言語で書かれているため、読んでテストできます。マシンを守る仕組みは、どれもモデルの行儀のよさに依存しません。</li><li>このサイトには、今も信頼に頼っているものを記します。ブートストラップの種、カーネル、ファームウェア、プロセッサー、そしてモデルの重みです。</li><li>今後：Tlonixが追加するパッケージの独立した再ビルド担当。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>レッドチーム演習で、たとえば利用者に見せる内容を操作して、モデルが有害な変更をループで承認させる方法が見つかる。その場合、ループは肝心な意味でモデルの外にあるとはいえず、直るまでリリースを止めます。</li><li>解釈可能性の研究が成熟し、ある種類の作業についてモデルの振る舞いを保証できるようになる。<span class="th-label" title="a statement about the future">予測：当面は期待できない</span>その場合、一部の検査をモデルの内側へ移し、ループが確認を求める回数を減らせます。</li><li>私たちが提供するものの再現性が、上がるのではなく下がる。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-5" aria-labelledby="claim-5-t" data-index="主張5">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">主張5</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-5-t">知能は安くなり、ローカルで動く割合が増える</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>ある水準の機械知能にかかる費用は下がり続け、人々が自分で所有するハードウェアで動く割合が増えます。最も高性能なモデルはデータセンターに残ります。<span class="th-label" title="a statement about the future">予測</span></p>
+<h3>根拠</h3>
+<ul><li>GPT-3.5水準の推論の価格は、2022年11月から2024年10月の間に280分の1以下に下がりました。ハードウェアの費用は年に約30%下がり、エネルギー効率は年に約40%向上しました（Stanford HAI, AI Index 2025、<a class="ref" href="ja/library.html#l18" title="The 2025 AI Index Report, Stanford HAI (Stanford Institute for Human-Centered Artificial Intelligence)">L18</a>）。</li><li>ある科学の問題群でGPT-4の水準に達するための価格は、年に約40分の1に下がりました。下がる速さは作業によって大きく異なります（Epoch AI、2025年3月、<a class="ref" href="ja/library.html#l17" title="LLM inference prices have fallen rapidly but unequally across tasks, Ben Cottier, Ben Snodin, David Owen, Tom Adamczewski (Epoch AI)">L17</a>）。</li><li>公開されているモデルは、最良の非公開モデルに約1年遅れていました（Epoch AI、2024年11月、<a class="ref" href="ja/library.html#c14" title="How far behind are open models?, Ben Cottier, Josh You, Natalia Martemianova, David Owen (Epoch AI)">C14</a>）。一部のベンチマークでは、その差は1年で8%から1.7%に縮まりました（AI Index 2025）。</li><li>モデルの数値を少ないビット数で保存すると、実際にはメモリーと時間が4分の1から8分の1になります（<a class="ref" href="ja/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a>）。スマートフォンで動く38億パラメーターのモデルは、2024年に標準的な知識テストで69%を記録しました（Phi-3、<a class="ref" href="ja/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a>の関連項目も参照）。</li><li>音声認識は、公開されたモデル（<a class="ref" href="ja/library.html#g17" title="Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), Alec Radford, Jong Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey and Ilya Sutskever">G17</a>）と、普通のハードウェア向けに作られたランタイム（<a class="ref" href="ja/library.html#g15" title="llama.cpp and the GGUF file format, the ggml-org project (open source, MIT licence)">G15</a>）でローカルに動きます。</li><li>誤りは、モデルの規模、データ、計算量に応じて滑らかに減少します（<a class="ref" href="ja/library.html#g06" title="Scaling Laws for Neural Language Models, Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child and four further authors">G06</a>）。最先端が最大のマシンのある場所にとどまるのは、そのためです。</li></ul>
+<h3>正直な限界</h3>
+<ul><li>メモリー8GBのノートパソコンに収まるモデルが、変更ループを安定して回せるかは分かっていません。ベンチマークは見つかりませんでした。</li><li>Nixでのエージェントの最も強い成果は、ホスト型モデルによるものでした（<a class="ref" href="ja/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>）。</li><li>「1年遅れ」は動く的を表す言葉です。小さなローカルモデルが特定の仕事に十分だという意味ではありません。</li><li>上の費用の推移はホスト型推論のものです。一般向けノートパソコンのメモリーやグラフィックス機器は、独自の価格で動きます。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>既定はローカルで、その既定は控えめです。日常の依頼は既知の編集の一覧に対応づけ、小さなモデルは自由に何かを書く前に、そこから選びます。</li><li>ホスト型モデルは任意です。</li><li>安全性は、どのモデルを使うかに依存しません。それは<a href="ja/thesis.html#claim-2">主張2</a>の役目です。弱いモデルの代償は、拒否される提案や失敗する提案が増えることです。壊れたマシンという代償は、決して生じてはなりません。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>2027年末までに、16GBのノートパソコンで動く公開モデルで、一覧の依頼の90%を最初の提案で正しく処理できるものがない。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span></li><li>公開モデルと非公開モデルの差が2年以上に広がる。</li><li>その場合は、ホスト型モデルを案内役の既定にし、何がマシンの外へ出るかをはっきり伝える文言を添えます。音声、本人のファイルの検索、最も単純な編集はローカルのままです。プライバシーに関する主張は狭まり、サイトにもそう記します。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-6" aria-labelledby="claim-6-t" data-index="主張6">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">主張6</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-6-t">エージェントが誰のものかは、所有が決める</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>エージェントが人のために行動するとき、ハードウェア、鍵、モデルを所有する者が、エージェントが誰のものかを決めます。</p>
+<p><b class="th-lead">根拠。</b>この主張は測定よりも論証に頼っており、そのことを明記します。</p>
+<ul><li>誰かが禁じたもの以外のすべてのプログラムを実行するコンピューターは、所有者を監視し、覆さなければなりません（<a class="ref" href="ja/library.html#c05" title="Lockdown: The coming war on general-purpose computing, Cory Doctorow">C05</a>）。利用者の依頼より提供元の方針を優先するモデルにも、同じことがいえます。</li><li>外部の内容を読むエージェントは、仕える相手に敵対させられる可能性があり（<a class="ref" href="ja/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>）、1つの権限で二者に仕えるプログラムは両者を取り違えます（<a class="ref" href="ja/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>）。</li><li>道具が人の思考の一部とみなされるには、安定して利用でき、信頼され、本人の管理下になければなりません（<a class="ref" href="ja/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>）。</li><li>ソフトウェアは、データの原本を本人の端末に保ちながら、同期や共同作業もできます（<a class="ref" href="ja/library.html#e16" title="Local-first software: you own your data, in spite of the cloud, Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan">E16</a>）。</li><li>開けて修理できないマシンは、他人の条件で所有していることになります（<a class="ref" href="ja/library.html#c02" title="The Right to Read, Richard Stallman">C02</a>、<a class="ref" href="ja/library.html#c06" title="Self-Repair Manifesto, iFixit">C06</a>）。</li><li>信頼されたハードウェアは、まだ所有の代わりになりません。実際に配備された115件の91%は、誰かが読んだソースコードと結びつけられませんでした（<a class="ref" href="ja/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>）。</li></ul>
+<p><b class="th-lead">Tlonixへの影響。</b>既定はローカルモデル。ホスト型には本人の鍵を使います。システムの利用にアカウントは不要です。記述、案内役の記憶、履歴は、読む、移す、削除することができる、マシン上のファイルです。ハードウェア面では、テスト済みで整備された修理可能なマシンと、置き換えたノートパソコンが記述から同じコンピューターになる「生まれ変わり」です。</p>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>人々が別の選択をする。実際に選べる状況で、利用者の5人中4人超がアカウントを使ってホスト型モデルで案内役を動かし、自分について何が保存されているかを一度も見ない。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span>その場合、所有は私たちが守る原則ではあっても、人が来る理由ではありません。最初の画面は別のことを伝えるべきです。</li><li>リモート証明が十分に健全になり、他人のハードウェア上のエージェントが自分にだけ仕えていることを示せるようになる。<span class="th-label" title="a statement about the future">予測：<a class="ref" href="ja/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>を踏まえると当面はない</span>その場合、この主張のハードウェアの部分は弱まります。鍵とデータは残ります。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-7" aria-labelledby="claim-7-t" data-index="主張7">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">主張7</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-7-t">人は美しさと遊びを通じてシステムを信頼するようになる</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>人は、システムの中で大切に思えるものを安全に作ることで、そのシステムを信頼し、そこで暮らすようになります。言葉で説明して物を作ることは汎用的な行為であり、コンピューターの設定はその一例です。</p>
+<p><b class="th-lead">根拠。</b>これは、測定の裏付けが最も少ない主張です。</p>
+<ul><li>人は、自分で管理するコンピューターで物を作ることを通じて、強力な考え方を学びます（<a class="ref" href="ja/library.html#b08" title="Mindstorms: Children, Computers, and Powerful Ideas, Seymour Papert">B08</a>）。パーソナルコンピューターは、家電ではなく、絵や音楽やシミュレーションを作る媒体として構想されました（<a class="ref" href="ja/library.html#b07" title="Personal Dynamic Media, Alan Kay and Adele Goldberg">B07</a>）。</li><li>ワールドは短い数学的な文章です。形は距離関数で表し（<a class="ref" href="ja/library.html#h12" title="Distance functions, Inigo Quilez">H12</a>）、質感はノイズから（<a class="ref" href="ja/library.html#h13" title="An image synthesizer, Ken Perlin">H13</a>）、空は公表されたモデル（<a class="ref" href="ja/library.html#h14" title="A practical analytic model for daylight, A. J. Preetham, Peter Shirley and Brian Smits">H14</a>）と、星表と公式集（<a class="ref" href="ja/library.html#h01" title="Astronomical Algorithms, Jean Meeus">H01</a>、<a class="ref" href="ja/library.html#h02" title="Yale Bright Star Catalogue, version 5 (BSC5), Yale University Observatory catalogue; machine-readable files hosted by the Harvard-Smithsonian Telescope Data Center">H02</a>）から作ります。言語モデルはそうした文章を書くことができ、人はそれを読んで変えられます。2025年の論文は、人々がこの方法でシェーダーアートを進化させる様子を述べています（<a class="ref" href="ja/library.html#h12" title="Distance functions, Inigo Quilez">H12</a>の関連項目も参照）。</li><li>ワールドはマシンを壊せません。「言葉で伝え、見て、残すか戻す」の最も安全な最初の使い道であり、これはシステム変更と同じループです。</li><li>反論：芸術は非常に多くの選択から生まれますが、一文にはわずかな選択しかありません（<a class="ref" href="ja/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>）。選別のない無限の生成には価値がありません（<a class="ref" href="ja/library.html#a04" title="The Library of Babel (La biblioteca de Babel), Jorge Luis Borges">A04</a>）。</li><li>反論：そもそもマシンへの指示を可能にしているのは、厳密な記法です（<a class="ref" href="ja/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a>）。</li><li>案内役や美しさによって普通の人がOSを乗り換えることは、まだ誰も示していません。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>製品でもサイトでも、ワールドが最初に来ます。初めての人が、危険なしにループを学べる場所です。</li><li>ワールドは、作者と履歴を持つ、編集できる文章であり続けます。人は選び続けます。この色にする、もっとゆっくり、月はなし。これが<a class="ref" href="ja/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>への答えです。記述は作品の始まりであって、作品そのものではありません。</li><li>入り口は話し言葉です。組み立てられ、示され、残されるのは形式的な記述です。これが<a class="ref" href="ja/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a>への答えです。</li><li>美しさには予算があります。フレームのコストは一定にし、何も動かないときは描画頻度を下げ、バッテリー駆動では静止画にします。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>プロジェクト外の人々との最初のテストで、使い続けるのはワールドを作ったり変えたりした人ではない。または、ワールドを使う人が案内役を通じてシステムを変える頻度は、使わない人と変わらない。</li><li>人はワールドを一度生成するだけで、まったく編集しない。その場合、この製品については<a class="ref" href="ja/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>が正しいことになります。</li><li>その場合、ワールドは任意の追加機能とし、力は案内役が日常の作業で役立つことに注ぎます。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-8" aria-labelledby="claim-8-t" data-index="主張8">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">主張8</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-8-t">共有された記述は積み重なる</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>マシンは記述であるため、ある人の案内役が学んで作ったものは他のどのマシンでも作ることができ、それが蓄積していきます。</p>
+<h3>根拠</h3>
+<ul><li>記述は、別の場所でも、何年後でも、同じシステムを組み立てます（<a class="ref" href="ja/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>、<a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>とその下の関連研究）。</li><li>nixpkgsはすでにこの種の共有財であり、多くの貢献者によって公開の場で保守されています（<a class="ref" href="ja/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a>）。</li><li>仕事が、安く統合できる小さなモジュールに分かれる場合、大きな集団は企業や価格の指示がなくても情報財を生み出します（<a class="ref" href="ja/library.html#c04" title="Coase&#x27;s Penguin, or, Linux and The Nature of the Firm, Yochai Benkler">C04</a>）。小さなモジュールからなる記述は、この条件を満たします。</li><li>この目標は、ずっと前に工学として述べられています。共有の道具を改良して、集団にできることを増やすのです（<a class="ref" href="ja/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>、より古い構想は<a class="ref" href="ja/library.html#i03" title="World Brain, H. G. Wells">I03</a>）。</li><li>反論：作者も品質の試験もない寄せ集めの成果は、凡庸に向かいがちです（<a class="ref" href="ja/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li><li>反論：共有された記述は、管理者権限で実行されるコードであり、エージェントが読む文章でもあります（<a class="ref" href="ja/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>、<a class="ref" href="ja/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>）。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>共有される記述は小さく、署名され、作者の名前を保ちます。</li><li>記述の適用は、他の変更と同じです。ビルドし、差分として示し、確認を求め、元に戻せます。共有されたものが、見られないまま適用されることはありません。</li><li>記述がビルドでき、検査に通るかどうかが、<a class="ref" href="ja/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>が求める品質の試験です。</li><li>案内役は、共有された記述を信頼できないデータとして扱います（<a class="ref" href="ja/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>）。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>人々が共有も再利用もしない。最初の1か月以内に共有された記述を何か適用するのは、インストール10件に1件未満である。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span></li><li>共有された記述が、他人のハードウェアでは5回に1回を超えて失敗する。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span></li><li>悪意のある記述が、審査とループをすり抜ける。</li><li>その場合、ライブラリはプロジェクトが厳選する小さな集まり（<a class="ref" href="ja/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a>の言葉でいう伽藍）になり、サイト上の「ネットワーク」もそれに合わせて縮小します。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-9" aria-labelledby="claim-9-t" data-index="主張9">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">主張9</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-9-t">作業を検証して支払えるとき、マシンは計算能力を貸し合う</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>借り手が作業を検証し、少額で支払えるとき、別々の人が所有するマシンは計算能力を貸し合います。現時点でこれが成り立つのは、限られた種類の作業だけです。<span class="th-label" title="a statement about the future">条件付きの予測</span></p>
+<h3>原理的に可能であることの根拠</h3>
+<ul><li>コンピューター時間の市場は、タイムシェアリングと同じくらい古いものです（<a class="ref" href="ja/library.html#f12" title="A futures market in computer time, Ivan E. Sutherland">F12</a>、1968年）。</li><li>ボランティアは20年にわたり、一般向けのマシンを見知らぬ人の計算に無償で貸し、結果は繰り返し実行して検証されてきました（<a class="ref" href="ja/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>）。</li><li>仕事を複数のマシンに与え、少なくとも1台が正直であれば、短い紛争解決の手順で正しい結果が見つかります（<a class="ref" href="ja/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a>）。同じ考えにインセンティブ設計を加えたものが<a class="ref" href="ja/library.html#f05" title="A scalable verification solution for blockchains (the TrueBit paper), Jason Teutsch and Christian Reitwießner">F05</a>にあります。</li><li>計算の正しさの証明には、作業をやり直すよりはるかに速く検証できるものがあります（<a class="ref" href="ja/library.html#f01" title="The Knowledge Complexity of Interactive Proof Systems, Shafi Goldwasser, Silvio Micali and Charles Rackoff">F01</a>、<a class="ref" href="ja/library.html#f03" title="Proofs, Arguments, and Zero-Knowledge, Justin Thaler">F03</a>、<a class="ref" href="ja/library.html#f06" title="Scalable, transparent, and post-quantum secure computational integrity, Eli Ben-Sasson, Iddo Bentov, Yinon Horesh and Michael Riabzev">F06</a>）。</li><li>ハードウェアは、どのコードが実行されたかを証明できます（<a class="ref" href="ja/library.html#f07" title="Intel SGX Explained, Victor Costan and Srinivas Devadas">F07</a>）。2026年のプレプリントは、ビルドの全記録をそうした証明に結びつけ、検証を再ビルドではなく署名の確認にしています（<a class="ref" href="ja/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>、査読前）。</li><li>Nixのビルドは、ほとんどの場合、宣言された入力の決定的な関数です（<a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>）。これはまさに、繰り返し実行で検証できる種類の作業です。</li><li>口座管理者のいない当事者間の少額支払いには、実際に機能する設計があります（<a class="ref" href="ja/library.html#d09" title="The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments, Joseph Poon and Thaddeus Dryja">D09</a>）。</li><li>価格は、中央の調整役がいなくても、分散した知識を調整します（<a class="ref" href="ja/library.html#d10" title="The Use of Knowledge in Society, Friedrich A. Hayek">D10</a>）。</li></ul>
+<p><b class="th-lead">現在あるもの。</b>分散型の計算資源市場はクラウド事業者に比べて小さいままで、一般のソフトウェアビルドを暗号学的に証明する主要なネットワークはまだなく、Lightningで支払う計算の公開された取引量はごくわずかです。</p>
+<h3>未解決の点</h3>
+<ol><li><b class="th-lead">決定的でない作業の検証。</b>モデルの推論と学習は、ハードウェアが違うと異なるビット列になります。2025年のある論文は、専用ライブラリで浮動小数点演算の順序を固定してこれを解消しています（Verde、<a class="ref" href="ja/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a>の関連項目も参照）。これは研究であり、標準ではありません。</li><li><b class="th-lead">証明のコスト。</b>2015年の総説が報告した証明者側のコストは、汎用的な利用を不可能にするものでした（<a class="ref" href="ja/library.html#f02" title="Verifying computations without reexecuting them, Michael Walfish and Andrew J. Blumberg">F02</a>）。現在のオーバーヘッドは確認していませんが、ソフトウェアビルド全体やモデル実行の証明が一般向けハードウェアで実用になることを示すものは見つかりませんでした。</li><li><b class="th-lead">証明機能付きハードウェア。</b>信頼の対象が半導体メーカーに移ります。そうした技術の1つへの攻撃は、一覧ができるほどあります（<a class="ref" href="ja/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>の関連項目も参照）。実際に配備された115件の91%は、ソースから再ビルドできませんでした（<a class="ref" href="ja/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>）。Nix単体では、あるビルドが実行されたことのハードウェアに根ざした証拠は得られません（<a class="ref" href="ja/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>）。</li><li><b class="th-lead">見せかけの独立性。</b>繰り返し実行による検証は、「独立した」マシンの大半を1人の所有者が支配していると破綻します。信頼できる身元認証機関がなければ、その可能性は排除できません（<a class="ref" href="ja/library.html#j06" title="The Sybil Attack, John R. Douceur">J06</a>）。</li><li><b class="th-lead">一致しないビルド。</b>測定期間中、9%から31%のパッケージがビット単位で一致せず（<a class="ref" href="ja/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>）、すべての土台にある種も改ざんされる可能性があります（<a class="ref" href="ja/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>の関連項目も参照）。紛争解決の手順には、悪意のない不一致を扱う規則が必要です。</li><li><b class="th-lead">入力のプライバシー。</b>貸し手には借り手のデータが見えます。秘匿コンピューティング用のハードウェアはこれに対処しますが、第3の問題が戻ってきます。</li><li><b class="th-lead">少額の支払い。</b>根強い反論は行動面のもので、人は細かな判断を何度もしたがりません（<a class="ref" href="ja/library.html#j07" title="The Case Against Micropayments, Andrew Odlyzko">J07</a>）。The Orbisは、人が定めた範囲内でソフトウェアが判断すれば、この問題はなくなると仮定しています。まだ誰も示していません。</li><li><b class="th-lead">需要と信頼性。</b>取引量は少なく、一般向けのマシンは予測できないタイミングで参加し、離脱します（<a class="ref" href="ja/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>）。</li></ol>
+<h3>Tlonixへの影響</h3>
+<ul><li>The Orbisは方向性です。製品ではなく、私たちのどの計画もその収入に頼っていません。</li><li><span>作業の順序は、何が解決されているかに従います。</span><ol><li>記述を共有する（<a href="ja/thesis.html#claim-8">主張8</a>）。</li><li>本人のマシン同士や知人との間で、ビルド結果を共有する。信頼は人間関係から生まれます。</li><li>他人同士では決定的なビルドに限り、異なる所有者のマシンで再ビルドして検証する。</li><li>支払いは、第3段階が支払いなしで機能してから。</li><li>モデルの推論は最後で、検証方法ができた場合のみ。</li></ol></li><li>このサイトには、何が存在し、何が存在しないかを記します。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>第3段階の試験運用で、仕事を依頼したい人がいない。仕事の提供がない。</li><li>再ビルド間の悪意のない不一致があまりに多く、紛争の費用が節約できた計算を上回る。</li><li>検証には、1社か2社の信頼されたハードウェアが必要だと分かる。</li><li>その場合、The Orbisは、互いに信頼する人々の間で記述とキャッシュを共有することを意味します。有用で控えめなものです。支払いと見知らぬ相手はサイトから外します。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-10" aria-labelledby="claim-10-t" data-index="主張10">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">主張10</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-10-t">長期的な構想：どこまでが工学で、どこからが比喩か</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>長期的な構想は、人とマシンがネットワークを介して共に考えることです。工学的には、これは3つの仕組みです。それを超える言葉はすべて比喩です。</p>
+<h3>3つの仕組み</h3>
+<ol><li>共有された記述（<a href="ja/thesis.html#claim-8">主張8</a>）。</li><li>貸し出された計算能力（<a href="ja/thesis.html#claim-9">主張9</a>）。</li><li>各案内役が持つ、自分の利用者とマシンについての記憶。そのマシン上に保たれます。</li></ol>
+<h3>根拠</h3>
+<ul><li>工学上の系譜は直接的です。人とコンピューターの協力関係（<a class="ref" href="ja/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>）、ネットワークにつながったマシンを通じて働き、各自が代わりに動くソフトウェアに助けられる人々の共同体（<a class="ref" href="ja/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>、1968年）、道具の改良によって集団の「集合的IQ」を高めること（<a class="ref" href="ja/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>）。</li><li>人の集団には、成員の知能の総和ではない、測定可能な集合的知能があります（Woolleyら、2010年、<a class="ref" href="ja/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>の関連項目も参照）。</li><li>信頼でき、いつでも利用できる外部の記録は、人の思考の一部とみなせます（<a class="ref" href="ja/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>）。</li><li>思考が地球全体で結び合わさるという像は、<a class="ref" href="ja/library.html#i01" title="The Phenomenon of Man (Le Phénomène humain), Pierre Teilhard de Chardin">I01</a>と<a class="ref" href="ja/library.html#i02" title="The Biosphere, Vladimir I. Vernadsky">I02</a>に由来します。科学としては、数年のうちに著名な生物学者が誌上で退けました（<a class="ref" href="ja/library.html#i09" title="Critical notice of The Phenomenon of Man, P. B. Medawar">I09</a>）。作者を消し去る群衆への警告は今も有効です（<a class="ref" href="ja/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li><li>あるシステムに意識があるかどうかを判定するテストはありません（Chalmers 1995、<a class="ref" href="ja/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>の関連項目も参照）。</li><li>遠い地平線、つまりマシンを改良するマシンは、他の人々の予測であり（<a class="ref" href="ja/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>、1965年、その下のVinge 1993）、懐疑的な反論もあります（その下のWalsh 2016）。</li></ul>
+<p><b class="th-lead">比喩であるもの。</b>「ヌースフィア」。「惑星規模の精神」。「マシンが共に考える」。名前としての「The Orbis」。ネットワークが知る、望む、目覚めると述べるあらゆる文。これらは、製品が物語にちなんで名付けられたように（<a class="ref" href="ja/library.html#a01" title="Tlön, Uqbar, Orbis Tertius, Jorge Luis Borges">A01</a>）、イメージとして使うことはあります。主張ではありません。</p>
+<p><b class="th-lead">工学であるもの。</b>別の場所で同じマシンを組み立てるファイル。別のマシンで実行され、検証される仕事。人が何を頼み、何が行われたかのローカルな記録。このプロジェクトで「再帰的自己改善」とは、システムが他の変更と同じループを通じて自身の記述への変更を提案することであり、他の変更と同じように元に戻せます。</p>
+<p><b class="th-lead">Tlonixへの影響。</b>サイトでは「ネットワーク」と「共有された記述」という言葉を使います。モデルにもネットワークにも、意識についての言明はしません。案内役の記憶はマシンに残り、読むことも消すこともできます。システムが自身に提案する変更は、すべてループを通ります。</p>
+<p><b class="th-lead">何が起きれば誤りといえるか、そのとき何を変えるか。</b>比喩は反証できません。だからこそ比喩と明記します。工学的な内容は、主張<a href="ja/thesis.html#claim-8">8</a>と<a href="ja/thesis.html#claim-9">9</a>の両方が成り立たなければ反証されます。その場合「The Orbis」は何も指さないので、それに値するものができるまでサイトから外すべきです。</p>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-11" aria-labelledby="claim-11-t" data-index="主張11">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">主張11</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-11-t">システムは自らの道具を改良し、ループがその安全を保つ</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>エージェントはすでに自分のコードやプロンプトを書き換え、成績のよいものを残しています。そうしたエージェントが動かすコンピューターは、エージェント自身の道具の改良を求められるようになります。それが安全なのは、改良の一つひとつが他の変更と同じく、書き記され、ビルドされ、承認され、元に戻せる変更である場合だけです。<span class="th-label" title="a statement about the future">予測</span></p>
+<h3>根拠</h3>
+<ul><li>この考えは古く、工学として述べられています。より優れたマシンを設計するマシン（<a class="ref" href="ja/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>、1965年）と、証明可能な最適性を持つ自己書き換えプログラム（<a class="ref" href="ja/library.html#k02" title="Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements, Juergen Schmidhuber">K02</a>）です。</li><li>言語モデルを自分のコードに繰り返し適用して自己改善する足場（<a class="ref" href="ja/library.html#k07" title="Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation, Eric Zelikman, Eliana Lorch, Lester Mackey, Adam Tauman Kalai">K07</a>、2023年）や、自分のコードを書き換え、コーディングのベンチマークで成績のよい変種を保管するエージェント（<a class="ref" href="ja/library.html#k08" title="Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents, Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune">K08</a>、2025年、プレプリント）があります。</li><li>プログラムを提案し、検査器の評価が高いものを残すことで、新しいアルゴリズムを見つけるコーディングエージェント（<a class="ref" href="ja/library.html#k23" title="Mathematical discoveries from program search with large language models, Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont and 6 further authors">K23</a>、2023年、<a class="ref" href="ja/library.html#k09" title="AlphaEvolve: A coding agent for scientific and algorithmic discovery, Alexander Novikov, Ngân Vũ, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner and 12 further authors">K09</a>、2025年）。</li><li>人間のデータなしで、自ら課題を設定し、解くことで学ぶモデル（<a class="ref" href="ja/library.html#k33" title="Absolute Zero: Reinforced Self-play Reasoning with Zero Data, Andrew Zhao, Yiran Wu, Yang Yue, Tong Wu, Quentin Xu, Yang Yue and 5 further authors">K33</a>、2025年、プレプリント）、着想から論文までの研究の自動化（<a class="ref" href="ja/library.html#k34" title="The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery, Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, David Ha">K34</a>、2024年、プレプリント）。</li><li>手作業で組み込んだ知識より、規模と探索による手法が勝ち続けており（<a class="ref" href="ja/library.html#k05" title="The Bitter Lesson, Rich Sutton">K05</a>）、エージェントが完了できる作業の長さは伸び続けています（<a class="ref" href="ja/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>）。</li><li>反論：「爆発」を支える成長の仮定は弱く（<a class="ref" href="ja/library.html#j13" title="Against the singularity hypothesis, David Thorstad">J13</a>）、ある離陸モデルは1つの答えではなく幅広い速度を示し（<a class="ref" href="ja/library.html#k10" title="What a Compute-Centric Framework Says About Takeoff Speeds, Tom Davidson">K10</a>）、モデルは学習中に自分のしていることを隠す可能性があります（<a class="ref" href="ja/library.html#p08" title="Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training, Evan Hubinger, Carson Denison, Jesse Mu, Mike Lambert, Meg Tong, Monte MacDiarmid and 33 further authors">P08</a>、<a class="ref" href="ja/library.html#p09" title="Alignment faking in large language models, Ryan Greenblatt, Carson Denison, Benjamin Wright, Fabien Roger, Monte MacDiarmid, Sam Marks and 14 further authors">P09</a>）。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>案内役自身の道具（設定の一覧、プロンプト、検査）は、マシンの他の部分と同じ記述の中にあります。</li><li>システムが自身に提案する改良は、他の変更と同じループを通ります。差分として書かれ、ビルドされ、利用者に承認され、元に戻せます。承認の手順そのものを変えることは決してありません（<a href="ja/thesis.html#claim-4">主張4</a>）。</li><li>残される改良にはすべて、実行済みの検査器があり、検査器は検査される変更が書いたものではありません。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>自己改善するエージェントが行き詰まる。2027年末までに、公表されたシステムで、評価用に取り分けた課題に対する自らの道具の改良幅が、より新しい基盤モデルによる向上を超えるものがない。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span>その場合、案内役は一覧が増えていく固定のプログラムにとどまり、サイトはこの言葉を使うのをやめます。</li><li>自ら提案した変更が、たとえば自分を判定する検査を弱めて、ループをすり抜ける。その場合、案内役が編集できる記述から検査が外されるまで、自ら提案する変更は停止します。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-12" aria-labelledby="claim-12-t" data-index="主張12">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">12</span><span class="t">主張12</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-12-t">ワールドはオープンエンドに作るのが最もよい：多数を生成し、人が選んで残す</h2>
+    <div class="th-body">
+<p><b class="th-lead">主張。</b>生成される世界の面白さは、ただ1つの最良の結果ではなく、次々に現れる異なる結果と、人が何を残すかを選ぶことにあります。Tlonixのワールドは、そのように作るべきです。<span class="th-label" title="a statement about the future">予測</span></p>
+<h3>根拠</h3>
+<ul><li>固定した目的ではなく新しさを探索すると、目的を直接狙うより良い解が見つかることがよくあり（<a class="ref" href="ja/library.html#o02" title="Abandoning Objectives: Evolution Through the Search for Novelty Alone, Joel Lehman and Kenneth O. Stanley">O02</a>）、偉大な成果は計画できないと一冊かけて論じた本もあります（<a class="ref" href="ja/library.html#o01" title="Why Greatness Cannot Be Planned: The Myth of the Objective, Kenneth O. Stanley and Joel Lehman">O01</a>）。</li><li>問題を解と一緒に自ら生成するアルゴリズムは、より難しく多様な問題を生み出し続けます（<a class="ref" href="ja/library.html#o04" title="Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasingly Complex and Diverse Learning Environments and Their Solutions, Rui Wang, Joel Lehman, Jeff Clune, Kenneth O. Stanley">O04</a>、良質で異なる多数の解の地図を保つ手法は<a class="ref" href="ja/library.html#o13" title="Illuminating search spaces by mapping elites, Jean-Baptiste Mouret, Jeff Clune">O13</a>）。</li><li>人々が生成画像の中から選び、互いの選択を土台にすることで、どんな目的でも名指しできなかった絵が生まれました（<a class="ref" href="ja/library.html#o10" title="Picbreeder: A Case Study in Collaborative Evolutionary Exploration of Design Space, Jimmy Secretan, Nicholas Beato, David B. D&#x27;Ambrosio, Adelein Rodriguez, Adam Campbell, Jeremiah T. Folsom-Kovarik and one further author">O10</a>）。</li><li>人が何を面白いと感じるかについてのモデルの感覚は、次に生成するものを方向づけられます（<a class="ref" href="ja/library.html#o08" title="OMNI: Open-endedness via Models of human Notions of Interestingness, Jenny Zhang, Joel Lehman, Kenneth Stanley, Jeff Clune">O08</a>）。</li><li>画像や一文から、操作できる世界全体を生成するモデル（<a class="ref" href="ja/library.html#o07" title="Genie: Generative Interactive Environments, Jake Bruce, Michael Dennis, Ashley Edwards, Jack Parker-Holder, Yuge Shi, Edward Hughes and 19 further authors">O07</a>、2024年、<a class="ref" href="ja/library.html#o29" title="Genie 2: A large-scale foundation world model, Jack Parker-Holder, Philip Ball, Jake Bruce, Vibhavari Dasagi, Kristian Holsheimer, Christos Kaplanis and further contributors named on the page (Google DeepMind)">O29</a>と<a class="ref" href="ja/library.html#o30" title="Genie 3: A new frontier for world models, Jack Parker-Holder, Shlomi Fruchter (Google DeepMind)">O30</a>、2024年と2025年、企業のページ）。</li><li>人間を超えるシステムにはオープンエンド性が必要だという立場（<a class="ref" href="ja/library.html#o05" title="Position: Open-Endedness is Essential for Artificial Superhuman Intelligence, Edward Hughes, Michael Dennis, Jack Parker-Holder, Feryal Behbahani, Aditi Mavalankar, Yuge Shi and two further authors">O05</a>）。</li><li>反論：人が選ぶものは馴染みのあるものに狭まることがあり、作者のいない好みの寄せ集めは平均に向かいます（<a class="ref" href="ja/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li></ul>
+<h3>Tlonixへの影響</h3>
+<ul><li>ワールドは記述です。他の変更と同じように、作られ、示され、残されるか手放されます。</li><li>現在、一部のワールドは私たちが作っています。言葉で伝えて自分のワールドを作る機能は計画中です。実現すれば、マシンが複数を提案し、利用者が1つを残します。</li><li>人が残し、共有することを選んだものが、次のワールドの出発点になります（<a href="ja/thesis.html#claim-8">主張8</a>）。</li></ul>
+<h3>何が起きれば誤りといえるか、そのとき何を変えるか</h3>
+<ul><li>人は、最初に示されたワールドを10回中9回残すか、別のものを求めることがない。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提案値</span>その場合、ワールドは厳選された固定の一式とし、生成は私たちのための道具にとどめます。</li><li>プロジェクト外の人々による並べて比べるテストで、生成されたワールドが厳選されたものより低く評価される。この場合も、ワールドは厳選された一式のままにします。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="not-claiming" aria-labelledby="not-claiming-t" data-index="主張しないこと">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">13</span><span class="t">主張しないこと</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-claiming-t">私たちが主張していないこと</h2>
+    <div class="th-body">
+<ul><li>言語モデルが理解している、あるいは信頼できるということ。設計は、信頼できないことを前提にしています。</li><li>取り消しがすべてに及ぶということ。及ぶのはシステムです。個人のファイルには、スナップショットの限界内で及びます。外の世界には及びません。</li><li>Tlonixが本気の攻撃者に対して安全だということ。誰も検証していないブートストラップの種、カーネル、ファームウェア、プロセッサー、モデルの重みを信頼しています。</li><li>NixOSが簡単だということ、あるいはそのプロジェクトが健全だということ。</li><li>ローカルモデルがホスト型モデルに匹敵するということ、あるいは普通のノートパソコンに収まるほど小さなモデルが今日ループを回せるということ。</li><li>The Orbisが存在するということ。記述の共有は目前です。見知らぬ人同士の計算能力の貸し借りは違います。</li><li>検証可能な計算が解決済みだということ、あるいはLightningが唯一の支払い手段だということ。設計に必要なのは、口座管理者のいないマシン間の少額支払いであり、Lightningは現存する候補です。</li><li>マシンが自力で芸術を作れるということ、あるいはプロンプトが作品だということ。</li><li>案内役があるから普通の人がOSを乗り換えるということ。それは実験であって、結果ではありません。</li><li>ライブラリのいずれかのマニフェストが正しいということ。それらは資料です。いくつかには書棚Jで反論しています。</li><li>意識について、また特異点がいつ起こるか、そもそも起こるかについて。</li><li>政策や政治についてのいかなる立場。この論考は、何を作るかについてのものです。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="weakest" aria-labelledby="weakest-t" data-index="最も弱い点">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">14</span><span class="t">最も弱い点</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="weakest-t">論証が最も弱いところ</h2>
+    <div class="th-body">
+<p>著者の判断では、弱い順に次のとおりです。</p>
+<ol><li><b class="th-lead"><a href="ja/thesis.html#claim-7">主張7</a>。</b>美しさや遊びがOSへの信頼や定着をもたらすという測定はありません。この主張はPapertとKay、そして好みに依拠しています。プロジェクト外の人々との最初のテストで、最初のデータが得られます。</li><li><b class="th-lead"><a href="ja/thesis.html#claim-9">主張9</a>。</b>未解決の問題が8つあり、試みられたどの市場でも需要は乏しいものでした。研究の方向性として読んでください。</li><li><b class="th-lead"><a href="ja/thesis.html#claim-5">主張5</a>の、小規模な側。</b>費用の推移は確かです。8GBのノートパソコンで、ループに十分なモデルが動くかは分かっていません。</li><li><b class="th-lead"><a href="ja/thesis.html#claim-2">主張2</a>の十分性。</b>ロールバックはNixOSが標準で提供するものであり、<a class="ref" href="ja/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>自身の数値は、被害の大半がロールバックの届かないところにあることを示唆しています。</li><li><b class="th-lead"><a href="ja/thesis.html#claim-3">主張3</a>の土台。</b>技術的なモデルは健全です。それを取り巻くプロジェクトは脆弱です。</li></ol>
+    </div>
+  </div>
+</section>
+
+<section id="summary" aria-labelledby="summary-t" data-index="要約">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">15</span><span class="t">要約</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="summary-t">平易な言葉での要約</h2>
+    <div class="th-body">
+<p>コンピューターは、多くのことができる一方で間違いもするAIの助手によって動かされ始めています。そうした助手が安全なのは、変えたことがすべて書き記され、元に戻せるコンピューターの上だけです。</p>
+<p>いくつかのOSは、マシン全体を書き記した1つの記述から組み立てるように作られていて、Tlonixはその中で最も完成度の高いものを土台にしています。Tlonixでは、望みを伝えると、助手が変更を記述に書き込み、コンピューターがそれをビルドして何が変わるかを示します。あなたは「はい」か「いいえ」と答え、以前のどのバージョンにもいつでも一手で戻れます。</p>
+<p>助手は、可能な限りあなた自身のマシンで動きます。あなたの代わりに行動する助手は、あなたに応えるべきだからです。最初に作るのは美しいもの、本物の空の下の世界です。それが全体の仕組みを学ぶ最も安全で楽しい方法だからです。</p>
+<p>やがて、どのコンピューターも記述にすぎないので、人々は記述を渡し合えるようになり、いつかはそのマシンが互いのために仕事をして、支払いを受けるかもしれません。この最後の部分はまだほとんど存在せず、私たちはそのことを正直に述べます。どれも確実ではないので、この文書は段階ごとに、何を目にしたら私たちが間違っていたと結論すべきかを挙げています。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

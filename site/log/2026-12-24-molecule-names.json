@@ -37,6 +37,34 @@
         "<p>Em noites claras, de vez em quando uma molécula passa entre as constelações, na área de trabalho e neste site. Até agora você precisava apontar para ela para saber o nome, e na área de trabalho nem isso funcionava. Agora o nome fica embaixo, tão discreto quanto a própria figura.</p>",
         "<p>São dezesseis, cada uma desenhada a partir da estrutura real, e todas têm sua vez. Serotonina, ocitocina, dopamina e as outras do corpo levam o próprio nome. Liana, Birota, Porta, Foramen e mais algumas levam nomes que você conhece ou vai procurar.</p>"
       ]
+    },
+    "ru": {
+      "title": "Молекулы среди звёзд теперь называют свои имена",
+      "body": [
+        "<p>Ясной ночью между созвездиями время от времени проплывает молекула — на рабочем столе и на этом сайте. До сих пор, чтобы узнать её название, нужно было навести на неё указатель, а на рабочем столе даже это не работало. Теперь название стоит под ней, такое же тихое, как и сама фигура.</p>",
+        "<p>Их шестнадцать, каждая нарисована по настоящему строению, и очередь доходит до всех. Серотонин, окситоцин, дофамин и другие молекулы тела идут под своими именами. Liana, Birota, Porta, Foramen и ещё несколько — под именами, которые вы либо знаете, либо посмотрите.</p>"
+      ]
+    },
+    "ja": {
+      "title": "星々の間の分子が名前を示すようになりました",
+      "body": [
+        "<p>晴れた夜には、デスクトップとこのサイトで、ときおり分子が星座の間を漂います。これまでは名前を知るにはポインターを合わせる必要があり、デスクトップではそれすらできませんでした。今は、図形そのものと同じくらい控えめに、下に名前が表示されます。</p>",
+        "<p>16種類あり、それぞれ実際の構造から描いていて、順番にすべてが現れます。セロトニン、オキシトシン、ドーパミンなど体内のものは、そのままの名前です。Liana、Birota、Porta、Foramenなどいくつかは、知っているか調べるかする名前です。</p>"
+      ]
+    },
+    "zh": {
+      "title": "星空中的分子现在会报出名字",
+      "body": [
+        "<p>晴朗的夜晚，桌面和本网站上不时有分子在星座间漂过。以前必须指向它才能知道名字，而在桌面上连这样也不行。现在名字就写在它下面，和图形本身一样安静。</p>",
+        "<p>一共有十六种，每种按真实结构绘制，人人轮得到。血清素、催产素、多巴胺以及其他人体分子用本名。Liana、Birota、Porta、Foramen 等几个用的名字，你要么认得，要么得查一查。</p>"
+      ]
+    },
+    "ko": {
+      "title": "별 사이의 분자가 이제 이름을 알려 줍니다",
+      "body": [
+        "<p>맑은 밤에는 데스크톱과 이 사이트에서 이따금 분자 하나가 별자리 사이를 떠다닙니다. 지금까지는 이름을 알려면 가리켜야 했고, 데스크톱에서는 그마저 작동하지 않았습니다. 이제 이름이 형상만큼이나 조용하게 그 아래에 표시됩니다.</p>",
+        "<p>열여섯 가지가 있으며, 각각 실제 구조대로 그렸고, 모두 차례가 돌아옵니다. 세로토닌, 옥시토신, 도파민 등 몸속의 분자는 제 이름으로 나옵니다. Liana, Birota, Porta, Foramen 그리고 몇몇은 알고 있거나 찾아봐야 하는 이름입니다.</p>"
+      ]
     }
   }
 }

@@ -37,6 +37,34 @@
         "<p>Escolha uma cor de destaque para a área de trabalho, e o terminal também a adota, com o prompt e a linha em volta da janela ativa. Se quiser, os terminais ficam claros de dia e escuros à noite: <code>tlonix shell colours desktop</code>. Se você não fizer nada, eles continuam escuros.</p>",
         "<p>As outras cores do terminal estão mais calmas, e cada uma é verificada para ser legível sobre o seu fundo. Se você tem um arquivo de configuração próprio para um terminal, é ele que vale, e ele nunca é alterado. No Konsole, a mudança aparece na próxima janela que você abrir.</p>"
       ]
+    },
+    "ru": {
+      "title": "Терминал следует выбранному вами цвету",
+      "body": [
+        "<p>Выберите акцентный цвет рабочего стола, и терминал возьмёт его тоже — для приглашения и линии вокруг активного окна. Если хотите, терминалы будут светлыми днём и тёмными ночью: <code>tlonix shell colours desktop</code>. Если ничего не делать, они остаются тёмными.</p>",
+        "<p>Остальные цвета в терминале стали спокойнее, и каждый проверен на читаемость на своём фоне. Если у вас есть собственный файл настроек терминала, главным остаётся он и никогда не меняется. В Konsole изменение видно в следующем открытом окне.</p>"
+      ]
+    },
+    "ja": {
+      "title": "端末が選んだ色に合わせます",
+      "body": [
+        "<p>デスクトップのアクセントカラーを選ぶと、端末もプロンプトや使用中のウィンドウの枠線を含めてその色になります。希望すれば、端末を昼は明るく、夜は暗くできます：<code>tlonix shell colours desktop</code>。何もしなければ暗いままです。</p>",
+        "<p>端末のほかの色は落ち着いたものになり、それぞれ背景の上で読めることを確認しています。端末の自分の設定ファイルがある場合は、それが優先され、変更されることはありません。Konsoleでは、変更は次に開くウィンドウに反映されます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "终端跟随你选的颜色",
+      "body": [
+        "<p>为桌面选一种强调色，终端也随之采用，包括提示符和当前窗口的边线。如果愿意，终端可以白天浅色、夜晚深色：<code>tlonix shell colours desktop</code>。什么都不做则保持深色。</p>",
+        "<p>终端里的其他颜色现在更柔和，每一种都检查过在底色上清晰可读。如果你有自己的终端设置文件，它说了算，永远不会被改动。在 Konsole 中，改动在你打开的下一个窗口生效。</p>"
+      ]
+    },
+    "ko": {
+      "title": "터미널이 당신이 고른 색을 따릅니다",
+      "body": [
+        "<p>데스크톱의 강조 색을 고르면 터미널도 프롬프트와 사용 중인 창의 테두리까지 그 색을 씁니다. 원하면 터미널을 낮에는 밝게, 밤에는 어둡게 할 수 있습니다: <code>tlonix shell colours desktop</code>. 아무것도 하지 않으면 어두운 색을 유지합니다.</p>",
+        "<p>터미널의 다른 색들은 이제 더 차분해졌으며, 각각 바탕색 위에서 읽을 수 있는지 확인했습니다. 터미널용 자체 설정 파일이 있으면 그 파일이 우선하며 절대 바꾸지 않습니다. Konsole에서는 다음에 여는 창부터 변경이 보입니다.</p>"
+      ]
     }
   }
 }

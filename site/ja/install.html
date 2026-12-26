@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>インストール · Tlonix</title>
+<meta name="description" content="Tlonix 0.1のインストール：NixOSではコマンド三つ、どのPlasma 6デスクトップでも空だけなら一行。0.1が何であり何でないか、何が見えるか、すべての主張の確かめ方、元に戻す方法。アカウントもメールも不要です。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="インストール · Tlonix">
+<meta property="og:description" content="バージョン0.1：NixOSではコマンド三つ、どのPlasma 6デスクトップでも空だけなら一行。">
+<meta property="og:url" content="https://tlonix.com/ja/install.html">
+<link rel="canonical" href="https://tlonix.com/ja/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/install.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/install.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/install.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/install.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/install.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/install-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの方向</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.3.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">USBメモリーから試せます。<em>コンピューターの中身は何も消えません。</em></h1>
+    <p class="lede">今使っているもの（Windows、Mac、Linux、NixOS）と、どの程度詳しい説明がほしいかを選んでください。USBメモリーから<span data-os></span>を安全に試す方法、または既存のNixOSマシンに三行で追加する方法をご案内します。MIT Licenceの自由でオープンソースのソフトウェアです。アカウントもメールも不要です。</p>
+    <div class="cta">
+      <a class="btn primary" href="ja/install.html#iso">インストール案内を始める</a>
+      <button type="button" class="btn" data-ask="自分のコンピューターへのTlonixのインストールを手伝って">Virgilに助けを求める</button>
+      <a class="btn quiet" href="ja/install.html#nixos">NixOSを使用中</a>
+    </div>
+  </div>
+</section>
+
+<section id="iso" aria-labelledby="iso-title" data-index="始める">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t"><span data-os></span>への道</span><span class="rule"></span><span class="st st-dev">プレビュー</span></div>
+    <h2 class="title reveal" id="iso-title">簡単な質問が二つ。<span class="soft">そのあと、具体的な手順を示します。</span></h2>
+    <div class="inst-wizard reveal" data-install-wizard>
+      <div class="inst-q-grid">
+        <div class="inst-q">
+          <span class="label" id="q-os-label">1. 今使っているコンピューターは？</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-os-label">
+            <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
+            <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">別のLinux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">NixOSを使用中</button>
+          </div>
+        </div>
+        <div class="inst-q" data-lvl-row>
+          <span class="label" id="q-lvl-label">2. Linuxにはどれくらい慣れていますか。</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">初めて（一歩ずつ）</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">ターミナルに慣れている</button>
+          </div>
+        </div>
+      </div>
+      <div class="inst-out" data-install-out>
+        <div class="inst-safe"><b>安心して試せます。コンピューターの中身は何も消えません。</b>USBメモリーから起動すると、<span data-os></span>はメモリ上で動きます。メモリーを抜いて再起動すれば、今のシステムがそのまま戻ります。</div>
+        <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">Download Tlonix 0.3.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+        <p class="inst-note">Windows、Mac、Linux、NixOS向けの対話式の手順を表示するには、上でJavaScriptを有効にするか、<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>を直接ご覧ください。</p>
+      </div>
+      <div class="inst-sha" id="sha256">
+        <p><b>ダウンロードを確認：SHA-256</b></p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627</code></pre></div>
+        <p class="inst-note">LinuxかMacでは<code>sha256sum</code>か<code>shasum -a 256</code>で、Windowsでは<code>Get-FileHash</code>で、ファイルの指紋が表示されます。上の行と一致するはずです。<a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256">チェックサムファイル</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="手に入るもの">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">何であり、何でないか</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">デスクトップ、空、<span class="soft">そしてキー一つで呼べる案内役。</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>手に入るもの</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">プレビュー</span><b>単体で使えるUSBインストーラーイメージ。</b>どのx86-64のUEFIノートPCでもUSBメモリーから起動し、デスクトップをその場で試して、LUKS2のディスク全体の暗号化付きでインストールできます。</li>
+          <li><span class="st st-today">現在動作</span><b>NixOS上の<span data-os></span>のすべて。</b>三行でNixOSコンピューターが<span data-os></span>になります。独自のTlonixアイコンを備えたPlasma 6デスクトップ、ライブの空とワールド、ワールド間の瞬間移動、太陽に合わせて切り替わる配色。</li>
+          <li><span class="st st-today">現在動作</span><b>案内役のVirgil。</b>Meta+Spaceで小さなウィンドウが開きます。望みを話すか触れれば、目の前でデスクトップが変わります。モデルは自由です。ローカル（Ollama）でも、自分のAPIキー（OpenAI、Anthropic、Gemini、OpenRouter、DeepSeek、Groq、またはローカルのllama.cpp）でも動きます。<a href="ja/guide.html">案内役</a>。</li>
+          <li><span class="st st-today">現在動作</span><b>MIT Licence。</b><a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>で公開している自由でオープンソースのソフトウェアです。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>まだできないこと</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">プレビュー</span><b>実機での実績はまだ少なめです。</b>ISOは仮想マシンでの自動テストに合格しています。さまざまなWi-Fiカード、サスペンド状態、GPUの実機テストはこれから増えていきます。</li>
+          <li><b>余計なソフトはありません。</b>無駄のないPlasmaの基本構成で出荷します。ほしいアプリはどれも、flakeに一行書くか、Virgilに一度頼むだけです。</li>
+          <li><b>案内付きのバックアップ同期。</b>システム自体はflakeから組み直せます。個人データの暗号化同期の保存先（自分のドライブ、NAS、S3、IPFS）は<a href="ja/sovereignty.html#reincarnation">自由の技術</a>で説明しており、案内付きの自動化は次の課題です。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="始める前に">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">始める前に</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">コンピューターに必要なもの。</h2>
+    <dl class="inst-req reveal">
+      <div><dt>システム</dt><dd>プレビュー版USBインストーラーなら、64ビットのIntelまたはAMDのPC/Macであれば何でも（先にLinuxを入れる必要はありません）。既存のNixOSには三行で、空だけならPlasma 6と<a href="https://nixos.org/download/">Nix</a>のあるどのLinuxでも。</dd></div>
+      <div><dt>プロセッサ</dt><dd>64ビットのIntelまたはAMD、または64ビットのARM。</dd></div>
+      <div><dt>グラフィックス</dt><dd><b>GPUがあってもなくても動きます。</b>GPUアクセラレーションがあれば（Intel Iris Xeで測定）、Fullのライブの空は滑らかに動きます。GPUがない場合や古いノートPCでは、LightプロファイルとStill／Calmの表示が、更新の合間は空を静止させます（Stillモードで約0.7%のCPU、2コア4 GBの仮想マシンのLightプロファイルで約0.96 GBのRAM）。</dd></div>
+      <div><dt>ディスク</dt><dd>約8 GiBの空き。テストシステムは7.6 GiBで、そのほとんどがPlasmaです。切り替え元の素のNixOSは1.0 GiBでした。</dd></div>
+      <div><dt>メモリ</dt><dd>デスクトップには4 GiBで足ります。テスト機の容量がそれです。</dd></div>
+      <div><dt>バージョン</dt><dd>NixOS 26.11でテストしています。コマンドを実行すると、マシンはNixOS 26.11になります。古いNixOSからはシステム全体のアップグレードになるので、NixOSのリリースノートが適用されます。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="NixOS上で">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t"><span data-os></span>のすべてをNixOS上で</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="nixos-title">ターミナルを開きます。<span class="soft">三行を貼り付けます。</span></h2>
+    <p class="intro">一行目は、NixOSがマシンの記述を置くフォルダーに移動します。二行目は、そこに新しいファイル<code>flake.nix</code>を一つ書きます。すでにある<code>configuration.nix</code>からこのマシンをビルドし、<span data-os></span>を加える内容です。各行の意味はファイル内に説明しています。三行目はそのマシンをビルドして切り替えます。デスクトップをダウンロードするので、数ギガバイト分の時間が回線に応じてかかります。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">コピー</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">そのあとログアウトしてもう一度ログインするか、再起動してください。<span data-os></span>のデスクトップが表示されます。</p>
+
+    <details class="how"><summary>すでにflakeを使っている場合</summary><div class="how-body">
+      <p>テンプレートは不要です。inputを追加し、モジュールを追加して、有効にします。</p>
+      <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>設定できるもの</summary><div class="how-body">
+      <p>すべて任意です。それぞれ<code>flake.nix</code>にコメント付きの行があります。</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code>は空の場所を指定します。指定がなければ、タイムゾーンの名前になっている都市です。どれほど正確に書いても、0.1度（約11キロメートル幅の区画）に丸めて使います。</li>
+        <li><code>tlonix.sky.weather.enable = false;</code>は、空と時計の天気をオフにします。そちらで別の選択をした場合は除きます。</li>
+        <li><code>tlonix.look.enable = false;</code>は自分のデスクトップをそのまま使い、基本設定だけを取り入れます。</li>
+        <li><code>tlonix.ai.local.enable = true;</code>は、自分の言葉で伝えるVirgilへの望みのために、自分のマシンで言語モデル（Ollama）を動かします。初期状態はオフで、オンにすると約1ギガバイトのモデルを一度だけダウンロードします。</li>
+        <li><code>tlonix.guide.enable = false;</code>はVirgilを取り除きます。</li>
+        <li><code>tlonix.guide.voice.enable = true;</code>は、後から一切ダウンロードせずに聞き取る必要があるマシンのために、音声モデル（148 MB）をシステム自体に組み込みます。そうでなければ、Virgilのウィンドウのマイクを押して選んでください。</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="空だけ">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">空だけを、どのPlasma 6デスクトップでも</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="sky-title">一行だけ。<span class="soft">root権限は不要で、ほかは何も変わりません。</span></h2>
+    <p class="intro">これは壁紙を自分専用に<code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>へインストールします。次にデスクトップを右クリックして「デスクトップと壁紙」を選び、「壁紙の種類」を「Tlonix Sky」にします。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">コピー</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>または、同じプログラムにすべてのデスクトップで選ばせます。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
+      <div><p>取り除くには：</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">Nixが<code>nix-command</code>か<code>flakes</code>が無効だと応答した場合は、<code>nix</code>という語の後に<code>--extra-experimental-features 'nix-command flakes'</code>を付けてください。壁紙の設定では、場所を手動で指定したり、天気をオフにしたりできます。</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="表示されるもの">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">表示されるもの</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">あなたのデスクトップ、<span class="soft">夕暮れ、夜、昼。</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="夕暮れの0.1の壁紙。暗い丘の向こうに太陽が沈んだあたりがばら色に染まる紫の空、高く昇った月、かすかな二つの星座の形。" loading="lazy"><figcaption>夕暮れ、16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="夜の0.1の壁紙。深い青の空に半月、重なる暗い丘の上にオリオン座とプレアデス星団。" loading="lazy"><figcaption>夜、22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="薄雲の昼の0.1の壁紙。淡い青の空、やわらかな円盤のような太陽、緑の丘。" loading="lazy"><figcaption>昼、12:30、薄雲</figcaption></figure>
+    </div>
+    <p class="inst-note">0.1の壁紙そのもの（プレビュープログラム<code>distro/pkgs/sky/preview.qml</code>）で、2026年12月18日のチューリッヒを描いたものです。デスクトップの空はこのウェブサイトより簡素で、66の明るい恒星とその星座の形があり、惑星はありません。太陽と月は天体暦との誤差0.03度以内です。全恒星カタログと惑星を備えたウェブサイトの空は<a href="ja/sky.html">こちら</a>です。</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="確かめる">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">確かめる</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">ここに書いたことは何一つ、<span class="soft">このページがそう言うから正しいのではありません。</span></h2>
+    <p class="intro">それぞれの主張には確かめるコマンドがあります。変更のたびに、テストがインストール直後のマシンで同じコマンドを入力します。</p>
+    <dl class="inst-checks">
+      <div><dt><span data-os></span>であり、その下は変わらずNixOSです</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>空がインストールされ、あなたの壁紙になっています</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>空が実際に描かれています</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>「the shader is running」と応答します。</p></dd></div>
+      <div><dt>配色が太陽に従います</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>一つ目は時刻、あなたの場所の太陽の高さ、それに対応する配色を表示し、何も変更しません。二つ目は10分ごとに確認するタイマーを表示します。</p></dd></div>
+      <div><dt>システムの以前の版が保持されています</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>誰にも新しい権限は与えられていません</dt><dd><div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>nix config show trusted-users</code></pre></div><p><code>root</code>と応答します。<span data-os></span>はユーザーを作らず、誰もグループに追加せず、あなたのアカウントをNixの信頼ユーザーにせず、Dockerも有効にしません。どちらを行っても、普通のアカウントがroot同然になるからです。</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="ネットワーク通信">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">ネットワーク通信</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">天気と更新、<span class="soft">それだけです。</span></h2>
+    <p class="intro">空を表示している間は、15分ごとに<code>api.open-meteo.com</code>へ天気を問い合わせ、0.1度に丸めた場所を送ります。どんな接続でもそうですが、そのサーバーには要求元のアドレスがわかります。バーの時計は開いたときに同じサーバーに問い合わせ、ニュースは自分で追加したフィードからだけ読みます。マシンは1時間ごとに自身を最新にします。GitHubに最新のNixOSと<span data-os></span>を問い合わせ、<code>cache.nixos.org</code>から変更分をダウンロードし、次の起動用、またはVirgilに「今すぐ使う」と伝えたときのために、新しい版を裏でビルドします（電源接続時で従量制でない回線の場合のみ。<code>tlonix.updates.enable = false;</code>で停止します）。<span data-os></span>自身のコード（モジュール、壁紙、時計、配色の切り替え、インストーラー）の通信はこれだけです。NixOS自体は引き続きネットワークで時刻を合わせ、Nixはビルドを頼まれたものをダウンロードし、各プログラムは独自に接続します。太陽、月、星はあなたのマシンで計算します。天気は<code>tlonix.sky.weather.enable = false;</code>でオフにできます。空と時計をまとめてオフにするには、Virgilのプライバシーのページの「インターネットの天気」を使います。Klangyは録音を初めて再生するときに当サイトに要求し、ディスクに保存します。</p>
+    <p class="intro">Plasma付きの素のNixOSがオンにする二つは、毎回の確認なしにネットワークを使うため、オフにしています。位置情報サービス（<code>services.geoclue2</code>）とファームウェア更新ツール（<code>services.fwupd</code>）です。システム内からファームウェアを更新するには、<code>services.fwupd.enable = true;</code>を追加してください。</p>
+    <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">最初の二つは、<span data-os></span>自身のコードにあるすべてのアドレスと、そのプログラム内で接続を開くすべての箇所を一覧にします。箇所は三つで、空の天気、時計の天気、そして時計に追加したニュースフィードです。更新はシステムサービスtlonix-updateが行います。三つ目のコマンドは何も表示しません。</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="元に戻す">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">元に戻す</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">以前のどのシステムにも、<span class="soft">一歩で戻れます。</span></h2>
+    <p class="intro">前回の再ビルドより前のシステムに戻ります。NixOSの起動メニューには、さらに以前のものも並びます。</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">コピー</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">壁紙と配色はホームフォルダー内の設定なので、ロールバックでは変わりません。デスクトップが空を指定したまま空が削除されると、別の壁紙を選ぶまで、パネルの後ろが真っ黒になります。これを避けるには、<span data-os></span>を削除する前に次を入力してください。デスクトップがPlasma自身の壁紙、配色、パネルのスタイルに戻ります（<code>tlonix-look --join</code>はその逆です）。</p>
+    <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note"><span data-os></span>を完全に削除するには、<code>/etc/nixos/flake.nix</code>からその行を取り除くか、<code>tlonix.enable = false;</code>と設定して再ビルドします。または残したまま一部だけ変えます。各部分は初期設定にすぎず、システム設定で別の壁紙、配色、パネルのスタイルを選べば、<span data-os></span>はその選択をそのままにします。</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="既知の制限">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">既知の制限</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">まだテストしていないことを、<span class="soft">率直に。</span></h2>
+    <ul class="inst-limits">
+      <li>テスト済みは、Plasma 6.8を使うNixOS 26.11のみです。</li>
+      <li>空単体は、動作中のPlasmaがあるNixOSでのみテストしています。Ubuntuではインストールのみをテストし、ほかのディストリビューションは一切テストしていません。選んだ後もデスクトップが黒いままなら、<code>journalctl --user -b | grep "Tlonix Sky"</code>でシェーダーが読み込まれたかがわかります。</li>
+      <li>64ビットARMではすべてがビルドでき、小さなチェックも通ります。マシン全体を起動するテストは、IntelとAMDでのみ実行しています。</li>
+      <li>タイムゾーンに都市名がない場合（UTCなど）、壁紙は場所がないことを示して設定で指定するよう求め、配色はそのままになります。</li>
+      <li>Nixは、リポジトリの一部を使うにも全体をダウンロードします。約100 MBで、そのほとんどはこのウェブサイトです。</li>
+      <li>テスト機にはネットワークがないため、天気の要求そのものはテストで実行していません。アドレスとオン・オフの切り替えはコードを読んで確認しています。</li>
+    </ul>
+    <p class="inst-note">三つのNixOSコマンドとロールバックは、仮想マシンで素のNixOSを起動するテスト<code>becomes</code>が入力します。上の確認と<code>tlonix-look</code>は、テスト<code>desktop</code>が一般ユーザーとして入力します。<code>install-sky</code>はUbuntu上でリポジトリのワークフローが、動作中のPlasmaでは<code>desktop</code>テストが実行します。すべて変更のたびに再実行されます。全文は<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>です。</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="別の方法">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">まず素のNixOSがよいですか。</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">NixOSから始める。<span class="soft">それから三行を追加します。</span></h2>
+    <p class="intro">NixOS純正のインストーラーを使いたい場合（ARMのハードウェアや独自のディスク構成など）は、まずNixOSを入れてから、<a href="ja/install.html#nixos">三つのコマンド</a>に戻って<span data-os></span>を上に重ねてください。</p>
+    <div class="cta"><a class="btn primary" href="ja/install.html#iso">代わりにTlonixのISOを使う</a> <a class="btn" href="https://nixos.org/download/">素のNixOSを入手</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOSマニュアル</a></div>
+    <p class="inst-note">Plasma 6のある別のLinuxなら、再インストールせずに今日から空を試せます。<a href="https://nixos.org/download/">Nix</a>をインストールして、<a href="ja/install.html#sky-only">一行</a>を実行してください。</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

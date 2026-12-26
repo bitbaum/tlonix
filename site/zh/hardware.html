@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>硬件 · Tlonix</title>
+<meta name="description" content="Tlonix 的硬件路线：在你现有的开放、可维修的机器上运行，新旧皆可；我们自己的电脑在计划中；系统始终免费，由可选服务来支撑。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="硬件 · Tlonix">
+<meta property="og:description" content="Tlonix 的硬件路线：在你现有的开放、可维修的机器上运行，新旧皆可；我们自己的电脑在计划中；系统始终免费，由可选服务来支撑。">
+<meta property="og:url" content="https://tlonix.com/zh/hardware.html">
+<link rel="canonical" href="https://tlonix.com/zh/hardware.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/hardware.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/hardware.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/hardware.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/hardware.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/hardware.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/hardware.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/hardware.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/hardware.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/hardware.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/hardware.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/figures.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="machines"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>硬件</span><span class="sep" aria-hidden="true"></span><span>V</span></p>
+    <h1 id="page-title">为那份描述找个身体。<em>任何身体都行。</em></h1>
+    <p class="lede">系统是一份能在任何机器上构建的文本，所以它先运行在人们已有的开放、可维修的电脑上；以后再运行在我们为它打造的电脑上。系统始终免费，这项工作由可选服务来支付。</p>
+  </div>
+</section>
+
+<section id="today" aria-labelledby="today-title" data-index="今天">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">在你现有的机器上运行</span><span class="rule"></span><span class="st st-today">现已可用 · 一款机器</span></div>
+    <h2 class="title reveal" id="today-title">一台实测过的笔记本。<span class="soft">欢迎二手机器。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">参考机器是 Dell Latitude 5420，一款 2021 年的办公笔记本，这类机器会大量流入二手市场。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>目标是常见的 x86-64 笔记本，新旧皆可；一个型号只有在有人装过系统、检查过睡眠、Wi-Fi、触控板、外接显示器和电池之后，才会列入公开清单。</p></div></details>
+        <p class="body" data-gap="s">搬进一台二手机器应当是安全的：机器被清空，系统按它的描述构建，你自己的设置完整地搬进去。通过 evig 销售的预装系统翻新机，要等安装程序和这一搬迁过程经过测试后推出。<span class="st st-plan">计划中</span></p>
+      </div>
+      <dl class="kv reveal">
+        <dt>机器</dt><dd>Dell Latitude 5420（外加 CI 中的 NixOS 虚拟机，包括一个 2 核 4 GB 的 Light 配置）</dd>
+        <dt>桌面</dt><dd>KDE Plasma 6, Wayland</dd>
+        <dt>固件</dt><dd>fwupd 可选（0.1 版默认关闭）</dd>
+        <dt>配置档</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>，每个型号一行</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="own" aria-labelledby="own-title" data-index="我们的电脑">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">我们自己的电脑</span><span class="rule"></span><span class="st st-plan">计划中</span></div>
+    <h2 class="title reveal" id="own-title">为一份描述打造的电脑，<span class="soft">到手时就是这份描述。</span></h2>
+    <p class="intro reveal">在翻新机之后，是专为 <span data-os></span> 打造的新机器：开放、可维修，就像 <a href="https://system76.com/">System76</a> 为自家系统造电脑那样。目前还没有合作伙伴、价格或日期。下面是它们将会是什么样，以及为什么。</p>
+    <ul class="traits reveal">
+      <li><b>以描述的形式到手</b><span>首次启动时你把你的描述交给它，它就把自己构建成你的机器：同样的程序、设置和世界。</span></li>
+      <li><b>转生</b><span>丢了它，你只损失硬件。描述在替换机器上重建系统，加密备份把文件带回来。</span></li>
+      <li><b>内存为模型而配</b><span>内存和显卡的选择，要让向导使用的本地模型跑得好，而不只是跑得起来。</span></li>
+      <li><b>开放且可维修</b><span>标准螺丝，可更换的电池和存储，固件通过 fwupd 更新，每个型号出售前都要通过同一套公开测试。</span></li>
+    </ul>
+    <p class="cite reveal">更远的设想，全部只是构想：一台安静的家庭节点，负责构建、保存备份、运行更大的模型；一个基于同一描述的机器人底座；以及在 <a href="https://substrata.orangecat.ch">Substrata</a> 的供应链瓶颈地图指引下，做下层技术栈中的一块。<span class="st st-idea">构想</span></p>
+  </div>
+</section>
+
+<section id="pays" aria-labelledby="pays-title" data-index="如何维持">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t"><span data-os></span> 如何养活自己</span><span class="rule"></span><span class="st st-plan">计划中</span></div>
+    <h2 class="title reveal" id="pays-title">系统是免费的。<span class="soft">有些人会希望有人帮忙运行它。</span></h2>
+    <p class="intro reveal">系统在 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> 上以 <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">MIT 许可证</a>自由开源，不需要账户。运行起来要花钱的部分，作为可选服务提供。目前还没有任何东西在售，也没有价格。</p>
+    <div class="mission-lines hw-pay">
+      <article class="reveal"><span class="k">备份与转生</span><p class="small">你的描述和文件安全地保存在机器之外，丢了笔记本，损失的也只是笔记本。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>文件和密钥在离开你的机器之前先加密，存放在你选定的地方：我们的存储，或你自己的。换到新机器上，描述重建系统，备份带回其余一切。</p></div></details></article>
+      <article class="reveal"><span class="k">托管模型</span><p class="small">给向导用的托管模型，不用管理密钥，适合本地模型不够用的时候。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>向导优先使用本地模型，也可以用你自己的密钥。这项服务面向两样都不想要的人：默认使用开放权重模型，其他模型可按需提供。</p></div></details></article>
+      <article class="reveal"><span class="k">电脑</span><p class="small">装好并测试过系统的机器：先是翻新机，以后是我们自己的。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>每个型号出售前都要通过公开的测试。在安装程序和转生功能于一台非我们自有的机器上跑通之前，什么都不卖。</p></div></details></article>
+    </div>
+  </div>
+</section>
+
+<section id="tell" aria-labelledby="tell-title" data-index="通知我">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">到时告诉我</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="tell-title">等有东西可试<span class="soft">或可买</span>时，发一条消息。</h2>
+    <div data-signup="hardware"></div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="zh/install.html">在你的笔记本上试试</a> <a class="btn" href="zh/orbis.html">闲置机器能做什么</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

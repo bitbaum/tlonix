@@ -42,6 +42,38 @@
         "<p>Primeiro ele olha na sua própria pasta de música. Se não estiver lá e você tiver Spotify, SoundCloud, YouTube Music ou Bandcamp entre os seus apps, ele abre no artista e lá você aperta o play. Você também pode dizer o lugar: “Play Aphex Twin on SoundCloud”. Sem nada disso, ele põe uma rádio ao vivo com o mesmo tipo de música e diz que não é o artista.</p>",
         "<p>A lista de nomes vem com o Tlonix, então para reconhecer um artista ninguém é consultado. “Quem canta?” ele responde na hora. Testado com testes, ainda não no uso diário.</p>"
       ]
+    },
+    "ru": {
+      "title": "По фразе «Play Aphex Twin for me» что-то играет",
+      "body": [
+        "<p>До сих пор Virgil лишь искал радиостанцию с таким названием, не находил и молчал. Теперь он знает около 22 000 музыкантов и групп, в том числе когда название написано с ошибкой или он его недослышал.</p>",
+        "<p>Сначала он смотрит в вашей музыкальной папке. Если там этого нет, а среди ваших приложений есть Spotify, SoundCloud, YouTube Music или Bandcamp, он открывает его на странице исполнителя, и вы нажимаете там воспроизведение. Можно и назвать место: «Play Aphex Twin on SoundCloud». Если ничего из этого нет, он включает прямое радио с похожей музыкой и говорит, что это не сам исполнитель.</p>",
+        "<p>Список имён поставляется вместе с Tlonix, поэтому для распознавания исполнителя никого не спрашивают. На «Что играет?» ответ приходит сразу. Проверено тестами, ещё не в повседневном использовании.</p>"
+      ]
+    },
+    "ja": {
+      "title": "「Aphex Twinをかけて」で何かが流れます",
+      "body": [
+        "<p>これまでVirgilは、その名前のラジオ局を探すだけで、見つからないと何も流しませんでした。今は約22,000の音楽家やバンドを知っていて、名前のつづりが違っていたり聞き間違えたりしても分かります。</p>",
+        "<p>まず自分の音楽フォルダーを探します。そこになく、アプリにSpotify、SoundCloud、YouTube Music、Bandcampがあれば、そのアーティストの画面を開くので、そこで再生を押します。場所を指定することもできます：「SoundCloudでAphex Twinをかけて」。どれもなければ、同じ種類の音楽の生放送ラジオを流し、そのアーティスト本人ではないことを伝えます。</p>",
+        "<p>名前の一覧はTlonixに付属するので、アーティストの認識でどこかに問い合わせることはありません。「今の曲は？」にはすぐ答えます。テストで試したもので、日常的にはまだ使っていません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "“给我放 Aphex Twin”真的会放出东西",
+      "body": [
+        "<p>以前 Virgil 只会找同名电台，找不到就一声不吭。现在他认识约 22,000 位音乐人和乐队，即使名字拼错或他听错了也行。</p>",
+        "<p>他先在你自己的音乐文件夹里找。如果没有，而你的应用中有 Spotify、SoundCloud、YouTube Music 或 Bandcamp，他会打开到该艺人页面，由你在那里按播放。也可以指明地方：“在 SoundCloud 上放 Aphex Twin”。如果这些都没有，他就播放同类音乐的直播电台，并说明那不是这位艺人。</p>",
+        "<p>名单随 Tlonix 附带，因此识别艺人无需询问任何人。“正在放什么？”立刻回答。用测试试过，尚未在日常中使用。</p>"
+      ]
+    },
+    "ko": {
+      "title": "“Aphex Twin 틀어 줘”라고 하면 음악이 나옵니다",
+      "body": [
+        "<p>지금까지 Virgil은 그 이름의 라디오 방송만 찾다가, 없으면 아무 말도 하지 않았습니다. 이제는 약 22,000의 음악가와 밴드를 알며, 이름의 철자가 틀리거나 잘못 들었을 때에도 알아봅니다.</p>",
+        "<p>먼저 당신의 음악 폴더를 살핍니다. 거기에 없고 앱에 Spotify, SoundCloud, YouTube Music, Bandcamp가 있으면 해당 아티스트 화면을 열어 주며, 재생은 거기에서 누릅니다. 장소를 지정할 수도 있습니다: “SoundCloud에서 Aphex Twin 틀어 줘”. 이 가운데 아무것도 없으면 같은 종류의 음악을 내보내는 실시간 라디오를 틀고, 그 아티스트가 아니라고 알려 줍니다.</p>",
+        "<p>이름 목록은 Tlonix에 들어 있으므로, 아티스트를 알아보는 데 아무에게도 묻지 않습니다. “지금 뭐 나와?”에는 바로 답합니다. 테스트로 확인했으며, 아직 일상적으로 써 보지는 않았습니다.</p>"
+      ]
     }
   }
 }

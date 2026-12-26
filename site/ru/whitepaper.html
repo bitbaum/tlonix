@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Белая книга · Tlonix</title>
+<meta name="description" content="Белая книга Tlonix: архитектура, хранилище Nix и воспроизводимость, поколения и цикл изменения, модель доверия, модель безопасности проводника, реинкарнация, набросок протокола Orbis, модель угроз и что уже есть, а что только запланировано.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Белая книга · Tlonix">
+<meta property="og:description" content="Белая книга Tlonix: архитектура, хранилище Nix и воспроизводимость, поколения и цикл изменения, модель доверия, модель безопасности проводника, реинкарнация, набросок протокола Orbis, модель угроз и что уже есть, а что только запланировано.">
+<meta property="og:url" content="https://tlonix.com/ru/whitepaper.html">
+<link rel="canonical" href="https://tlonix.com/ru/whitepaper.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/whitepaper.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/whitepaper.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/whitepaper.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/whitepaper.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/whitepaper.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/whitepaper.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/whitepaper.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/whitepaper.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/whitepaper.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+</head>
+<body class="paper-page">
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это работает</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё движется</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<div class="paper-head-band">
+<div class="sky" data-sky="band" aria-hidden="true"></div>
+<header class="paper-head wrap">
+  <p class="eyebrow"><span>Белая книга</span><span class="sep" aria-hidden="true"></span><span>VII</span><span>черновик 0.1 · 18.12.2026</span></p>
+  <h1 id="page-title"><span data-os></span>: компьютер, изменения которого записаны, собираются до применения и обратимы, — основа, позволяющая доверить управление им ИИ</h1>
+  <p class="lede">Архитектура, модель доверия и модель угроз дистрибутива Linux на основе NixOS с наброском протокола проверяемых вычислений между машинами. У каждого компонента указано состояние; бо́льшей части описанной здесь системы пока не существует, и в этом документе сказано, каких именно частей.</p>
+  <p class="paper-actions"><button type="button" class="btn small" id="print-paper">Печать или сохранить в PDF</button></p>
+</header>
+</div>
+
+<div class="wrap doc-grid">
+  <nav class="toc from-zero" aria-label="Содержание">
+    <span class="label">Содержание</span>
+    <ol>
+      <li><a href="ru/whitepaper.html#abstract">Аннотация</a></li>
+      <li><a href="ru/whitepaper.html#architecture">Архитектура</a></li>
+      <li><a href="ru/whitepaper.html#store">Хранилище и воспроизводимость</a></li>
+      <li><a href="ru/whitepaper.html#generations">Поколения и цикл изменения</a></li>
+      <li><a href="ru/whitepaper.html#trust">Модель доверия</a></li>
+      <li><a href="ru/whitepaper.html#safety">Модель безопасности проводника</a></li>
+      <li><a href="ru/whitepaper.html#reincarnation">Реинкарнация</a></li>
+      <li><a href="ru/whitepaper.html#orbis">Orbis: набросок протокола</a></li>
+      <li><a href="ru/whitepaper.html#threats">Модель угроз</a></li>
+      <li><a href="ru/whitepaper.html#status">Что есть и что запланировано</a></li>
+      <li><a href="ru/whitepaper.html#prior-art">Предшествующие работы</a></li>
+      <li><a href="ru/whitepaper.html#references">Литература</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose paper">
+
+<section id="abstract" data-index="Аннотация" aria-labelledby="abstract-title">
+  <h2 id="abstract-title"><span class="n">0</span>Аннотация</h2>
+  <p class="lead">Персональные компьютеры накапливают состояние, которое никто не записывал, из-за чего их трудно воспроизвести, рискованно менять и небезопасно отдавать автоматическому агенту. NixOS убирает бо́льшую часть этого состояния: система — это вычисленный результат декларативного описания, собранный в неизменяемое хранилище и активированный как пронумерованное поколение, к предыдущему из которых можно вернуться одним шагом.</p>
+  <p><span data-os></span> — дистрибутив на этой основе. Он добавляет рабочий стол с продуманными настройками по умолчанию, проводника (ИИ-агента), который по замыслу изменяет систему, только редактируя её описание и проходя сборку, и процедуру восстановления всей машины на новом оборудовании. Он также предлагает — как идею — сеть, в которой машины одалживают друг другу вычисления и проверяют результаты по хешу или пересборкой, а не на доверии, с оплатой каждого задания через Lightning. В нём появится шаг одобрения, который учётная запись агента не сможет пройти сама. Сегодня единственный барьер — пароль <code>sudo</code> владельца, а у учётной записи на эталонном ноутбуке есть ещё два пути к root (членство в группе <code>docker</code> и статус доверенного пользователя Nix <code>trusted-user</code>), которые сначала надо закрыть.</p>
+  <p>Главное утверждение скромно: поскольку каждое изменение системы — это проверенный diff, успешная сборка и обратимое переключение, цена честной ошибки в замыкании системы ограничена одним откатом, если изменение не выполняло миграцию состояния и прежнее поколение ещё существует. Одобренное вредное изменение один раз выполняется от имени root; откат это не ограничивает. Документ не меньше занят тем, где это утверждение перестаёт действовать: пользовательские данные, отправленные сообщения, платежи и секреты находятся вне любого поколения и защищаются отдельными правилами.</p>
+</section>
+
+<section id="architecture" data-index="Архитектура" aria-labelledby="arch-title">
+  <h2 id="arch-title"><span class="n">1</span>Архитектура</h2>
+  <p>В системе пять слоёв. Каждый зависит только от тех, что под ним, а нижние три образуют полноценный компьютер без двух верхних.</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig1-t">
+      <title id="fig1-t">Figure 1: five layers, from hardware to optional services</title>
+      <g class="wp-box"><rect x="20" y="240" width="680" height="44" rx="6"/><text x="40" y="267">01 Hardware</text><text class="wp-note" x="680" y="267" text-anchor="end">x86-64 laptops · reference: Dell Latitude 5420</text></g>
+      <g class="wp-box"><rect x="20" y="186" width="680" height="44" rx="6"/><text x="40" y="213">02 NixOS + Home Manager</text><text class="wp-note" x="680" y="213" text-anchor="end">one flake · inputs pinned by flake.lock</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="680" height="44" rx="6"/><text x="40" y="159">03 Distribution modules</text><text class="wp-note" x="680" y="159" text-anchor="end">look · defaults · the guide's wiring</text></g>
+      <g class="wp-box wp-hi"><rect x="20" y="78" width="680" height="44" rx="6"/><text x="40" y="105">04 The guide</text><text class="wp-note" x="680" y="105" text-anchor="end">unprivileged agent · edits the flake · requests switches</text></g>
+      <g class="wp-box wp-dash"><rect x="20" y="24" width="680" height="44" rx="6"/><text x="40" y="51">05 Services (optional)</text><text class="wp-note" x="680" y="51" text-anchor="end">inference · backup · compute · each self-hostable</text></g>
+    </svg>
+    <figcaption>Рис. 1. Слои. Пунктиром — необязательные. Проводник (04) — единственный слой, который действует, и действует он только через 02.</figcaption>
+  </figure>
+  <p>Машина описана с помощью flake: <code>flake.nix</code> объявляет входные данные (nixpkgs в ветке <code>nixos-26.11</code>, Home Manager, использующий тот же nixpkgs) и один выход, <code>nixosConfigurations.&lt;host&gt;</code>. <code>flake.lock</code> фиксирует каждый вход по коммиту и хешу содержимого. Home Manager подключён как модуль NixOS, поэтому объявленная часть пользовательского окружения находится в том же поколении, что и система. Изменяемые файлы, на которые он ссылается, и настройки, изменённые внутри приложений, — нет.</p>
+  <p>Вычисление flake даёт одну деривацию для всей системы. Её сборка создаёт путь в хранилище с ядром, init, файлами конфигурации и профилем всех пакетов. Активация направляет <code>/run/current-system</code> на этот путь, добавляет запись в загрузчик и перезапускает службы, определения которых изменились.</p>
+</section>
+
+<section id="store" data-index="Store" aria-labelledby="store-title">
+  <h2 id="store-title"><span class="n">2</span>Хранилище и воспроизводимость</h2>
+  <p>Каждый результат сборки лежит в <code>/nix/store</code> по пути вида <code>/nix/store/&lt;digest&gt;-&lt;name&gt;</code>. Дайджест — это 160-битный хеш (в записи base-32) деривации, которая его произвела, а деривация называет каждый свой вход по его пути в хранилище. Поэтому имя результата фиксирует весь граф его зависимостей.</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 190" role="img" aria-labelledby="fig2-t">
+      <title id="fig2-t">Figure 2: a derivation's inputs determine its store path</title>
+      <g class="wp-box"><rect x="20" y="20" width="170" height="40" rx="6"/><text x="36" y="45">source (fixed-output)</text></g>
+      <g class="wp-box"><rect x="20" y="76" width="170" height="40" rx="6"/><text x="36" y="101">compiler, libraries</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="170" height="40" rx="6"/><text x="36" y="157">build script, flags</text></g>
+      <g class="wp-box wp-hi"><rect x="270" y="76" width="160" height="40" rx="6"/><text x="290" y="101">derivation (.drv)</text></g>
+      <g class="wp-box"><rect x="510" y="56" width="190" height="80" rx="6"/><text x="526" y="84">/nix/store/</text><text x="526" y="104">4bswl3pv…7p30-</text><text x="526" y="124">firefox-162.0.1</text></g>
+      <path class="wp-line" d="M190 40 C230 40 240 90 270 92"/><path class="wp-line" d="M190 96 H270"/><path class="wp-line" d="M190 152 C230 152 240 102 270 100"/>
+      <path class="wp-line wp-arrow" d="M430 96 H506"/>
+      <text class="wp-note" x="440" y="86">hash</text>
+    </svg>
+    <figcaption>Рис. 2. Адресация по входам. Измените любой вход — изменится и путь результата. Сборка в песочнице может читать только объявленные входы. Исходники поступают как деривации с фиксированным результатом, хеш содержимого которых объявлен заранее.</figcaption>
+  </figure>
+  <p>Отсюда следуют три свойства, на которые опирается всё остальное устройство:</p>
+  <ol>
+    <li><strong>Сосуществование.</strong> Разные версии занимают разные пути, поэтому сборка новой системы никогда не перезаписывает старую. Именно это делает поколения дешёвыми, а откат точным.</li>
+    <li><strong>Изоляция.</strong> В Linux сборки идут в песочнице без доступа к сети и с файловой системой, ограниченной объявленными входами. Доступ к сети разрешён только деривациям с фиксированным результатом, который должен совпасть с заранее объявленным хешем; так загружаются исходники.</li>
+    <li><strong>Сравнимость.</strong> Две машины, собирающие одну и ту же деривацию, должны получить одни и те же байты. Когда это так, результат <em>воспроизводим</em>, и третья сторона может проверить заявленный результат, пересобрав его (<code>nix build --rebuild</code>) и сравнив. Значительная часть nixpkgs воспроизводима бит в бит, хотя и не вся [6].</li>
+  </ol>
+  <p>Готовые результаты не пересобираются, а берутся из двоичных кэшей. Подстановка принимается, только если она подписана ключом из списка <code>trusted-public-keys</code>; по умолчанию это ключ кэша проекта NixOS. Это единственное место, где байты принимаются без локальной проверки; к нему возвращается раздел 7. Определения пакетов, хеши исходников и готовое начальное зерно <code>bootstrap-tools</code> из nixpkgs тоже принимаются на доверии (раздел 4; в отличие от GNU Guix, стандартные сборки nixpkgs для x86-64 Linux всё ещё начинаются с готового архива раскрутки).</p>
+</section>
+
+<section id="generations" data-index="Цикл изменений" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">3</span>Поколения и цикл изменения</h2>
+  <p>Каждая активация новой системы создаёт поколение: пронумерованную ссылку <code>/nix/var/nix/profiles/system-&lt;n&gt;-link</code> на путь системы в хранилище. Загрузчик перечисляет недавние поколения; эталонная машина держит в меню пятнадцать и раз в неделю убирает поколения старше четырнадцати дней. <code>nixos-rebuild switch --rollback</code> снова активирует предыдущее поколение, ничего не пересобирая.</p>
+  <p>Каждое изменение системы, сделано ли оно человеком или проводником, проходит один цикл:</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 270" role="img" aria-labelledby="fig3-t">
+      <title id="fig3-t">Figure 3: the change loop as a state machine</title>
+      <g class="wp-box"><rect x="10" y="40" width="100" height="40" rx="20"/><text x="60" y="65" text-anchor="middle">intent</text></g>
+      <g class="wp-box"><rect x="150" y="40" width="100" height="40" rx="20"/><text x="200" y="65" text-anchor="middle">plan</text></g>
+      <g class="wp-box"><rect x="290" y="40" width="100" height="40" rx="20"/><text x="340" y="65" text-anchor="middle">build</text></g>
+      <g class="wp-box"><rect x="430" y="40" width="100" height="40" rx="20"/><text x="480" y="65" text-anchor="middle">explain</text></g>
+      <g class="wp-box wp-hi"><rect x="570" y="40" width="130" height="40" rx="20"/><text x="635" y="65" text-anchor="middle">approve (human)</text></g>
+      <g class="wp-box"><rect x="570" y="160" width="130" height="40" rx="20"/><text x="635" y="185" text-anchor="middle">switch: gen n+1</text></g>
+      <g class="wp-box"><rect x="410" y="160" width="120" height="40" rx="20"/><text x="470" y="185" text-anchor="middle">check</text></g>
+      <g class="wp-box"><rect x="130" y="160" width="170" height="40" rx="20"/><text x="215" y="185" text-anchor="middle">unchanged: gen n</text></g>
+      <path class="wp-line wp-arrow" d="M110 60 H146"/><path class="wp-line wp-arrow" d="M250 60 H286"/><path class="wp-line wp-arrow" d="M390 60 H426"/><path class="wp-line wp-arrow" d="M530 60 H566"/>
+      <path class="wp-line wp-arrow" d="M635 80 V156"/>
+      <path class="wp-line wp-arrow" d="M570 180 H534"/>
+      <path class="wp-line wp-arrow wp-dash" d="M330 80 C320 120 260 130 240 156"/><text class="wp-note" x="190" y="128">build fails</text>
+      <path class="wp-line wp-arrow wp-dash" d="M600 80 C540 130 380 130 290 158"/><text class="wp-note" x="420" y="122">declined</text>
+      <path class="wp-line wp-arrow wp-dash" d="M410 180 H304"/><text class="wp-note" x="318" y="222">fails: roll back</text>
+      <text class="wp-note" x="700" y="226" text-anchor="end">activation fails: partly switched,</text>
+      <text class="wp-note" x="700" y="244" text-anchor="end">new generation is the boot default</text>
+    </svg>
+    <figcaption>Рис. 3. Неудачное вычисление или сборка оставляет систему без изменений. Неудачная активация может оставить её переключённой частично, причём новое поколение станет загрузочным по умолчанию; тогда цикл должен откатиться сам (запланировано: проверка работоспособности и подсчёт загрузок systemd, который NixOS предлагает, а на эталонном ноутбуке не включён). Отмена работает, пока существует прежнее поколение: эталонный ноутбук хранит две недели.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>План</strong> даёт diff flake и ничего больше; его можно прочитать как текст.</li>
+    <li><strong>Сборка</strong> запускает <code>nixos-rebuild build</code>, которая вычисляет и собирает без активации. Успешная сборка доказывает, что описание вычисляется и компилируется; о том, ведёт ли себя результат как задумано, она не говорит ничего. Затем <code>nix store diff-closures</code> перечисляет все пакеты, которые изменятся.</li>
+    <li><strong>Одобрение</strong> — это решение человека. Оно должно проходить по каналу, которым агент не может управлять (раздел 5, запланировано); сегодня это пароль <code>sudo</code> владельца, который учётной записи агента не нужен, чтобы получить root.</li>
+    <li><strong>Переключение</strong> запускает <code>nixos-rebuild switch</code>, который сначала назначает профилю системы поколение <em>n+1</em>, а уже затем активирует его. Если активация обрывается на полпути (какой-то юнит не запускается), работающая система переключена частично, а следующая загрузка по умолчанию пойдёт в новое поколение.</li>
+    <li><strong>Проверка</strong> после переключения подтверждает, что изменение сделало то, о чём просили: затронутые службы работают, рабочий стол открывается, запрошенное действует. Если нет, цикл откатывает изменение. Сегодня это вручную делает человек или агент по снимку экрана; автоматическая проверка запланирована.</li>
+  </ul>
+  <p><strong>Предел отката.</strong> Поколение фиксирует путь системы в хранилище, но не изменяемое состояние: на файлы в <code>/home</code> и <code>/var</code>, базы данных и всё отправленное по сети переключение поколений не влияет. Миграция схемы, выполненная службой при активации, откатом не отменяется. Модель безопасности считает такие эффекты необратимыми.</p>
+</section>
+
+<section id="trust" data-index="Доверие" aria-labelledby="trust-title">
+  <h2 id="trust-title"><span class="n">4</span>Модель доверия</h2>
+  <p>Стороны и то, что каждой доверено, в запланированном устройстве (сегодня агент работает под учётной записью владельца; раздел 8):</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Сторона</th><th scope="col">Доверено</th><th scope="col">Не доверено</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Человек</th><td data-k="Trusted with">всё; источник всех полномочий</td><td data-k="Not trusted with">—</td></tr>
+        <tr><th scope="row">Проводник (процесс)</th><td data-k="Trusted with">читать flake, предлагать diff, запускать непривилегированные сборки</td><td data-k="Not trusted with">активировать систему, удалять данные, тратить деньги, отправлять от имени человека, читать секреты, не нужные для задачи</td></tr>
+        <tr><th scope="row">Поставщик модели</th><td data-k="Trusted with">содержимое запросов, которому человек разрешил покинуть машину</td><td data-k="Not trusted with">ключи, секреты, право действовать; ответ модели считается предложением</td></tr>
+        <tr><th scope="row">nixpkgs и его двоичный кэш</th><td data-k="Trusted with">определения пакетов; готовые результаты, подписанные ключом кэша</td><td data-k="Not trusted with">—; воспроизводимые результаты можно пересобрать и сравнить</td></tr>
+        <tr><th scope="row">Репозитории производителей</th><td data-k="Trusted with">их собственные приложения, после проверки подписи вручную и фиксации хеша</td><td data-k="Not trusted with">root. Они работают с правами самого человека, как любое настольное приложение, и потому могут читать то же, что и человек; их изоляция ещё не спроектирована</td></tr>
+        <tr><th scope="row">Содержимое, которое читает проводник</th><td data-k="Trusted with">ничего; считайте, что оно может обмануть проводника</td><td data-k="Not trusted with">любое действие без согласия человека</td></tr>
+        <tr><th scope="row">Узлы в Orbis (идея)</th><td data-k="Trusted with">ничего; их результаты проверяются</td><td data-k="Not trusted with">частные входные данные, оплата до проверки</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 220" role="img" aria-labelledby="fig4-t">
+      <title id="fig4-t">Figure 4: privilege boundary between the guide and the system</title>
+      <rect class="wp-zone" x="10" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="26" y="34">unprivileged: user session</text>
+      <rect class="wp-zone wp-hi" x="380" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="396" y="34">privileged: root, polkit</text>
+      <g class="wp-box"><rect x="30" y="56" width="140" height="40" rx="6"/><text x="46" y="81">the guide</text></g>
+      <g class="wp-box"><rect x="30" y="140" width="140" height="40" rx="6"/><text x="46" y="165">flake (git)</text></g>
+      <g class="wp-box"><rect x="190" y="98" width="130" height="40" rx="6"/><text x="206" y="123">build (sandbox)</text></g>
+      <g class="wp-box wp-hi"><rect x="400" y="56" width="150" height="40" rx="6"/><text x="416" y="81">approval dialog</text></g>
+      <g class="wp-box"><rect x="400" y="140" width="150" height="40" rx="6"/><text x="416" y="165">switch-to-config</text></g>
+      <g class="wp-box"><rect x="580" y="98" width="110" height="40" rx="6"/><text x="596" y="123">the person</text></g>
+      <path class="wp-line wp-arrow" d="M100 96 V136"/><path class="wp-line wp-arrow" d="M170 160 C185 160 190 140 210 138"/>
+      <path class="wp-line wp-arrow" d="M170 76 H396"/><text class="wp-note" x="210" y="68">request: diff + build result</text>
+      <path class="wp-line wp-arrow" d="M580 118 C565 100 560 90 552 82"/>
+      <path class="wp-line wp-arrow" d="M475 96 V136"/>
+    </svg>
+    <figcaption>Рис. 4. Запланированное устройство: проводник может запросить переключение, а разрешить его может только человек — через диалог, недоступный проводнику. Сегодня этой границы нет (раздел 8).</figcaption>
+  </figure>
+</section>
+
+<section id="safety" data-index="Безопасность" aria-labelledby="safety-title">
+  <h2 id="safety-title"><span class="n">5</span>Модель безопасности проводника <span class="st st-plan">запланировано</span></h2>
+  <p>Сегодня Virgil ведёт цикл для приложений, часового пояса и, при наличии модели, любого другого изменения, которое он предлагает, под учётной записью самого человека, а переключает через <code>run0</code>, который запрашивает пароль человека в системном диалоге. Агент в терминале тоже может менять систему с помощью <code>sudo</code>, который набирает человек. Устройство ниже — запланированное.</p>
+  <h3>Разделение привилегий</h3>
+  <p>Если бы проводник был сначала написан как непривилегированный процесс в сеансе человека, у него были бы полномочия этой учётной записи, а процесс с тем же идентификатором пользователя может подменить агента аутентификации человека или управлять им, либо нарисовать похожий диалог. Поэтому замысел таков: проводник будет работать под собственным идентификатором пользователя, без доступа к сеансовой шине, вводу и файлам автозапуска человека. Помощник с правами root активирует один путь в хранилище, названный в запросе; диалог рисуется на стороне этого помощника и показывает разницу замыканий, вычисленную по этому пути, так что flake не может измениться между одобрением и активацией. Сможет ли процесс в том же сеансе всё-таки ответить на диалог — эксперимент, который ещё не проводился. Сегодня ничего из этого не существует: Virgil и агент работают под учётной записью владельца (раздел 8).</p>
+  <h3>Правила предварительного одобрения</h3>
+  <p>Человек может написать правила, заранее одобряющие классы изменений, обратимых откатом, например добавление пакета или изменение настройки рабочего стола. Сами правила — часть flake, поэтому их изменение — такое же изменение, как любое другое, и требует одобрения. Изменения, затрагивающие правила, механизм одобрения, секреты, пользователей, загрузку или доступность из сети, никогда не одобряются заранее.</p>
+  <h3>Необратимые действия</h3>
+  <p>Четыре класса действий лежат вне любого поколения и всякий раз требуют явного «да», какими бы ни были правила: удаление данных пользователя; трата денег; отправка сообщений или публикация от имени человека; перемещение средств или ключей.</p>
+  <h3>Внедрение в запрос</h3>
+  <p>Считайте, что прочитанное может обмануть проводника: опубликованные защиты от внедрения в запрос с высокой частотой обходятся адаптивными атаками [12], а производитель агентного браузера ожидает, что эта проблема никогда не будет решена полностью [13]. Цель устройства — чтобы обманутый проводник мог только предлагать. Всё, что проводник читает и что не является вводом самого человека (веб-страницы, почта, файлы, вывод программ, вывод моделей из инструментов), помечается происхождением и считается данными. Предлагаемое действие, обоснование которого взято из такого содержимого, показывается человеку вместе с этим происхождением и всегда требует одобрения, даже если его класс иначе был бы одобрен заранее, и оно не может касаться данных, денег и сообщений. Как часто люди одобряют такие предложения, будет измеряться, а не предполагаться. Метка происхождения — это не то разделение потока управления и потока данных, которого требует единственная конструкция с доказательством [14].</p>
+  <h3>Секреты</h3>
+  <p>Секреты хранятся в зашифрованном виде (раздел 6) и расшифровываются для служб, которым они нужны, а не для проводника. Секрет попадает в контекст модели, только когда задача требует именно его, и никогда не отправляется сторонней модели без согласия человека на это использование.</p>
+  <h3>Модели</h3>
+  <p>Проводник работает с моделями на стороне провайдера (с ключами человека, зашифрованными и с ограниченной областью действия) или с локальными моделями с открытыми весами через Ollama или llama.cpp. Одно свойство может обеспечить операционная система: новое поколение активируется только с разрешением, которого нет у учётной записи проводника. Остальные (данные, деньги, сообщения, секреты) обеспечиваются собственной программой проводника и его песочницей, которые запланированы и не проверены. Сегодня система не обеспечивает ни одного из них: Virgil и агент работают под учётной записью владельца, и ограничения Virgil — это ограничения его собственной программы.</p>
+</section>
+
+<section id="reincarnation" data-index="Реинкарнация" aria-labelledby="reinc-title">
+  <h2 id="reinc-title"><span class="n">6</span>Реинкарнация <span class="st st-plan">запланировано</span></h2>
+  <p>Машина восстанавливается на новом оборудовании из трёх артефактов:</p>
+  <dl class="kv">
+    <dt>конфигурация</dt><dd>flake — откуда бы человек его ни хранил. Пересборка по нему работает уже сегодня, в принципе.</dd>
+    <dt>секреты</dt><dd>хранятся зашифрованными внутри flake и расшифровываются только на машинах с ключом, с помощью sops-nix или agenix (выбор ещё не сделан).</dd>
+    <dt>данные</dt><dd>резервная копия со сквозным шифрованием в место по выбору человека: диск, свой сервер, любое хранилище, совместимое с S3. Стороннее хранилище не может прочитать имена и содержимое файлов; оно видит, сколько хранится, когда и с какого адреса.</dd>
+  </dl>
+  <p>Приёмочный тест: установить на третий компьютер из flake, восстановить секреты и данные и выполнить три проверки. Пока они не пройдены на настоящем оборудовании, о реинкарнации не заявляется. Сравнение хеша списков путей двух замыканий ничего бы не доказало: пути в хранилище выводятся из входов, а аппаратный файл каждой машины (UUID дисков, имя зашифрованного устройства) — это вход, так что списки различаются по построению, а равные имена не означали бы равного содержимого.</p>
+  <ol>
+    <li><code>nix store diff-closures</code> между двумя системами перечисляет только пути, зависящие от оборудования.</li>
+    <li><code>nix path-info -r --json</code> даёт одинаковый хеш NAR для каждого пути, общего для двух систем.</li>
+    <li>Всё из письменного списка видимого пользователю состояния (учётные записи, настройки, файлы из резервной копии) присутствует на новой машине.</li>
+  </ol>
+</section>
+
+<section id="orbis" data-index="Orbis" aria-labelledby="orbis-title">
+  <h2 id="orbis-title"><span class="n">7</span>Orbis: набросок протокола <span class="st st-idea">идея</span></h2>
+  <p>Сеть, в которой машины с этой системой одалживают друг другу мощности для сборки, проверяют результаты, а не доверяют сборщику, и рассчитываются за каждое задание платежом Lightning. Ничего из этого раздела не существует; он фиксирует пространство решений и известные проблемы.</p>
+  <h3>Роли и сообщения</h3>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig5-t">
+      <title id="fig5-t">Figure 5: one job between a requester, a builder and a checker</title>
+      <text x="90" y="24" text-anchor="middle">requester</text><text x="360" y="24" text-anchor="middle">builder</text><text x="630" y="24" text-anchor="middle">checker</text>
+      <path class="wp-life" d="M90 34 V290"/><path class="wp-life" d="M360 34 V290"/><path class="wp-life" d="M630 34 V290"/>
+      <path class="wp-line wp-arrow" d="M90 60 H356"/><text class="wp-note" x="104" y="54">OFFER drv, price, deadline</text>
+      <path class="wp-line wp-arrow" d="M360 90 H94"/><text class="wp-note" x="160" y="84">CLAIM builder key</text>
+      <path class="wp-line wp-arrow" d="M360 130 H94"/><text class="wp-note" x="120" y="124">RESULT out path, NAR hash, signature</text>
+      <path class="wp-line wp-arrow" d="M90 160 H626"/><text class="wp-note" x="380" y="154">CHECK drv (sampled or always)</text>
+      <path class="wp-line wp-arrow" d="M630 190 H94"/><text class="wp-note" x="380" y="184">RESULT NAR hash, signature</text>
+      <path class="wp-line wp-arrow wp-hi-line" d="M90 230 H356"/><text class="wp-note" x="104" y="224">PAY Lightning, if hashes agree</text>
+      <path class="wp-line wp-arrow wp-dash" d="M90 266 H356"/><text class="wp-note" x="104" y="260">RECORD signed outcome</text>
+    </svg>
+    <figcaption>Рис. 5. Одно задание. Проверяющим может быть сам заказчик, пересобирающий выборку.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Предложение.</strong> Заказчик публикует замыкание деривации, цену и срок. Предлагать можно только деривации с открытыми входами.</li>
+    <li><strong>Принятие.</strong> Сборщик, опознаваемый по долгоживущему ключу, берёт задание.</li>
+    <li><strong>Результат.</strong> Сборщик возвращает путь результата, хеш NAR его содержимого и подпись под обоими.</li>
+    <li><strong>Проверка.</strong> Независимый проверяющий (другой сборщик или заказчик) пересобирает ту же деривацию. Выборочной проверки хватает, чтобы поймать ленивых сборщиков, но не враждебных: сборщик может тысячу заданий вести себя честно, а затем вернуть одну закладку. Для результатов, которые будут исполняться, правило — согласие <em>k</em> независимых пересборок по каждому результату, как предлагает Trustix [7]; репутация решает, кого спросить, но никогда — проверять ли.</li>
+    <li><strong>Оплата.</strong> Если хеши совпадают, заказчик оплачивает счёт. Плата, которой он рискует, мала. Ущерб от неверного результата — нет: заказчик будет его запускать, и одна вредоносная сборка компилятора, оболочки или службы входа — это выполнение кода на этой машине и на всём, что потом собрано с её помощью [15]. Поэтому результат используется, только когда проверена каждая его копия — собственной пересборкой заказчика или согласием сборщиков, независимость которых есть отдельные основания предполагать.</li>
+    <li><strong>Запись.</strong> Обе стороны хранят подписанный итог; расхождения публикуются.</li>
+  </ol>
+  <h3>Известные проблемы</h3>
+  <ul>
+    <li><strong>Невоспроизводимые деривации</strong> нельзя проверить сравнением, и они исключаются, пока это не исправлено в исходном проекте.</li>
+    <li><strong>Сговор</strong> сборщика и проверяющего делается дорогим, но не невозможным: проверяющие выбираются случайно, результаты выборочно сверяются с собственными пересборками заказчика, а накопленная репутация сборщика имеет ценность.</li>
+    <li><strong>Атака Сивиллы</strong> (поддельные личности) не решена [16]. Репутация, заработанная оплаченными заданиями, ничего не стоит тому, кто платит сам себе, а записи, подписанные неизвестными заказчиками, ничего не значат; заказчик и сборщик одного владельца могут написать друг другу идеальные отзывы. Защите нужно что-то дефицитное (залог, аппаратная аттестация или сеть людей, знающих друг друга); ничего из этого не спроектировано.</li>
+    <li><strong>Приватность:</strong> сборщик видит деривацию. Поэтому частные исходники никогда не покидают собственных машин человека.</li>
+    <li><strong>Вывод моделей</strong> на GPU, как правило, не воспроизводится бит в бит, поэтому эта проверка к нему неприменима; он вне рамок.</li>
+    <li><strong>Порядок оплаты:</strong> оплата после проверки оставляет незащищённым сборщика (заказчик всегда может заявить о расхождении и оставить результат себе); оплата до неё — заказчика. Честный обмен без доверенной третьей стороны в общем случае невозможен [17]. Кому платить, когда результаты расходятся, — открытый вопрос.</li>
+  </ul>
+  <h3>Общие улучшения (по желанию)</h3>
+  <p>Исправление, сделанное проводником на одной машине, — это diff к flake. С согласия человека его можно опубликовать как небольшой модуль с указанием целевого оборудования и обоснованием; другие проверят его и соберут для пробы, а на своих машинах примут через собственный цикл изменения. Принятие всегда локально, одобрено и обратимо. Так улучшения сети накапливаются, и никто не получает возможности менять чужую машину.</p>
+  <p>Предшествующие работы: Trustix сравнивает результаты сборок независимых сборщиков Nix с помощью журналов, в которые можно только дописывать [7]; проект Reproducible Builds [8].</p>
+</section>
+
+<section id="threats" data-index="Угрозы" aria-labelledby="threats-title">
+  <h2 id="threats-title"><span class="n">8</span>Модель угроз</h2>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Угроза</th><th scope="col">Защита</th><th scope="col">Состояние</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Агент ломает систему</th><td data-k="Mitigation">изменения через diff, сборку и одобрение — по соглашению: сегодня ничто это не обеспечивает; откат</td><td data-k="Status"><span class="st st-hand">работает сегодня, вручную</span></td></tr>
+        <tr><th scope="row">Внедрение в запрос заставляет агента действовать</th><td data-k="Mitigation">метки происхождения; содержимое — это данные; одобрение действий, вытекающих из содержимого</td><td data-k="Status"><span class="st st-plan">запланировано</span></td></tr>
+        <tr><th scope="row">Агент удаляет данные или тратит деньги</th><td data-k="Mitigation">необратимые классы действий всякий раз требуют явного «да»</td><td data-k="Status"><span class="st st-plan">запланировано</span></td></tr>
+        <tr><th scope="row">Секреты утекают к поставщику модели</th><td data-k="Mitigation">секреты расшифровываются для служб, а не для агента; согласие на каждое использование</td><td data-k="Status"><span class="st st-plan">запланировано</span></td></tr>
+        <tr><th scope="row">Подменённый пакет производителя</th><td data-k="Mitigation">подпись репозитория проверяется вручную при каждом обновлении, затем хеш фиксируется во flake; сборка проверяет только хеш. Перенос проверки подписи в загрузку запланирован.</td><td data-k="Status"><span class="st st-hand">работает сегодня, вручную</span></td></tr>
+        <tr><th scope="row">Скомпрометированный двоичный кэш</th><td data-k="Mitigation">сегодня защиты нет. Подписи защищают передачу, а не сборщика: скомпрометированный кэш подписывает настоящим ключом. Запланировано: пересобирать выборку и сравнивать. Идея: несколько независимых сборщиков (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">запланировано</span></td></tr>
+        <tr><th scope="row">Украденный ноутбук</th><td data-k="Mitigation">полное шифрование диска (LUKS); отзыв ключей; восстановление в другом месте</td><td data-k="Status"><span class="st st-today">шифрование: работает сегодня</span> <span class="st st-plan">остальное: запланировано</span></td></tr>
+        <tr><th scope="row">Телеметрия и слежка</th><td data-k="Mitigation">наш собственный код сам делает два вида запросов: погода и ежечасная проверка обновлений. В реестре перечислено найденное на сегодня; он неполон (добавляются синхронизация времени, собственный фоновый трафик браузеров и журналы Tailscale). Запланирована проверка на основе перехвата трафика.</td><td data-k="Status"><span class="st st-dev">в разработке</span></td></tr>
+        <tr><th scope="row">Нечестный сборщик в Orbis</th><td data-k="Mitigation">случайные проверки, сравнение по хешу, оплата после проверки</td><td data-k="Status"><span class="st st-idea">идея</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Противники</h3>
+  <p>Таблица выше называет угрозы; здесь — кто за ними стоит и что он может. На эталонном ноутбуке сегодня учётная запись агента дважды равносильна root (она входит в группу <code>docker</code> и является доверенным пользователем Nix <code>trusted-user</code>), поэтому графа «сегодня» коротка.</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Противник</th><th scope="col">Сегодня</th><th scope="col">После запланированного устройства</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Тот, кто пишет то, что читает проводник (страницу, письмо, файл)</th><td data-k="Today">может направлять агента, у которого есть права владельца</td><td data-k="After the planned design">может лишь заставить проводника предложить; предложение, восходящее к прочитанному, всегда требует «да» и не может касаться данных, денег и сообщений</td></tr>
+        <tr><th scope="row">Вредоносный вход flake или скомпрометированный коммиттер nixpkgs</th><td data-k="Today">код при сборке и при активации от имени root при следующем переключении</td><td data-k="After the planned design">то же; единственная проверка — просмотр diff файла блокировки. Это устройство задачу не решает</td></tr>
+        <tr><th scope="row">Вредоносная программа с правами человека, ждущая одобрения</th><td data-k="Today">уже имеет права человека</td><td data-k="After the planned design">проводник под собственным идентификатором пользователя; может ли процесс в том же сеансе ответить на диалог, не проверено</td></tr>
+        <tr><th scope="row">Тот, в чьих руках выключенная машина (атака «злой горничной»)</th><td data-k="Today">может изменить цепочку загрузки: загрузочный раздел не зашифрован, а Secure Boot выключен</td><td data-k="After the planned design">пока не решено (Secure Boot для NixOS существует: <a href="https://github.com/nix-community/lanzaboote">Lanzaboote</a>)</td></tr>
+        <tr><th scope="row">Поставщик модели, возвращающий слегка неверный diff</th><td data-k="Today">неверное изменение, которое собирается, может быть одобрено</td><td data-k="After the planned design">то же, в более узких пределах благодаря показанной разнице и проверке после переключения</td></tr>
+        <tr><th scope="row">Человек, который одобряет всё</th><td data-k="Today">что угодно</td><td data-k="After the planned design">что угодно; как часто одобряют, не открыв diff, будет измеряться</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Чего мы не ставим целью</h3>
+  <p>Устройство не защищает от вредного изменения, которое одобрил человек. Оно не изолирует приложения производителей. Оно не делает данные обратимыми: файлы, данные приложений, сообщения и платежи находятся вне любого поколения. Оно не защищает незаблокированную машину от того, кто сидит за её клавиатурой, равно как и цепочку поставок оборудования и прошивок.</p>
+  <h3>Инварианты</h3>
+  <p>Сформулированы так, чтобы каждый можно было проверить, и каждому нужен тест, который падает при его нарушении. Ни одного из этих тестов пока нет, и ни один из четырёх сегодня не выполняется.</p>
+  <ol>
+    <li><strong>I1.</strong> Загруженная система всегда является путём в хранилище, полученным успешной сборкой ревизии flake, записанной в git. (Сегодня это неверно после неудачной активации и после любой пересборки из незакоммиченного дерева: у всех поколений эталонного ноутбука значится «Configuration Revision: Unknown».)</li>
+    <li><strong>I2.</strong> Ни одно поколение не активируется, пока человек не одобрил именно этот путь в хранилище.</li>
+    <li><strong>I3.</strong> После любой неудачной активации и работающая система, и загрузка по умолчанию — предыдущее поколение.</li>
+    <li><strong>I4.</strong> Учётная запись проводника не может прочитать секрет, отправить пакет на узел вне списка или записать что-либо вне своего рабочего дерева.</li>
+  </ol>
+</section>
+
+<section id="status" data-index="Есть и запланировано" aria-labelledby="status-title">
+  <h2 id="status-title"><span class="n">9</span>Что есть и что запланировано</h2>
+  <ul class="statlist">
+    <li><span>Вся машина в одном flake, входы зафиксированы</span><span class="st st-today">работает сегодня</span></li>
+    <li><span>Поколения и откат</span><span class="st st-today">работает сегодня</span></li>
+    <li><span>Пакеты производителей: подпись проверяется вручную, хеш фиксируется</span><span class="st st-hand">работает сегодня, вручную</span></li>
+    <li><span>Цикл изменения, выполняемый агентом в терминале (на одном ноутбуке, с 18.12.2026; сегодня агента не останавливает ничто, кроме соглашения)</span><span class="st st-hand">работает сегодня, вручную</span></li>
+    <li><span>Общий модуль дистрибутива (<a href="ru/install.html">версия 0.1</a>), устанавливаемый поверх NixOS</span><span class="st st-today">работает сегодня</span></li>
+    <li><span>Предварительный установочный образ (Calamares + шифрование LUKS2 по умолчанию, проверяется в CI)</span><span class="st st-dev">предварительная версия</span></li>
+    <li><span>Окно проводника с одобрением через системный диалог пароля</span><span class="st st-today">работает сегодня</span></li>
+    <li><span>Проводник под собственным идентификатором пользователя, правила предварительного одобрения</span><span class="st st-plan">запланировано</span></li>
+    <li><span>Зашифрованные секреты, зашифрованная резервная копия, тест реинкарнации</span><span class="st st-plan">запланировано</span></li>
+    <li><span>Удалённые сборки между своими машинами с подсказками</span><span class="st st-plan">запланировано</span></li>
+    <li><span>Orbis: проверяемые вычисления с оплатой за задание</span><span class="st st-idea">идея</span></li>
+    <li><span>Общие проверенные улучшения между проводниками</span><span class="st st-idea">идея</span></li>
+  </ul>
+</section>
+
+<section id="prior-art" data-index="Предшествующие работы" aria-labelledby="prior-title">
+  <h2 id="prior-title"><span class="n">10</span>Предшествующие работы</h2>
+  <p>Большая часть того, на что опирается этот документ, уже существует, и кое-что из запланированного уже есть в других местах. Наше — это сочетание: потребительский рабочий стол на NixOS с агентом, который меняет его только через описание.</p>
+  <ul>
+    <li><strong>Сам NixOS.</strong> <code>nixos-rebuild test</code> и <code>build-vm</code> позволяют попробовать изменение, не делая его загрузочным по умолчанию; <a href="https://nixos.org/manual/nixos/stable/#sec-nixos-tests">тестовый фреймворк NixOS</a> загружает системы в виртуальных машинах и проверяет их; <a href="https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/">подсчёт загрузок systemd</a>, который NixOS поддерживает, возвращается к предыдущей записи, когда новая не загружается. Откату не обязательно ждать просьбы человека.</li>
+    <li><strong>Guix System.</strong> Та же функциональная модель, с <a href="https://guix.gnu.org/manual/html_node/Invoking-guix-challenge.html"><code>guix challenge</code></a> для сравнения подстановок с независимыми сборками и с давно существующей раскруткой целиком из исходников.</li>
+    <li><strong>Fedora Silverblue и ostree.</strong> Атомарные обновления на основе образов с откатом; <code>/etc</code> при каждом развёртывании объединяется трёхсторонним слиянием, а <code>/var</code> не трогают (<a href="https://ostreedev.github.io/ostree/deployment/">развёртывания ostree</a>): та же граница, что и у отката здесь.</li>
+    <li><strong>openSUSE MicroOS и Aeon</strong> (<a href="https://microos.opensuse.org/">транзакционные обновления на снимках Btrfs</a>), <strong>Ubuntu Core</strong> (<a href="https://ubuntu.com/core">транзакционные snap с возвратом, изолированные по умолчанию</a>) и <strong>Qubes OS</strong> (<a href="https://www.qubes-os.org/">отсеки вместо отката</a>). Qubes отвечает на вопрос, на который это устройство не отвечает: как не подпустить скомпрометированного агента к данным человека.</li>
+    <li><strong>Агенты в операционных системах.</strong> В Windows есть <a href="https://support.microsoft.com/en-us/windows/experimental-agentic-features-a25ede8a-e4c2-4841-85a8-44839191dfb3">рабочее пространство агентов</a> с отдельными учётными записями агентов, журналом аудита и согласием на каждое действие — то самое разделение, которого этому устройству пока не хватает, — и она предупреждает о перекрёстном внедрении в запрос. Canonical <a href="https://discourse.ubuntu.com/t/the-future-of-ai-in-ubuntu/81130">объявила</a> о локальном выводе и агентных процессах в изоляции. Для NixOS проект сообщества с тем же циклом (план, песочница, предложение, проверка, затем применение) <a href="https://discourse.nixos.org/t/agentic-control-layer-for-nixos-that-proposes-patches-instead-of-mutating-directly/77419">обсуждался на форуме NixOS</a>.</li>
+    <li><strong>Исследования.</strong> AIOS, ядро для агентов с планированием и управлением доступом [18]; OS-Copilot [19]; тесты агентов, управляющих компьютерами и инфраструктурой: OSWorld [20], Terminal-Bench [21], ITBench [22], IaC-Eval [23]; Vibenix, LLM-агент, пишущий пакеты Nix, самая близкая из опубликованных работ [24]; а по внедрению — CaMeL [14] и статья о шаблонах проектирования [25].</li>
+  </ul>
+</section>
+<section id="references" data-index="Литература" aria-labelledby="refs-title">
+  <h2 id="refs-title"><span class="n">11</span>Литература</h2>
+  <ol class="refs">
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">Руководство NixOS: откат изменений конфигурации</a>.</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Руководство Nix: удалённые сборки</a>.</li>
+    <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
+    <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
+    <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>
+    <li><a href="https://reproducible-builds.org/">Reproducible Builds</a>.</li>
+    <li>J. Poon, T. Dryja. <a href="https://lightning.network/lightning-network-paper.pdf">The Bitcoin Lightning Network</a>. 2016.</li>
+    <li>S. Nakamoto. <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>. 2008.</li>
+    <li>M. Nasr, N. Carlini et al. <a href="https://arxiv.org/abs/2510.09023">The Attacker Moves Second</a>. 2025.</li>
+    <li>OpenAI. <a href="https://openai.com/index/hardening-atlas-against-prompt-injection/">Continuously hardening ChatGPT Atlas against prompt injection attacks</a>. 2025.</li>
+    <li>E. Debenedetti et al. <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a> (CaMeL). 2025.</li>
+    <li>K. Thompson. <a href="https://dl.acm.org/doi/10.1145/358198.358210">Reflections on Trusting Trust</a>. Communications of the ACM, 1984.</li>
+    <li>J. Douceur. <a href="https://www.microsoft.com/en-us/research/publication/the-sybil-attack/">The Sybil Attack</a>. IPTPS, 2002.</li>
+    <li>О честном обмене без доверенной стороны: <a href="https://eprint.iacr.org/2024/1930">IACR ePrint 2024/1930</a>, со ссылкой на Pagnia и Gärtner, 1999.</li>
+    <li>K. Mei et al. <a href="https://arxiv.org/abs/2403.16971">AIOS: LLM Agent Operating System</a>. 2024.</li>
+    <li>Z. Wu et al. <a href="https://arxiv.org/abs/2402.07456">OS-Copilot</a>. 2024.</li>
+    <li>T. Xie et al. <a href="https://arxiv.org/abs/2404.07972">OSWorld</a>. 2024.</li>
+    <li>M. Merrill et al. <a href="https://arxiv.org/abs/2601.11868">Terminal-Bench</a>. 2026.</li>
+    <li>S. Jha et al. <a href="https://arxiv.org/abs/2502.05352">ITBench</a>. 2025.</li>
+    <li>P. Kon et al. <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f26b29298ae8acd94bd7e839688e329b-Abstract.html">IaC-Eval</a>. NeurIPS, 2024.</li>
+    <li><a href="https://www.ndss-symposium.org/wp-content/uploads/lastx2026-35.pdf">Vibenix: An AI Assistant for Software Packaging with Nix</a>. NDSS LAST-X, 2026.</li>
+    <li>L. Beurer-Kellner et al. <a href="https://arxiv.org/abs/2506.08837">Design Patterns for Securing LLM Agents against Prompt Injections</a>. 2025.</li>
+  </ol>
+</section>
+
+  </article>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Устойчивые сети, неподвластные цензуре · Tlonix</title>
+<meta name="description" content="Луковая маршрутизация, микс-сети, туннели WireGuard, радио-mesh и спутниковые каналы: как независимые слои держат мировую связь открытой под давлением.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Устойчивые сети, неподвластные цензуре · Tlonix">
+<meta property="og:description" content="Луковая маршрутизация, микс-сети, туннели WireGuard, радио-mesh и спутниковые каналы: как независимые слои держат мировую связь открытой под давлением.">
+<meta property="og:url" content="https://tlonix.com/ru/tech-networks.html">
+<link rel="canonical" href="https://tlonix.com/ru/tech-networks.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/tech-networks.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/tech-networks.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/tech-networks.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/tech-networks.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/tech-networks.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/tech-networks.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/tech-networks.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/tech-networks.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/tech-networks.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/tech-networks.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это устроено</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="41"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="ru/sovereignty.html">Технологии свободы</a><span class="sep" aria-hidden="true"></span><span>Связность</span></p>
+    <h1 id="page-title">Устойчивые сети. <em>Канал остаётся открытым, когда посредники подводят.</em></h1>
+    <p class="lede">Один перерезанный подводный кабель, чересчур рьяный провайдер или региональное отключение электричества могут отрезать миллионы людей от инструментов и знаний, от которых они зависят. Устойчивая сеть складывается из независимых слоёв — криптографических туннелей, анонимных ретрансляторов, одноранговых радио-mesh и орбитальных каналов, — чтобы ни одно узкое место не могло выключить мир.</p>
+    <div class="cta">
+      <a class="btn primary" href="ru/tech-networks.html#what">Читать введение</a>
+      <button type="button" class="btn" data-ask="Как WireGuard, Tor, Meshtastic и Reticulum работают вместе на Linux?">Спросить Virgil</button>
+      <a class="btn quiet" href="ru/sovereignty.html">Все технологии</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Что это">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Что это</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">Четыре слоя сетевой независимости.</h2>
+    <p class="intro reveal"><strong>Частные туннели (<a href="https://www.wireguard.com/">WireGuard</a>):</strong> быстрые современные зашифрованные туннели на уровне ядра (~4 000 строк проверяемого кода), напрямую связывающие ноутбук, телефон и домашний сервер с минимальными затратами батареи и процессора.</p>
+    <p class="intro reveal"><strong>Анонимная маршрутизация (<a href="https://www.torproject.org/">Tor</a>, <a href="https://geti2p.net/">I2P</a>, <a href="https://nym.com/">Nym</a>):</strong> многослойная луковая маршрутизация отделяет ваш IP-адрес от сайтов, которые вы читаете или на которых публикуете, а микс-сети добавляют маскирующий трафик по времени против глобального корреляционного анализа.</p>
+    <p class="intro reveal"><strong>Автономные mesh-сети (<a href="https://meshtastic.org/">Meshtastic</a>, <a href="https://reticulum.network/">Reticulum</a>, <a href="https://yggdrasil-network.github.io/">Yggdrasil</a>):</strong> маломощные радиомодули LoRa и криптографические mesh-стеки передают зашифрованные сообщения от устройства к устройству на километры без вышек связи и провайдеров; Yggdrasil добавляет маршрутизацию IPv6 со сквозным шифрованием поверх любого физического канала.</p>
+    <p class="intro reveal"><strong>Орбитальные каналы и открытые ретрансляторы (<a href="https://www.starlink.com/">Starlink</a>, <a href="https://nostr.com/">Nostr</a>):</strong> низкоорбитальные спутники обходят узкие места наземных оптических линий, а Nostr отделяет вашу подписанную социальную личность от взаимозаменяемых публичных или частных ретрансляторов.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="Почему это важно">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Почему это важно</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Почему неподвластная цензуре связь ускоряет прогресс человечества.</h2>
+    <p class="intro reveal">Доступ к открытому знанию, передовым ИИ-моделям, репозиториям программ и мировым рынкам не должен зависеть от географии или местной политики. Студент в стране с ограничениями или инженер в отдалённом городке заслуживают такой же прямой линии к инструментам мира, как и житель Цюриха или Сан-Франциско.</p>
+    <p class="intro reveal">Поскольку устойчивые сети опираются на открытые спецификации и массовое оборудование — радиомодуль LoRa за $30, ноутбук с Linux, открытый ретранслятор, — каждый новый участник делает всю сеть труднее для нарушения.</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="В нашей вселенной">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Как это связано с Tlonix и нашими проектами</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">Какое место здесь у Tlonix и наших проектов.</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Декларативная настройка сети в Tlonix <span class="st st-today">работает сегодня</span></span><p>Tlonix построен на NixOS и настраивает WireGuard, Tor, Yggdrasil и собственные правила маршрутизации декларативно в вашем flake — воспроизводимо на каждой вашей машине.</p></article>
+      <article class="sov-card"><span class="sov-k">Рассчитано на работу без сети <span class="st st-today">работает сегодня</span></span><p>Установщик Tlonix на USB работает полностью офлайн, небо и звёзды вычисляются локально без сервера, а Virgil может работать на локальных весах, когда выхода в сеть нет.</p></article>
+      <article class="sov-card"><span class="sov-k">Orbis <span class="st st-plan">запланировано</span></span><p><a href="ru/orbis.html">Orbis</a> задуман как одноранговая сеть, в которой независимые машины с Tlonix проверяют сборки напрямую, не полагаясь на единый центр.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="Глубже">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Первоисточники и дальше</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Читайте источники. <span class="soft">Изучите остальной стек.</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://www.wireguard.com/">WireGuard — быстрый современный VPN-протокол</a></li>
+      <li><a href="https://www.torproject.org/">Tor Project — сеть луковой маршрутизации</a></li>
+      <li><a href="https://meshtastic.org/">Meshtastic — открытая автономная mesh-сеть на LoRa</a></li>
+      <li><a href="https://reticulum.network/">Reticulum — стек mesh-сетей на основе криптографии</a></li>
+      <li><a href="https://nostr.com/">Nostr — открытый протокол ретрансляторов, устойчивый к цензуре</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="ru/tech-messaging.html">← Приватная переписка</a> <a class="btn" href="ru/sovereignty.html">Все 10 технологий</a> <a class="btn primary" href="ru/tech-storage.html">Хранение с адресацией по содержимому и открытое общее достояние →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

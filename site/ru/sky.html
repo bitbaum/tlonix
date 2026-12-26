@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Небо · Tlonix</title>
+<meta name="description" content="Небо на каждой странице и рабочем столе Tlonix — настоящее: звёзды и созвездия для вашего места и времени, Луна в своей истинной фазе и на своём месте, Млечный Путь вдоль настоящей галактической плоскости и погода за окном. Как это вычисляется и что никогда не покидает вашу машину.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Небо · Tlonix">
+<meta property="og:description" content="Настоящее небо над вами прямо сейчас: звёзды, созвездия, Луна, Млечный Путь и погода, вычисленные для вашего места и времени.">
+<meta property="og:url" content="https://tlonix.com/ru/sky.html">
+<link rel="canonical" href="https://tlonix.com/ru/sky.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/sky.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/sky.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/sky.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/sky.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/sky.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/sky.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/sky.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/sky.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/sky.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/sky.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body class="sky-page">
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план</a> · <a href="ru/technology.html">Как это работает</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="stage" data-film aria-labelledby="page-title">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <div class="wrap stage-words">
+    <p class="eyebrow"><span>Небо</span><span class="sep" aria-hidden="true"></span><span>Вычислено</span></p>
+    <h1 id="page-title">Это небо над вами, <em>вычисленное на сейчас.</em></h1>
+    <p class="lede">Ваш рабочий стол показывает настоящее небо над вами, потому что компьютер должен знать, где он и который час.</p>
+    <details class="how"><summary>Как?</summary><div class="how-body"><p>Каждая звезда, видимая глазом, пять ярких планет, Солнце и Луна, вычисленные для вашего места и этой минуты. Место угадывается по часовому поясу; укажите свой город, чтобы увидеть своё небо.</p></div></details>
+  </div>
+  <div class="stage-foot">
+    <a class="stage-cue" href="ru/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Ваше небо, вычисленное на сейчас</span></a>
+    <button type="button" class="stage-fold" aria-expanded="false" aria-controls="stage-ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/></svg><span>Время</span></button>
+  </div>
+  <div class="stage-ctl" id="stage-ctl" role="group" aria-label="Двигайтесь по ночи и по году">
+    <p class="stage-when" id="stage-when" aria-live="polite">Сейчас</p>
+    <label><span>Час</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+    <label><span>День</span><input type="range" id="stage-day" min="-182" max="182" step="1" value="0" disabled></label>
+    <div class="stage-place pop-host" data-place></div>
+    <div class="stage-btns">
+      <button type="button" class="btn small" data-stage-at="0 1380">Сегодня в 23:00</button>
+      <button type="button" class="btn small" data-stage-at="91 1380">Через три месяца</button>
+      <button type="button" class="btn small" data-stage-at="182 1380">Через полгода</button>
+      <button type="button" class="btn small primary" id="stage-now">Сейчас</button>
+    </div>
+  </div>
+</section>
+
+<section id="real" aria-labelledby="real-title" data-index="Настоящее">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Что здесь настоящее</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="real-title">Четыре вещи вычисляются, а не нарисованы.</h2>
+    <p class="intro reveal">Всё, что вы видите выше, ваш браузер вычисляет по вашим часам и часовому поясу. Более простая версия этого неба — обои рабочего стола <span data-os></span> на эталонном ноутбуке с 2026-12-18.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>Ваш браузер знает время и часовой пояс. По этим двум вещам старые формулы астрономии дают, где над вашим горизонтом в эту минуту стоят Солнце, Луна, планеты и каждая звезда. Звёздный каталог берётся из папки самого сайта; погода — единственное, что запрашивается у сервера, как объяснено в следующей части.</p><p class="eg"><span class="label">Пример</span> в 22:30 в Цюрихе в декабре Орион стоит на юго-востоке. В ту же минуту в Сиднее половина девятого утра, и звёзд уже нет.</p><p class="how-ask"><a href="ru/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Спросите об этом <span data-guide-name>Virgil</span></a></p></div></details>
+    <div class="doors">
+      <div class="door reveal"><span class="dn">Звёзды и планеты</span><h3>Где они стоят сегодня ночью</h3><p>Все 9 096 звёзд из Yale Bright Star Catalogue, примерно до 6,5 звёздной величины, каждая своего цвета, и фигуры из линий всех 88 созвездий.</p>
+<details class="how"><summary>Как?</summary><div class="how-body"><p>Каждая стоит на той высоте над вашим горизонтом и в той стороне света, где она сейчас, в эту минуту. Небо поворачивается вокруг полюса на четверть градуса в минуту, и это — тоже.</p></div></details></div>
+      <div class="door reveal"><span class="dn">Луна</span><h3>Её фаза и место</h3><p>Какая часть освещена и с какой стороны, следует из угла между ней и Солнцем сегодня. Её место вычисляется так, как оно видно оттуда, где вы находитесь, с точностью до десятой доли градуса; лик нарисован нами.</p></div>
+      <div class="door reveal"><span class="dn">Млечный Путь</span><h3>Вдоль настоящей плоскости</h3><p>Полоса следует плоскости нашей галактики так, как она сейчас стоит над вами: высокая и яркая летней ночью, низкая и бледная зимой, с Большим Провалом примерно на своём месте; мелкая пыль придумана.</p></div>
+      <div class="door reveal"><span class="dn">Погода</span><h3>Погода за окном</h3><p>Облака, дождь, снег и туман берутся у службы прогнозов для местности, где вы находитесь; запрашивает их собственный сервер сайта. Вы можете выбрать на панели другую погоду; настоящая всегда в одном касании.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="Как">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Как это вычисляется</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="how-title">Уровнем ниже. <span class="soft">Астрономия старая; новое только изображение.</span></h2>
+    <ol class="flow reveal">
+      <li><b>Ваше место, угаданное по часовому поясу.</b><span>Браузер сообщает часовой пояс, например Europe/Zurich; страница берёт широту и долготу этого города. Каждый часовой пояс назван по какому-то месту, и страница берёт это место; внутри пояса вы можете быть далеко от него (Чэнду живёт по времени Шанхая), так что укажите свой город. Местоположение запрашивается, только если вы нажмёте «Использовать моё местоположение».</span></li>
+      <li><b>Время так, как его считает астроном.</b><span>Ваши часы превращаются в юлианскую дату, а из неё получается звёздное время: какая часть звёздной сферы сейчас над головой на вашей долготе.</span></li>
+      <li><b>Солнце, Луна и планеты по коротким формулам.</b><span>Эфемериды низкой точности: горстка синусов для Солнца; для Луны и планет — их орбиты, смещающиеся день за днём, и самые крупные возмущения между ними (метод Пауля Шлютера). По сравнению с эталонными эфемеридами в 24 моментах и пяти местах Солнце точно до сотой доли градуса, планеты — до трёх сотых, Луна — до десятой. Проверка выполняется перед каждым изменением страницы.</span></li>
+      <li><b>От сферы к вашему горизонту.</b><span>Прямое восхождение и склонение каждой звезды превращаются в высоту и азимут, а затем — в точку на экране через стереографическую проекцию, которая сохраняет истинные очертания созвездий. Координаты из каталога, данные на 2000 год, приводятся к сегодняшнему дню с учётом прецессии. Преломление света у горизонта (до примерно половины градуса) не учитывается.</span></li>
+      <li><b>Млечный Путь из галактических координат.</b><span>Для каждых нескольких пикселей страница вычисляет галактические широту и долготу, делает полосу самой яркой у плоскости и к центру в Стрельце и добавляет шум для её облаков и пыли. Зернистость неразрешённых звёзд условна: это точки, рассыпанные по полосе, слабее любой нарисованной настоящей звезды.</span></li>
+      <li><b>Освещение страницы следует за Солнцем.</b><span>Выше четырёх градусов — день; вниз до двенадцати под горизонтом — рассвет или сумерки; ниже — ночь. Цвета этого сайта и рабочего стола меняются в один и тот же момент.</span></li>
+    </ol>
+    <p class="body reveal" data-gap="s">На рабочем столе те же эфемериды работают в QML и одном фрагментном шейдере, в полном разрешении вашего экрана.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p><code>astro.js</code> вычисляет параллакс Солнца и Луны с точностью до 0.03° по PyEphem (проверяется в CI), берёт ваше место из часового пояса или <code>tlonix.sky.location</code> и управляет <code>Sky.qml</code> и <code>sky.frag</code> на восьми нарисованных Мирах. На более слабом железе оформления Calm и Still держат шейдер неподвижным между обновлениями неба. В <a href="ru/manual.html#sky">руководстве</a> показано, как отрисовать с его помощью любой момент.</p></div></details>
+  </div>
+</section>
+
+<section id="private" aria-labelledby="private-title" data-index="Приватно">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Что покидает вашу машину</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="private-title">Только округлённый квадрат карты, и только ради погоды.</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>Для звёзд — ничего.</b> Небо вычисляется в вашем браузере; запросов ради него не делается.</li>
+        <li><b>Для погоды — одна ячейка около 11 км.</b> Страница отправляет угаданные широту и долготу, округлённые до одного знака после запятой, на собственный сервер сайта по адресу <code>/api/weather</code>.</li>
+        <li><b>Службу прогнозов спрашивает наш сервер, а не ваш браузер.</b> Он отправляет в <a href="https://open-meteo.com/">Open-Meteo</a> только округлённую ячейку, хранит ответ десять минут для всех в этой ячейке и не записывает, кто спрашивал.</li>
+        <li><b>Рабочий стол спрашивает сам.</b> Обои обращаются к Open-Meteo каждые пятнадцать минут с координатами, округлёнными до одного знака после запятой (около 11 км); это их единственный сетевой запрос. Без сети они продолжают жить по своим часам и астрономии.</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">Всё это можно проверить: откройте на этой странице панель сети в браузере. Вы увидите файлы самого сайта, один запрос к <code>/api/weather</code> и больше ничего.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="desktop" aria-labelledby="desktop-title" data-index="Рабочий стол">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">На вашем рабочем столе</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="desktop-title">Получите это небо.</h2>
+    <p class="intro reveal">Небо для рабочего стола поставляется как отдельный плагин обоев для KDE Plasma 6 и устанавливается без остального <span data-os></span>.</p>
+    <div class="get-sky reveal" id="get-sky">
+      <code class="check">nix run github:bitbaum/tlonix#install-sky</code>
+    </div>
+    <div class="renders" data-gap="5">
+      <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="Живые обои ясной июльской ночью в 23:30: Млечный Путь вдоль своей настоящей плоскости, созвездия на своих местах." width="1600" height="900"><figcaption class="plate-cap">Ясная июльская ночь, 23:30. Млечный Путь вдоль своей настоящей плоскости.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/full-moon-night.webp" alt="Живые обои 24 декабря в 23:30: почти полная луна высоко в ясном небе." width="1600" height="900"><figcaption class="plate-cap">24 декабря, 23:30. Луна почти полная.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/dusk.webp" alt="Живые обои в середине декабря в 16:55: солнце чуть ниже горизонта, небо фиолетовое над тёплым заревом." width="1600" height="900"><figcaption class="plate-cap">Середина декабря, 16:55. Солнце чуть ниже горизонта, вычислено для Цюриха.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/winter-night.webp" alt="Живые обои тем же вечером в 22:30: лунный серп." width="1600" height="900"><figcaption class="plate-cap">Тот же вечер, 22:30. Лунный серп.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/snow.webp" alt="Живые обои с падающим днём снегом." width="1600" height="900"><figcaption class="plate-cap">Снег днём. На экране он идёт только тогда, когда идёт за окном.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/rain-night.webp" alt="Живые обои дождливой ноябрьской ночью: мелкий дождь на фоне низкого тёмного неба." width="1600" height="900"><figcaption class="plate-cap">Ноябрьская ночь под дождём.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/mist-dawn.webp" alt="Живые обои туманным октябрьским рассветом: бледная тёплая дымка." width="1600" height="900"><figcaption class="plate-cap">Октябрьский рассвет в тумане.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/day-clouds.webp" alt="Живые обои июньским полднем с облаками: бледно-голубое небо и маленькая дневная луна." width="1600" height="900"><figcaption class="plate-cap">Июньский полдень с облаками и луной днём.</figcaption></figure>
+    </div>
+    <p class="cite reveal">Отрисовано 2026-12-18 собственным инструментом предпросмотра обоев (<code>preview.qml</code>), без загруженного Мира; ничего не ретушировано. Как отрисовать любой момент, написано в <a href="ru/manual.html#sky">руководстве</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -139,6 +139,8 @@ p, li, dd, dt, td, th, h1, h2, h3, h4, figcaption, blockquote { overflow-wrap: b
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mono { font-family: var(--font-mono); }
 .serif { font-family: var(--font-serif); font-style: italic; }
+/* Chinese, Japanese and Korean have no italic: a slanted glyph is one the browser made up. Emphasis there is the serif alone. */
+html:is(:lang(ja), :lang(zh), :lang(ko)) * { font-style: normal !important; }
 
 /* --------------------------------------------------------------- status: one vocabulary, four marks */
 .st {

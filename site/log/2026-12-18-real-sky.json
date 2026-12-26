@@ -37,6 +37,34 @@
         "<p>O céu acima de cada página deste site agora é o que está sobre você: todas as 9.096 estrelas do Yale Bright Star Catalogue, até cerca da magnitude 6,5, cada uma com a sua cor e tão brilhante quanto o olho a vê; as figuras de linhas de todas as 88 constelações e as Plêiades; e Mercúrio, Vênus, Marte, Júpiter e Saturno onde estão hoje à noite. O seu lugar é estimado a partir do seu fuso horário; para o tempo real, só uma célula de cerca de onze quilômetros de largura sai do seu navegador (<a href=\"pt-BR/privacy.html#reading\">Privacidade</a>).</p>",
         "<p>Antes de cada mudança, ele é comparado com o PyEphem, em 24 momentos de 2020 a 2032 e em cinco lugares. Erro médio e máximo, em graus: o Sol 0,004 e 0,007, a Lua 0,029 e 0,085, os planetas no máximo 0,011 e 0,029, as estrelas 0,006 e 0,017. A Lua tem meio grau de largura. O papel de parede da área de trabalho na versão 0.1 é mais simples: 66 estrelas brilhantes, sem planetas. Como é calculado: <a href=\"pt-BR/sky.html\">O céu</a>.</p>"
       ]
+    },
+    "ru": {
+      "title": "Настоящее небо",
+      "body": [
+        "<p>Небо над каждой страницей этого сайта теперь то же, что над вами: все 9096 звёзд каталога Yale Bright Star Catalogue, примерно до звёздной величины 6,5, каждая своего цвета и такой яркости, какой её видит глаз; линии всех 88 созвездий и Плеяды; а также Меркурий, Венера, Марс, Юпитер и Сатурн там, где они стоят сегодня вечером. Ваше место угадывается по часовому поясу; для настоящей погоды ваш браузер покидает только ячейка шириной около одиннадцати километров (<a href=\"ru/privacy.html#reading\">Приватность</a>).</p>",
+        "<p>Перед каждым изменением оно сверяется с PyEphem для 24 моментов с 2020 по 2032 год в пяти местах. Средняя и наибольшая ошибка в градусах: Солнце 0,004 и 0,007, Луна 0,029 и 0,085, планеты 0,011 и не более 0,029, звёзды 0,006 и 0,017. Ширина Луны — полградуса. Обои рабочего стола в версии 0.1 проще: 66 ярких звёзд, без планет. Как это вычисляется: <a href=\"ru/sky.html\">Небо</a>.</p>"
+      ]
+    },
+    "ja": {
+      "title": "本物の空",
+      "body": [
+        "<p>このサイトのすべてのページの上の空は、今あなたの頭上にある空になりました。Yale Bright Star Catalogueの約6.5等までの全9,096個の星を、それぞれの色と肉眼で見える明るさで表示し、全88星座の星座線とプレアデス星団、そして今夜の位置にある水星、金星、火星、木星、土星を描きます。場所はタイムゾーンから推定します。実際の天気を使う場合も、ブラウザーから送られるのは幅約11キロメートルの区画だけです（<a href=\"ja/privacy.html#reading\">プライバシー</a>）。</p>",
+        "<p>変更のたびに、2020年から2032年の24の時点、5か所について、事前にPyEphemと照合しています。平均誤差と最大誤差は度単位で、太陽0.004と0.007、月0.029と0.085、惑星は最大で0.011と0.029、恒星0.006と0.017です。月の直径は0.5度です。バージョン0.1のデスクトップ壁紙はより簡素で、明るい星66個、惑星なしです。計算方法は<a href=\"ja/sky.html\">空</a>をご覧ください。</p>"
+      ]
+    },
+    "zh": {
+      "title": "真实的天空",
+      "body": [
+        "<p>本站每个页面上方的天空，现在就是你头顶的天空：Yale Bright Star Catalogue 的全部 9,096 颗恒星，到约 6.5 等，每颗有自己的颜色，亮度如肉眼所见；全部 88 个星座的连线和昴星团；以及水星、金星、火星、木星和土星今晚所在的位置。你的位置按时区推测；要获取真实天气，离开浏览器的只是一个约十一公里宽的网格（<a href=\"zh/privacy.html#reading\">隐私</a>）。</p>",
+        "<p>每次改动前，都会与 PyEphem 对照，覆盖 2020 至 2032 年间的 24 个时刻和五个地点。平均误差和最大误差（单位：度）：太阳 0.004 和 0.007，月亮 0.029 和 0.085，行星分别为 0.011、最大 0.029，恒星 0.006 和 0.017。月亮宽半度。0.1 版的桌面壁纸更简单：66 颗亮星，没有行星。计算方法见<a href=\"zh/sky.html\">天空</a>。</p>"
+      ]
+    },
+    "ko": {
+      "title": "진짜 하늘",
+      "body": [
+        "<p>이 사이트의 모든 페이지 위에 있는 하늘은 이제 당신 머리 위의 하늘입니다. Yale Bright Star Catalogue의 별 9,096개를 약 6.5등급까지 모두, 각자의 색과 눈에 보이는 밝기로 그렸고, 88개 별자리 전체의 선과 플레이아데스, 그리고 오늘 밤 제자리에 있는 수성, 금성, 화성, 목성, 토성도 담았습니다. 위치는 시간대로 추정합니다. 실제 날씨를 위해서는 약 11킬로미터 폭의 구역 하나만 브라우저 밖으로 나갑니다(<a href=\"ko/privacy.html#reading\">개인정보 보호</a>).</p>",
+        "<p>변경할 때마다 그 전에 2020년부터 2032년까지의 24개 시점, 다섯 곳에 대해 PyEphem과 비교합니다. 평균 오차와 최대 오차(도)는 태양 0.004와 0.007, 달 0.029와 0.085, 행성 0.011과 최대 0.029, 별 0.006과 0.017입니다. 달의 폭은 0.5도입니다. version 0.1의 데스크톱 배경 화면은 더 단순합니다. 밝은 별 66개이며 행성은 없습니다. 계산 방법: <a href=\"ko/sky.html\">하늘</a>.</p>"
+      ]
     }
   }
 }

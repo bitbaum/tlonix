@@ -91,7 +91,7 @@ const here = location.pathname.split("/").pop() || "index.html";
 // The languages of the site (i18n/locales.json; tools/i18n/build.py --check keeps the two equal). English is the root;
 // every other language is a folder one level down whose pages carry <base href="../">, so shared files are found
 // from either. A link this script writes to a page is pointed into the reader's language with local().
-const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português"]];
+const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português"],["ru","Русский"],["ja","日本語"],["zh","中文"],["ko","한국어"]];
 const LOC = document.documentElement.dataset.locale || "";
 const local = (href) => (LOC && /^[\w.-]+\.html(#.*)?$/.test(href) ? `${LOC}/${href}` : href);
 

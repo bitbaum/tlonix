@@ -37,6 +37,34 @@
         "<p>Uma imagem que inicia o <span data-os></span> de um pendrive, para você experimentar a área de trabalho sem tocar no disco e instalar dali, se gostar. O Virgil, o guia, vem junto.</p>",
         "<p>É uma prévia, testada apenas em máquinas virtuais; ainda não a instalamos em um computador real. Precisa de um computador que inicie com UEFI, com o Secure Boot desligado. O que o instalador pergunta e o que ele faz com o disco: <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
       ]
+    },
+    "ru": {
+      "title": "Версия 0.2, предварительная: запуск с USB-накопителя",
+      "body": [
+        "<p>Образ, который запускает <span data-os></span> с USB-накопителя, так что можно попробовать рабочий стол, не трогая диск, и установить оттуда, если понравится. Virgil, проводник, в нём есть.</p>",
+        "<p>Это предварительная версия, проверенная только в виртуальных машинах; на настоящий компьютер мы её ещё не устанавливали. Нужен компьютер, загружающийся через UEFI, с выключенным Secure Boot. О чём спрашивает установщик и что он делает с диском: <a href=\"ru/install.html\">Установка</a>.</p>"
+      ]
+    },
+    "ja": {
+      "title": "バージョン0.2プレビュー版：USBメモリーから起動",
+      "body": [
+        "<p><span data-os></span>をUSBメモリーから起動するイメージです。ディスクに触れずにデスクトップを試し、気に入ればそこからインストールできます。案内役のVirgilも入っています。</p>",
+        "<p>これはプレビュー版で、仮想マシンでしかテストしていません。実際のコンピューターへのインストールはまだ行っていません。UEFIで起動し、セキュアブートが無効のコンピューターが必要です。インストーラーが尋ねることと、ディスクに行うことは<a href=\"ja/install.html\">インストール</a>をご覧ください。</p>"
+      ]
+    },
+    "zh": {
+      "title": "0.2 预览版：从 U 盘启动",
+      "body": [
+        "<p>一个从 U 盘启动 <span data-os></span> 的镜像，让你不碰磁盘就能试用桌面，喜欢的话再从那里安装。向导 Virgil 就在里面。</p>",
+        "<p>这是预览版，只在虚拟机中测试过；我们还没有在真实电脑上安装过它。它需要以 UEFI 启动且关闭 Secure Boot 的电脑。安装程序会问什么、会对磁盘做什么：<a href=\"zh/install.html\">安装</a>。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Version 0.2 미리보기: USB 스틱에서 시작하기",
+      "body": [
+        "<p>USB 스틱에서 <span data-os></span>를 시작하는 이미지입니다. 디스크를 건드리지 않고 데스크톱을 써 보고, 마음에 들면 거기에서 설치할 수 있습니다. 안내자 Virgil도 들어 있습니다.</p>",
+        "<p>미리보기이며 가상 머신에서만 테스트했습니다. 아직 실제 컴퓨터에는 설치해 보지 않았습니다. UEFI로 시작하고 Secure Boot를 끈 컴퓨터가 필요합니다. 설치 프로그램이 무엇을 묻고 디스크에 무엇을 하는지: <a href=\"ko/install.html\">설치</a>.</p>"
+      ]
     }
   }
 }

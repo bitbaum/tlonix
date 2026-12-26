@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Руководство · Tlonix</title>
+<meta name="description" content="Руководство Tlonix: установка из flake, приложения, клавиши, обновления, конфигурация по файлам, цикл изменений в командах, устранение неполадок, реестр сетевых обращений, внутреннее устройство неба и вопросы.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Руководство · Tlonix">
+<meta property="og:description" content="Руководство Tlonix: установка из flake, приложения, клавиши, обновления, конфигурация по файлам, цикл изменений в командах, устранение неполадок, реестр сетевых обращений, внутреннее устройство неба и вопросы.">
+<meta property="og:url" content="https://tlonix.com/ru/manual.html">
+<link rel="canonical" href="https://tlonix.com/ru/manual.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/manual.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/manual.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/manual.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план</a> · <a href="ru/technology.html">Как это работает</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top short" aria-labelledby="page-title">
+  <div class="art sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Руководство</span><span class="sep" aria-hidden="true"></span><span>VIII</span></p>
+    <h1 id="page-title">Руководство. <em>Каждую часть можно проверить.</em></h1>
+    <p class="lede">Установка, повседневная работа, клавиши, обновления, конфигурация по файлам, устранение неполадок, известные нам сетевые обращения и то, как вычисляется небо. Снято с эталонного ноутбука 2026-12-18.</p>
+  </div>
+</section>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="Содержание">
+    <span class="label">Содержание</span>
+    <ol>
+      <li><a href="ru/manual.html#install">Установка из flake</a></li>
+      <li><a href="ru/manual.html#apps">Установка и удаление приложений</a></li>
+      <li><a href="ru/manual.html#keys">Клавиши</a></li>
+      <li><a href="ru/manual.html#update">Обновление</a></li>
+      <li><a href="ru/manual.html#flake">Flake по файлам</a></li>
+      <li><a href="ru/manual.html#change-loop">Цикл изменений в командах</a></li>
+      <li><a href="ru/manual.html#troubleshooting">Устранение неполадок</a></li>
+      <li><a href="ru/manual.html#ledger">Реестр сетевых обращений</a></li>
+      <li><a href="ru/manual.html#sky">Внутри живого неба</a></li>
+      <li><a href="ru/manual.html#worlds">Как картина становится Миром</a></li>
+      <li><a href="ru/manual.html#compute">Заимствование более мощной машины</a></li>
+      <li><a href="ru/manual.html#reincarnation">Секреты и перерождение</a></li>
+      <li><a href="ru/manual.html#scenarios">Когда что происходит</a></li>
+      <li><a href="ru/manual.html#vendor">Проверка пакетов от производителей</a></li>
+      <li><a href="ru/manual.html#faq">Вопросы</a></li>
+      <li><a href="ru/manual.html#site">Этот сайт</a></li>
+      <li><a href="ru/manual.html#glossary">Словарь</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+
+<section id="install" data-index="Установка" aria-labelledby="install-title">
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">работает сегодня, на NixOS</span></span>Установите Tlonix 0.1</h2>
+  <p class="lead">Первая версия, которую может установить каждый. Это оформление, основа и Virgil, проводник, поверх NixOS. Есть также предварительный образ установщика, <span data-os></span> 0.3.0-preview, проверенный пока только в виртуальных машинах, но ещё не на настоящем компьютере. Пошаговая страница — <a href="ru/install.html">Установка</a>; короткий путь — <a href="ru/start.html">Первые шаги</a>.</p>
+  <h3>На NixOS</h3>
+  <p>Установите NixOS 26.11 из <a href="https://nixos.org/download/">официального образа</a>, затем:</p>
+<pre><span class="p">$ </span>cd /etc/nixos
+<span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
+  <p>Выйдите из системы и войдите снова.</p>
+  <h3>Только небо, на любом рабочем столе Plasma 6 с Nix</h3>
+<pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
+  <p>Само по себе оно делает сетевые обращения двух видов, и каждое отключается одной настройкой: ежечасные обновления и погода из <code>api.open-meteo.com</code> для вашего места, округлённого до 0.1° (небо — пока оно показывается, часы — когда вы их открываете). Небу нужна видеокарта с ускорением: если рисует процессор, это стоит от 1.6 до 2.8 процессорных ядер. Нагрузка на видеокарту пока не измерена.</p>
+  <p>Как проверить каждое утверждение и как всё отменить: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
+  <h3>Измените что угодно и пересоберите</h3>
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = [ pkgs.blender ];
+
+<span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix    <span class="c"># switch</span></pre>
+  <h3>Вернуться назад</h3>
+<pre><span class="p">$ </span>sudo nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
+  <p>Или выберите более старую запись в меню загрузки. Эталонный ноутбук хранит пятнадцать (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) и раз в неделю удаляет поколения старше четырнадцати дней.</p>
+</section>
+
+<section id="apps" data-index="Приложения" aria-labelledby="apps-title">
+  <h2 id="apps-title"><span class="n">02 · <span class="st st-today">работает сегодня</span></span>Установка и удаление приложений</h2>
+  <p class="lead">Программы — часть описания. Чтобы добавить приложение, добавьте строку и пересоберите; чтобы удалить, уберите строку. Его файлы в домашней папке остаются, пока вы их не удалите; сам пакет исчезает с диска при следующей сборке мусора.</p>
+<pre><span class="c"># home/&lt;you&gt;.nix</span>
+home.packages = with pkgs; [
+  blender
+  inkscape
+];
+
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+  <p>Найдите имя пакета на <a href="https://search.nixos.org/packages">search.nixos.org</a> или из терминала:</p>
+<pre><span class="p">$ </span>nix search nixpkgs blender</pre>
+  <h3>Попробовать один раз без установки</h3>
+<pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
+  <p>Пакет скачивается в хранилище, запускается и исчезает из вашего окружения, когда оболочка закрывается; следующая сборка мусора удаляет его с диска.</p>
+  <h3>Flatpak, AppImage и программы из интернета</h3>
+  <p>Flatpak по умолчанию выключен; одна строка в вашем flake включает его вместе с Discover. AppImage запускаются напрямую: Tlonix включает <code>programs.appimage</code> с binfmt. Обычные двоичные файлы Linux, скачанные из интернета, ожидают системные библиотеки в определённых местах; Tlonix включает и <code>nix-ld</code>, так что большинство из них просто запускается.</p>
+</section>
+
+<section id="keys" data-index="Клавиши" aria-labelledby="keys-title">
+  <h2 id="keys-title"><span class="n">03 · <span class="st st-today">работает сегодня</span></span>Клавиши</h2>
+  <p class="lead">Meta открывает меню запуска, Meta+Space — Virgil, а Meta+K показывает все клавиши такими, какие они на вашем компьютере. Собственные клавиши Plasma остаются как есть, кроме одной: Meta+Shift+S открывает настройки, а Print делает снимок экрана. <kbd>Meta</kbd> — это клавиша с логотипом Windows. Любую клавишу можно поменять в разделе «Комбинации клавиш» настроек системы.</p>
+  <h3>Virgil и открытие программ</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>открыть Virgil и закрыть его</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>говорить с ним: удерживайте клавиши, говорите, отпустите; или коротко нажмите их, говорите и остановитесь</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>показать все клавиши такими, какие они на вашем компьютере сейчас</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>терминал</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>терминал, выезжающий сверху поверх всего; те же клавиши прячут его, а то, что в нём запущено, продолжает работать</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>ваш браузер</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>музыка</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>ваши файлы</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>настройки</td></tr>
+      <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>другой Мир</td></tr>
+      <tr data-tlonix-key="colour"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd></th><td>выбрать цвет на экране и скопировать его</td></tr>
+      <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>включить и выключить плитку: окна сами находят свои места</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>на весь экран и обратно</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>держать окно поверх всех и на всех рабочих столах; те же клавиши отменяют это</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>перейти на рабочий стол 1, 2, 3 или 4</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>отправить окно на этот рабочий стол и остаться здесь</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>перейти к окну в этом направлении</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>плитка: поменяться местами с тем окном</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>плитка: сделать это окно шире, уже, выше или ниже</td></tr>
+    </tbody>
+  </table></div>
+  <p>Сначала у вас четыре рабочих стола в один ряд. Если добавить стол в настройках или попросить об этом Virgil, он получит следующий номер. Там, где для цифр нужен Shift, например на французской клавиатуре, удерживайте и Shift.</p>
+  <h3>Снимки и записи экрана</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>сделать снимок: обведите часть или выберите; Extract Text копирует слова на нём</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>снимок обведённой вами части</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>снимок этого окна</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>записать видео обведённой части; те же клавиши останавливают</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>записать видео окна; те же клавиши останавливают</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>записать видео всего экрана; те же клавиши останавливают</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Рабочий стол</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Meta</kbd></th><td>открыть меню запуска приложений; начните печатать для поиска</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>обзор всех окон и рабочих столов</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>переключение окон</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>разместить окно на половине или четверти экрана</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>PgUp</kbd> / <kbd>PgDn</kbd></th><td>развернуть / свернуть</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>T</kbd></th><td>редактировать свои раскладки плитки</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>D</kbd></th><td>взглянуть на рабочий стол и небо</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>1</kbd>…<kbd>9</kbd></th><td>приложения, закреплённые на панели, по порядку</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>переход между виртуальными рабочими столами</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>V</kbd></th><td>история буфера обмена</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>B</kbd></th><td>сменить профиль энергопотребления</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>L</kbd></th><td>заблокировать экран</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Esc</kbd></th><td>принудительно закрыть зависшее окно</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td>выйти из системы, перезагрузить, выключить</td></tr>
+    </tbody>
+  </table></div>
+  <code class="check">grep -E "^(Overview|Window Quick Tile|Lock Session)" ~/.config/kglobalshortcutsrc</code>
+  <h3>Терминал</h3>
+  <p>Терминал — это kitty, и каждое окно kitty открывается в zellij, который добавляет панели, вкладки и сеансы, переживающие закрытие окна. Клавиши — стандартные для zellij:</p>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>N</kbd></th><td>новая панель</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>переход между панелями</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>режим панелей: разделить, закрыть, на весь экран</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>T</kbd></th><td>режим вкладок: новая, переименовать, переключить</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>S</kbd></th><td>прокрутка вывода и поиск в нём</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>O</kbd>, затем <kbd>D</kbd></th><td>отсоединиться; сеанс продолжает работать</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>заблокировать клавиши zellij, чтобы программа внутри получала все</td></tr>
+    </tbody>
+  </table></div>
+  <p>Выделенный в терминале текст сразу копируется. Текст, выделенный с зажатым Shift, копируется по <kbd>Ctrl</kbd> <kbd>C</kbd>; если так ничего не выделено, <kbd>Ctrl</kbd> <kbd>C</kbd> останавливает то, что выполняется, как всегда. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> вставляет.</p>
+</section>
+
+<section id="update" data-index="Обновление" aria-labelledby="update-title">
+  <h2 id="update-title"><span class="n">04 · <span class="st st-today">работает сегодня</span></span>Обновление</h2>
+  <p class="lead">Обновление — такое же изменение, как любое другое: новый lock-файл, пробная сборка, переключение и поколение, от которого можно отступить назад.</p>
+<pre><span class="p">$ </span>cd ~/nixos-config
+<span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
+<span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
+  <p>Эталонный ноутбук следует стабильному каналу <code>nixos-26.11</code>, который получает исправления безопасности без сюрпризов. Обновления прошивок приходят отдельно, через fwupd и Discover.</p>
+</section>
+
+<section id="flake" data-index="Flake" aria-labelledby="flake-title">
+  <h2 id="flake-title"><span class="n">05 · <span class="st st-today">работает сегодня</span></span>Flake по файлам</h2>
+  <p class="lead">Публичный flake дистрибутива на <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> предоставляет модуль NixOS, обои с небом, восемь Миров, проводника Virgil и предварительный ISO.</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <h3>Использование модуля</h3>
+  <p>Импортируйте <code>tlonix.nixosModules.tlonix</code> в системный flake (или установите из предварительного ISO). Настройки системы по умолчанию остаются минимальными: Plasma 6 на Wayland, <code>systemd-boot</code> (хранится пятнадцать поколений), PipeWire, <code>com.tlonix.sky</code> и Virgil. Склонные к телеметрии службы вроде <code>fwupd</code> и <code>geoclue2</code> по умолчанию выключены; дополнительные браузеры, редакторы и ИИ-агенты необязательны и аккуратно добавляются в вашем собственном flake.</p>
+  <code class="check">nix flake show github:bitbaum/tlonix</code>
+</section>
+
+<section id="change-loop" data-index="Цикл изменений" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">работает сегодня, вручную</span></span>Цикл изменений в командах</h2>
+  <p class="lead">Virgil выполняет эти шаги для приложений и часового пояса, а с выбранной вами моделью — и для любого другого изменения, которое он предлагает. Вот эти шаги и то, что выполняет каждый.</p>
+  <ol>
+    <li><strong>Намерение.</strong> Фраза, голосом или текстом. Ничего не запускается.</li>
+    <li><strong>План.</strong> Правка flake и ничего больше. Изменение — это diff, который может прочитать человек. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li><strong>Сборка.</strong> Новая система собирается без активации. Если вычисление или сборка не удаётся, работающая система не затронута. Сборка доказывает, что изменение собирается, а не что оно работает. Затем сравните два замыкания, пакет за пакетом. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
+    <li><strong>Объяснение.</strong> Одна-две простые фразы о том, что изменится; diff и разница замыканий — в одном клике.</li>
+    <li><strong>Одобрение.</strong> Virgil: пароль человека, который система запрашивает через <code>run0</code>; root у проводника не бывает никогда. Агент в терминале: <code>sudo</code>, набранное человеком. <span class="st st-plan">запланировано</span>: проводник под собственным идентификатором пользователя, чтобы ни один его процесс не мог ответить на диалог, и политика, которую человек пишет для мелких обратимых изменений.</li>
+    <li><strong>Переключение.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Сначала задаётся загрузка по умолчанию, затем идёт активация, так что, если активация сорвётся на полпути, система останется переключённой частично; автоматический возврат запланирован (проверка работоспособности и подсчёт загрузок systemd, на эталонном ноутбуке не включённый).</li>
+    <li><strong>Проверка.</strong> Затем на эталонном ноутбуке агент проверяет результат так, как это сделал бы человек: смотрит на снимок экрана.</li>
+    <li><strong>Отмена.</strong> Один шаг, пока существует предыдущее поколение (эталонный ноутбук хранит две недели). Он возвращает систему, но не ваши файлы, данные приложений или что-либо отправленное: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+  </ol>
+  <h3>Что никакая политика не может одобрить заранее</h3>
+  <p>Удаление данных, трату денег, отправку сообщений или публикацию от имени человека, перемещение средств или ключей. На каждое такое действие нужно явное «да», каждый раз. Исходите из того, что проводника можно обмануть тем, что он читает (веб-страницы, почта, файлы, вывод программ). Цель конструкции такова: обманутый проводник может лишь предлагать; предложение, чей источник — что-то прочитанное им, помечается, всегда требует «да» и не может затронуть данные, деньги или сообщения. <span class="st st-plan">запланировано</span></p>
+  <p>Окно Virgil с голосом <span class="st st-today">работает сегодня</span> для известных ему настроек, настроений, приложений и часового пояса. Симуляция на <a href="ru/guide.html#try">странице проводника</a> проходит те же шаги для других изменений.</p>
+</section>
+
+<section id="troubleshooting" data-index="Устранение неполадок" aria-labelledby="troubleshooting-title">
+  <h2 id="troubleshooting-title"><span class="n">07</span>Устранение неполадок</h2>
+  <p class="lead">Большинство проблем в этой системе решается одинаково: отступите на одно поколение, а потом не спеша исправьте описание.</p>
+  <dl class="faqlist">
+    <dt>После переключения что-то сломалось.</dt>
+    <dd>Сначала вернитесь, думать будете потом: <code>sudo nixos-rebuild switch --rollback</code> или, если рабочий стол не запускается, выберите предыдущую запись в меню загрузки. Затем прочитайте <code>git -C ~/nixos-config diff HEAD~1</code>, чтобы увидеть, что это было за изменение.</dd>
+    <dt>Новая конфигурация не собирается.</dt>
+    <dd>Значит, ничего не изменилось: неудачная сборка никогда не трогает работающую систему. Прочитайте последние строки ошибки; чтобы увидеть всю цепочку, добавьте <code>--show-trace</code>.</dd>
+    <dt>«path … does not exist» для файла, который вы только что создали.</dt>
+    <dd>Flake видит только файлы, которые отслеживает git. Выполните <code>git add</code> для нового файла и соберите снова.</dd>
+    <dt>Диск заполняется.</dt>
+    <dd>Старые поколения удерживают свои пакеты. <code>sudo nix-collect-garbage --delete-older-than 14d</code> удаляет поколения старше двух недель и всё, что использовали только они; <code>nix store optimise</code> убирает дубликаты в остальном. Удалённые поколения исчезают из меню загрузки: сохраните те, что могут понадобиться.</dd>
+    <dt>Приложение от производителя падает с «hash mismatch».</dt>
+    <dd>Производитель опубликовал новую версию под старым именем. Обновите версию и хеш проверенным способом, описанным в разделе <a href="ru/manual.html#vendor">пакеты от производителей</a>; никогда не вставляйте новый хеш просто так.</dd>
+    <dt>Wi-Fi постоянно отваливается.</dt>
+    <dd>Часто дело в энергосбережении сетевой карты. Добавьте <code>networking.networkmanager.wifi.powersave = false;</code> и пересоберите.</dd>
+    <dt>Программа из интернета не запускается: «No such file or directory».</dt>
+    <dd>Она ищет библиотеки там, где их держат другие дистрибутивы. С <code>programs.nix-ld.enable = true;</code> большинство таких программ запускается; иначе запустите её через <code>steam-run</code> или упакуйте.</dd>
+    <dt>Небо перестало двигаться.</dt>
+    <dd>Если анимация выключена в настройках системы, оно замирает намеренно. Иначе перезапустите оболочку: <code>systemctl --user restart plasma-plasmashell</code>. Без сети погода показывается как «unknown», а всё остальное продолжает работать.</dd>
+  </dl>
+</section>
+
+<section id="ledger" data-index="Реестр" aria-labelledby="ledger-title">
+  <h2 id="ledger-title"><span class="n">08</span>Реестр сетевых обращений</h2>
+  <p class="lead">Учётная запись не нужна. Наш собственный код сам делает запросы двух видов: погода и ежечасная проверка обновлений. Что ещё уходит по сети, насколько нам удалось выяснить, перечислено здесь, с разделением на то, о чём вы просили и о чём нет. Список пока неполный; тест, перехватывающий реальный трафик, запланирован.</p>
+  <h3>Само по себе</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Кто</th><th scope="col">Куда</th><th scope="col">Что отправляет</th><th scope="col">Когда</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>широту и долготу, округлённые до одного знака после запятой (около 11 км), и четыре запрашиваемых значения: температура, код погоды, облачность, ветер</td><td>каждые 15 минут, пока на рабочем столе показывается живое небо</td></tr>
+        <tr><th scope="row">Часы на панели</th><td><code>api.open-meteo.com</code> и ленты новостей, которые вы в них добавите (сначала ни одной)</td><td>широту и долготу, округлённые до одного знака после запятой, и запрашиваемые значения; в ленту — ничего, кроме самого запроса</td><td>когда вы их открываете: погоду не чаще раза в 15 минут, ленты не чаще раза в 30</td></tr>
+        <tr><th scope="row">Синхронизация времени (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>запрос времени</td><td>периодически; настройка NixOS по умолчанию</td></tr>
+        <tr><th scope="row">Обновления прошивок (fwupd) и geoclue2</th><td>по умолчанию выключены в Tlonix 0.1</td><td>ничего не отправляется, пока вы явно не включите их в своём flake</td><td>отключены по умолчанию</td></tr>
+        <tr><th scope="row">Обновления</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>запрос новейших версий NixOS и Tlonix; затем <code>cache.nixos.org</code> за изменившимися пакетами</td><td>каждый час, пока вы это не выключите; не при лимитном подключении и не от батареи</td></tr>
+        <tr><th scope="row">Собственный код системы</th><td>служба погоды, обновления и ленты из строк выше, и больше никуда</td><td>никакой телеметрии, и учётная запись не нужна</td><td>см. первую строку</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <code class="check">grep -n "open-meteo" distro/pkgs/sky/package/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml (0.1° rounding, ~11 km cell)</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) + "&amp;longitude=" + lon.toFixed(1)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"</pre>
+  <h3>Потому что вы попросили</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Кто</th><th scope="col">Куда</th><th scope="col">Когда</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nix</th><td>двоичный кеш NixOS и GitHub для входных данных flake</td><td>когда вы пересобираете с новыми пакетами или обновляете lock-файл</td></tr>
+        <tr><th scope="row">ИИ-приложения</th><td>их собственные производители</td><td>когда вы ими пользуетесь; они отправляют то, что вы вводите, как в любой системе</td></tr>
+        <tr><th scope="row">Virgil, для моделей</th><td>библиотека Ollama — за моделью для этого компьютера; открытый прайс-лист OpenRouter; компания, чей ключ вы указали</td><td>когда вы нажимаете Get; когда открываете сравнение; когда проверяется ключ и когда Virgil думает с его помощью</td></tr>
+        <tr><th scope="row">Virgil, для музыки</th><td>Radio Browser, свободный каталог радиостанций, и найденная им станция</td><td>когда вы просите у него музыку, которой нет в Klangy</td></tr>
+        <tr><th scope="row">Ваша учётная запись на этом сайте, если вы привязали к ней компьютер</th><td><code>tlonix.com</code></td><td>раз в час, пока вы в системе: версия Tlonix, как идут его обновления и с какого времени он работает; и ваша настройка в зашифрованном виде, если вы храните её там</td></tr>
+        <tr><th scope="row">Ваша страница на этом сайте, если вы разрешите это на компьютере</th><td><code>tlonix.com</code></td><td>что он включён и что из нескольких вещей вы разрешили; и чем кончилось то, что вы попросили со своей страницы</td><td>каждые полминуты, пока вы в системе, только после <code>tlonix account steer on</code></td></tr>
+        <tr><th scope="row">Сайт, который вы превращаете в приложение</th><td>адрес, который вы указываете</td><td>запрос его страницы и картинки, и ничего о вас; как любой сайт, он видит ваш интернет-адрес</td><td>один раз, когда вы вводите <code>tlonix web add</code>; потом только когда вы его открываете</td></tr>
+        <tr><th scope="row">Печать</th><td>сеть вокруг компьютера, затем выбранный вами принтер</td><td>только после вашего «да» для Virgil: когда вы ищете принтеры и когда печатаете</td></tr>
+        <tr><th scope="row">Flatpak, Discover (по умолчанию выключены)</th><td>Flathub</td><td>когда вы просматриваете или устанавливаете там</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Это реестр эталонного ноутбука, составленный по его конфигурации и по запущенным таймерам и записям автозапуска; исходные настройки NixOS и KDE Plasma по умолчанию перечислены как есть, а не скрыты. Полный аудит всех служб дистрибутива по умолчанию с тестом, который падает при появлении новой, — <span class="st st-plan">запланировано</span>.</p>
+  <p>Этот сайт не делает запросов ни к кому постороннему: шрифты, картинки и музыка отдаются из его собственной папки, а небо вычисляется на странице. Погоду он получает от собственного сервера сайта, который спрашивает <a href="https://open-meteo.com/">Open-Meteo</a> о ячейке размером около 11 км — вашем предполагаемом месте, округлённом до одного знака после запятой — и хранит ответ десять минут. Откройте панель сети и посмотрите.</p>
+</section>
+
+<section id="sky" data-index="Небо" aria-labelledby="sky-title">
+  <h2 id="sky-title"><span class="n">09 · <span class="st st-today">работает сегодня</span></span>Внутри живого неба</h2>
+  <p class="lead"><span data-brand></span> Sky — это плагин обоев для Plasma 6, <code>com.tlonix.sky</code>: QML, один фрагментный шейдер, звёздный каталог и восемь Миров.</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <h3>Солнце и луна</h3>
+  <p>Небо на рабочем столе использует солнечные координаты низкой точности из Astronomical Almanac и лунный параллакс по Меёсу, гл. 47 (проверяется в CI по PyEphem с точностью до 0.03°), а ваше место берёт из часового пояса или <code>tlonix.sky.location</code>. На машинах без ускорения на видеокарте, а также при оформлении Calm или Still шейдер перерисовывает только тогда, когда небо меняется (меньше 1% процессора в режиме Still).</p>
+  <h3>Звёзды</h3>
+  <p>Прямое восхождение и склонение каждой звезды переводятся в высоту и азимут через местное звёздное время; галактическая плоскость прокладывается так же от северного галактического полюса (RA 192.859°, Dec 27.128°). Рабочий стол — панорама, обращённая на юг, по азимуту от 70° до 290°, так что восток слева, а запад справа, как в окне на южную сторону.</p>
+<pre><span class="c">// stars.js: equatorial → horizontal</span>
+H   = lst − ra
+alt = asin(sin φ sin δ + cos φ cos δ cos H)
+az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
+  <h3>Шейдер</h3>
+  <p>Всё рисуется за один проход из нескольких текстур (нарисованная луна, нарисованная земля Мира и ночное небо, отрисованное отдельным слоем) и горстки чисел, которые вычисляет QML:</p>
+<pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
+cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
+sidereal, latRad                       <span class="c">// the turning of the stars</span>
+world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
+  <p>Он компилируется на этапе сборки Nix с помощью <code>qsb</code> (GLSL 300es и 150, HLSL 5.0, Metal 1.2), так что перевод происходит во время сборки. Пока есть движение, частота кадров подстраивается в пределах от 2 до 30 fps, а в режиме Still или при уменьшенной анимации картинка неподвижна.</p>
+  <h3>День и ночь во всём остальном</h3>
+  <p><code>tlonix-look</code> — это пользовательский таймер systemd, который периодически просыпается, смотрит, где солнце, и переключает цветовые схемы <code>TlonixDay</code> и <code>TlonixNight</code>, производные от Breeze и проверенные на контрастность.</p>
+  <code class="check">systemctl --user list-timers tlonix-look.timer</code>
+  <h3>Отрисовать любой момент</h3>
+  <p>Собственный инструмент предпросмотра плагина отрисовывает вне экрана неподвижный кадр для любого времени и погоды. Кадры на <a href="ru/sky.html#desktop">странице о небе</a> сделаны именно так.</p>
+<pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
+  <h3>Небо на этом сайте</h3>
+  <p>Первая страница и верх нескольких других рисуют ту же идею на canvas для того места, где вы находитесь. Ваше место угадывается по часовому поясу, а у браузера запрашивается, только если вы нажмёте «Использовать моё местоположение»; на собственный сервер сайта уходит только округлённая ячейка — ради погоды. Солнце, луна и пять ярких планет берутся из эфемерид низкой точности, которые перед каждым изменением проверяются по PyEphem; звёзды — из Yale Bright Star Catalogue с учётом прецессии на текущую дату; луна — тот же нарисованный лик, что и на рабочем столе, освещённый по своей фазе. Вид — стереографическая проекция, направленная на самый богатый участок Млечного Пути над вашим горизонтом, в стороне от текста; сам Млечный Путь вычисляется по галактическим широте и долготе, а шум задаёт его структуру и тёмный разрыв. Наведите указатель на фигуру или на одну из молекул, нарисованных среди звёзд, и она назовёт себя. Ползунок на первой странице двигает час; <code>?at=2026-07-15T23:30</code> на любой странице замораживает небо и освещение страницы в этот момент.</p>
+</section>
+
+<section id="worlds" data-index="Миры" aria-labelledby="worlds-title">
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">работает сегодня</span></span>Как картина становится Миром</h2>
+  <p class="lead">Мир — это картина, из которой убрано небо, чтобы сквозь неё было видно настоящее.</p>
+  <ol>
+    <li><strong>Нарисуйте</strong> с общим стилевым блоком, при мягком дневном свете, с ровным белым небом (см. <a href="ru/worlds.html#making">Создание Мира</a>).</li>
+    <li><strong>Вырежьте</strong> небо: <code>make-world.py</code> заливкой выделяет почти белую область, соединённую с верхним краем, так что белые объекты внутри пейзажа (луна, окно) остаются; смягчает край и убирает белую кайму, чтобы на ночном небе не проступал бледный ореол; отрезает тонкую полосу снизу, где генераторы ставят подпись. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
+    <li><strong>Переосветите</strong>: шейдер плавно смешивает дневное, сумеречное и ночное освещение Мира по настоящему солнцу и накладывает поверх дождь, снег и туман.</li>
+    <li><strong>Выберите</strong>: если в настройке World стоит <code>auto</code>, <code>today.js</code> каждый день сменяет восемь Миров из поставки; или выберите один в настройках обоев, или попросите Virgil телепортироваться.</li>
+  </ol>
+  <p>Откуда брать Миры в большом количестве, пока открытый вопрос: сторонний онлайн-генератор вручную, локальная модель (FLUX.2-klein-4B через stable-diffusion.cpp, на процессоре ноутбука медленно) или модель на сервере, что необязательно. У каждого поставляемого Мира рядом с изображением будут указаны промпт, модель и лицензия.</p>
+</section>
+
+<section id="compute" data-index="Вычисления" aria-labelledby="compute-title">
+  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">с проводником: запланировано</span></span>Заимствование более мощной машины</h2>
+  <p class="lead">Слабый ноутбук может отдавать свои сборки более мощному вашему компьютеру по SSH. Это штатная возможность Nix, и вручную она работает уже сегодня; вариант с проводником и одалживание мощности машинам, которые вам не принадлежат, — это <a href="ru/orbis.html">Orbis</a>.</p>
+<pre>nix.distributedBuilds = true;
+nix.buildMachines = [{
+  hostName = "big-box";  sshUser = "builder";
+  system = "x86_64-linux";  maxJobs = 8;
+  supportedFeatures = [ "big-parallel" ];
+}];
+nix.extraOptions = "builders-use-substitutes = true";</pre>
+  <p>Затем ваши машины могут обмениваться результатами через подписанный двоичный кеш, так что ничего не собирается дважды:</p>
+<pre><span class="p">$ </span>nix-store --generate-binary-cache-key big-box-1 secret.key public.key
+<span class="p">$ </span>nix copy --to ssh://big-box /run/current-system</pre>
+  <p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Руководство Nix: распределённые сборки</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">раздача двоичного кеша</a> · <a href="https://wiki.nixos.org/wiki/Distributed_build">NixOS wiki</a></p>
+</section>
+
+<section id="reincarnation" data-index="Реинкарнация" aria-labelledby="reincarnation-title">
+  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">запланировано</span></span>Секреты и перерождение</h2>
+  <p class="lead">Новый ноутбук становится той же машиной из трёх вещей: flake, секретов и файлов.</p>
+  <dl class="kv">
+    <dt>конфигурация</dt><dd>flake, оттуда, где вы его храните. <span class="st st-today">в принципе работает сегодня</span></dd>
+    <dt>секреты</dt><dd>зашифрованы внутри flake и расшифровываются только на машине с ключом: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> или <a href="https://github.com/ryantm/agenix">agenix</a>, выбор ещё не сделан. <span class="st st-plan">запланировано</span></dd>
+    <dt>файлы</dt><dd>резервная копия со сквозным шифрованием в выбранное вами место: диск, свой сервер, любой S3. <span class="st st-plan">запланировано</span></dd>
+    <dt>диск</dt><dd>полнодисковое шифрование, включённое по умолчанию и настраиваемое установщиком. <span class="st st-plan">запланировано</span></dd>
+  </dl>
+  <p>Проверка, которая решит, когда это станет правдой: установить из flake на третий компьютер, восстановить и выполнить три проверки. (Хеширование списков путей двух замыканий ничего бы не доказало: файл оборудования каждой машины входит в исходные данные, так что списки различаются по построению.)</p>
+  <ol>
+    <li>Между двумя системами <code>nix store diff-closures</code> перечисляет только пути, связанные с оборудованием.</li>
+    <li><code>nix path-info -r --json</code> даёт одинаковый NAR-хеш для каждого общего пути.</li>
+    <li>Всё из письменного списка того, что можно увидеть (учётные записи, настройки, файлы из резервной копии), есть на новой машине.</li>
+  </ol>
+</section>
+
+<section id="scenarios" data-index="Когда что происходит" aria-labelledby="scenarios-title">
+  <h2 id="scenarios-title"><span class="n">13</span>Когда что происходит</h2>
+  <p class="lead">Шесть ситуаций и то, как обстоит дело с каждой.</p>
+  <dl class="kv">
+    <dt>ноутбук потерян или украден</dt><dd>Диск зашифрован, а его ключи можно отозвать из другого места; любой новый ноутбук становится той же машиной из flake, с секретами и файлами из резервных копий со сквозным шифрованием, которые хранятся там, где вы выберете. <span class="st st-today">шифрование диска: работает сегодня</span> <span class="st st-plan">секреты, резервные копии, отзыв: запланировано</span></dd>
+    <dt>ноутбук слабый</dt><dd>Тяжёлая работа уходит на ваши более мощные машины через удалённые сборщики Nix (<a href="ru/manual.html#compute">ниже</a>). <span class="st st-plan">с проводником: запланировано</span></dd>
+    <dt>вы не технарь</dt><dd>Нажмите Meta+Space и попросите Virgil простыми словами; настройка меняется у вас на глазах, а «Отменить» возвращает всё как было. От изменения системы тоже можно отступить (ваши файлы и данные приложений в это не входят). <span class="st st-today">работает сегодня</span></dd>
+    <dt>вы разрабатываете программы</dt><dd>Claude Code, Codex или OpenCode после одного «да» для Virgil, затем <code>tlonix code</code> в вашем проекте; <code>nix develop</code> даёт каждому проекту точный набор инструментов; ваша машина — это репозиторий, который можно сравнивать, проверять и делить с другими. <span class="st st-today">работает сегодня</span></dd>
+    <dt>вы делаете роботов</dt><dd>ROS 2 через <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, с зафиксированными версиями и воспроизводимый, как и ноутбук. ROS 2 прежде всего нацелен на Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">профиль: запланировано</span></dd>
+    <dt>вы храните Bitcoin</dt><dd>Ключи никогда не покидают машину, которую вы контролируете, и ничто не отчитывается наружу. <a href="https://bitcoincore.org/">Bitcoin Core</a> можно объявить во flake уже сегодня; готовый профиль узла с кошельком — <span class="st st-idea">идея</span>.</dd>
+  </dl>
+</section>
+
+<section id="vendor" data-index="Приложения от производителей" aria-labelledby="vendor-title">
+  <h2 id="vendor-title"><span class="n">14 · <span class="st st-today">работает сегодня</span></span>Проверка пакетов от производителей</h2>
+  <p class="lead">Два настольных приложения существуют для Linux только в виде файлов <code>.deb</code> от производителя. Они переупаковываются, а их хешам доверяют лишь после проверки подписи репозитория производителя.</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Приложение</th><th scope="col">Репозиторий</th><th scope="col">Ключ подписи</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Desktop</th><td><code>downloads.claude.ai/claude-desktop/apt/stable</code>, suite <code>stable</code></td><td><code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code></td></tr>
+        <tr><th scope="row">Grok Bot</th><td><code>downloads.cursor.com/aptrepo</code>, suite <code>grok-bot</code></td><td><code>380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>Скачайте файл <code>Release</code> этого suite и его подпись и проверьте его с помощью <code>gpg --verify</code> по ключу выше. (Для Claude Desktop отдельный <code>Release.gpg</code> проходит проверку; встроенный <code>InRelease</code> по состоянию на 2026-12-18 не проходил.)</li>
+    <li>Убедитесь, что хеш индекса <code>Packages</code> указан в проверенном <code>Release</code>.</li>
+    <li>Скопируйте самые новые <code>Version</code> и <code>SHA256</code> из этого индекса в <code>pkgs/default.nix</code>. После этого Nix отклоняет любую загрузку с другим хешем.</li>
+  </ol>
+</section>
+
+<section id="faq" data-index="Вопросы" aria-labelledby="faq-title">
+  <h2 id="faq-title"><span class="n">15</span>Вопросы</h2>
+  <div class="faq">
+      <div>
+        <details><summary>Нужно ли мне знать Nix?</summary>
+          <div><p>Чтобы пользоваться — нет. Чтобы установить версию 0.1 — только три команды на NixOS, скопированные из раздела <a href="ru/install.html">Установка</a>. Для пустого компьютера есть предварительный образ установщика, 0.3.0-preview, проверенный пока только в виртуальных машинах (<a href="ru/start.html">Первые шаги</a>). Проводник создаётся именно для того, чтобы никому не пришлось учить Nix, чтобы изменить свой компьютер.</p></div></details>
+        <details><summary>Чем это отличается от обычной NixOS?</summary>
+          <div><p>NixOS — это фундамент, и готового она ничего не даёт: всё вы пишете сами. Это готовая система со своими решениями поверх неё: рабочий стол, оформление, приложения, агенты и локальный ИИ уже выбраны, а проводник и перерождение на подходе. Каждую строку по-прежнему можно прочитать и изменить.</p></div></details>
+        <details><summary>А от Omarchy?</summary>
+          <div><p>Тот же дух, другая почва. <a href="https://omarchy.org/">Omarchy</a> — это красивая настройка со своим характером от DHH на Arch с Hyprland и отличное <a href="https://learn.omacom.io/2/the-omarchy-manual">руководство</a>, у которого это руководство училось. Здесь — NixOS с KDE Plasma, так что каждое изменение версионируется, а всю машину можно пересобрать точно такой же. Arch раньше даёт новые пакеты и AUR; Nix даёт откат и воспроизводимость.</p></div></details>
+        <details><summary>Почему KDE Plasma, а не тайловый оконный менеджер?</summary>
+          <div><p>Plasma знакома всякому, кто пользовался компьютером, и глубока, когда это нужно; на ней работает эталонный ноутбук. Будет ли предлагаться и тайловый профиль (Hyprland, как в Omarchy) — открытый вопрос.</p></div></details>
+        <details><summary>Будут ли работать мои приложения?</summary>
+          <div><p>Большинство будут: <a href="https://repology.org/repositories/statistics">nixpkgs — одна из крупнейших коллекций пакетов из существующих</a>, и все перечисленные здесь приложения работают уже сегодня. Некоторые не будут: нет родного пакета Adobe и Microsoft Office, а часть игр и инструментов от производителей требует дополнительных усилий. Если ваша работа зависит от чего-то из этого, честный ответ — Mac или Windows.</p></div></details>
+        <details><summary>Будет ли батарея держать так же долго, как на Mac?</summary>
+          <div><p>Нет. Apple проектирует чип, железо и систему вместе, и по времени работы от батареи и по режиму сна ничто на Linux сегодня с этим не сравнится. На распространённых ноутбуках поддержка хорошая; на MacBook это неподходящий выбор.</p></div></details>
+        <details><summary>На каком оборудовании это работает?</summary>
+          <div><p>Эталонная машина — Dell Latitude 5420. Ориентируемся на распространённые ноутбуки x86-64; списка проверенных моделей пока нет, и мы не опубликуем его, пока не проверена каждая запись. В <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> есть настроенные профили для многих моделей.</p></div></details>
+        <details><summary>Когда я смогу это установить?</summary>
+          <div><p>Уже сейчас, на NixOS: <a href="ru/install.html">версия 0.1</a> <span class="st st-today">работает сегодня</span>. Для пустого компьютера есть предварительный образ установщика, 0.3.0-preview <span class="st st-dev">предварительная версия</span>, проверенный пока только в виртуальных машинах, но ещё не на настоящем компьютере: <a href="ru/start.html">Первые шаги</a>.</p></div></details>
+        </div>
+      <div>
+        <details><summary>Какой ИИ здесь используется? Отправляет ли он куда-то мои данные?</summary>
+          <div><p>Тот, который вы выберете. Установленные ИИ-приложения обращаются к своим компаниям, когда вы ими пользуетесь, как и везде. Локальные модели с открытыми весами работают на вашем железе и ничего не отправляют. У самой системы нет учётной записи, а наш собственный код сам делает запросы двух видов: погода и ежечасная проверка обновлений. В <a href="ru/manual.html#ledger">реестре</a> перечислены сетевые обращения, которые мы обнаружили на эталонном ноутбуке, и их причины; он пока неполный.</p></div></details>
+        <details><summary>А если я вообще не хочу ИИ?</summary>
+          <div><p>Тогда не пользуйтесь им. Без ключа и без модели на сервере (такие модели необязательны) системой можно полноценно пользоваться без ИИ: под ней NixOS и KDE Plasma, и каждое приложение работает само по себе.</p></div></details>
+        <details><summary>Безопасно ли давать ИИ настоящую власть над моим компьютером?</summary>
+          <div><p>Ради этого всё и построено на Nix. Пока нет, и мы об этом говорим. Замысел такой: проводник меняет систему только правкой текстового файла, собирает изменение, объясняет его и ждёт вашего «да». Virgil переключает систему только после пароля владельца, который запрашивает собственный диалог системы; агент в терминале — после <code>sudo</code>. Запуск проводника под собственным идентификатором пользователя, чтобы ничто из принадлежащего ему не могло ответить на этот диалог, запланирован, а у учётной записи эталонного ноутбука есть ещё два пути к root, которые сначала нужно закрыть. От изменения системы можно отступить, пока существует предыдущее поколение; от файлов, сообщений и платежей — нет, и на них каждый раз нужно ваше явное «да».</p></div></details>
+        <details><summary>Это бесплатно? И останется бесплатным?</summary>
+          <div><p>Система будет с открытым исходным кодом; лицензия ещё не выбрана. Ею можно полноценно пользоваться, ничего не платя. Предлагаемый платный слой — это услуги, которые стоят денег в эксплуатации: инференс, зашифрованное хранилище, вычисления, поддержка. Честность обеспечивают пять правил, и первое из них: ничто в системе не урезается ради их продажи. Цены не определены.</p></div></details>
+        <details><summary>Почему в свободной системе есть проприетарные приложения?</summary>
+          <div><p>Потому что ими пользуются многие: Claude, ChatGPT, Cursor и другие. Каждое помечено, каждое — продукт своего производителя и ваш выбор, и одна строка его удаляет. Будет ли в поставке вариант полностью свободного профиля без них — открытый вопрос.</p></div></details>
+        <details><summary>Под какой лицензией распространяется дистрибутив?</summary>
+          <div><p>Ещё не решено: MIT, как у nixpkgs, или GPL-3. В любом случае код будет открытым.</p></div></details>
+        <details><summary>Почему «перерождение»?</summary>
+          <div><p>Потому что ноутбук — это тело, а конфигурация — всё остальное. Потеряйте тело, возьмите новое, и оно проснётся собой: конфигурация из flake, зашифрованные секреты и зашифрованная резервная копия ваших файлов, хранящаяся там, где вы решите. Пересборка из flake в принципе работает сегодня; секреты и резервное копирование запланированы.</p></div></details>
+        <details><summary>Откуда сайт берёт шрифты, небо и музыку?</summary>
+          <div><p>У самого себя. Три открытых шрифта, скрипт, вычисляющий небо по вашим часам и часовому поясу, погода с собственного сервера и музыка, которая играет, только если вы нажмёте воспроизведение. Никаких сторонних запросов, трекеров и cookies. Сайт делает то, что говорит.</p></div></details>
+        <details><summary>Кто это создаёт?</summary>
+          <div><p>Один человек, причём значительную часть работы на эталонном ноутбуке выполняют ИИ-агенты — точно так же, как будет делать проводник. Каждое решение записано с датой и именем того, кто его принял.</p></div></details>
+      </div>
+    </div>
+</section>
+
+<section id="site" data-index="Этот сайт" aria-labelledby="site-title">
+  <h2 id="site-title"><span class="n">16</span>Этот сайт</h2>
+  <p class="lead">Статические файлы, без этапа сборки и без сторонних запросов. Работает из любой папки и по любому адресу, потому что все ссылки относительные; без своего сервера небо сохраняет на каждой странице её собственную погоду.</p>
+  <dl class="kv">
+    <dt>brand.js</dt><dd>название продукта, в одном месте</dd>
+    <dt>style.css</dt><dd>каждый цвет, размер и отступ в виде токена; четыре освещения суток</dd>
+    <dt>js/theme.js</dt><dd>рассвет, день, сумерки или ночь по настоящему солнцу над местом, на которое указывает ваш часовой пояс; <code>?at=</code> переопределяет это</dd>
+    <dt>js/sky.js</dt><dd>настоящее небо с подписанными фигурами и молекулами</dd>
+    <dt>js/bio.js</dt><dd>рисунки: кость, хром и кремний, отрисованные в вашем браузере</dd>
+    <dt>js/demos.js</dt><dd>поколения и проводник, в симуляции</dd>
+    <dt>js/music.js</dt><dd>записи по чувству и настроению, каждый день в новом порядке, только по запросу; сведения об авторах в <code>audio/CREDITS.txt</code></dd>
+    <dt>img/sky/</dt><dd>кадры, отрисованные собственным инструментом предпросмотра обоев</dd>
+    <dt>scripts/check-assets.mjs</dt><dd>завершается с ошибкой, если какая-то страница ссылается на несуществующий файл или якорь</dd>
+  </dl>
+</section>
+
+<section id="glossary" data-index="Словарь" aria-labelledby="glossary-title">
+  <h2 id="glossary-title"><span class="n">17</span>Словарь</h2>
+  <p class="lead">Каждое слово, которое использует этот сайт, простым языком, от <em>замыкания</em> до <em>Orbis</em>: <a href="ru/glossary.html">словарь</a>.</p>
+</section>
+
+  </div>
+</div>
+
+</main>
+</body>
+</html>

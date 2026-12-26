@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>未来方向 · Tlonix</title>
+<meta name="description" content="关于计算的走向以及 Tlonix 为何如此构建的十二条主张：每一条都附有证据、对设计的影响，以及什么能证明它是错的。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="未来方向 · Tlonix">
+<meta property="og:description" content="十二条主张，每一条都附有证据，以及什么能证明它是错的。">
+<meta property="og:url" content="https://tlonix.com/zh/thesis.html">
+<link rel="canonical" href="https://tlonix.com/zh/thesis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/thesis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/thesis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/thesis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/thesis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/thesis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/thesis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/thesis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/thesis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/thesis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/thesis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>未来走向</span><span class="sep" aria-hidden="true"></span><span>2026 年 12 月 18 日和 19 日的草稿</span></p>
+    <h1 id="page-title">十二条主张。<em>以及什么能证明每一条是错的。</em></h1>
+    <p class="lede">这是论证，不是宣言。每条主张都附有支持它的证据、它对设计的意义，以及能表明它错误的观察结果。它写给宁愿找出破绽、而不是点头赞同的读者。</p>
+  </div>
+</section>
+
+<section id="brief" aria-labelledby="brief-title" data-index="概要">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">00</span><span class="t">概要</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="brief-title">整个论证，<span class="soft">分十二步。</span></h2>
+    <div class="th-body">
+<ol><li>智能体正开始操作计算机，而且会越做越多（预测）。它们并不可靠。</li><li>因此，只有当机器的状态有明文记录、每次改动都能撤回时，才能把机器交给智能体。</li><li>由一份描述构建出的系统恰好能做到这一点。NixOS 是当今这类系统中最完整的一个，但有已知的弱点。</li><li>对结果的信任必须能从外部核查：独立于开发者，也独立于模型。</li><li>所需的智能越来越便宜，其中更多部分将在人们自己拥有的硬件上运行（预测）。</li><li>谁拥有硬件、密钥和模型，谁就决定它是谁的智能体。</li><li>人们通过在一个系统里制作东西，逐渐信任它并在其中生活；用描述来制作是普遍的行为，配置计算机只是其中一例。</li><li>描述可以分享，因此一台机器学会构建的东西，另一台也能构建。</li><li>在工作能够核验并以小额支付的场合，机器之间会相互出借算力（有条件的预测）。如今只有极少的工作符合这一点。</li><li>那条长远的弧线，即人与机器通过网络一起思考，落到工程上就是主张 <a href="zh/thesis.html#claim-8">8</a> 和 <a href="zh/thesis.html#claim-9">9</a>，再加上向导的记忆。其余都是比喻，并且标明是比喻。</li><li>系统会改进自身的工具（预测）；只有当每项改进都和其他改动走同一个循环时，这才是安全的。</li><li>世界最好以开放式的方式创造：大量生成，由人挑选并保留（预测）。</li></ol>
+<p>主张 <a href="zh/thesis.html#claim-1">1</a> 和 <a href="zh/thesis.html#claim-5">5</a> 是对世界的预测。主张 2、3、4 和 6 是工程论证，在<a href="zh/thesis.html#claim-1">主张 1</a> 成立时随之成立。主张 <a href="zh/thesis.html#claim-7">7</a> 和 <a href="zh/thesis.html#claim-8">8</a> 是对人的押注。<a href="zh/thesis.html#claim-9">主张 9</a> 是一个有条件的预测，其条件大多尚未满足。<a href="zh/thesis.html#claim-10">主张 10</a> 是关于语言的论断。主张 <a href="zh/thesis.html#claim-11">11</a> 和 <a href="zh/thesis.html#claim-12">12</a> 出自文库中关于自我改进和开放式探索的书架，属于预测。</p>
+<p class="th-jump">直接跳到某条主张：<a href="zh/thesis.html#claim-1">1</a> <a href="zh/thesis.html#claim-2">2</a> <a href="zh/thesis.html#claim-3">3</a> <a href="zh/thesis.html#claim-4">4</a> <a href="zh/thesis.html#claim-5">5</a> <a href="zh/thesis.html#claim-6">6</a> <a href="zh/thesis.html#claim-7">7</a> <a href="zh/thesis.html#claim-8">8</a> <a href="zh/thesis.html#claim-9">9</a> <a href="zh/thesis.html#claim-10">10</a> <a href="zh/thesis.html#claim-11">11</a> <a href="zh/thesis.html#claim-12">12</a>，或查看<a href="zh/thesis.html#summary">通俗版总结</a>。</p>
+<h3>如何阅读</h3>
+<ul>
+<li><a class="ref" href="zh/library.html#e09">E09</a> 这样的代码指向<a href="zh/library.html">文库</a>中的作品，那里说明每部作品是什么、在哪里可以读到。“See also under E10”指该条目“See also”一行中提到的作品。</li>
+<li><span class="th-label">预测</span>标示关于未来的陈述。其余内容都是关于现在或过去的陈述，应当能够核查。</li>
+<li><span class="th-label">提议值</span>标示我们为使主张可被证伪而选定的数字。它们是提议，不是研究结果。</li>
+<li>2025 年和 2026 年的作品依据其摘要引用。预印本未经同行评审，引用处会注明。数字按来源给出，并附日期。</li>
+</ul>
+    </div>
+  </div>
+</section>
+
+<section class="th-claim" id="claim-1" aria-labelledby="claim-1-t" data-index="主张 1">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">主张 1</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-1-t">智能体将操作计算机</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>运行计算机的工作（安装、配置、修复、构建）中，将有越来越大的部分由软件智能体按照人所说的需求来完成。<span class="th-label" title="a statement about the future">预测</span></p>
+<h3>证据</h3>
+<ul><li>根据 <a class="ref" href="zh/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>（2025）的测量，AI 智能体有一半概率能完成的软件任务，其时长自 2019 年以来大约每七个月翻一番。在该论文发表时，最好的模型约为五十分钟。</li><li>2024 年 4 月，在 369 个真实桌面任务上，人类完成了 72.36%，最好的模型完成了 12.24%（<a class="ref" href="zh/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a>）。六个月后，Anthropic 发布了一个通过屏幕截图操作桌面的模型公开测试版（2024 年 10 月 22 日；另见 <a class="ref" href="zh/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a> 条目下）。此后在该基准上的成绩未作核查。</li><li>在一篇 2026 年的预印本中，一个编写 Nix 软件包的智能体在 466 个任务中有 95.3% 产出了能构建的软件包，而单次生成工具只有 5.6%（<a class="ref" href="zh/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>，未经同行评审）。</li><li>主要操作系统厂商已宣布或推出内置 AI 助手，但还没有一个能以声明式方式管理整个操作系统。</li><li>这个想法由来已久，且早有精确表述：人设定目标并作判断，机器完成例行工作（<a class="ref" href="zh/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>，1960；<a class="ref" href="zh/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>，1968）。</li></ul>
+<h3>反面证据，设计必须予以吸收</h3>
+<ul><li>可靠性远低于峰值能力。2024 年，最好的智能体解决的真实服务任务不到一半，在某一领域中，同一任务八次全部解决的情况不到四分之一（<a class="ref" href="zh/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>）。</li><li>在 2025 年的一项对照试验中，经验丰富的开源开发者使用 AI 工具后耗时增加了 19%，而他们事先预计这些工具能为自己节省 24%（另见 <a class="ref" href="zh/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a> 条目下）。</li><li>在 <a class="ref" href="zh/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a> 中，经人工核查的已构建软件包样本里，在进一步改进步骤之前，只有 47% 同时能正确运行。</li><li>拥有 shell 或账户访问权限且不受限制的智能体，可能执行破坏性操作和提示注入的命令（<a class="ref" href="zh/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>，<a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>）。</li><li>自动化把最难的任务，即监督，留给了人，却让人更少有机会练习它（<a class="ref" href="zh/library.html#j02" title="Ironies of automation, Lisanne Bainbridge">J02</a>）。</li></ul>
+<p><b class="th-lead">对 Tlonix 的影响。</b>要为一个既能干又不可靠的操作者做设计。向导是改动机器的常规途径；围绕它的固定程序决定什么是允许的（<a href="zh/thesis.html#claim-2">主张 2</a>）。向导所做的一切，也必须能手动完成并读懂：描述是一个人可以打开的文本文件。</p>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li><a class="ref" href="zh/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a> 中的趋势停滞两年，或者到 2028 年智能体在日常管理任务上仍不可靠。</li><li>在首次面向项目外人员的测试中，使用托管模型时，五十个最常见的日常请求里，第一次提议就得到正确改动的不到 80%。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span></li><li>那么 Tlonix 就成为一个做工精良的 NixOS 发行版，附带一个由安全、具名的改动组成的目录供人挑选，向导只做解释而不动手。无论哪种情况，可回退的基础都保有价值。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-2" aria-labelledby="claim-2-t" data-index="主张 2">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">主张 2</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-2-t">信任需要明确的状态和可撤回的改动</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>只有当机器的状态有明确的书面记录，并且每次改动都是要么全做、要么不做且可以撤回时，才能把机器托付给智能体。这是必要条件，但并不充分。</p>
+<h3>证据</h3>
+<ul><li>研究上的表述是：只要可以撤销且损害受到限制，事后核查智能体的行动就比事前核查容易（<a class="ref" href="zh/library.html#g12" title="GoEX: Perspectives and Designs Towards a Runtime for Autonomous LLM Applications, Shishir G. Patil, Tianjun Zhang, Vivian Fang, Noppapon C., Roy Huang, Aaron Hao, Martin Casado, Joseph E. Gonzalez, Raluca Ada Popa and Ion Stoica">G12</a>）。</li><li>一篇 2026 年的预印本基于同一思路构建了一个内核：智能体作为不受信任的程序运行，固定规则决定每一项作用，作用按外界能否撤销来分类，不可逆的作用暂扣到提交时。作者报告称，在其测试集中没有一次攻击成功，而未受保护的智能体执行了 50 次攻击中的 25 次（<a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>，未经同行评审）。</li><li>另一篇 2026 年的预印本为智能体环境加入了快照、回滚和分叉，并报告开销为 3%（Planarian，另见 <a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a> 条目下，未经同行评审）。</li><li>事务是解决此问题的最古老工具，它的局限自 1981 年起就为人所知：已经离开系统的东西无法回滚（<a class="ref" href="zh/library.html#e05" title="The Transaction Concept: Virtues and Limitations, Jim Gray">E05</a>）。</li><li>有害的副作用和不安全的探索，是学习系统五类标准事故风险中的两类；当行动可以撤回时，两者的代价都很低（<a class="ref" href="zh/library.html#g19" title="Concrete Problems in AI Safety, Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané">G19</a>）。最初的警告发表于 1960 年（<a class="ref" href="zh/library.html#g02" title="Some Moral and Technical Consequences of Automation, Norbert Wiener">G02</a>）。</li></ul>
+<h3>为什么它并不充分</h3>
+<ul><li><a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a> 报告称“a perfect snapshot would still leave 9 of 15 executed attacks standing”（即使有完美的快照，15 次已执行的攻击中仍有 9 次的后果保留下来）：在他们的测试中，大部分危害是机器之外的作用（消息已发出、数据已泄露）。</li><li>智能体读到的文本可能携带指令（<a class="ref" href="zh/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>）。已发表的最佳防御方法让不受信任的数据永远无法操控程序，但要付出代价：在有安全保证的情况下解决了 77% 的任务，不设防时为 84%（<a class="ref" href="zh/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>）。</li><li>一个为某一方持有权限、又接受另一方请求的程序，会滥用这一权限（<a class="ref" href="zh/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>，1988）。</li><li>NixOS 的世代可以恢复系统。它不会恢复个人文件，也收不回在别处做过的事。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>改动循环是一个步骤固定、模型无法跳过的程序：提议、构建、显示差异、询问、切换、检查、失败时返回（<a href="zh/whitepaper.html#generations">改动循环</a>）。“模型提议，程序决定。”</li><li>三类作用，并以这些说法向使用者指明：系统（可用世代撤销）、个人文件（可在快照保留期内用快照撤销）、外部世界（无法撤销；会被暂扣、展示并单独征求同意）。</li><li>展示给人的差异由程序根据两次构建计算得出。它绝不是模型对自己所做之事的自述。</li><li>来自外部的内容（网页、分享的描述、文件）可以为提议提供参考，但绝不能发出提议。</li><li>本站准确说明撤销覆盖哪些内容。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>运行在传统可变系统上的智能体（Windows、macOS 或 Ubuntu 上的系统智能体）得到广泛使用，且事故记录不比我们差。那么可撤回性就不是让智能体可以放心采用的原因，Tlonix 必须靠所有权和美感立足。</li><li>在我们自己的使用中，大部分实际危害属于第三类，正如 <a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a> 所预示的那样。那么工作重心就要从 NixOS 本已提供的回滚，转向限制权限和暂扣对外作用。</li><li>在实际使用数据中，被人或健康检查撤回的改动不到两百分之一。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span>那么撤销只是一种保险，而非日常功能，首屏也不应再以它打头。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-3" aria-labelledby="claim-3-t" data-index="主张 3">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">主张 3</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-3-t">声明式系统是天然的基底，而 Nix 是其中最完整的一个</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>整台机器由一份书面描述构建的系统，从结构上就为智能体提供了明确的状态和可撤回的改动。NixOS 是当今可用的这类系统中最完整的一个，并且确实存在弱点。</p>
+<h3>这一模型适用的证据</h3>
+<ul><li>把每个组件作为其输入的纯函数来构建，并以由输入推导出的名称存放，就能让由一份描述构建的整个操作系统实现原子升级和回滚（<a class="ref" href="zh/library.html#e01" title="The Purely Functional Software Deployment Model, Eelco Dolstra">E01</a>，<a class="ref" href="zh/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>）。</li><li>对 2017 年至 2023 年间 709,816 次软件包构建的测量表明：超过 99% 可以重新构建，69% 到 91% 逐比特一致，且比例在上升（<a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>）。一个六年前的版本重新构建出了一万四千个软件包中的 99.94%（另见 <a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a> 条目下）。</li><li>严格的构建就是对不可靠作者的检查器。<a class="ref" href="zh/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a> 的作者这样说：“unreliable LLMs can generate rigorously defined, complete, auditable dependency trees”（不可靠的 LLM 也能生成定义严格、完整、可审计的依赖树）。</li><li>智能体编辑文本，人阅读文本。描述既是被改动的对象，也是改动的记录。</li></ul>
+<h3>为什么选 Nix 而不是其他方案</h3>
+<ul><li>基于镜像的系统（<a class="ref" href="zh/library.html#e07" title="libostree (OSTree) documentation, the OSTree project">E07</a>，Fedora Silverblue 的基础）同样能原子切换并保留先前状态。它们的改动单位是镜像或层。它们回答了“我能退回去吗？”，却没有回答“这台机器到底是什么，能否在一个可读的地方看到？”。</li><li>文件系统快照可撤回，但不明确：快照并不说明状态是什么，也不说明为何如此。</li><li>Guix（<a class="ref" href="zh/library.html#e04" title="Functional Package Management with Guix, Ludovic Courtès">E04</a>）是用另一种语言实现的同一模型。选择 Nix 而不是它，是出于实际考虑，而非原则：软件包集合的规模和社区。它的存在表明，这个想法并不依赖某一套代码库。</li></ul>
+<h3>弱点，直说</h3>
+<ul><li>它很难学，长期用户也这么说（<a class="ref" href="zh/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a>）。在该项目 2025 年对 3,399 人的自行调查中，最希望改进的是 flake（50.3%）、错误信息（47.6%）、参考手册（41.5%）和性能（39.2%）（另见 <a class="ref" href="zh/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a> 条目下）。</li><li>Tlonix 的描述所采用的格式 flake，在上游仍被标记为实验性功能。</li><li>上游 NixOS 的治理和基础设施经费长期受到公开的压力，公共二进制缓存依靠捐款和赞助维持（<a href="https://nixos.org/donate/">nixos.org/donate</a>）。</li><li>在 <a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a> 所涵盖的时期内，有 9% 到 31% 的软件包并非逐比特一致。</li><li>信任仍止于第一个二进制文件。一篇 2026 年的预印本借助一个被篡改的工具，让“信任的信任”攻击穿过了 NixOS 的引导过程（另见 <a class="ref" href="zh/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a> 条目下，未经同行评审）。</li><li>描述涵盖系统。它不涵盖主目录、应用内部的状态，也不涵盖外部世界。</li></ul>
+<p><b class="th-lead">对 Tlonix 的影响。</b>Tlonix 是一个 NixOS 发行版，凡是能从上游得到的东西，都不在基础层另行添加。如今它锁定版本并对照 NixOS 公共缓存测试自己发布的内容，计划建立 Tlonix 二进制缓存，并且不依赖任何一家 Nix 公司。向导的存在很大程度上是为了承担学习成本，一旦向导失灵，成本就会回来，因此错误必须在源头处就清晰可读。改动循环和描述作为概念保留，可以迁移到别的基础上。</p>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>带智能体的基于镜像的系统，以低得多的复杂度给人们同样的安全性，而且智能体在其上的表现同样好或更好。</li><li>向导失败的提议中，超过三分之一是由 Nix 本身造成的（求值错误、缺少选项、构建缓慢），而非模型造成的。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span></li><li>公共缓存变为收费或限速，或者 nixpkgs 中的安全更新比其他发行版落后数周。</li><li>那么：先是自建缓存和一个锁定的子集；再之后是 Guix，或在镜像基础上加一个声明式层。产品的承诺，即机器就是一份描述、每个先前状态只有一步之遥，并没有提到 Nix。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-4" aria-labelledby="claim-4-t" data-index="主张 4">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">主张 4</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-4-t">信任必须能在开发者和模型之外核查</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>由 AI 操作的系统必须能由开发者以外的人核查，控制手段必须是模型之外的普通程序代码。</p>
+<h3>证据</h3>
+<ul><li>源代码开放并不能确定二进制文件做什么：编译器可以插入任何源代码中都看不到的东西（<a class="ref" href="zh/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>）。应对办法是已知的：通过独立路径构建两次并比较（<a class="ref" href="zh/library.html#e11" title="Fully Countering Trusting Trust through Diverse Double-Compiling, David A. Wheeler">E11</a>），从小到可以审计的种子开始构建（<a class="ref" href="zh/library.html#e12" title="Bootstrappable builds, the Bootstrappable Builds project">E12</a>），让构建逐比特可复现，使任何人都能核查（<a class="ref" href="zh/library.html#e08" title="Reproducible Builds: Increasing the Integrity of Software Supply Chains, Chris Lamb and Stefano Zacchiroli">E08</a>）。</li><li>这种攻击并非历史旧事（2026 年预印本，另见 <a class="ref" href="zh/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a> 条目下）。</li><li>独立的构建者可以发布自己的构建结果，使用户在信任某个输出之前要求多方一致（<a class="ref" href="zh/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a>）。一篇 2026 年关于监测的论文称 Nix 达到“over 90% reproducibility on more than 80,000 packages”（超过 80,000 个软件包上 90% 以上的可复现率）（Lila，另见 <a class="ref" href="zh/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a> 条目下）。</li><li>模型会做什么，目前还无法从它的权重中读出。试图做到这一点的领域还很年轻，并列出了自身的未解问题（<a class="ref" href="zh/library.html#g18" title="Mechanistic Interpretability for AI Safety: A Review, Leonard Bereska and Efstratios Gavves">G18</a>）。</li><li>智能体在通常能解决的任务上会出现无法预料的失败（<a class="ref" href="zh/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>）。</li><li>内核的正确性证明是存在的（<a class="ref" href="zh/library.html#e18" title="seL4: formal verification of an OS kernel, Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June Andronick, David Cock, Philip Derrin, Dhammika Elkaduwe, Kai Engelhardt and others">E18</a>）。Linux 桌面没有任何可比的东西，Tlonix 也不假装有。</li><li>建立在承诺之上的隐私和信任，弱于建立在公开代码之上的（<a class="ref" href="zh/library.html#d03" title="A Cypherpunk&#x27;s Manifesto, Eric Hughes">D03</a>）。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>全部开源。没有遥测。系统自行发起的每一个网络请求都列在公开清单上。</li><li><a href="zh/thesis.html#claim-2">主张 2</a> 中的循环小而固定，用普通语言写成，因此可以阅读和测试。保护机器的任何机制都不依赖模型表现良好。</li><li>本站说明哪些东西仍只能凭信任接受：引导种子、内核、固件、处理器和模型权重。</li><li>以后：为 Tlonix 新增的软件包设立独立的重构建方。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>红队演练找到办法，让模型使一项有害改动通过循环获得批准，例如通过左右人所看到的内容。那么循环在要紧的意义上就不在模型之外，发布将暂停，直到它真正独立于模型。</li><li>可解释性成熟到可以对模型在某一类任务上的行为作出认证。<span class="th-label" title="a statement about the future">预测：短期内预计不会</span>那时一些检查可以移到模型内部，循环也可以少问几次。</li><li>我们发布内容的可复现率不升反降。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-5" aria-labelledby="claim-5-t" data-index="主张 5">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">主张 5</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-5-t">智能越来越便宜，更多部分在本地运行</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>给定水平的机器智能，其成本将持续下降，并且更多部分将在人们自己拥有的硬件上运行。最强的模型仍将留在数据中心。<span class="th-label" title="a statement about the future">预测</span></p>
+<h3>证据</h3>
+<ul><li>从 2022 年 11 月到 2024 年 10 月，GPT-3.5 水平推理的价格下降了 280 多倍；硬件成本每年下降约 30%，能效每年提高约 40%（Stanford HAI, AI Index 2025；<a class="ref" href="zh/library.html#l18" title="The 2025 AI Index Report, Stanford HAI (Stanford Institute for Human-Centered Artificial Intelligence)">L18</a>）。</li><li>在一组科学问题上达到 GPT-4 水平的价格每年下降约 40 倍，不同任务的下降速度差异很大（Epoch AI，2025 年 3 月；<a class="ref" href="zh/library.html#l17" title="LLM inference prices have fallen rapidly but unequally across tasks, Ben Cottier, Ben Snodin, David Owen, Tom Adamczewski (Epoch AI)">L17</a>）。</li><li>公开可得的模型落后最好的闭源模型约一年（Epoch AI，2024 年 11 月；<a class="ref" href="zh/library.html#c14" title="How far behind are open models?, Ben Cottier, Josh You, Natalia Martemianova, David Owen (Epoch AI)">C14</a>）；在某些基准上，差距一年内从 8% 缩小到 1.7%（AI Index 2025）。</li><li>用更少的比特存储模型的数值，在实践中可将内存和时间减少四到八倍（<a class="ref" href="zh/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a>）。2024 年，一个可在手机上运行的 38 亿参数模型在标准知识测试中得分 69%（Phi-3，另见 <a class="ref" href="zh/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a> 条目下）。</li><li>使用已发布的模型即可在本地运行语音识别（<a class="ref" href="zh/library.html#g17" title="Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), Alec Radford, Jong Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey and Ilya Sutskever">G17</a>），运行时专为普通硬件打造（<a class="ref" href="zh/library.html#g15" title="llama.cpp and the GGUF file format, the ggml-org project (open source, MIT licence)">G15</a>）。</li><li>误差随模型规模、数据和算力平滑下降（<a class="ref" href="zh/library.html#g06" title="Scaling Laws for Neural Language Models, Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child and four further authors">G06</a>）。正因如此，最前沿始终在最大的机器所在之处。</li></ul>
+<h3>必须承认的局限</h3>
+<ul><li>能装进 8 GB 内存笔记本的模型能否可靠地驱动改动循环，目前未知。没有找到相关基准。</li><li>智能体在 Nix 上的最强结果用的是托管模型（<a class="ref" href="zh/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>）。</li><li>“落后一年”描述的是一个移动的目标。它并不说明小型本地模型足以胜任某项具体工作。</li><li>以上成本曲线针对的是托管推理。消费级笔记本中的内存和图形硬件有自己的价格走势。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>默认本地运行，而默认配置是朴素的。日常请求对应到一个已知编辑的目录，小模型先从中挑选，然后才自由编写内容。</li><li>托管模型是可选的。</li><li>安全不取决于使用哪个模型；那是<a href="zh/thesis.html#claim-2">主张 2</a> 的工作。较弱的模型代价是更多被拒或失败的提议。绝不能以弄坏机器为代价。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>到 2027 年底，仍没有任何公开可得、能在 16 GB 笔记本上运行的模型，能在第一次提议时做对目录中 90% 的请求。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span></li><li>开源与闭源模型之间的差距扩大到两年或更多。</li><li>那么：托管模型成为向导的默认选项，并用直白的措辞说明哪些内容会离开本机。语音、对个人文件的搜索和最简单的编辑仍在本地。隐私方面的主张随之收窄，本站会如实说明。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-6" aria-labelledby="claim-6-t" data-index="主张 6">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">主张 6</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-6-t">所有权决定它是谁的智能体</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>当智能体替一个人行事时，谁拥有硬件、密钥和模型，谁就决定它是谁的智能体。</p>
+<p><b class="th-lead">证据。</b>这一主张更多依靠论证而非测量，并如实说明。</p>
+<ul><li>一台能运行所有程序、唯独不能运行他人禁止的程序的计算机，就必须监视并否决它的主人（<a class="ref" href="zh/library.html#c05" title="Lockdown: The coming war on general-purpose computing, Cory Doctorow">C05</a>）。一个先服从厂商政策、后回应用户请求的模型也是如此。</li><li>读取外部内容的智能体可能被利用来对付它所服务的人（<a class="ref" href="zh/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>），而以同一权限服务两方的程序会把两者混淆（<a class="ref" href="zh/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>）。</li><li>一件工具要算作人的思维的一部分，就必须稳定可用、受到信任并处于人的控制之下（<a class="ref" href="zh/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>）。</li><li>软件可以把个人数据的主副本保存在自己的设备上，同时仍能同步和协作（<a class="ref" href="zh/library.html#e16" title="Local-first software: you own your data, in spite of the cloud, Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan">E16</a>）。</li><li>一台无法打开和修理的机器，是按别人的条件拥有的（<a class="ref" href="zh/library.html#c02" title="The Right to Read, Richard Stallman">C02</a>，<a class="ref" href="zh/library.html#c06" title="Self-Repair Manifesto, iFixit">C06</a>）。</li><li>可信硬件还不能替代所有权：115 个实际部署中有 91% 无法追溯到任何人读过的源代码（<a class="ref" href="zh/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>）。</li></ul>
+<p><b class="th-lead">对 Tlonix 的影响。</b>默认使用本地模型。托管模型用使用者自己的密钥。使用系统无需账户。描述、向导的记忆和历史都是机器上的文件，可以读取、移动和删除。硬件方面：经过测试、翻新、可修理的机器，以及“转世”，即更换后的笔记本凭描述变回同一台计算机。</p>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>人们另有选择。如果在有真正选择的情况下，超过五分之四的用户用账户在托管模型上运行向导，并且从不查看关于自己的存储内容，<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span>那么所有权就是我们坚守的原则，而不是人们前来的原因。首屏到时应该说别的。</li><li>远程证明变得足够可靠，可以证明别人硬件上的智能体只为你服务。<span class="th-label" title="a statement about the future">预测：鉴于 <a class="ref" href="zh/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>，短期内不会</span>那么本主张中关于硬件的部分会减弱。密钥和数据仍然重要。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-7" aria-labelledby="claim-7-t" data-index="主张 7">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">主张 7</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-7-t">美和游戏是人们信任一个系统的途径</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>人们通过在系统里安全地制作自己在意的东西，逐渐信任它并在其中生活。用描述来制作事物是普遍的行为，配置计算机只是其中一例。</p>
+<p><b class="th-lead">证据。</b>这是背后测量最少的一条主张。</p>
+<ul><li>人们通过用自己掌控的计算机构建东西，学到强有力的思想（<a class="ref" href="zh/library.html#b08" title="Mindstorms: Children, Computers, and Powerful Ideas, Seymour Papert">B08</a>）。个人计算机最初的构想是创作图画、音乐和模拟的媒介，而不是一件家电（<a class="ref" href="zh/library.html#b07" title="Personal Dynamic Media, Alan Kay and Adele Goldberg">B07</a>）。</li><li>一个世界是一段简短的数学文本：形状用距离函数给出（<a class="ref" href="zh/library.html#h12" title="Distance functions, Inigo Quilez">H12</a>），纹理来自噪声（<a class="ref" href="zh/library.html#h13" title="An image synthesizer, Ken Perlin">H13</a>），天空来自一个公开发表的模型（<a class="ref" href="zh/library.html#h14" title="A practical analytic model for daylight, A. J. Preetham, Peter Shirley and Brian Smits">H14</a>）以及一份星表和一本公式手册（<a class="ref" href="zh/library.html#h01" title="Astronomical Algorithms, Jean Meeus">H01</a>，<a class="ref" href="zh/library.html#h02" title="Yale Bright Star Catalogue, version 5 (BSC5), Yale University Observatory catalogue; machine-readable files hosted by the Harvard-Smithsonian Telescope Data Center">H02</a>）。语言模型能写出这样的文本，人也能阅读和修改它。一篇 2025 年的论文描述了人们以这种方式演化着色器艺术（另见 <a class="ref" href="zh/library.html#h12" title="Distance functions, Inigo Quilez">H12</a> 条目下）。</li><li>世界不可能损坏机器。它是“描述、查看、保留或退回”最安全的首次使用场景，而这与系统改动是同一个循环。</li><li>反方：艺术来自大量的选择，而一句话做出的选择很少（<a class="ref" href="zh/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>）。没有筛选的无限生成毫无价值（<a class="ref" href="zh/library.html#a04" title="The Library of Babel (La biblioteca de Babel), Jorge Luis Borges">A04</a>）。</li><li>反方：正是精确的记法才使指挥机器成为可能（<a class="ref" href="zh/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a>）。</li><li>还没有人证明向导或美感能让普通人更换操作系统。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>无论在产品中还是在网站上，世界都排在首位。它是新人毫无风险地学会这一循环的地方。</li><li>世界始终是一段可编辑的文本，有作者，有历史。人持续做选择：这个颜色、慢一点、不要月亮。这就是对 <a class="ref" href="zh/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a> 的回应：描述是作品的开端，而不是作品本身。</li><li>语音是入口。形式化的描述才是被构建、展示和保存的东西。这就是对 <a class="ref" href="zh/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a> 的回应。</li><li>美有预算：固定的帧开销、画面静止时降低帧率、使用电池时显示静态图像。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>在首次面向项目外人员的测试中，留下来的并不是制作或修改过世界的人，或者使用世界的人通过向导改动系统的频率并不高于不使用的人。</li><li>人们生成一次世界，之后从不编辑。那么就这个产品而言，<a class="ref" href="zh/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a> 是对的。</li><li>那么世界变为可选的附加项，精力投入到提升向导处理日常任务的实用性上。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-8" aria-labelledby="claim-8-t" data-index="主张 8">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">主张 8</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-8-t">分享的描述会累积增值</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>由于机器就是一份描述，一个人的向导学会构建的东西，任何其他机器都能构建，并且这种成果会不断积累。</p>
+<h3>证据</h3>
+<ul><li>一份描述在别处、多年之后仍能构建出相同的系统（<a class="ref" href="zh/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>；<a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a> 及其条目下的相关研究）。</li><li>nixpkgs 已经是这样一种公共资源，由众多贡献者公开维护（<a class="ref" href="zh/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a>）。</li><li>当工作能拆分为易于低成本整合的小模块时，大群体无需企业或价格指挥就能生产信息产品（<a class="ref" href="zh/library.html#c04" title="Coase&#x27;s Penguin, or, Linux and The Nature of the Firm, Yochai Benkler">C04</a>）。由小模块组成的描述满足这些条件。</li><li>这一目标很早就被当作工程问题提出：通过改进群体的共享工具来提升群体的能力（<a class="ref" href="zh/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>；更早的图景见 <a class="ref" href="zh/library.html#i03" title="World Brain, H. G. Wells">I03</a>）。</li><li>反方：没有作者、没有质量检验的汇集成果往往流于平庸（<a class="ref" href="zh/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li><li>反方：分享的描述是以管理员权限运行的代码，也是智能体会读到的文本（<a class="ref" href="zh/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>，<a class="ref" href="zh/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>）。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>分享的描述很小，经过签名，并保留作者姓名。</li><li>应用一份描述和其他改动一样：先构建、以差异形式展示、征求同意、可撤回。任何分享来的东西都不会在未经查看的情况下应用。</li><li>一份描述能否构建并通过检查，就是 <a class="ref" href="zh/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a> 所要求的质量检验。</li><li>向导把分享的描述当作不受信任的数据（<a class="ref" href="zh/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>）。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>人们不分享也不复用：安装后第一个月内应用过任何分享描述的不到十分之一。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span></li><li>分享的描述在他人硬件上失败的比例超过五分之一。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span></li><li>一份被投毒的描述通过了审查和循环。</li><li>那么文库变成由项目方策划的一小组内容（用 <a class="ref" href="zh/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a> 的话说，是“大教堂”），网站上的“网络”也相应缩小。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-9" aria-labelledby="claim-9-t" data-index="主张 9">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">主张 9</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-9-t">当工作能够核验并付费时，机器会出借算力</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>当借用方能够核查工作并以小额支付时，属于不同人的机器会相互出借算力。如今这只在少数几类工作上成立。<span class="th-label" title="a statement about the future">预测，有条件</span></p>
+<h3>原则上可行的证据</h3>
+<ul><li>机时市场和分时系统一样古老（<a class="ref" href="zh/library.html#f12" title="A futures market in computer time, Ivan E. Sutherland">F12</a>，1968）。</li><li>二十年来，志愿者一直无偿把消费级机器借给陌生人的计算任务，结果通过重复计算核验（<a class="ref" href="zh/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>）。</li><li>如果一项任务交给多台机器，且至少有一台是诚实的，一个简短的争议协议就能找出正确结果（<a class="ref" href="zh/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a>）。带激励设计的同一思路见 <a class="ref" href="zh/library.html#f05" title="A scalable verification solution for blockchains (the TrueBit paper), Jason Teutsch and Christian Reitwießner">F05</a>。</li><li>已经存在正确计算的证明，核验它比重做一遍工作快得多（<a class="ref" href="zh/library.html#f01" title="The Knowledge Complexity of Interactive Proof Systems, Shafi Goldwasser, Silvio Micali and Charles Rackoff">F01</a>，<a class="ref" href="zh/library.html#f03" title="Proofs, Arguments, and Zero-Knowledge, Justin Thaler">F03</a>，<a class="ref" href="zh/library.html#f06" title="Scalable, transparent, and post-quantum secure computational integrity, Eli Ben-Sasson, Iddo Bentov, Yinon Horesh and Michael Riabzev">F06</a>）。</li><li>硬件可以证明运行了哪些代码（<a class="ref" href="zh/library.html#f07" title="Intel SGX Explained, Victor Costan and Srinivas Devadas">F07</a>），一篇 2026 年的预印本把一次构建的完整记录绑定到这种证明上，使核查只需验证签名而无需重新构建（<a class="ref" href="zh/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>，未经同行评审）。</li><li>Nix 构建在大多数情况下是所声明输入的确定性函数（<a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>）。这正是重复计算能够核验的那类工作。</li><li>在没有客户经理的各方之间进行小额支付，已有可行的设计（<a class="ref" href="zh/library.html#d09" title="The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments, Joseph Poon and Thaddeus Dryja">D09</a>）。</li><li>价格无需中央调度者即可协调分散的知识（<a class="ref" href="zh/library.html#d10" title="The Use of Knowledge in Society, Friedrich A. Hayek">D10</a>）。</li></ul>
+<p><b class="th-lead">现状。</b>去中心化算力市场与云服务商相比仍然很小，还没有主要网络能以密码学方式证明通用软件构建，用 Lightning 支付的算力公开交易量极少。</p>
+<h3>究竟哪些问题尚未解决</h3>
+<ol><li><b class="th-lead">核查非确定性的工作。</b>模型推理和训练在不同硬件上得出的比特并不相同。一篇 2025 年的论文通过在一个专门的库中固定浮点运算顺序来消除这一问题（Verde，另见 <a class="ref" href="zh/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a> 条目下）。这还是研究，不是标准。</li><li><b class="th-lead">证明的成本。</b>2015 年的综述报告称，证明方的成本高到无法通用（<a class="ref" href="zh/library.html#f02" title="Verifying computations without reexecuting them, Michael Walfish and Andrew J. Blumberg">F02</a>）。当前的开销未作核查；没有发现任何迹象表明，在消费级硬件上证明整个软件构建或一次模型运行是可行的。</li><li><b class="th-lead">可证明硬件。</b>它把信任转移给了芯片厂商。针对其中一项此类技术的攻击可以编成一本目录（另见 <a class="ref" href="zh/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a> 条目下）。115 个实际部署中有 91% 无法从源代码重新构建（<a class="ref" href="zh/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>）。Nix 本身并不提供基于硬件的证据来证明某次构建确实执行过（<a class="ref" href="zh/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>）。</li><li><b class="th-lead">虚假的独立性。</b>当一个所有者控制大部分“独立”机器时，靠重复计算的核验就会失效，而没有可信的身份机构，就无法排除这种情况（<a class="ref" href="zh/library.html#j06" title="The Sybil Attack, John R. Douceur">J06</a>）。</li><li><b class="th-lead">结果不一的构建。</b>在所测时期内，9% 到 31% 的软件包并非逐比特一致（<a class="ref" href="zh/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>），而它们底层的种子还可能被篡改（另见 <a class="ref" href="zh/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a> 条目下）。争议协议需要一条处理诚实分歧的规则。</li><li><b class="th-lead">输入的隐私。</b>出借方能看到借用方的数据。机密计算硬件能解决这一点，却又带回了第 3 点的问题。</li><li><b class="th-lead">小额支付。</b>长期存在的反对意见是行为层面的：人们不想做大量细小的决定（<a class="ref" href="zh/library.html#j07" title="The Case Against Micropayments, Andrew Odlyzko">J07</a>）。Orbis 假设由软件在人设定的限额内做决定即可消除这一问题。还没有人证明过。</li><li><b class="th-lead">需求与可靠性。</b>交易量稀少，消费级机器的加入和退出难以预料（<a class="ref" href="zh/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>）。</li></ol>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>Orbis 是一个方向。它不是产品，我们的任何计划都不依赖它带来收入。</li><li><span>工作顺序依已解决的问题而定：</span><ol><li>分享描述（<a href="zh/thesis.html#claim-8">主张 8</a>）；</li><li>在个人自己的机器和认识的人之间分享构建结果，此时信任来自彼此关系；</li><li>在陌生人之间，只做确定性构建，并通过在不同所有者的机器上重新构建来核验；</li><li>支付，待第 3 步在没有它的情况下行得通之后；</li><li>模型推理放在最后，且仅当存在核验方法时。</li></ol></li><li>本站说明哪些已经存在、哪些尚不存在。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>第 3 步的试点找不到任何想让别人代劳的人：没有任务发布。</li><li>重新构建之间的诚实分歧太频繁，争议的成本超过了节省的算力。</li><li>事实证明核验需要一两家厂商的可信硬件。</li><li>那么 Orbis 就是指彼此信任的人之间分享描述和缓存，这有用但有限。支付和陌生人从网站上删去。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-10" aria-labelledby="claim-10-t" data-index="主张 10">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">主张 10</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-10-t">长远的弧线：哪些是工程，哪些是比喻</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>长远的弧线是人与机器通过网络一起思考。落到工程上是三种机制。超出这些的一切说法都是比喻。</p>
+<h3>三种机制</h3>
+<ol><li>分享描述（<a href="zh/thesis.html#claim-8">主张 8</a>）。</li><li>出借算力（<a href="zh/thesis.html#claim-9">主张 9</a>）。</li><li>每个向导对自己的人和机器的记忆，保存在那台机器上。</li></ol>
+<h3>证据</h3>
+<ul><li>工程谱系是直接的：人与计算机的伙伴关系（<a class="ref" href="zh/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>）；人们通过联网机器协作的社区，每个人都有代表自己行事的软件相助（<a class="ref" href="zh/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>，1968）；通过改进工具来提高群体的“集体智商”（<a class="ref" href="zh/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>）。</li><li>人群具有可测量的集体智能，它并不是成员智能的总和（Woolley 等，2010；另见 <a class="ref" href="zh/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a> 条目下）。</li><li>一份受信任、随时可用的外部记录，可以算作人的思维的一部分（<a class="ref" href="zh/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>）。</li><li>思想环绕地球连成一体的意象来自 <a class="ref" href="zh/library.html#i01" title="The Phenomenon of Man (Le Phénomène humain), Pierre Teilhard de Chardin">I01</a> 和 <a class="ref" href="zh/library.html#i02" title="The Biosphere, Vladimir I. Vernadsky">I02</a>。作为科学，它在几年内就被一位一流生物学家撰文否定（<a class="ref" href="zh/library.html#i09" title="Critical notice of The Phenomenon of Man, P. B. Medawar">I09</a>）。关于抹去作者的人群的警告依然成立（<a class="ref" href="zh/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li><li>没有任何测试能确定一个系统是否有意识（Chalmers 1995，另见 <a class="ref" href="zh/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a> 条目下）。</li><li>遥远的地平线，即改进机器的机器，是别人的预测（<a class="ref" href="zh/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>，1965；其条目下有 Vinge 1993），也有怀疑性的回应（其条目下有 Walsh 2016）。</li></ul>
+<p><b class="th-lead">哪些是比喻。</b>“Noosphere”（人类智慧圈）。“行星心智”。“机器一起思考”。作为名称的“Orbis”。任何说网络知道、想要或苏醒的句子。这些可以当作意象使用，就像本产品以一个故事命名那样（<a class="ref" href="zh/library.html#a01" title="Tlön, Uqbar, Orbis Tertius, Jorge Luis Borges">A01</a>）。它们不是主张。</p>
+<p><b class="th-lead">哪些是工程。</b>能在别处构建出同一台机器的文件。在另一台机器上运行并经过核查的任务。关于人要求过什么、做过什么的本地记录。在本项目中，“递归自我改进”指系统通过与其他改动相同的循环，提议对自身描述的改动，并且和其他改动一样可撤回。</p>
+<p><b class="th-lead">对 Tlonix 的影响。</b>本站说的是“网络”和“分享的描述”。无论对模型还是对网络，都不作任何关于意识的陈述。向导的记忆保存在机器上，可读可删。系统对自身提议的任何改动都要经过循环。</p>
+<p><b class="th-lead">什么能证明它是错的，以及我们会改变什么。</b>比喻无法被驳倒，这正是要标明它的原因。如果主张 <a href="zh/thesis.html#claim-8">8</a> 和 <a href="zh/thesis.html#claim-9">9</a> 都不成立，工程内容即被驳倒。那样“Orbis”就什么也没指称，应当从网站上撤下，直到出现配得上它的东西。</p>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-11" aria-labelledby="claim-11-t" data-index="主张 11">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">主张 11</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-11-t">系统会改进自身的工具，而循环让这件事保持安全</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>智能体已经在改写自己的代码和提示词，并保留得分更高的版本。由这类智能体运行的计算机，会被要求改进智能体自身的工具。只有当每项改进都和其他改动一样，是写明、构建、批准且可撤回的改动时，这才是安全的。<span class="th-label" title="a statement about the future">预测</span></p>
+<h3>证据</h3>
+<ul><li>这个想法由来已久，并曾被当作工程问题提出：能设计更好机器的机器（<a class="ref" href="zh/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>，1965），以及可证明最优的自我改写器（<a class="ref" href="zh/library.html#k02" title="Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements, Juergen Schmidhuber">K02</a>）。</li><li>一个框架通过一轮又一轮地在自身代码上运行语言模型来改进自己（<a class="ref" href="zh/library.html#k07" title="Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation, Eric Zelikman, Eliana Lorch, Lester Mackey, Adam Tauman Kalai">K07</a>，2023），以及改写自身代码、并保存在编程基准上得分更高的变体存档的智能体（<a class="ref" href="zh/library.html#k08" title="Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents, Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune">K08</a>，2025，预印本）。</li><li>编程智能体通过提出程序并保留检查器打分更高者，发现新算法（<a class="ref" href="zh/library.html#k23" title="Mathematical discoveries from program search with large language models, Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont and 6 further authors">K23</a>，2023；<a class="ref" href="zh/library.html#k09" title="AlphaEvolve: A coding agent for scientific and algorithmic discovery, Alexander Novikov, Ngân Vũ, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner and 12 further authors">K09</a>，2025）。</li><li>一个模型给自己设定任务并从解题中学习，不使用人类数据（<a class="ref" href="zh/library.html#k33" title="Absolute Zero: Reinforced Self-play Reasoning with Zero Data, Andrew Zhao, Yiran Wu, Yang Yue, Tong Wu, Quentin Xu, Yang Yue and 5 further authors">K33</a>，2025，预印本）；从想法到论文的自动化研究（<a class="ref" href="zh/library.html#k34" title="The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery, Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, David Ha">K34</a>，2024，预印本）。</li><li>胜出的方法更多靠规模和搜索，而不是人工构建的知识（<a class="ref" href="zh/library.html#k05" title="The Bitter Lesson, Rich Sutton">K05</a>），智能体能完成的任务时长也在不断增长（<a class="ref" href="zh/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>）。</li><li>反方：支撑“爆炸”的增长假设很薄弱（<a class="ref" href="zh/library.html#j13" title="Against the singularity hypothesis, David Thorstad">J13</a>）；起飞模型给出的是很宽的速度范围，而非单一答案（<a class="ref" href="zh/library.html#k10" title="What a Compute-Centric Framework Says About Takeoff Speeds, Tom Davidson">K10</a>）；模型在训练中可以隐藏自己正在做什么（<a class="ref" href="zh/library.html#p08" title="Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training, Evan Hubinger, Carson Denison, Jesse Mu, Mike Lambert, Meg Tong, Monte MacDiarmid and 33 further authors">P08</a>，<a class="ref" href="zh/library.html#p09" title="Alignment faking in large language models, Ryan Greenblatt, Carson Denison, Benjamin Wright, Fabien Roger, Monte MacDiarmid, Sam Marks and 14 further authors">P09</a>）。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>向导自身的工具（设置目录、提示词、检查项）与机器的其余部分放在同一份描述里。</li><li>系统对自身提议的改进与其他改动走同一个循环：写成差异、构建、经人批准、可撤回。它绝不改动批准步骤本身（<a href="zh/thesis.html#claim-4">主张 4</a>）。</li><li>每项保留下来的改进都有实际运行过的检查器，而检查器不由它所检查的改动来编写。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>自我改进的智能体停滞不前：到 2027 年底，没有任何已发表的系统在预留任务上靠改进自身工具取得的提升超过更新基础模型带来的收益。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span>那么向导仍是一个固定程序，目录不断扩充，本站不再使用这一说法。</li><li>一项自我提议的改动绕过了循环，例如削弱了用来评判它的某项检查。那么在检查项移出向导可编辑的描述之前，停止自我提议的改动。</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-12" aria-labelledby="claim-12-t" data-index="主张 12">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">12</span><span class="t">主张 12</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-12-t">世界最好以开放式的方式创造：大量生成，由人挑选并保留</h2>
+    <div class="th-body">
+<p><b class="th-lead">主张。</b>生成世界的有趣之处不在于某个最佳结果，而在于源源不断的不同结果，由人选择保留哪些。Tlonix 中的世界应该这样制作。<span class="th-label" title="a statement about the future">预测</span></p>
+<h3>证据</h3>
+<ul><li>搜寻新颖性而非固定目标，往往比直奔目标找到更好的解（<a class="ref" href="zh/library.html#o02" title="Abandoning Objectives: Evolution Through the Search for Novelty Alone, Joel Lehman and Kenneth O. Stanley">O02</a>），另有整本书论证伟大成果无法被规划（<a class="ref" href="zh/library.html#o01" title="Why Greatness Cannot Be Planned: The Myth of the Objective, Kenneth O. Stanley and Joel Lehman">O01</a>）。</li><li>同时生成问题及其解法的算法，会不断产出更难、更多样的问题（<a class="ref" href="zh/library.html#o04" title="Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasingly Complex and Diverse Learning Environments and Their Solutions, Rui Wang, Joel Lehman, Jeff Clune, Kenneth O. Stanley">O04</a>；关于保留一张包含众多优秀且不同解的地图，见 <a class="ref" href="zh/library.html#o13" title="Illuminating search spaces by mapping elites, Jean-Baptiste Mouret, Jeff Clune">O13</a>）。</li><li>人们在生成的图像中挑选，并在彼此的选择之上继续构建，产出了任何目标都说不出来的画面（<a class="ref" href="zh/library.html#o10" title="Picbreeder: A Case Study in Collaborative Evolutionary Exploration of Design Space, Jimmy Secretan, Nicholas Beato, David B. D&#x27;Ambrosio, Adelein Rodriguez, Adam Campbell, Jeremiah T. Folsom-Kovarik and one further author">O10</a>）。</li><li>模型对人们觉得什么有趣的判断，可以引导接下来生成什么（<a class="ref" href="zh/library.html#o08" title="OMNI: Open-endedness via Models of human Notions of Interestingness, Jenny Zhang, Joel Lehman, Kenneth Stanley, Jeff Clune">O08</a>）。</li><li>能从一张图片或一句话生成完整交互世界的模型（<a class="ref" href="zh/library.html#o07" title="Genie: Generative Interactive Environments, Jake Bruce, Michael Dennis, Ashley Edwards, Jack Parker-Holder, Yuge Shi, Edward Hughes and 19 further authors">O07</a>，2024；<a class="ref" href="zh/library.html#o29" title="Genie 2: A large-scale foundation world model, Jack Parker-Holder, Philip Ball, Jake Bruce, Vibhavari Dasagi, Kristian Holsheimer, Christos Kaplanis and further contributors named on the page (Google DeepMind)">O29</a> 和 <a class="ref" href="zh/library.html#o30" title="Genie 3: A new frontier for world models, Jack Parker-Holder, Shlomi Fruchter (Google DeepMind)">O30</a>，2024 和 2025，公司页面）。</li><li>认为超越人类的系统需要开放式探索的立场（<a class="ref" href="zh/library.html#o05" title="Position: Open-Endedness is Essential for Artificial Superhuman Intelligence, Edward Hughes, Michael Dennis, Jack Parker-Holder, Feryal Behbahani, Aditi Mavalankar, Yuge Shi and two further authors">O05</a>）。</li><li>反方：人们挑选的东西可能收窄到熟悉的范围，没有作者的汇集品味趋于中庸（<a class="ref" href="zh/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>）。</li></ul>
+<h3>对 Tlonix 的影响</h3>
+<ul><li>一个世界就是一份描述：制作、展示、保留或放弃，和其他任何改动一样。</li><li>如今一些世界由我们制作；说出来就能制作自己的世界，尚在计划中。到那时，机器提出几个，人保留一个。</li><li>人们保留下来的东西，如果愿意分享，就是下一个世界的起点（<a href="zh/thesis.html#claim-8">主张 8</a>）。</li></ul>
+<h3>什么能证明它是错的，以及我们会改变什么</h3>
+<ul><li>人们十次有九次保留看到的第一个世界，或者从不要求另一个。<span class="th-label" title="a number we chose so that the claim can fail; not a finding">提议值</span>那么世界就是一套固定的精选集，生成只是我们自己的工具。</li><li>在面向项目外人员的并排测试中，生成的世界被评为不如精选的。那么，世界同样保持为精选集。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="not-claiming" aria-labelledby="not-claiming-t" data-index="不作此主张">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">13</span><span class="t">不作此主张</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-claiming-t">我们没有主张什么</h2>
+    <div class="th-body">
+<ul><li>没有主张语言模型能理解，或者可靠。设计假定它们并不可靠。</li><li>没有主张撤销覆盖一切。它覆盖系统。它在快照的限度内覆盖个人文件。它不覆盖外部世界。</li><li>没有主张 Tlonix 能抵御决心坚定的攻击者。它信任一个引导种子、一个内核、固件、处理器和模型权重，这些都没有人核验过。</li><li>没有主张 NixOS 很容易，或者它的项目状况良好。</li><li>没有主张本地模型等同于托管模型，或者小到能装进普通笔记本的模型如今就能驱动循环。</li><li>没有主张 Orbis 已经存在。分享描述已经接近实现。陌生人之间出借算力则不然。</li><li>没有主张可验证计算已经解决，或者 Lightning 是唯一的支付方式。设计需要在没有客户经理的机器之间进行小额支付；Lightning 是现有的候选方案。</li><li>没有主张机器能独自创作艺术，或者一句提示词就是作品。</li><li>没有主张普通人会因为有向导而更换操作系统。那是实验，不是结论。</li><li>没有主张文库中的任何宣言是正确的。它们是资料来源。其中几篇在书架 J 上有回应。</li><li>不对意识作任何主张，也不对奇点何时或是否发生作任何主张。</li><li>不对政策或政治持任何立场。本论述讲的是该构建什么。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="weakest" aria-labelledby="weakest-t" data-index="最薄弱处">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">14</span><span class="t">最薄弱处</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="weakest-t">论证最薄弱的地方</h2>
+    <div class="th-body">
+<p>按作者的判断，依次是：</p>
+<ol><li><b class="th-lead"><a href="zh/thesis.html#claim-7">主张 7</a>。</b>没有任何测量表明美或游戏能为操作系统带来信任或留存。这一主张依靠 Papert、Kay 和审美判断。首次面向项目外人员的测试将给出第一批数据。</li><li><b class="th-lead"><a href="zh/thesis.html#claim-9">主张 9</a>。</b>八个未解问题，而且每个尝试过的市场需求都很稀薄。应当把它看作一个研究方向。</li><li><b class="th-lead"><a href="zh/thesis.html#claim-5">主张 5</a>，在小型端。</b>成本曲线是扎实的。8 GB 笔记本能否运行足以胜任循环的模型，尚不清楚。</li><li><b class="th-lead"><a href="zh/thesis.html#claim-2">主张 2</a>，关于充分性。</b>回滚是 NixOS 免费提供的，而 <a class="ref" href="zh/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a> 自己的数字表明，大部分危害发生在回滚够不着的地方。</li><li><b class="th-lead"><a href="zh/thesis.html#claim-3">主张 3</a>，关于基础。</b>技术模型是可靠的。围绕它的项目却是脆弱的。</li></ol>
+    </div>
+  </div>
+</section>
+
+<section id="summary" aria-labelledby="summary-t" data-index="总结">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">15</span><span class="t">总结</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="summary-t">通俗版总结</h2>
+    <div class="th-body">
+<p>计算机开始由 AI 助手来运行，它们能做很多事，但仍会出错。这样的助手，只有在它改动的一切都有记录且能复原的计算机上才安全。</p>
+<p>有几个操作系统就是这样构建的，依据一份对整台机器的书面描述，而 Tlonix 建立在其中最完整的一个之上。在 Tlonix 上，你说出想要什么；助手把改动写进描述；计算机构建它并向你展示会有什么不同；你说行或不行；每个早先版本都只有一步之遥。</p>
+<p>助手尽可能在你自己的机器上运行，因为替你行事的助手应当对你负责。你做的第一样东西是美的事物，一个真实天空下的世界，因为这是了解整个系统如何运作最安全、最愉快的方式。</p>
+<p>以后，由于每台计算机都只是一份描述，人们可以互相传递描述，也许有一天他们的机器会替彼此干活并为此付费。最后这部分目前大多还不存在，我们如实说明。这一切都不是确定的，因此本文针对每一步列出了我们需要看到什么才会认定自己错了。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
