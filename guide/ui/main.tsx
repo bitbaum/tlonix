@@ -859,7 +859,6 @@ function App() {
       setNote((e as Error).message);
     }
   };
-  openPage.current = openSettings;
   openTalk.current = async (id, apps) => {
     hiddenAt.current = 0; // the window coming up must not begin a new one over it
     leave();
@@ -893,6 +892,7 @@ function App() {
     },
     [mode],
   );
+  openPage.current = openSettings;
   // Where a question is asked from. A page of the app window keeps its place;
   // the quick window and the help page's examples lead to the conversation.
   const here = useRef<Asked | undefined>(undefined);
