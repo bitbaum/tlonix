@@ -14,12 +14,12 @@ function unsafe(text: string): string[] {
   const lines = text.split("\n");
   const found: string[] = [];
   lines.forEach((line, at) => {
-    const run = /^(\s*)(?:- )?run: (.*)$/.exec(line);
-    if (!run) return;
-    const inside = [run[2]];
-    for (let i = at + 1; i < lines.length; i++) {
-      if (lines[i].trim() && lines[i].search(/\S/) <= run[1].length) break;
-      inside.push(lines[i]);
+    const [, indent, first] = /^(\s*)(?:- )?run: (.*)$/.exec(line) ?? [];
+    if (indent === undefined || first === undefined) return;
+    const inside = [first];
+    for (const next of lines.slice(at + 1)) {
+      if (next.trim() && next.search(/\S/) <= indent.length) break;
+      inside.push(next);
     }
     const script = inside.filter((l) => !/^\s*#/.test(l) && !/^[|>][-+]?$/.test(l)).join("\n");
     if (/[^|]\|(?!\|)/.test(script) && !script.includes("pipefail"))
