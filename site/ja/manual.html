@@ -78,7 +78,7 @@
       <li><a href="ja/manual.html#troubleshooting">トラブルシューティング</a></li>
       <li><a href="ja/manual.html#ledger">ネットワーク台帳</a></li>
       <li><a href="ja/manual.html#sky">生きた空の内側</a></li>
-      <li><a href="ja/manual.html#worlds">絵がワールドになるまで</a></li>
+      <li><a href="ja/manual.html#worlds">ワールドができるまで</a></li>
       <li><a href="ja/manual.html#compute">より強力なマシンを借りる</a></li>
       <li><a href="ja/manual.html#reincarnation">シークレットと再生</a></li>
       <li><a href="ja/manual.html#scenarios">いつ何が起きるか</a></li>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>NixOSのバイナリキャッシュと、flakeの入力のためのGitHub</td><td>新しいパッケージを含めて再ビルドするとき、またはlockファイルを更新するとき</td></tr>
         <tr><th scope="row">AIアプリ</th><td>各アプリの提供元</td><td>使うとき。どのシステムでも同じく、入力した内容が送られます</td></tr>
         <tr><th scope="row">Virgil（モデル用）</th><td>このコンピュータ用のモデルはOllamaのライブラリ、OpenRouterの公開価格表、鍵を渡した会社</td><td>Getを押したとき、比較を開いたとき、鍵を確認するときとVirgilがそれを使って考えるとき</td></tr>
+        <tr><th scope="row">Virgil（過ぎた晩のワールド用）</th><td>Open-Meteo：日付と、小数第1位に丸めた町の位置</td><td>そのようなワールドを頼み、天気がどうだったかを伝えなかったとき</td></tr>
         <tr><th scope="row">Virgil（音楽用）</th><td>無料のラジオ局ディレクトリRadio Browserと、そこで見つけた局</td><td>Klangyにない音楽をVirgilに頼んだとき</td></tr>
         <tr><th scope="row">コンピュータを連携した場合の、このウェブサイトのアカウント</th><td><code>tlonix.com</code></td><td>ログイン中は1時間に1回：Tlonixのバージョン、更新の状況、いつから稼働しているか。そこに保管する場合は、暗号化したセットアップ</td></tr>
         <tr><th scope="row">コンピュータ側で許可した場合の、このウェブサイトの自分のページ</th><td><code>tlonix.com</code></td><td>電源が入っていることと、いくつかの項目のうち何を許可したか。そして自分のページから頼んだことの結果</td><td><code>tlonix account steer on</code>を実行した後にのみ、ログイン中は30秒ごと</td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="ワールド" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">現在動作</span></span>絵がワールドになるまで</h2>
-  <p class="lead">ワールドは、空を取り除いた絵です。そこから本物の空が見えます。</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">現在動作</span></span>ワールドができるまで</h2>
+  <p class="lead">ワールドは小さなプログラムです。画像は入っていません。本物の空の下で、毎フレームを新たに描きます。</p>
   <ol>
-    <li>共通のスタイル指定を使い、柔らかな日の光と真っ白な空で<strong>描きます</strong>（<a href="ja/worlds.html#making">ワールドを作る</a>を参照）。</li>
-    <li>空を<strong>抜きます</strong>。<code>make-world.py</code>は上端につながるほぼ白の領域を塗りつぶすので、大地の中の白いもの（月、窓）は残ります。縁をぼかし、夜空で淡い光輪が出ないように白いフリンジを取り除き、生成ツールが署名を入れる下端の細い帯を切り落とします。<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>光を当て直します</strong>。シェーダーは実際の太陽に合わせてワールドの昼、夕暮れ、夜の光をクロスフェードし、その上に雨、雪、霧を重ねます。</li>
-    <li><strong>選びます</strong>。ワールドの設定を<code>auto</code>にすると、<code>today.js</code>は同梱の12のワールドを毎日順に切り替えます。壁紙の設定で一つを選ぶことも、Virgilにテレポートを頼むこともできます。</li>
+    <li><strong>書く</strong>：シェーダーのコードのファイルが1つと、名前、地平線、時計のために空けておく場所を書いたファイルが1つです。規則は<code>guide/server/model/world.md</code>、ライブラリは<code>distro/worlds/lib</code>にあります。</li>
+    <li><strong>確かめる</strong>：終わりのないループなど、グラフィックスカードを止めかねないものをプログラムが却下します。<pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>光</strong>：ワールドは太陽と月の位置、外の雨や雪や霧を知らされ、それに応えます。</li>
+    <li><strong>選ぶ</strong>：Worldの設定が<code>auto</code>なら、毎日別のものになります。壁紙の設定で選ぶことも、Virgilに頼むこともできます。</li>
+    <li><strong>自分のワールド</strong>：Virgilがあなたの言葉や画像から書きます。まずネットワークのない閉じた箱の中で描かれ、私たちの最も重いワールドと並べて時間を測ります。画像はあなたが選んだモデルに送られ、ワールドとともにあなたのコンピューターに保存されます。</li>
   </ol>
-  <p>ワールドを大量にどこから得るかは未定です。ホスト型の生成サービスを手作業で使う、ローカルモデル（stable-diffusion.cpp経由のFLUX.2-klein-4B。ノートPCのCPUでは遅い）、あるいは任意のホスト型モデルが候補です。同梱するワールドには、それぞれプロンプト、モデル、ライセンスを画像の横に添えます。</p>
 </section>
 
 <section id="compute" data-index="計算" aria-labelledby="compute-title">

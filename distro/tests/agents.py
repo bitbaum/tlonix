@@ -533,6 +533,7 @@ class Folder(Case):
         self.write("build/by-hand.sh", "mine\n")
         self.write("node_modules/x/index.js", "x\n")
         git("init", "-q")
+        git("config", "maintenance.auto", "false")  # else git tidies up behind us, and its lock is in one picture and not in the other
         git("config", "filter.loud.clean", f"touch {self.home}/ran; cat")
         git("add", "gone.txt")
         git("commit", "-qm", "start")

@@ -1,15 +1,15 @@
-// A World from a sentence: what is refused, what is kept, and the box it is drawn in.
+// A World from a few words or pictures: what is refused, what is kept, and the box it is drawn in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { drawBox, ID, idOf, Maker, makerParts } from "../server/maker.mjs";
+import { drawBox, edited, ID, idOf, Maker, makerParts, weatherThen, weatherWord } from "../server/maker.mjs";
 
 const GOOD = "vec4 world(vec2 uv) { return vec4(uv, 0.0, 1.0); }";
 const worlds = new URL("../../distro/worlds", import.meta.url).pathname;
 
-function trial(t, seen = {}) {
+function trial(t, seen = {}, then) {
   const home = mkdtempSync(join(tmpdir(), "maker-"));
   t.after(() => rmSync(home, { recursive: true }));
   // Stands in for the compiler: what it is told to write, it writes.
@@ -18,7 +18,7 @@ function trial(t, seen = {}) {
   const shown = [];
   const drawn = [];
   const maker = new Maker({
-    parts: { worlds, qsb }, home: join(home, "w"), changed: (d) => shown.push(d.name),
+    parts: { worlds, qsb }, home: join(home, "w"), then, changed: (d) => shown.push(d.name),
     draw: async ({ out, manifest }) => {
       drawn.push(manifest);
       for (const f of ["dusk", "sheet"]) writeFileSync(join(out, `${f}.png`), "png");
@@ -71,11 +71,11 @@ test("too heavy, too slow or stopped: it never becomes a choice", async (t) => {
 });
 
 test("a near miss is measured once more, for the computer may have been busy", async (t) => {
-  const costs = [12, 10];
+  const costs = [13, 11];
   const { maker, drawn } = trial(t, { known: 10, get cost() { return costs[Math.min(drawn.length, 2) - 1]; } });
   assert.equal((await maker.make(ask())).errors, undefined);
   assert.equal(drawn.length, 2);
-  const busy = trial(t, { known: 10, cost: 12 });
+  const busy = trial(t, { known: 10, cost: 13 });
   assert.match((await busy.maker.make(ask())).errors.join(), /too heavy/);
 });
 
@@ -98,5 +98,91 @@ test("without its parts it is said, and the guide holds what a writer needs", as
   assert.equal(makerParts({}), null);
   await assert.rejects(() => new Maker({ parts: null, home: "/x" }).make(ask()), /Tlonix sky/);
   const g = await trial(t).maker.guide();
-  for (const x of ["ONE subject", "uSnowCover", "#include <noise>", "vec4 villageLayer"]) assert.ok(g.includes(x), x);
+  const dream = await trial(t).maker.guide("dream");
+  assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec4 villageLayer"));
+  for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec4 villageLayer"]) assert.ok(g.includes(x), x);
+});
+
+test("a World grows by edits, also from a draft that was refused; every drawn one is kept and can count again", async (t) => {
+  assert.match(edited("a b a", [{ old: "a", new: "c" }]).error, /more than once/);
+  assert.match(edited("a b", [{ old: "x", new: "c" }]).error, /nowhere/);
+  const { maker } = trial(t);
+  await assert.rejects(() => maker.make({ name: "New", edits: [{ old: "a", new: "b" }] }), /no draft of that name/);
+  const one = await maker.make(ask());
+  const first = maker.built(one.id);
+  const name = "The winter light";
+  assert.match((await maker.make({ name, edits: [{ old: "0.0", new: "0.0 /* nonsense */" }] })).errors.join(), /undeclared/);
+  assert.equal(maker.built(one.id), first, "a refused draft changes nothing");
+  const two = await maker.make({ name, edits: [{ old: "0.0 /* nonsense */", new: "0.25" }] });
+  assert.deepEqual([one.version, two.version], [1, 2]);
+  const second = maker.built(one.id);
+  assert.notEqual(second, first, "a folder of its own: the wallpaper sees that it is another one");
+  const w = await maker.open(one.id);
+  assert.match(w.shader, /0\.25/);
+  assert.deepEqual([w.prompt, w.composition.landscape.horizon, w.drafts], ["a lighthouse on a frozen sea", 0.3, [1, 2]]);
+  assert.equal((await maker.make({ name, version: 1 })).version, 1);
+  assert.equal(maker.built(one.id), first);
+  assert.match((await maker.source(one.id)).shader, /0\.0/);
+  assert.equal((await maker.make({ name, edits: [{ old: "0.0", new: "0.75" }] })).version, 3, "and the later one is not written over");
+  await assert.rejects(() => maker.make({ name, version: 9 }), /1, 2, 3/);
+});
+
+test("a World from before drafts were kept is the first of them, and stays where the wallpaper reads it", async (t) => {
+  const { maker } = trial(t);
+  const { id } = await maker.make(ask());
+  const [now, old, made] = [maker.built(id), join(maker.home, "built", id), join(maker.home, "made", id, "manifest.json")];
+  for (const f of ["world.frag.qsb", "preview.jpg"]) cpSync(join(now, f), join(old, f));
+  rmSync(now, { recursive: true });
+  const { version, ...m } = JSON.parse(readFileSync(made, "utf8"));
+  writeFileSync(made, JSON.stringify(m));
+  assert.equal(maker.built(id), old);
+  assert.equal((await maker.make({ name: "The winter light", edits: [{ old: "0.0", new: "0.5" }] })).version, 2);
+  assert.ok(existsSync(join(old, "world.frag.qsb")));
+  assert.equal((await maker.make({ name: "The winter light", version: 1 })).version, 1);
+  assert.match((await maker.source(id)).shader, /0\.0/);
+});
+
+test("the pictures it was made from are kept with it, and only when it was made from them", async (t) => {
+  const { maker } = trial(t);
+  maker.given = [{ mimeType: "image/png", dataBase64: "AAAA" }, { mimeType: "image/jpeg", dataBase64: "BBBB" }];
+  const { id } = await maker.make(ask());
+  assert.deepEqual(await maker.pictures(id), []);
+  await maker.make(ask({ pictures: true }));
+  maker.given = [];
+  assert.deepEqual(await maker.pictures(id), [{ mimeType: "image/png", data: "AAAA" }, { mimeType: "image/jpeg", data: "BBBB" }]);
+  assert.equal((await maker.open(id)).pictures, 2);
+});
+
+test("a World of one evening: its hour, the weather there was, and what is not known is said", async (t) => {
+  const asked = [];
+  const { maker, drawn } = trial(t, {}, async (w) => (asked.push(w), w.lat > 60 ? null : "rain"));
+  const at = "2026-07-15T19:30:00Z";
+  const day = (more) => ask({ day: { at, ...more } });
+  assert.deepEqual((await maker.make(day({ lat: 47.3769, lon: 8.5417 }))).day, { at: "2026-07-15T19:30:00.000Z", weather: "rain", lat: 47.4, lon: 8.5 });
+  assert.deepEqual([asked[0].lat, asked[0].lon], [47.4, 8.5], "the town, not the address");
+  assert.equal(drawn.at(-1).day.weather, "rain");
+  assert.equal((await maker.list())[0].day.weather, "rain", "the wallpaper is told");
+  assert.equal((await maker.make({ name: "The winter light", edits: [{ old: "0.0", new: "0.5" }] })).day.weather, "rain", "the next draft stays in it");
+  assert.equal((await maker.make(day({ weather: "snow", lat: 47, lon: 8 }))).weather, undefined);
+  assert.equal(asked.length, 1, "what they told is not looked up");
+  assert.match((await maker.make(day({}))).weather, /not known/);
+  assert.match((await maker.make(day({ lat: 70, lon: 8 }))).weather, /not known/);
+  assert.equal((await maker.make(ask({ day: { at: "" } }))).day, undefined, "and the sky of now is back");
+  await assert.rejects(() => maker.make(ask({ day: { at: "that evening" } })), /no time/);
+});
+
+test("the weather of a past hour: where it is asked, what is sent, and no answer is no weather", async () => {
+  const urls = [];
+  const hourly = { weather_code: Array(24).fill(3), cloud_cover: Array(24).fill(100), wind_speed_10m: Array(24).fill(5) };
+  hourly.weather_code[21] = 73;
+  const get = async (u) => (urls.push(u), { ok: true, json: async () => ({ hourly }) });
+  const now = Date.parse("2026-12-26T12:00:00Z");
+  const then = (at, more) => weatherThen({ at: new Date(at), lat: 47.38, lon: 8.54 }, { get, now, ...more });
+  assert.equal(await then("2026-12-24T21:40:00Z"), "snow");
+  assert.equal(await then("1999-12-31T23:00:00Z"), "clouds");
+  assert.match(urls[0], /^https:\/\/api\.open-meteo\.com\/v1\/forecast\?latitude=47\.4&longitude=8\.5&start_date=2026-12-24&end_date=2026-12-24&/);
+  assert.match(urls[1], /^https:\/\/archive-api\.open-meteo\.com\//);
+  assert.equal(await then("2027-01-01T00:00:00Z"), null, "tomorrow is not looked up");
+  assert.equal(await then("2026-12-24T21:40:00Z", { get: async () => { throw new Error("offline"); } }), null);
+  assert.deepEqual([[0, 10, 5], [2, 70, 5], [1, 20, 40], [45, 90, 0], [63, 90, 0], [95, 90, 0], [86, 90, 0]].map(([code, cloud, wind]) => weatherWord({ code, cloud, wind })), ["clear", "clouds", "wind", "mist", "rain", "rain", "snow"]);
 });

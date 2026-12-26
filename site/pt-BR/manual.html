@@ -78,7 +78,7 @@
       <li><a href="pt-BR/manual.html#troubleshooting">Solução de problemas</a></li>
       <li><a href="pt-BR/manual.html#ledger">O registro de rede</a></li>
       <li><a href="pt-BR/manual.html#sky">Por dentro do céu vivo</a></li>
-      <li><a href="pt-BR/manual.html#worlds">Como uma pintura se torna um Mundo</a></li>
+      <li><a href="pt-BR/manual.html#worlds">Como se faz um Mundo</a></li>
       <li><a href="pt-BR/manual.html#compute">Pegar emprestada uma máquina mais forte</a></li>
       <li><a href="pt-BR/manual.html#reincarnation">Segredos e reencarnação</a></li>
       <li><a href="pt-BR/manual.html#scenarios">Quando as coisas acontecem</a></li>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>o cache binário do NixOS, e o GitHub para as entradas do flake</td><td>quando você reconstrói com pacotes novos, ou atualiza o arquivo de lock</td></tr>
         <tr><th scope="row">Os aplicativos de IA</th><td>os seus próprios fornecedores</td><td>quando você os usa; eles enviam o que você digita, como em qualquer sistema</td></tr>
         <tr><th scope="row">Virgil, para os modelos</th><td>a biblioteca do Ollama, para um modelo neste computador; a lista pública de preços do OpenRouter; a empresa cuja chave você deu</td><td>quando você aperta Get; quando abre a comparação; quando a chave é verificada e quando o Virgil pensa com ela</td></tr>
+        <tr><th scope="row">Virgil, para o Mundo de uma noite passada</th><td>Open-Meteo: o dia, e o lugar da cidade arredondado para uma casa decimal</td><td>quando você pede um Mundo assim e não diz como estava o tempo</td></tr>
         <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
         <tr><th scope="row">A sua conta neste site, se você vincular o computador a ela</th><td><code>tlonix.com</code></td><td>uma vez por hora enquanto a sua sessão está aberta: a versão do Tlonix, como vão as atualizações e desde quando ela roda; e a sua configuração, criptografada, quando você a guarda lá</td></tr>
         <tr><th scope="row">Sua página neste site, se você permitir no computador</th><td><code>tlonix.com</code></td><td>que ele está ligado e quais de algumas coisas você permitiu; e o resultado do que você pediu pela sua página</td><td>a cada meio minuto enquanto você está com a sessão aberta, só depois de <code>tlonix account steer on</code></td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Mundos" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">funciona hoje</span></span>Como uma pintura se torna um Mundo</h2>
-  <p class="lead">Um Mundo é uma pintura cujo céu foi removido, para que o céu real apareça através dela.</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">funciona hoje</span></span>Como se faz um Mundo</h2>
+  <p class="lead">Um Mundo é um pequeno programa. Ele não contém nenhuma imagem: desenha cada quadro de novo, sob o céu real.</p>
   <ol>
-    <li><strong>Pinte</strong> com o bloco de estilo compartilhado, numa luz do dia suave, com um céu branco e liso (veja <a href="pt-BR/worlds.html#making">Como se faz um Mundo</a>).</li>
-    <li><strong>Recorte</strong> o céu: <code>make-world.py</code> preenche a região quase branca ligada à borda de cima, de modo que as coisas brancas dentro da terra (uma lua, uma janela) permanecem; suaviza a borda e remove a franja branca para que nenhum halo pálido apareça contra um céu noturno; descarta uma faixa fina embaixo, onde os geradores assinam. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>Reilumine</strong>: o shader faz a transição entre as luzes de dia, de crepúsculo e de noite do Mundo pelo sol real, e põe chuva, neve e neblina por cima.</li>
-    <li><strong>Escolha</strong>: com a configuração de Mundo em <code>auto</code>, <code>today.js</code> percorre os doze Mundos incluídos, um por dia; ou você pode escolher um nas configurações do papel de parede ou pedir ao Virgil que teletransporte.</li>
+    <li><strong>Escrever</strong>: um arquivo de código de shader, e outro com o nome, o horizonte e onde ele deixa espaço para o relógio. As regras estão em <code>guide/server/model/world.md</code>, a biblioteca em <code>distro/worlds/lib</code>.</li>
+    <li><strong>Verificar</strong>: um programa recusa o que poderia travar uma placa de vídeo, como um laço sem fim. <pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>Iluminar</strong>: o Mundo sabe onde estão o sol e a lua, e se lá fora há chuva, neve ou neblina, e responde a isso.</li>
+    <li><strong>Escolher</strong>: com a configuração World em <code>auto</code>, vem outro a cada dia; ou escolha um nas configurações do papel de parede, ou peça ao Virgil.</li>
+    <li><strong>O seu</strong>: o Virgil escreve um a partir das suas palavras ou imagens. Ele é desenhado primeiro em uma caixa fechada, sem rede, e medido ao lado do mais pesado dos nossos. As imagens vão para o modelo que você escolheu e ficam guardadas com o Mundo no seu computador.</li>
   </ol>
-  <p>De onde os Mundos vão vir em grande escala está em aberto: um gerador hospedado usado à mão, um modelo local (FLUX.2-klein-4B pelo stable-diffusion.cpp, lento na CPU de um laptop) ou um modelo hospedado, que é opcional. Cada Mundo incluído vai trazer o seu prompt, o seu modelo e a sua licença ao lado da imagem.</p>
 </section>
 
 <section id="compute" data-index="Computação" aria-labelledby="compute-title">

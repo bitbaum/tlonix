@@ -79,8 +79,15 @@ Item {
     // the stars stay visible. Nothing is invented beyond that.
     readonly property var calm: ({ code: 1, cloud: 0.3, temp: NaN, wind: 0.1, label: "" })
     property var wx: calm
-    readonly property var weatherNow: forceWeather ? presetWeather(forceWeather) : (weather ? wx : calm)
+    readonly property var weatherNow: forceWeather ? presetWeather(forceWeather) : keptHour ? presetWeather(keptHour.weather) : (weather ? wx : calm)
     property var now: at ? at : new Date()
+    // A World made of one day stands in that hour for good: the sun, the moon
+    // and the stars of then and there, and the weather there was. (Which World
+    // is today's, and everything else, still goes by the clock on the wall.)
+    readonly property var keptHour: !at && entry && entry.day ? entry.day : null
+    readonly property var skyNow: keptHour ? new Date(keptHour.at) : now
+    readonly property real skyLat: keptHour && keptHour.lat !== null ? keptHour.lat : lat
+    readonly property real skyLon: keptHour && keptHour.lon !== null ? keptHour.lon : lon
 
     // ── the World, and how the frame is composed for it ─────────────────
     readonly property var worlds: Registry.REGISTRY.worlds
@@ -91,8 +98,14 @@ Item {
     readonly property var made: {
         try {
             return JSON.parse(own || "[]").filter(w => /^my-[a-z0-9-]{1,40}$/.test(w.id) && /^\/[^?#%]+$/.test(w.folder) && w.composition && w.composition.landscape && w.composition.portrait)
-                .map(w => Object.assign({}, w, { bake: null, tier: Math.max(0, Math.min(2, Number(w.tier) || 0)), calmFps: Math.max(0.2, Math.min(12, Number(w.calmFps) || 2)) }));
+                .map(w => Object.assign({}, w, { bake: null, tier: Math.max(0, Math.min(2, Number(w.tier) || 0)), calmFps: Math.max(0.2, Math.min(12, Number(w.calmFps) || 2)), day: hourOf(w.day) }));
         } catch (e) { return []; }
+    }
+    function hourOf(d) {
+        const at = d ? Date.parse(d.at) : NaN, n = (v, most) => typeof v === "number" && Math.abs(v) <= most ? v : null;
+        if (!(Math.abs(at) < 4.2e12)) return null;     // (1837 to 2103: as far as astro.js is good)
+        const placed = n(d.lat, 90) !== null && n(d.lon, 180) !== null;
+        return { at: at, weather: String(d.weather || "clear"), lat: placed ? d.lat : null, lon: placed ? d.lon : null };
     }
     function shaderOf(w) { return w.folder ? "file://" + encodeURI(w.folder) + "/world.frag.qsb" : Qt.resolvedUrl("../worlds/" + w.id + ".frag.qsb"); }
     readonly property int utcDay: Math.floor(now.getTime() / 86400000)
@@ -128,14 +141,14 @@ Item {
         return Qt.point(0.5 + Math.max(-1, Math.min(1, ha / 110)) * 0.38,
                         top - Math.max(-0.1, Math.min(1, elev / 35)) * (top - 0.08));
     }
-    readonly property var sun: Astro.sun(now, lat, lon)
-    readonly property var moon: Astro.moon(now, lat, lon)
+    readonly property var sun: Astro.sun(skyNow, skyLat, skyLon)
+    readonly property var moon: Astro.moon(skyNow, skyLat, skyLon)
     readonly property bool isDay: sun.elev > 3
-    readonly property real lstDeg: Astro.lst(Astro.julian(now), lon)
+    readonly property real lstDeg: Astro.lst(Astro.julian(skyNow), skyLon)
     readonly property point sunPos: skyPos(sun.ha, sun.elev)
     readonly property point moonPos: {
-        if (lat < 0) return skyPos(moon.ha, moon.elev);     // the window looks south, and there the Moon goes through the north
-        const d = Math.PI / 180, H = moon.ha * d, dec = moon.dec * d, la = lat * d;
+        if (skyLat < 0) return skyPos(moon.ha, moon.elev);     // the window looks south, and there the Moon goes through the north
+        const d = Math.PI / 180, H = moon.ha * d, dec = moon.dec * d, la = skyLat * d;
         // west and south of straight up, then the angle from the south, held inside the frame
         const west = Math.cos(dec) * Math.sin(H), south = Math.sin(la) * Math.cos(dec) * Math.cos(H) - Math.cos(la) * Math.sin(dec);
         const edge = Math.atan(2 * aspect * comp.fov * 0.4), side = Math.max(-edge, Math.min(edge, Math.atan2(west, south)));
@@ -175,7 +188,7 @@ Item {
         x.setRequestHeader("Accept-Language", "*");
         x.send();
     }
-    Timer { interval: 15 * 60 * 1000; running: sky.weather && !sky.at && !sky.forceWeather; repeat: true; triggeredOnStart: true; onTriggered: sky.fetchWeather() }
+    Timer { interval: 15 * 60 * 1000; running: sky.weather && !sky.at && !sky.forceWeather && !sky.keptHour; repeat: true; triggeredOnStart: true; onTriggered: sky.fetchWeather() }
     // A new place is a new sky: ask again, a moment after the place settles.
     Timer { id: moved; interval: 2000; onTriggered: sky.fetchWeather() }
     onLatChanged: if (weather && !at && !forceWeather) moved.restart()
@@ -190,7 +203,7 @@ Item {
         moonPhase: moon.phase, moonFrac: (1 - Math.cos(moon.phase * 2 * Math.PI)) / 2,
         cloud: weatherNow.cloud, rain: rain, snow: snow, fog: fog, wind: weatherNow.wind,
         wet: null, snowCover: null,
-        seed: SkyState.daySeed(new Date(utcDay * 86400000)), lat: lat, lst: lstDeg
+        seed: SkyState.daySeed(keptHour ? skyNow : new Date(utcDay * 86400000)), lat: skyLat, lst: lstDeg
     })
     readonly property var u: SkyState.uniformsFrom(skyState, { aspect: aspect, fov: comp.fov, horizon: comp.horizon })
     onUChanged: applyAll()
@@ -692,7 +705,7 @@ Item {
                 anchors.fill: parent
                 toFrame: sky.toFrame
                 turned: [sky.u.uCelestial, sky.width, sky.height, sky.comp]
-                julian: Astro.julian(sky.now)
+                julian: Astro.julian(sky.skyNow)
                 moving: sky.settle < 1
             }
             // And among the stars, now and then, a molecule (Molecules.qml).
@@ -1021,7 +1034,10 @@ Item {
         const wish = world !== asked;         // somebody asked; otherwise the day turned
         if (phase !== "") return;             // on the way: looked at again on landing
         asked = world;
-        if (idOf(entry) === idOf(wanted)) return;
+        if (idOf(entry) === idOf(wanted)) {
+            // Another draft of the World that stands (each has a folder of its own): it takes its place.
+            if (!entry || (entry.folder === wanted.folder && JSON.stringify(entry.day) === JSON.stringify(wanted.day))) return;
+        }
         if (!travels || width < 2 || height < 2) { compFrom = null; settle = 1; entry = wanted; return; }
         how = !animate || lookNow === "still" || !wish ? "fade" : lookNow === "full" && pace >= 20 && !resting ? "through" : "window";
         fadeTime = wish ? 600 : animate ? 4000 : 600;
