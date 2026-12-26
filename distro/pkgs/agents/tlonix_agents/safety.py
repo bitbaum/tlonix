@@ -17,7 +17,6 @@ import grp
 import json
 import os
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -144,6 +143,10 @@ def state():
     return {"level": d["level"], "folders": d.get("folders", []), "since": d.get("since"), "levels": LEVELS, "applies_to": APPLIES, "not": "Virgil, who asks you before each thing", "weak": weak(), "notes": notes()}
 
 
+def level():
+    return _kept()["level"]
+
+
 def folder(given):
     """A folder of the person's home, as it is kept: from the home folder on."""
     home = os.path.realpath(os.path.expanduser("~"))
@@ -208,14 +211,14 @@ def protected(argv, where, opened, pids=True):
     for p in SECRET_FILES:
         if os.path.isfile(at(p)):
             b += ["--ro-bind", "/dev/null", at(p)]
-    return [*b, *_told(opened), "--chdir", where if where == home or where.startswith(home + "/") else home, "--", *argv]
+    return [*b, *_told(opened, "protected"), "--chdir", where if where == home or where.startswith(home + "/") else home, "--", *argv]
 
 
-def _told(opened):
+def _told(opened, level):
     b = ["--ro-bind", opened.at, opened.INSIDE]
     for name in SESSION:
         b += ["--unsetenv", name]
-    for k, v in (opened.env | {"TLONIX_BOX": "1", "XDG_RUNTIME_DIR": "/tmp"}).items():
+    for k, v in (opened.env | {"TLONIX_BOX": level, "XDG_RUNTIME_DIR": "/tmp"}).items():
         b += ["--setenv", k, v]
     return b
 
@@ -230,20 +233,7 @@ def locked_loki(argv, folders, opened):
         b += ["--bind-try", f"{home}/{p}", f"{home}/{p}"]
     for p in (".config/git", ".gitconfig", ".config/agent-projects.conf", ".local/bin", ".nix-profile", ".local/state/nix"):
         b += ["--ro-bind-try", f"{home}/{p}", f"{home}/{p}"]
-    return [*b, *_told(opened), "--chdir", home, "--", *argv]
-
-
-def _run(line, opened):
-    """Starts it and stays outside, to keep the doors open; ends as it ends."""
-    p = subprocess.Popen(line)
-    for s in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(s, lambda n, _: p.send_signal(n))
-    signal.signal(signal.SIGINT, signal.SIG_IGN)  # (the terminal gives it to the helper too)
-    try:
-        code = p.wait()
-    finally:
-        opened.close()
-    return 128 - code if code < 0 else code
+    return [*b, *_told(opened, "locked"), "--chdir", home, "--", *argv]
 
 
 def start(what, *argv):
@@ -255,6 +245,12 @@ def start(what, *argv):
     if cannot := weak():
         raise No(cannot[0])
     where = os.path.realpath(os.getcwd())
+    # The very program that was asked for: in the box the same name could find another one.
+    program = shutil.which(argv[0])
+    if not program:
+        raise No(f"{argv[0]} is not installed.")
+    real = os.path.realpath(program)
+    argv = [real if real.startswith("/nix/store/") else program, *argv[1:]]
     # In Locked a helper signs in by itself, to GitHub as well.
     opened = doors.Doors(key="" if level == "locked" else None)
     try:
@@ -262,7 +258,7 @@ def start(what, *argv):
     except BaseException:
         opened.close()
         raise
-    return _run(line, opened)
+    return opened.around(line)
 
 
 def show(s):

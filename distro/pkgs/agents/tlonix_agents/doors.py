@@ -17,6 +17,7 @@ import http.server
 import os
 import secrets
 import shutil
+import signal
 import socket
 import socketserver
 import subprocess
@@ -187,6 +188,18 @@ class Doors:
         self.env |= {"GH_CONFIG_DIR": f"{self.INSIDE}/gh", "GH_TOKEN": "kept-outside-the-box", "GIT_CONFIG_COUNT": str(len(ways))}
         for i, way in enumerate(ways):
             self.env |= {f"GIT_CONFIG_KEY_{i}": here, f"GIT_CONFIG_VALUE_{i}": way}
+
+    def around(self, line):
+        """Runs it and stays outside, to keep the doors open; ends as it ends."""
+        try:
+            p = subprocess.Popen(line)
+            for s in (signal.SIGTERM, signal.SIGHUP):
+                signal.signal(s, lambda n, _: p.send_signal(n))
+            signal.signal(signal.SIGINT, signal.SIG_IGN)  # (the terminal gives it to the helper too)
+            code = p.wait()
+        finally:
+            self.close()
+        return 128 - code if code < 0 else code
 
     def close(self):
         for f in self.open:

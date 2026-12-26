@@ -1501,6 +1501,7 @@ in
         CLI = packages.cli;
         GUIDE = ../../guide/server;
         ABOUT = dirOf plain."tlonix/AGENTS.md".source;
+        AGENTS = pkgs.callPackage ../pkgs/agents { };
       }
       ''
         export HOME=$TMPDIR

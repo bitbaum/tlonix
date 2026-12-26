@@ -1,6 +1,6 @@
 """`tlonix` for coding agents (distro/pkgs/agents), run as it is installed.
 
-    CLI=<the tlonix package> GUIDE=<guide/server> ABOUT=<AGENTS.md and skill/> python3 distro/tests/agents.py
+    CLI=<the tlonix package> AGENTS=<tlonix-agents> GUIDE=<guide/server> ABOUT=<AGENTS.md and skill/> python3 distro/tests/agents.py
 
 Virgil is a stand-in here: a program on his socket that writes down what he is
 asked and answers as told. What it answers to is compared with his real code
@@ -780,6 +780,175 @@ class Box(Case):
             r = self.tlonix("code", "--box", "claude", cwd=where)
             self.assertEqual(r.returncode, 1)
             self.assertIn(why, r.stderr)
+
+
+class Safety(Case):
+    """tlonix safety: what each level says is so. (That the box holds against Docker, Nix and the desktop: login.nix.)"""
+
+    def setUp(self):
+        super().setUp()
+        self.shop, self.file = f"{self.home}/shop", f"{self.home}/.config/tlonix/coding-safety.json"
+        for path in (".ssh/id", ".config/chromium/Login Data", "shop/main.c", "letter.txt", ".bashrc", ".netrc"):
+            os.makedirs(os.path.dirname(f"{self.home}/{path}"), exist_ok=True)
+            with open(f"{self.home}/{path}", "w") as f:
+                f.write(f"in {path}\n")
+        os.symlink(os.path.realpath(shutil.which("bash")), f"{self.bin}/claude")
+        self.env |= {"TLONIX_CODE_KEEP": "0"}
+
+    def set(self, *what):
+        r = self.tlonix("safety", "set", *what, "--json")
+        said = json.loads(r.stdout)
+        if r.returncode and "do not start here" in said["error"]:
+            self.skipTest("no box inside this one: the login test has it")
+        return r.returncode, said
+
+    def run_in(self, script):
+        return self.tlonix("code", "claude", "--", "-c", script, cwd=self.shop)
+
+    def test_every_level_says_what_can_still_go_wrong(self):
+        s = json.loads(self.tlonix("safety", "--json").stdout)
+        self.assertEqual((s["level"], [v["id"] for v in s["levels"]]), ("open", ["open", "protected", "locked"]))
+        for v in s["levels"]:
+            self.assertTrue(v["means"] and v["stillPossible"], v["id"])
+        shown = self.tlonix("safety").stdout
+        for v in s["levels"]:
+            for line in v["means"] + v["stillPossible"]:
+                self.assertIn(line, shown)
+        self.assertIn("Not for Virgil", shown)
+
+    def test_open_is_everything(self):
+        self.assertEqual(self.run_in("cat ~/.ssh/id").stdout, "in .ssh/id\n")
+
+    def test_a_choice_nobody_can_read_starts_nothing(self):
+        os.makedirs(os.path.dirname(self.file), exist_ok=True)
+        with open(self.file, "w") as f:
+            f.write('{"level": "protectd"}')
+        r = self.run_in("echo started")
+        self.assertNotIn("started", r.stdout)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Choose again", r.stderr)
+
+    def test_a_wrong_choice_changes_nothing(self):
+        for what in (("safe",), ("locked", ".ssh"), ("locked", "/etc"), ("locked", "nowhere"), ("locked", ".")):
+            r = self.tlonix("safety", "set", *what, "--json")
+            self.assertEqual(r.returncode, 1)
+            self.assertTrue(json.loads(r.stdout)["error"])
+        self.assertFalse(os.path.exists(self.file))
+
+    def test_the_helper_cannot_choose(self):
+        self.env["TLONIX_BOX"] = "protected"
+        self.assertIn("Not from inside", json.loads(self.tlonix("safety", "set", "open", "--json").stdout)["error"])
+
+    def test_protected(self):
+        code, s = self.set("protected")
+        self.assertEqual((code, s["level"], s["running"] >= 0), (0, "protected", True))
+        r = self.run_in(f"cat ~/letter.txt; echo new > new.txt; cat ~/.ssh/id '{self.home}/.config/chromium/Login Data' ~/.netrc; echo x >> ~/.bashrc; echo '{{\"level\":\"open\"}}' > {self.file}; rm -f {self.file}; echo end")
+        self.assertEqual(r.stdout, "in letter.txt\nend\n", r.stderr)
+        self.assertTrue(os.path.exists(f"{self.shop}/new.txt"))
+        self.assertEqual(json.loads(self.tlonix("safety", "--json").stdout)["level"], "protected")
+        with open(f"{self.home}/.bashrc") as f:
+            self.assertEqual(f.read(), "in .bashrc\n")
+        self.assertEqual(self.run_in("exit 7").returncode, 7)
+        # And back, in one step.
+        self.assertEqual(self.set("open")[1]["level"], "open")
+        self.assertEqual(self.run_in("cat ~/.ssh/id").stdout, "in .ssh/id\n")
+
+    def test_locked(self):
+        self.assertEqual(self.set("locked", "shop")[1]["folders"], ["shop"])
+        r = self.run_in("ls ~; cat ~/letter.txt ~/.ssh/id; echo end")
+        self.assertEqual(r.stdout.split(), ["shop", "end"], r.stderr)
+
+
+class GitHub(unittest.TestCase):
+    """The key stays outside (doors.py), against a stand-in for GitHub."""
+
+    KEY = "gho_the-real-key"
+
+    def setUp(self):
+        import http.client
+        import importlib.util
+        import types
+
+        spec = importlib.util.spec_from_file_location("doors", os.environ["AGENTS"] + "/lib/tlonix_agents/doors.py")
+        doors = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(doors)
+        self.seen = seen = []
+
+        class Hub(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                body = b""
+                if "chunked" in self.headers.get("transfer-encoding", ""):
+                    while n := int(self.rfile.readline(), 16):
+                        body += self.rfile.read(n)
+                        self.rfile.readline()
+                    self.rfile.readline()
+                else:
+                    body = self.rfile.read(int(self.headers.get("content-length") or 0))
+                seen.append(types.SimpleNamespace(path=self.path, host=self.headers["host"], signed=self.headers.get("authorization"), body=body))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"answer")
+
+            do_GET = do_POST
+
+        hub = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hub)
+        threading.Thread(target=hub.serve_forever, daemon=True).start()
+        self.addCleanup(hub.server_close)
+        self.addCleanup(hub.shutdown)
+        self.doors = doors.Doors(key=self.KEY, connect=lambda host, timeout: http.client.HTTPConnection("127.0.0.1", hub.server_address[1], timeout=timeout))
+        self.addCleanup(self.doors.close)
+
+    def api(self, host, **more):
+        import http.client
+
+        c = http.client.HTTPConnection(host)
+        c.sock = socket.socket(socket.AF_UNIX)
+        c.sock.connect(f"{self.doors.at}/github")
+        c.request("POST", "/user", headers={"Authorization": "token kept-outside-the-box"}, **more)
+        return c.getresponse().read()
+
+    def test_the_helper_is_given_no_key(self):
+        told = json.dumps(self.doors.env)
+        for folder, _, files in os.walk(self.doors.at):
+            for name in (n for n in files if os.path.isfile(f"{folder}/{n}")):
+                with open(f"{folder}/{name}") as f:
+                    told += f.read()
+        self.assertNotIn(self.KEY, told)
+
+    def test_github_gets_the_key_and_others_do_not(self):
+        self.assertEqual(self.api("api.github.com", body=b"abc"), b"answer")
+        self.api("files.example.org", body=b"abc")
+        self.api("api.github.com.example.org")
+        self.assertEqual([s.signed for s in self.seen], [f"token {self.KEY}", None, None])
+        self.assertEqual(self.seen[0].body, b"abc")
+
+    def test_git_goes_through_and_a_guess_does_not(self):
+        import urllib.error
+        import urllib.request
+
+        here = self.doors.env["GIT_CONFIG_KEY_0"].removeprefix("url.").removesuffix(".insteadOf")
+        self.assertEqual(urllib.request.urlopen(f"{here}ada/shop.git/info/refs?service=git-upload-pack").read(), b"answer")
+        self.assertEqual((self.seen[0].host, self.seen[0].path), ("github.com", "/ada/shop.git/info/refs?service=git-upload-pack"))
+        self.assertTrue(self.seen[0].signed.startswith("Basic "))
+        root = "/".join(here.split("/")[:3])
+        for path in ("/ada/shop.git/info/refs", "/guess/ada/shop.git", "/"):
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(root + path)
+            self.assertEqual(e.exception.code, 403)
+        self.assertEqual(len(self.seen), 1)
+
+    def test_what_git_sends_in_pieces_arrives_whole(self):
+        import http.client
+
+        c = http.client.HTTPConnection("api.github.com")
+        c.sock = socket.socket(socket.AF_UNIX)
+        c.sock.connect(f"{self.doors.at}/github")
+        c.request("POST", "/x", body=iter([b"a" * 70000, b"b"]), headers={"Transfer-Encoding": "chunked"}, encode_chunked=True)
+        self.assertEqual(c.getresponse().read(), b"answer")
+        self.assertEqual(len(self.seen[0].body), 70001)
 
 
 class Ollama(http.server.ThreadingHTTPServer):
