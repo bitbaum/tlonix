@@ -1555,7 +1555,7 @@
           machine.screenshot("lock-screen-next-world")
           # A message comes while it is locked: the desktop counts it, and the locked
           # screen tells the number and not a word of it. It starts no program for that.
-          machine.succeed("${asAlice "sh -c 'sh /etc/tlonix-test/notice.sh message >/dev/null 2>&1 &'"}")
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-locked sh /etc/tlonix-test/notice.sh message"}")
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -E 'Tlonix locked screen: helpers waiting 0, at work 0, messages [1-9]'", timeout=60)
           told = machine.succeed("cat /run/user/1000/tlonix-waiting.ini")
           assert "messages=" in told and "Ada" not in told and "lake" not in told, told
