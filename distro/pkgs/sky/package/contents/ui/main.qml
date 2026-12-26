@@ -114,6 +114,8 @@ WallpaperItem {
         world: root.visiting || root.world
         quality: root.configuration.Quality
         look: root.configuration.Look
+        learnt: root.configuration.Learnt
+        onLearned: what => { root.configuration.Learnt = what; root.configuration.writeConfig(); }
         own: root.configuration.OwnWorlds
         emblemOn: root.configuration.Emblem
         hovered: door.hovered

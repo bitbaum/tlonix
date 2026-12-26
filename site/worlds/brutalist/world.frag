@@ -1,154 +1,176 @@
-// Rain quarter. Stepped raw-concrete towers silhouetted against the real sky, solitary warm
-// apartment windows after dusk, and a rain-slicked avenue holding smeared reflections of streetlamps
-// and stars.
+// Rain quarter. A square of raw concrete: a stepped tower with deep balconies, slabs behind it, a bridge
+// between them, and a basin of black water that holds it all, and the sky, upside down.
 #include <noise>
-#include <light>
+#include <sdf>
+#include <land>
 #include <post>
 
 const float EYE = 1.75;
-const vec3 WIN_WARM = vec3(1.35, 0.88, 0.45);
-const vec3 WIN_COOL = vec3(0.65, 0.85, 1.15);
-const vec3 SODIUM = vec3(1.5, 0.82, 0.32);
+const vec3 WARM = vec3(1.45, 0.86, 0.4);
+const vec3 COOL = vec3(0.6, 0.82, 1.15);
+const vec4 BASIN = vec4(-15.0, 10.0, 8.6, 33.0);        // x from, x to, z from, z to
 
-// ---- one skyline plane of brutalist slabs and stepped towers ----------------------------------
-vec4 cityBand(vec3 rd, float D, float seed, float maxH, float fogK, float winScale) {
-    float az = rd.x / rd.z;
-    float X = az * D + seed * 419.0;
-    float Y = rd.y / rd.z * D + EYE;
-    if (Y < -2.0 || Y > maxH * 1.45) return vec4(0.0);
-    float px = max(D * 2.0 * uFov / uResolution.y * 0.75, 0.08);
-
-    float slot = 26.0 * (D / 460.0);
-    float c = floor(X / slot);
-    float lx = (X - c * slot) / slot;
-    vec3 r = hash32(vec2(c * 13.3 + seed * 37.0, seed * 7.1));
-    // leave clear sky avenues so the upper frame breathes
-    if (r.x < 0.22) return vec4(0.0);
-
-    float pad = 0.08 + 0.1 * r.y;
-    float wMask = smoothstep(px / slot, -px / slot, pad - lx) * smoothstep(px / slot, -px / slot, lx - (1.0 - pad));
-    // stepped brutalist silhouette (main block + set-back penthouse / elevator core)
-    float h1 = maxH * (0.28 + 0.62 * r.x * r.x);
-    float h2 = h1 + maxH * 0.16 * step(0.45, r.z);
-    float inCore = step(0.28 + 0.12 * r.y, lx) * step(lx, 0.72 - 0.08 * r.z);
-    float h = mix(h1, h2, inCore);
-    // subtle rooftop antenna on tall blocks
-    float ant = step(0.76, r.z) * smoothstep(px, -px, abs(lx - 0.5) * slot - 0.35) * smoothstep(px, -px, Y - (h + 10.0));
-    float cov = max(wMask * smoothstep(px, -px, Y - h), ant) * smoothstep(-px, px, Y);
-    if (cov < 0.004) return vec4(0.0);
-
-    // raw board-formed concrete bands + dark shadow recess
-    float floorH = 3.4 * winScale;
-    float fy = fract(Y / floorH);
-    float slabBand = smoothstep(0.16, 0.24, fy) * smoothstep(0.96, 0.88, fy);
-    float tex = 0.82 + 0.32 * vnoise(vec2(X * 0.22, Y * 0.38));
-    vec3 concrete = vec3(0.036, 0.04, 0.048) * tex * (0.72 + 0.28 * slabBand);
-    float sideFace = step(0.76, lx);
-    vec3 n = normalize(vec3(sideFace > 0.5 ? 0.75 : -0.15, 0.12, -0.9));
-    vec3 lit = concrete * (uAmbient * 0.92 + uKeyColor * (0.1 + 0.55 * max(dot(n, uKeyDir), 0.0)));
-
-    // lit apartment windows: sparse, human, mostly warm tungsten with occasional cool desk glow
-    float nightVis = smoothstep(0.05, 0.55, uNight);
-    if (nightVis > 0.005 && Y > floorH * 1.2 && Y < h1 - floorH * 0.8 && lx > pad + 0.06 && lx < 1.0 - pad - 0.06) {
-        float colW = 2.6 * winScale;
-        float wx = fract((X - c * slot) / colW);
-        float winShape = step(0.2, wx) * step(wx, 0.8) * step(0.32, fy) * step(fy, 0.8);
-        vec2 wid = vec2(floor(X / colW), floor(Y / floorH) + seed * 31.0);
-        float wh = hash12(wid);
-        float on = step(0.84, wh) * nightVis;
-        vec3 wc = mix(WIN_WARM, WIN_COOL, step(0.965, wh)) * (0.65 + 0.5 * fract(wh * 29.3));
-        lit += wc * winShape * on * 0.85;
-    }
-
-    // aviation warning beacon on the tallest antennas
-    if (ant > 0.4 && Y > h + 8.5) {
-        float pulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 1.4 + c * 2.1), 4.0);
-        lit += vec3(1.5, 0.12, 0.08) * pulse * smoothstep(0.1, 0.5, uNight);
-    }
-
-    lit = mix(lit, fogColor(rd), haze(D, fogK) * (1.0 - 0.52 * uNight * (1.0 - uFog)));
-    return vec4(lit * cov, cov);
+// ---- what stands -------------------------------------------------------------------------------
+// A block with deep bays in it: b its half size, bay (wide, high, deep). Its floors count from the ground.
+float block(vec3 p, vec3 b, vec3 bay) {
+    float d = sdBox(p - vec3(0.0, b.y, 0.0), b);
+    if (d > 1.0) return d;
+    vec2 out2 = abs(p.xz) - b.xz;
+    bool side = out2.x > out2.y;
+    float u = side ? p.z : p.x, edge = side ? b.z : b.x, in1 = -(side ? out2.x : out2.y);
+    vec2 c = vec2(mod(u + bay.x * 0.5, bay.x) - bay.x * 0.5, mod(p.y, bay.y) - bay.y * 0.5);
+    float hole = max(abs(c.x) - bay.x * 0.42, abs(c.y) - bay.y * 0.36);
+    hole = max(hole, max(abs(u) - edge + 0.7, max(bay.y - p.y, p.y - 2.0 * b.y + 0.9)));
+    return max(d, -max(hole, in1 - bay.z));
 }
-
-vec4 skyline(vec3 rd) {
-    vec4 farC = cityBand(rd, 920.0, 3.0, 125.0, 0.00062, 1.35);
-    vec4 midC = cityBand(rd, 460.0, 1.0, 82.0, 0.00052, 1.0);
-    vec4 acc = farC;
-    acc.rgb = acc.rgb * (1.0 - midC.a) + midC.rgb;
-    acc.a = acc.a + midC.a * (1.0 - acc.a);
-    return acc;
+const vec3 TOWER = vec3(16.5, 0.0, 50.0);
+float tower(vec3 p) {
+    vec3 q = p - TOWER;
+    float d = sdBox(q - vec3(2.1, 22.3, 0.5), vec3(12.0, 22.4, 7.1));         // far from it all, one box is enough
+    if (d > 1.5) return d;
+    d = block(q, vec3(6.0, 16.0, 6.0), vec3(4.0, 3.2, 1.7));
+    d = min(d, block(q - vec3(1.2, 0.0, 2.2), vec3(4.0, 21.0, 4.0), vec3(2.0, 3.2, 0.9)));
+    d = min(d, block(q - vec3(8.0, 0.0, 1.5), vec3(6.0, 9.6, 6.0), vec3(4.0, 3.2, 1.7)));
+    // the stair, a drum with a slit; and on the roof what every such roof carries
+    vec3 s = q - vec3(-7.6, 0.0, 0.4); float drum = max(length(s.xz) - 2.1, s.y - 37.0);
+    drum = max(drum, -max(abs(s.x) - 0.35, max(s.z + 1.0, 3.0 - s.y)));
+    d = min(d, drum);
+    return min(d, sdBox(q - vec3(1.6, 43.0, 2.4), vec3(2.2, 1.5, 2.2)));
 }
+float bridge(vec3 p) {
+    float far = sdBox(p - vec3(-17.0, 5.4, 58.0), vec3(27.0, 5.6, 3.6));
+    if (far > 1.0) return far;
+    float deck = sdBox(p - vec3(-17.0, 9.4, 58.0), vec3(27.0, 1.5, 2.0));
+    vec2 c = vec2(mod(p.x + 1.5, 3.0) - 1.5, p.y - 9.7);
+    deck = max(deck, -max(max(abs(c.x) - 1.2, abs(c.y) - 0.62), 0.4 - abs(p.z - 58.0)));
+    float x = p.x + 11.5; x -= 19.0 * clamp(floor(x / 19.0 + 0.5), -1.0, 0.0);      // it stands on two walls, wider at the foot
+    float pier = max(max(abs(x) - 0.55, (abs(p.z - 58.0) - 3.4 + 0.2 * p.y) * 0.98), p.y - 8.0);
+    return min(deck, pier);
+}
+// 1 concrete, 2 the kerb of the basin and the benches, 3 lamp posts
+vec2 scene(vec3 p) {
+    vec2 d = vec2(tower(p), 1.0);
+    d.x = min(d.x, bridge(p));
+    d.x = min(d.x, block(p - vec3(-31.0, 0.0, 92.0), vec3(8.0, 19.2, 6.0), vec3(4.0, 3.2, 1.6)));
+    d.x = min(d.x, block(p - vec3(-10.0, 0.0, 150.0), vec3(13.0, 11.2, 7.0), vec3(4.0, 3.2, 1.6)));
+    d.x = min(d.x, block(p - vec3(46.0, 0.0, 118.0), vec3(12.0, 25.6, 8.0), vec3(4.0, 3.2, 1.6)));
+    vec2 mid = 0.5 * (BASIN.xz + BASIN.yw), half2 = 0.5 * (BASIN.yw - BASIN.xz);
+    vec2 e = abs(p.xz - mid) - half2;
+    float rim = max(abs(max(e.x, e.y) - 0.3) - 0.3, p.y - 0.28);
+    rim = min(rim, sdRoundBox(p - vec3(13.4, 0.3, 21.0), vec3(0.45, 0.28, 3.6), 0.04));
+    if (rim < d.x) d = vec2(rim, 2.0);
+    vec3 l = p - vec3(11.6, 0.0, 0.0); l.z -= 14.0 * clamp(floor(l.z / 14.0 + 0.5), 1.0, 2.0);
+    float post = min(max(length(l.xz) - 0.07, l.y - 5.2), sdBox(l - vec3(-0.7, 5.2, 0.0), vec3(0.9, 0.06, 0.16)));
+    if (post < d.x) d = vec2(post, 3.0);
+    return d;
+}
+float map(vec3 p) { return scene(p).x; }
+#include <march>
 
-// ---- row of sodium avenue lamps receding along both curbs -------------------------------------
-vec3 streetLamps(vec3 rd) {
-    float on = smoothstep(0.05, 0.5, uNight);
-    if (on < 0.005 || rd.y < -0.02) return vec3(0.0);
+float evening() { return smoothstep(5.0, -4.0, uSunElev); }
+vec3 lamps(vec3 p, vec3 n) {
     vec3 sum = vec3(0.0);
-    for (int i = 0; i < 4; i++) {
-        float z = 34.0 + float(i) * 44.0;
-        for (int s = -1; s <= 1; s += 2) {
-            vec3 lp = vec3(float(s) * 10.5, 6.2, z);
-            vec3 toL = normalize(lp - vec3(0.0, EYE, 0.0));
-            float d = length(rd - toL);
-            float att = 1.0 / (1.0 + z * 0.015);
-            sum += SODIUM * (exp(-d * d / 0.000014) * 2.2 + exp(-d / (0.016 + 0.03 * uFog + 0.015 * uRain)) * (0.22 + 0.35 * uFog)) * att;
-        }
-    }
-    return sum * on;
+    for (int k = 1; k <= 2; k++) { vec3 l = vec3(10.4, 5.0, 14.0 * float(k)) - p; float d2 = dot(l, l); sum += WARM * max(0.15 + dot(n, l) / sqrt(d2), 0.0) * 6.0 / (4.0 + d2); }
+    return sum * evening();
 }
+// Raw concrete: the boards it was cast in, the holes of the ties, and what fifty winters ran down it.
+vec3 concrete(vec3 p, vec3 n, float t) {
+    float px = pixelCone(t), u = abs(n.x) > 0.5 ? p.z : p.x;
+    vec2 q = abs(n.y) > 0.5 ? p.xz : vec2(u, p.y);
+    float boards = hash11(floor(q.y * 5.0) + 3.0), joint = smoothstep(0.0, 0.12, abs(fract(q.y * 5.0) - 0.5) * -1.0 + 0.5);
+    float cloudy = fbm(q * 0.23 + 7.0, 5), runs = fbm(vec2(q.x * 1.7, q.y * 0.09) + 3.0, 5), near = smoothstep(0.12, 0.02, px);
+    vec3 c = mix(vec3(0.42, 0.395, 0.36), vec3(0.54, 0.51, 0.46), cloudy);
+    c *= mix(1.0, (0.9 + 0.2 * boards) * (0.82 + 0.18 * joint), near);
+    c *= 1.0 - 0.42 * smoothstep(0.48, 0.75, runs) * (1.0 - abs(n.y));
+    vec2 tie = vec2(mod(q.x, 1.33) - 0.66, mod(q.y, 1.6) - 0.8);
+    c *= 1.0 - 0.55 * near * smoothstep(0.055, 0.035, length(tie)) * (1.0 - abs(n.y));
+    return c * (1.0 - 0.38 * uWet);
+}
+// Is p on the glass at the back of a bay of this block (as `block` cuts them)?
+bool glazed(vec3 p, vec3 b, vec3 bay) {
+    vec2 o = abs(p.xz) - b.xz; float in1 = -max(o.x, o.y);
+    return in1 > bay.z - 0.06 && in1 < bay.z + 0.06 && p.y > bay.y && p.y < 2.0 * b.y - 0.9 && abs(mod(p.y, bay.y) - 0.5 * bay.y) < bay.y * 0.35;
+}
+// What a ray meets, before any light: its colour, which way it faces, what shines by itself, how glossy it is,
+// and how much of a mirror, which way that faces.
+struct Surface { vec3 alb, n, shine; float gloss, mirror; vec3 mn; };
+Surface thingAt(vec3 p, vec3 rd, float t) {
+    vec3 n = wNormal(p, max(0.006, 0.0009 * t)), q = p - TOWER; float what = scene(p).y;
+    vec3 alb = concrete(p, n, t), shine = vec3(0.0), bay = vec3(4.0, 3.2, 1.7);
+    if (what < 1.5 && abs(n.y) < 0.4 && (glazed(q, vec3(6.0, 16.0, 6.0), bay) || glazed(q - vec3(1.2, 0.0, 2.2), vec3(4.0, 21.0, 4.0), vec3(2.0, 3.2, 0.9)) || glazed(q - vec3(8.0, 0.0, 1.5), vec3(6.0, 9.6, 6.0), bay)
+        || glazed(p - vec3(-31.0, 0.0, 92.0), vec3(8.0, 19.2, 6.0), vec3(4.0, 3.2, 1.6)) || glazed(p - vec3(-10.0, 0.0, 150.0), vec3(13.0, 11.2, 7.0), vec3(4.0, 3.2, 1.6)) || glazed(p - vec3(46.0, 0.0, 118.0), vec3(12.0, 25.6, 8.0), vec3(4.0, 3.2, 1.6)))) {
+        // behind some of it somebody is up
+        float side = abs(n.x) > 0.5 ? p.z : p.x, fy = fract(p.y / 3.2);
+        float k = hash12(vec2(floor(side / 2.0), floor(p.y / 3.2)) + floor(p.z * 0.05) * 17.0 + abs(n.x) * 31.0), mull = smoothstep(0.06, 0.09, 0.5 - abs(fract(side) - 0.5));
+        vec3 room = (k > 0.955 ? COOL : WARM) * (0.35 + 0.65 * fract(k * 37.0)) * (0.65 + 0.35 * smoothstep(0.75, 0.3, fy));
+        vec3 glass = skyDir(reflect(rd, n)) * (0.1 + 0.6 * fresnel(dot(-rd, n), 0.05));
+        alb = vec3(0.04); shine = mull * mix(glass, room, step(0.66, k) * evening());
+    }
+    if (what > 2.5) { alb = vec3(0.05); shine = WARM * 3.0 * step(n.y, -0.5) * step(p.x, 11.0) * evening(); }
+    return Surface(alb, n, shine, 0.0, 0.0, n);
+}
+Surface groundAt(vec3 p, vec3 rd, float t) {
+    vec3 up = vec3(0.0, 1.0, 0.0); float px = pixelCone(t), F = fresnel(-rd.y, 0.03);
+    if (p.x > BASIN.x && p.x < BASIN.y && p.z > BASIN.z && p.z < BASIN.w) {
+        vec2 rip = vec2(gnoise(p.xz * 1.3 + uTime * 0.09), gnoise(p.xz * 1.3 + vec2(6.3, -uTime * 0.07)));
+        vec2 fine = vec2(gnoise(p.xz * 5.0 - uTime * 0.3), gnoise(p.xz * 5.0 + vec2(3.7, uTime * 0.35)));
+        vec2 sl = rip * (0.004 + 0.03 * length(uWind)) + fine * (0.0015 + 0.02 * uRain);
+        return Surface(mix(vec3(0.03, 0.036, 0.038), vec3(0.7, 0.74, 0.8), uSnowCover * 0.4), up, vec3(0.0), 0.0, (0.32 + 0.68 * F) * (1.0 - 0.4 * uSnowCover), normalize(vec3(sl.x, 1.0, sl.y)));
+    }
+    // paving: slabs of two sizes, damp in the joints
+    vec2 q = p.xz / vec2(1.8, 1.2); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 f = abs(fract(q) - 0.5);
+    float own = hash12(floor(q)), joint = smoothstep(0.5, 0.485 - px * 0.6, max(f.x, f.y)), stain = fbm(p.xz * 0.45, 4);
+    vec3 alb = vec3(0.34, 0.325, 0.3) * mix(1.0, 0.8 + 0.4 * own, smoothstep(0.5, 0.1, px)) * (0.65 + 0.6 * stain) * mix(1.0, 0.45 + 0.55 * joint, smoothstep(0.3, 0.05, px)) * (1.0 - 0.45 * uWet);
+    alb = mix(alb, vec3(0.8, 0.83, 0.88), uSnowCover * 0.92);
+    float wet = clamp(smoothstep(0.52, 0.64, stain) * 0.35 + uWet, 0.0, 1.0) * (1.0 - uSnowCover) * joint * mix(smoothstep(80.0, 30.0, t), 1.0, 0.6 * uWet);
+    return Surface(alb, up, vec3(0.0), 0.0, wet * (0.1 + 0.9 * F), normalize(vec3(gnoise(p.xz * 3.0) * 0.012, 1.0, gnoise(p.xz * 3.0 + 5.0) * 0.012)));
+}
+vec4 behind(vec3 rd, float eye) { return rd.y < 0.0 ? vec4(0.0) : wFarLand(rd, eye, 1500.0, 95.0, vec3(0.1, 0.12, 0.08), 0.0006); }
 
+const vec3 RO = vec3(0.0, EYE, 0.0), BOUNCE = vec3(0.18, 0.16, 0.14);
+const float FAR = 190.0, TOP = 52.0, CARE = 0.9, AIR = 0.0011;
+
+// Twice along the ray at most: what is seen, and, where the ground is wet, what stands in it upside down. Each
+// time one search, one shadow and one shade, whatever is met: that is what keeps this cheap.
 vec4 world(vec2 uv) {
-    vec3 rd = camRay(uv);
-    if (rd.y >= 0.0) {
-        vec4 c = skyline(rd);
-        vec3 g = streetLamps(rd);
-        float a = clamp(c.a + luma(g) * 1.3, 0.0, 1.0);
-        return finish(a > 0.0 ? (c.rgb + g) / a : vec3(0.0), a, uv);
-    }
-
-    // rain-slicked dark asphalt avenue with subtle lane marks and curbs
-    float t = EYE / -rd.y;
-    vec3 P = vec3(0.0, EYE, 0.0) + rd * t;
-    float onRoad = smoothstep(10.8, 9.8, abs(P.x));
-    float wet = clamp(0.45 + 0.45 * uRain + 0.22 * fbm(P.xz * 0.14, 2), 0.25, 0.95);
-    float micro = vnoise(P.xz * 5.2);
-
-    vec2 slope = vec2(gnoise(P.xz * 1.1 + uTime * 0.05), gnoise(P.xz * 1.1 + vec2(6.3, -uTime * 0.05))) * (0.007 + 0.016 * uRain);
-    vec3 n = normalize(vec3(-slope.x * (1.2 - 0.6 * wet), 1.0, -slope.y * (1.2 - 0.6 * wet)));
-
-    vec3 asphalt = mix(vec3(0.026, 0.028, 0.032), vec3(0.018, 0.02, 0.024), onRoad) * (0.78 + 0.35 * micro);
-    // worn dashed centre line
-    float dash = smoothstep(0.14, 0.06, abs(P.x)) * step(0.45, fract(P.z * 0.07)) * onRoad;
-    asphalt = mix(asphalt, vec3(0.16, 0.15, 0.13), dash * 0.45);
-    vec3 col = asphalt * (uAmbient * 0.95 + uKeyColor * (0.1 + 0.45 * max(uKeyDir.y, 0.0)));
-    col = mix(col, vec3(0.44, 0.47, 0.52) * (uAmbient + uKeyColor * 0.2), uSnowCover * (1.0 - onRoad * 0.7) * 0.6);
-
-    // vertically smeared reflections on wet street
-    vec3 R = reflect(rd, n);
-    R.y = abs(R.y) + 0.0005;
-    R = normalize(R);
-    vec3 skyR = skyDir(R);
-    vec4 cityR = skyline(R);
-    vec3 refl = skyR * (1.0 - cityR.a) + cityR.rgb + streetLamps(R) * 0.45 * smoothstep(10.0, 28.0, t);
-    float F = fresnel(dot(-rd, n), 0.03);
-    col = mix(col, refl, wet * mix(0.22, 0.85, F));
-
-    // warm sodium pools along the wet curbs
-    float lampOn = smoothstep(0.05, 0.5, uNight);
-    if (lampOn > 0.005) {
-        float edgeFade = smoothstep(8.0, 24.0, t);
-        for (int i = 0; i < 4; i++) {
-            float z = 34.0 + float(i) * 44.0;
-            for (int s = -1; s <= 1; s += 2) {
-                vec3 lp = vec3(float(s) * 10.5, 6.2, z);
-                vec3 toL = lp - P;
-                float d2 = dot(toL, toL);
-                float sp = specular(n, -rd, normalize(toL), mix(0.36, 0.14, wet));
-                col += SODIUM * (55.0 / (d2 + 45.0) * 0.035 + sp * 0.35 * wet) * lampOn * edgeFade;
-            }
+    vec3 rd0 = camRay(uv), rd = rd0, ro = RO, sum = vec3(0.0);
+    float share = 1.0, alpha = 0.0, first = 0.0; bool night = luma(uKeyColor) < 0.004;
+    for (int turn = 0; turn < 2; turn++) {
+        bool seen = turn == 0;
+        float ground = rd.y < -1e-4 ? ro.y / -rd.y : 1e6;
+        float reach = rd.y > 1e-4 ? (TOP - ro.y) / rd.y : ground;              // nothing stands higher than TOP
+        vec2 hit = wTrace(ro, rd, seen ? 0.4 : 0.05, min(reach, seen ? FAR : 0.7 * FAR), seen ? 90 : 42, CARE);
+        bool thing = hit.x > 0.0 && (hit.y > 0.5 || ground > 1e5);
+        float t = thing ? hit.x : ground, cov = thing ? hit.y : step(ground, 1e5);
+        vec4 back = cov < 1.0 ? behind(rd, ro.y) : vec4(0.0);                  // what is far only where it can be seen
+        if (!seen) back = vec4(wOver(back, vec4(skyDir(rd), 1.0)).rgb, 1.0);
+        vec3 col = vec3(0.0); float wet = 0.0; Surface s;
+        if (cov > 0.0) {
+            vec3 p = ro + rd * t;
+            s = thing ? thingAt(p, rd, t) : groundAt(p, rd, t);
+            vec3 o = p + s.n * 0.06; float up = smoothstep(0.35, 0.8, s.n.y);
+            if (thing) s.alb = mix(s.alb, vec3(0.8, 0.83, 0.88), uSnowCover * up * 0.95);
+            float ao = wAO(p, s.n, 2.2) * (thing ? mix(0.6, 1.0, smoothstep(0.0, 1.8, p.y)) : 1.0);
+            float face = max(dot(s.n, uKeyDir), 0.0), sh = uTier > 0.5 && face > 0.0 && !night ? wShadowFar(o, uKeyDir, TOP, 90.0, 14.0, seen ? 24 : 9) : 1.0;
+            vec3 bounce = BOUNCE * uKeyColor * max(uKeyDir.y, 0.0) * max(0.0, 0.62 - 0.5 * s.n.y) * exp(-p.y * 0.05);
+            col = s.alb * (skyLight(s.n) * 1.12 * ao + bounce * ao + uKeyColor * face * sh + lamps(p, s.n) * mix(ao, 1.0, 0.4)) + s.shine;
+            if (s.gloss > 0.0) col += uKeyColor * specular(s.n, -rd, uKeyDir, 0.4) * s.gloss * sh;
+            wet = seen && !thing ? s.mirror : 0.0;
+            if (seen) { first = t; col = mix(col, fogColor(rd) * 0.8, thing ? 0.0 : smoothstep(110.0, 400.0, t)); }
+            else col = aerial(col, rd, t, AIR);
+            if (wet > 0.02) { sum = col * (1.0 - wet); share = wet; alpha = 1.0; ro = p + vec3(0.0, 0.03, 0.0); rd = reflect(rd, s.mn); rd.y = abs(rd.y) + 0.0008; rd = normalize(rd); continue; }
         }
+        if (seen) {
+            if (cov > 0.0) col = aerial(col, rd, t, AIR);
+            vec4 all = wOver(vec4(col, cov), back);
+            sum = all.rgb; alpha = all.a;
+        } else sum = aerial(sum + share * mix(back.rgb, col, cov), rd0, first, AIR);
+        break;
     }
-
-    col = aerial(col, rd, t, 0.00085);
-    return finish(col, 1.0, uv);
+    // the lamps' own glow in damp air
+    vec3 glow = vec3(0.0); float damp = max(uFog, uRain * 0.6);
+    for (int k = 1; k <= 2; k++) { float d = length(rd0 - normalize(vec3(10.4, 5.1 - EYE, 14.0 * float(k)))); glow += WARM * exp(-d / (0.018 + 0.04 * damp)) * (0.1 + 0.3 * damp); }
+    glow *= evening();
+    float a = clamp(alpha + luma(glow), 0.0, 1.0);
+    return finish(a > 0.001 ? (sum * alpha + glow) / a : vec3(0.0), a, uv);
 }

@@ -99,8 +99,8 @@ test("without its parts it is said, and the guide holds what a writer needs", as
   await assert.rejects(() => new Maker({ parts: null, home: "/x" }).make(ask()), /Tlonix sky/);
   const g = await trial(t).maker.guide();
   const dream = await trial(t).maker.guide("dream");
-  assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec4 villageLayer"));
-  for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec4 villageLayer"]) assert.ok(g.includes(x), x);
+  assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec3 facade("));
+  for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec3 facade("]) assert.ok(g.includes(x), x);
 });
 
 test("a World grows by edits, also from a draft that was refused; every drawn one is kept and can count again", async (t) => {

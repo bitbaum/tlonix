@@ -51,8 +51,8 @@ export const REGISTRY = {
     {
       "id": "brutalist",
       "name": "Rain quarter",
-      "description": "Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.",
-      "prompt": "gloomy nocturnal brutalist city skyline under the real sky, stepped raw concrete apartment blocks, solitary warm lit windows, rain-slicked wet avenue reflecting sodium streetlamps and stars",
+      "description": "Raw concrete towers with deep balconies and a bridge on stilts, held upside down by a basin of black water; by day the boards and the rain show in the concrete, and at night some windows stay lit into the small hours.",
+      "prompt": "a brutalist square under the real sky, a stepped tower of raw board-marked concrete with deep balconies, slabs behind it, a raised walkway, a still basin of black water that mirrors it all, solitary warm windows at night",
       "music": [
         "nocturnal",
         "rain",
@@ -92,7 +92,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "90264c03de96953ccbbe566b2f61f87b04b10287a3413e9d9a3f22c1b6b4ec09"
+      "hash": "6b1ea820228a52730367948e47f22a8a9dfb19473ce9c6eec11d9dfc2c584a03"
     },
     {
       "id": "cathedral",
@@ -235,8 +235,8 @@ export const REGISTRY = {
     {
       "id": "foundry",
       "name": "The steam works",
-      "description": "A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.",
-      "prompt": "Eraserhead-like monochrome industrial yard, wet brick factory roofs, tall riveted smokestacks venting slow steam into the real sky, cracked concrete puddles reflecting a solitary warm work lamp at night",
+      "description": "A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.",
+      "prompt": "an old brick works under the real sky, bottle kilns, a hall with a saw-tooth roof and tall arched windows, three chimneys breathing steam, pipes on trestles, rails and puddles in the yard, furnace light and one tungsten lamp after dark",
       "music": [
         "nocturnal",
         "strange",
@@ -276,7 +276,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "f16fbe123df3490ef85548686c0c6b692db1148b8c672f4be11fed4e2d5d05e1"
+      "hash": "15fdc7b7d877497130eb6fb581b0064b9cae264bf13dc53d600b509b19334e85"
     },
     {
       "id": "garden",
@@ -322,7 +322,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "0dc6a3d3671e42b52c9776f443bbffdf0df48d2119a9f63344283c3213010c56"
+      "hash": "dd14f04ea99e18d1d9f5facddb7fd6a9ea2df00b936e0427c17752901e05424b"
     },
     {
       "id": "lake",
@@ -368,7 +368,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "a23aca1ed2c3e7ea13ac260e0bb6f26c94d794206a5a5ffe5decebdf86de6d6e"
+      "hash": "c7d150e1d5e85b7ebcafdd5dbbfb5600f677c87aa83cb390b0ff8420483e16ad"
     },
     {
       "id": "neurons",
@@ -517,8 +517,8 @@ export const REGISTRY = {
     {
       "id": "village",
       "name": "Hearth lane",
-      "description": "A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.",
-      "prompt": "quiet alpine European village at dusk under the real stars, pitched slate roofs, dark valley ridge, stone church spire, cobblestone lane glistening softly, warm amber hearth windows glowing through evening mist",
+      "description": "A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.",
+      "prompt": "a village street under the real sky, half-timbered plaster cottages in warm colours, tiled gable roofs, a church spire at the end of the lane, cobblestones, green hills behind, hearth windows and door lanterns lit after dusk",
       "music": [
         "still",
         "nocturnal",
@@ -558,7 +558,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "9728ea2dd47b20118d75589f72bbf8de41c9b78d8730832317155ecb19342124"
+      "hash": "7fad60df3905ce2eebd3dc4f3faf411dba6e979d24eb0b0ab4d58947255da411"
     }
   ]
 };

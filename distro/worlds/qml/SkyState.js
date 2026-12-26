@@ -110,6 +110,26 @@ const HORIZON = [[-18, [10, 13, 26]], [-12, [24, 26, 52]], [-6, [72, 60, 94]], [
 const GLOW = [[-18, [0, 0, 0]], [-12, [70, 26, 46]], [-6, [226, 104, 66]], [-1, [255, 146, 64]], [4, [255, 186, 116]], [15, [200, 176, 150]], [40, [60, 60, 60]]];
 const SUN = [[-1, [255, 104, 44]], [3, [255, 150, 82]], [8, [255, 196, 140]], [18, [255, 226, 190]], [40, [255, 244, 228]]];
 
+// The weather as it is drawn. By day as it is. By night Tlonix keeps the stars: the cover opens, and fog
+// lies low, so an overcast night still has a sky (the desktop says in words what the weather is).
+function drawnWeather(cloud, fog, e) {
+  const night = smooth(-3, -14, e);
+  return { cloud: cloud + (Math.min(cloud, 0.34 + 0.2 * cloud) - cloud) * night, fog: fog * (1 - 0.6 * night) };
+}
+
+// Where the light comes from by day. The Sun is always drawn in front of us, or nobody would see it; lit
+// from there, everything would turn us its shadow side. So by day the light stands beside us, on the side of
+// the picture the Sun is on, high and a little behind: a photographer's Sun. At sunrise, at sunset and at
+// night the light is the one that is seen, and everything stands against it.
+function besideUs(dir, sunX, e) {
+  const day = smooth(4, 13, e), side = -1 + 2 * smooth(0.44, 0.56, sunX), b = [0.74 * side, 0.62 + 0.16 * (1 - Math.abs(side)), -0.42];
+  // past the day's first hour it comes round over the top, never through the ground
+  const v = dir.map((x, i) => x + (b[i] - x) * day);
+  v[1] = Math.max(v[1], 0.03);
+  const l = Math.hypot(...v) || 1;
+  return v.map((x) => x / l);
+}
+
 // From a state to the uniform values. frame: { aspect, fov, horizon }.
 // The sun's place across the frame follows the host: state.sunX (0..1) when the host draws its own
 // sky, else the desktop's mapping of the hour angle, which keeps the low sun in the picture.
@@ -120,11 +140,13 @@ function uniformsFrom(s, { aspect = 16 / 9, fov = 0.42, horizon = 0.34 } = {}) {
   };
   const xOf = (ha) => 0.5 + clamp(ha / 110, -1, 1) * 0.38;
   const sunX = s.sunX ?? xOf(s.sunHa ?? 0), moonX = s.moonX ?? xOf(s.moonHa ?? 40);
-  const e = s.sunAlt, cloud = s.cloud ?? 0, fog = s.fog ?? 0;
+  const e = s.sunAlt, { cloud, fog } = drawnWeather(s.cloud ?? 0, s.fog ?? 0, e);
   const night = smooth(-3, -14, e);
   const veil = 1 - 0.88 * Math.pow(cloud, 1.5) - 0.5 * fog * (1 - cloud); // how much direct light gets through
 
   const sunI = smooth(-1.2, 5, e) * (0.6 + 0.5 * smooth(0, 30, e)) * Math.max(0.04, veil);
+  // Under cloud by day the light is broad and pale, and it is still light: without it every World is one grey.
+  const broad = 0.42 * smooth(2, 14, e) * smooth(0.3, 0.9, Math.max(cloud, fog));
   const sunColor = keys(SUN, e).map((v) => v * sunI);
   const moonUp = smooth(-2, 6, s.moonAlt ?? -90) * (s.moonFrac ?? 0);
   const moonI = 0.17 * moonUp * smooth(3, -8, e) * Math.max(0.06, veil);
@@ -135,8 +157,8 @@ function uniformsFrom(s, { aspect = 16 / 9, fov = 0.42, horizon = 0.34 } = {}) {
   const moonSky = 0.012 * moonUp * night;
   zen = zen.map((v, i) => v + [0.25, 0.38, 0.8][i] * moonSky);
   hor = hor.map((v, i) => v + [0.4, 0.5, 0.8][i] * moonSky);
-  const grey = (c, k, lift) => { const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return c.map((v, i) => v + (l * [0.94, 0.98, 1.06][i] * lift - v) * k); };
-  const over = Math.max(cloud * 0.8, fog * 0.85);
+  const grey = (c, k, lift) => { const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return c.map((v, i) => v + (l * [0.88, 0.98, 1.12][i] * lift - v) * k); };
+  const over = Math.max(cloud * 0.62, fog * 0.8);
   zen = grey(zen, over, 1.25 - 0.55 * cloud); hor = grey(hor, over * 0.9, 1.0 - 0.3 * cloud);
   glow = glow.map((v) => v * 0.55 * (1 - 0.8 * Math.max(cloud, fog)));
 
@@ -157,13 +179,13 @@ function uniformsFrom(s, { aspect = 16 / 9, fov = 0.42, horizon = 0.34 } = {}) {
   const ws = lum(sunColor) ** 2, wm = lum(moonColor) ** 2, w = ws / (ws + wm + 1e-9);
   let key = sunDir.map((v, i) => v * w + moonDir[i] * (1 - w));
   key[1] = Math.max(key[1], 0.03);
-  const kl = Math.hypot(...key) || 1; key = key.map((v) => v / kl);
+  const kl = Math.hypot(...key) || 1; key = besideUs(key.map((v) => v / kl), sunX, e);
 
   const wind = Array.isArray(s.wind) ? s.wind : [(s.wind ?? 0.1) * 0.92, (s.wind ?? 0.1) * 0.38];
   return {
     uHorizon: horizon, uFov: fov, uAspect: aspect, uSeed: s.seed ?? 0,
     uSunDir: sunDir, uMoonDir: moonDir, uKeyDir: key,
-    uSunColor: sunColor, uMoonColor: moonColor, uKeyColor: sunColor.map((v, i) => v + moonColor[i]),
+    uSunColor: sunColor, uMoonColor: moonColor, uKeyColor: sunColor.map((v, i) => v * (1 + 0.4 * smooth(4, 13, e)) + moonColor[i] + [1, 0.86, 0.66][i] * broad),
     uAmbient: ambient, uSkyZenith: zen, uSkyHorizon: hor, uSunGlow: glow,
     uSunElev: e, uNight: night, uMoonPhase: s.moonPhase ?? 0.5, uMoonIllum: s.moonFrac ?? 1,
     uCloud: cloud, uRain: s.rain ?? 0, uSnow: s.snow ?? 0, uFog: fog, uWind: wind,

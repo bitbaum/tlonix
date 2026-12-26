@@ -847,9 +847,15 @@ World is drawn as seldom as its own slow motion allows, between 2 and 12
 times a second (the Library's lamps need 2, the Neuron forest's pulses 12); 20 times in a strong
 wind; 30 while rain or snow falls, or as many as the computer keeps up with
 (20, 15, 10, 6 or 4). Nothing is drawn when nothing has changed. A World is
-drawn at one of three sizes (all of the screen's pixels, three quarters of
-them each way, or half). The wallpaper measures the computer it is on to
-choose the size and the pace, and stops moving the World only as a last
+drawn at one of four levels: half of the screen's pixels each way (put on the
+screen softly, so that it looks like mist and not like steps), three quarters,
+every pixel, or more than the screen has, so that no edge shows a step. The
+wallpaper measures the computer it is on to choose the level and the pace.
+All screens of a computer show the same level: the largest is asked, the
+others follow. A World that moves four times a second only has to come easily
+at that pace; until 26 December 2026 it had to come thirty times, and laptops
+with several screens drew it coarsely for nothing. What was found out is kept
+for the next start, and measured again. It stops moving the World only as a last
 resort: see "How it measures" under "What it costs". That is the look Full.
 
 ### Three looks
@@ -1131,7 +1137,9 @@ Measured, not estimated; where a number is missing it says so.
   About 4 of each is the night sky itself, with its stars; at dusk every
   figure is 4 to 5 less. The same program drawing nothing took 6, which is
   taken off. Other programs were using the same graphics while this was
-  measured, so these are upper bounds. With a World drawn 2 to 12 times a
+  measured, so these are upper bounds. (Measured before 26 December 2026.
+  Hearth lane, the Rain quarter and the steam works were drawn anew since; in
+  software they cost what the cathedral and the garden cost.) With a World drawn 2 to 12 times a
   second in calm weather, that keeps the graphics busy between 1 and 13
   percent of the time at night; in rain, at 30 a second and never above
   three quarters size, a quarter to four tenths of it. Qt shows each new
@@ -1153,6 +1161,11 @@ Measured, not estimated; where a number is missing it says so.
   still in that same case, on all three: it measured while the shell was
   starting, all three at once, and timed single frames, which on a screen
   says little (see "How it measures").
+- **Three screens, since 26 December 2026**, on the same laptop, its own
+  desktop running beside the test: the Library, 1920x1080 on each, is drawn at
+  every pixel on all three 50 seconds after the first start (24.8 times a
+  second drawn twice over, 17 wanted). Before that the largest of its real
+  screens stayed at half size.
 - **Without any graphics card** the World is held still from the start,
   and nothing is measured: the processor could often move it, and would do
   little else. The wallpaper looks where Linux lists a graphics card that can
@@ -1196,10 +1209,15 @@ drawing, how many drawings a second came of how many asked).
 - **One desktop at a time.** The screens share one graphics card, so the
   desktops take turns, each screen a few seconds after the one before it.
 - **The size.** For two seconds the World is asked for thirty times a second
-  and drawn twice over, the second time out of sight. If it still comes 22
-  times a second, the size stays. If not, it is counted once more, and only
-  then does the size step down. The half size has nowhere to step to and is
-  measured as it is.
+  and drawn twice over, the second time out of sight. If it then still comes
+  twice as often as this weather asks for (at least 14 times a second, at most
+  22), the size stays. If not, the World stands still for a second and a half
+  and only empty frames are asked for: when even they do not come, the
+  computer is busy with something else, nothing is concluded, and it is
+  measured again a little later. Otherwise it is counted once more, and only
+  then does the size step down, on every screen. The half size has nowhere to step to and is
+  measured as it is. More pixels than the screen has are only for a computer
+  that still manages 25.
 - **The pace.** All the time the World is counted against what was asked. If
   twice in a row it came less than four fifths as often, something gives: in
   rain, snow or a strong wind first the size, then the pace: 30 a second,
@@ -1214,7 +1232,11 @@ drawing, how many drawings a second came of how many asked).
   goes on moving and the journal says once that Calm would suit it better.
 - **Back up again.** In the same rhythm (five minutes, then fifteen) a World
   that stepped down asks for more: a faster pace by trying it, the next size
-  up by measuring it out of sight.
+  up by measuring it out of sight. The first time it asks after fifteen
+  seconds. The largest screen asks, for all; a size that proved too much is
+  left alone for an hour.
+- **Kept.** What was found out for each World is in the wallpaper's settings
+  (`Learnt`), so the next start begins there. It is measured again each time.
 
 The `desks` check runs this without a graphics card, the wallpaper being
 told that there is one: three small desktops started at once are measured

@@ -69,8 +69,12 @@ Item {
     property real ringHold: -1
     // Somebody asked for the next World here (a click on the emblem). The answer is to set `world`.
     signal wished(string what)
-    // How finely the World is drawn: 0, 1 or 2; -1 measures this computer and chooses.
+    // How finely the World is drawn: 0, 1, 2 or 3 (desks.js, LEVELS); -1 measures this computer and chooses.
     property int quality: -1
+    // What was found out about this computer before (desks.js, learnt): begun with, and told again when it changes.
+    property string learnt: ""
+    signal learned(string what)
+    property int newsTold: 0
     // Is there a graphics card? null: look for one (Card.qml); true or false: told (the checks).
     property var graphicsCard: null
 
@@ -207,7 +211,7 @@ Item {
     })
     readonly property var u: SkyState.uniformsFrom(skyState, { aspect: aspect, fov: comp.fov, horizon: comp.horizon })
     onUChanged: applyAll()
-    Component.onCompleted: { desk = Desks.join(); entry = wanted; asked = world; begun = true; applyAll(); spot = wantedSpot; rehome(); newWorld(); sayLook(); }
+    Component.onCompleted: { if (!at) Desks.remember(learnt); desk = Desks.join(); entry = wanted; asked = world; begun = true; applyAll(); spot = wantedSpot; rehome(); newWorld(); sayLook(); }
     function applyAll() {
         skyFx.apply(u);
         for (const pass of [bakeFx, worldFx, veilFx, probeFx]) if (pass.item) pass.item.apply(u);
@@ -244,7 +248,7 @@ Item {
     property real clock: wall % 86400
     Timer {
         interval: Math.round(1000 / sky.fps)
-        running: sky.moving
+        running: sky.moving && !sky.empty
         repeat: true
         onTriggered: sky.wall = Date.now() / 1000
     }
@@ -256,11 +260,13 @@ Item {
     // itself there), which keeps its arithmetic exact. The sky's clouds drift
     // on the whole day's clock.
     readonly property real worldTime: clock % 3600
-    readonly property real skyTime: clock
+    // Clouds and the glimmer of the stars are slow: two pictures of the sky a second are enough, however often the
+    // World under it or the rain in front is drawn. (It is a third of what a World costs, and more on a weak computer.)
+    readonly property real skyTime: Math.floor(clock * 2) / 2
 
     // ── how finely and how often: measured, on this computer ─────────────
-    // Tier 2 draws every pixel, tier 1 three quarters of them each way, tier 0
-    // half. A World names the tier to begin at. What this computer can do is
+    // There are four tiers, from half the pixels to more than all (desks.js,
+    // LEVELS). A World names the tier to begin at. What this computer can do is
     // then counted: how many times a second the World was really drawn, set
     // against how many times it was asked for. (Counted, not timed: on a
     // screen a frame is finished at the next refresh, so the time of one frame
@@ -274,13 +280,20 @@ Item {
     // the one before it, because they share one graphics card.
     //
     // The tier. For two seconds the World is asked for thirty times a second
-    // and drawn twice over (the second time out of sight). If it then comes at
-    // least 22 times a second, one drawing costs about one refresh of the
-    // screen or less, and the tier stays. If not, it is counted a second time
-    // (something else may have been in the way), and if it is too slow again
-    // the tier steps down and is measured there. (Back up it takes 27: a tier
-    // is not to flicker between two answers.) The lowest tier has nowhere to
-    // step to: it is measured as it is.
+    // and drawn twice over (the second time out of sight). How often it has to
+    // come then depends on how often it is drawn afterwards (needed, below): a
+    // World that moves four times a second in calm weather is not made coarse
+    // because it could not be drawn thirty times. If it comes too slowly it is
+    // counted a second time (something else may have been in the way), and if
+    // it is too slow again the tier steps down and is measured there. (Back up
+    // it takes a little more: a tier is not to flicker between two answers.)
+    // Between the two counts the World stands still for a second and a half
+    // and only empty frames are asked for. If even those do not come, the
+    // computer is busy with something else (a program being built, an update)
+    // and the count says nothing about the World: it is measured again later.
+    // The lowest tier has nowhere to step to: it is measured as it is. All
+    // the desktops of one shell show a World at the same tier (desks.js); the
+    // one with the most pixels asks for a finer one, for all.
     //
     // The pace. All the time, the World is counted against what was asked. If
     // twice in a row it came less than four fifths as often, something gives:
@@ -343,11 +356,17 @@ Item {
     onLookNowChanged: { Qt.callLater(sayLook); mark = null; bad = 0; redraw(); }
     onLookWhyChanged: Qt.callLater(sayLook)
     onLookChanged: { insisted = false; if (resting && !choosing) { again.stop(); resting = false; held = false; } newWorld(); }
-    // Rain and snow hide fine detail and are drawn often: never at the full size then.
-    readonly property int tier: quality >= 0 ? Math.min(2, quality) : Math.min(autoTier, fast ? Math.min(falling ? 1 : 2, fastTier) : 2)
-    readonly property int ceiling: !entry ? 0 : Math.min(entry.tier, falling ? 1 : 2)
+    // Rain, snow and wind are drawn often: what the computer can do then is counted apart (fastTier).
+    readonly property int tier: quality >= 0 ? Math.min(3, quality) : fast ? Math.min(autoTier, fastTier) : autoTier
+    readonly property real work: Desks.LEVELS[tier].work
+    readonly property int ceiling: !entry ? 0 : fast ? 2 : 3
+    // How many times a second a World has to come while it is measured, drawn twice over: twice as often as it
+    // is drawn afterwards. At least 14: one drawing longer than that is felt in whatever else moves on the screen.
+    function needed(finer) { return (fast ? 22 : Math.max(14, Math.min(22, 2 * wantedFps))) + (finer ? (fast ? 5 : 3) : 0); }
+    // (More pixels than the screen has are for a computer that would not notice.)
+    function wantedOf(level, finer) { return level > 2 ? Math.max(25, needed(finer)) : needed(finer); }
     readonly property real dpr: Math.min(1.5, Screen.devicePixelRatio)
-    readonly property var scales: [0.5, 0.75, 1]
+    readonly property var scales: Desks.LEVELS.map(l => l.pixels)
     readonly property real scaleOfTier: scales[tier] * dpr
     readonly property real started: Date.now()
     readonly property int screenNumber: {
@@ -365,6 +384,8 @@ Item {
     property int asking: 0              // the tier a measurement asks about: the one drawn, or the next finer one
     property real probeBegan: 0
     property bool doubt: false          // the tier came too slowly once: it is being counted a second time
+    property bool empty: false          // the World stands still and empty frames are counted: is the computer busy with something else?
+    property int busy: 0                // how often in a row it was
     property var mark: null             // where a count began: { at, drawn, frames, fps }
     property int drawn: 0               // how often the World has been drawn
     property int bad: 0
@@ -386,6 +407,8 @@ Item {
     function shared() {
         if (fastTier !== Desks.fastTier()) fastTier = Desks.fastTier();
         if (pace !== Desks.pace()) pace = Desks.pace();
+        if (entry) { const t = Desks.calmTier(entry.id, autoTier); if (t !== autoTier) { autoTier = t; mark = null; bad = 0; } }
+        if (Desks.news !== newsTold) { newsTold = Desks.news; learned(Desks.learnt()); }
     }
     // The numbers an outcome rests on, for the journal.
     function told(got, asked, wanted, how) {
@@ -406,9 +429,9 @@ Item {
     // Down: in fast weather every desktop steps, otherwise this one. Up: whatever held it down gives way.
     function setTier(t) {
         const now = Date.now();
-        if (t < tier) { if (fast) Desks.setFastTier(t, now); else autoTier = t; }
+        if (t < tier) { if (fast) Desks.setFastTier(t, now); else Desks.setCalmTier(entry.id, t, now); }
         else {
-            if (autoTier < t) autoTier = t;
+            if (autoTier < t) Desks.setCalmTier(entry.id, t, now);
             if (fast && Desks.fastTier() < t) Desks.setFastTier(t, now);
         }
         shared();
@@ -429,16 +452,18 @@ Item {
         if (!even() && now - wantedAt < 30000) return;
         if (!Desks.take(desk, now)) return;
         wanting = false;
-        if (wantFiner && tier >= ceiling) { Desks.release(desk, now); return; }
+        if (wantFiner && !mayBeFiner(now)) { Desks.release(desk, now); return; }
         uneven = !even();
         asking = wantFiner ? tier + 1 : tier;
         doubt = false; mark = null; probeBegan = now; probing = true;
     }
-    function endLook() { probing = false; uneven = false; mark = null; bad = 0; Desks.release(desk, Date.now()); }
+    function mayBeFiner(now) { return tier < ceiling && (fast || (Desks.largest(desk) && Desks.mayBeFiner(entry.id, tier + 1, now))); }
+    function endLook() { probing = false; empty = false; uneven = false; mark = null; bad = 0; Desks.release(desk, Date.now()); }
     // A measurement came out well. Is there more to ask for later?
     function passed() { askLater(); }
     function askLater() {
-        if (tier < ceiling || pace < 30) { again.interval = (retries === 0 ? 5 : 15) * 60000; retries += 1; again.restart(); }
+        // The first try soon: somebody may be looking at a World that could be sharper.
+        if (tier < ceiling || pace < 30) { again.interval = retries === 0 ? 15000 : retries === 1 ? 5 * 60000 : 15 * 60000; retries += 1; again.restart(); }
         else retries = 0;
     }
     function failed(what) {
@@ -475,7 +500,23 @@ Item {
         else if (wanting) tryLook(now);
         else guard(now);
     }
+    // Too slow, once: something else may have been in the way. Look whether anything is, then count again.
+    function doubtIt(now) { doubt = true; empty = true; mark = null; probeBegan = now; Desks.take(desk, now); }
+    function emptyStep(now) {
+        if (!mark) { if (now - probeBegan >= 300) mark = { at: now, frames: seenFrames }; return; }
+        if (now - mark.at < 1500) return;
+        const got = (seenFrames - mark.frames) * 1000 / (now - mark.at);
+        empty = false; mark = null; probeBegan = now;
+        if (got >= 20 || busy >= 3) { busy = 0; return; }
+        busy += 1;
+        const again = wantFiner;
+        console.info("Tlonix Sky: the computer is busy with something else, so nothing is concluded; measured again soon " + told(perSecond(got), 30, 20, "empty frames"));
+        endLook();
+        later.finer = again; later.interval = 20000 * busy; later.restart();
+    }
+    Timer { id: later; property bool finer: false; onTriggered: sky.measure(finer) }
     function probeStep(now) {
+        if (empty) { emptyStep(now); return; }
         // The first drawings carry the second World's compilation: count from half a second on.
         if (!mark) {
             if (now - probeBegan >= 500) mark = { at: now, drawn: drawn, frames: seenFrames, fps: 30 };
@@ -483,12 +524,14 @@ Item {
         }
         if (now - mark.at < 2000) return;
         const got = (drawn - mark.drawn) * 1000 / (now - mark.at), nothing = seenFrames === mark.frames;
-        const finer = asking > tier, plain = asking === 0, wanted = plain ? 4 : finer ? 27 : 22;
+        const finer = asking > tier, plain = asking === 0, wanted = plain ? 4 : wantedOf(asking, finer);
         const what = told(perSecond(got), 30, wanted, plain ? "drawn as it is" : "drawn twice over");
         if (nothing) { const f = wantFiner; endLook(); measure(f); return; }      // covered meanwhile: ask again when frames come
+        if (got >= wanted) busy = 0;
+        if (got < wanted && !plain && !doubt) { doubtIt(now); return; }
         if (finer) {
             endLook();
-            if (got < wanted) console.info("Tlonix Sky: tier " + asking + " would still be too slow, the World stays at tier " + tier + " " + what);
+            if (got < wanted) { Desks.refused(entry.id, asking, now); console.info("Tlonix Sky: tier " + asking + " would still be too slow, the World stays at tier " + tier + " " + what); }
             else { setTier(asking); console.info("Tlonix Sky: the World is drawn at tier " + tier + " again " + what); }
             passed();
         } else if (got >= wanted) {
@@ -496,9 +539,6 @@ Item {
             judged = true;
             endLook();
             passed();
-        } else if (!plain && !doubt) {
-            // Too slow, once: something else may have been in the way for a moment. Count again before stepping down.
-            doubt = true; mark = null; probeBegan = now; Desks.take(desk, now);
         } else if (!plain) {
             setTier(tier - 1); judged = true;
             console.info("Tlonix Sky: the World is drawn at tier " + tier + " " + what + ", counted twice");
@@ -555,7 +595,7 @@ Item {
             const what = sky.told("six drawings took " + six.join(", ") + " ms, and the six before as long", 0, "", "");
             if (sky.tier > 0) {
                 if (sky.probing) sky.endLook();
-                sky.autoTier = 0; Desks.changed(now);
+                sky.setTier(0);
                 console.info("Tlonix Sky: the World is drawn at tier " + sky.tier + " " + what);
             } else sky.failed(what);
         }
@@ -581,7 +621,7 @@ Item {
                 console.info("Tlonix Sky: trying " + sky.pace + " times a second again " + sky.told("", 0, "", ""));
                 sky.trying = true; sky.triedPace = sky.pace;
                 again.interval = 30000; again.restart();
-            } else if (sky.tier < sky.ceiling && (sky.trying || Desks.mayTry(now))) { sky.trying = false; sky.measure(true); }
+            } else if (sky.mayBeFiner(now) && (sky.trying || Desks.mayTry(now))) { sky.trying = false; sky.measure(true); }
             else { sky.trying = false; sky.askLater(); }
         }
     }
@@ -589,10 +629,12 @@ Item {
     Timer { id: well; interval: 120000; onTriggered: if (!sky.resting) { sky.fails = 0; sky.verdicts = 0; } }
     function newWorld() {
         if (probing) endLook();
-        again.stop(); well.stop(); verdicts = 0;
+        again.stop(); well.stop(); later.stop(); verdicts = 0; busy = 0;
         // A World begins at the tier it names; one arrived at from another World, no finer than this
         // computer drew that one (it asks for more itself, in five minutes).
-        autoTier = entry ? (judged ? Math.min(entry.tier, autoTier) : entry.tier) : 1;
+        // And where it was shown before, at what was found out then.
+        autoTier = entry ? Desks.calmTier(entry.id, judged ? Math.min(entry.tier, autoTier) : entry.tier) : 1;
+        sized();
         resting = false; held = false; settled = false; wanting = false; uneven = false; insisted = false;
         fails = 0; retries = 0; trying = false; seenFrames = 0; bad = 0; recent = []; six = []; sixes = 0; mark = null;
         // A moment after a World appears (its shader compiled, its first frame drawn); after the
@@ -601,6 +643,9 @@ Item {
         firstLook.restart();
     }
     onEntryChanged: if (begun) newWorld()
+    function sized() { if (desk) Desks.size(desk, entry ? entry.id : "", width * height * dpr * dpr); }
+    onWidthChanged: sized()
+    onHeightChanged: sized()
     onQualityChanged: { judged = false; newWorld(); }
     onFastChanged: {
         mark = null; bad = 0; retries = 0;
@@ -616,6 +661,12 @@ Item {
         anchors.fill: parent
         color: Qt.rgba(sky.srgb(0.5 * (sky.u.uSkyZenith[0] + sky.u.uSkyHorizon[0])), sky.srgb(0.5 * (sky.u.uSkyZenith[1] + sky.u.uSkyHorizon[1])),
                        sky.srgb(0.5 * (sky.u.uSkyZenith[2] + sky.u.uSkyHorizon[2])), 1)
+    }
+    // An empty frame: one pixel of the plain colour underneath, a hair lighter and back.
+    Rectangle {
+        id: pulse
+        width: 1; height: 1; color: "black"; opacity: 0.01
+        Timer { interval: 33; repeat: true; running: sky.empty; onTriggered: pulse.opacity = 0.03 - pulse.opacity }
     }
     // Any texture, for a pass that declares a picture it does not use.
     Rectangle { id: nothing; width: 2; height: 2; color: "transparent"; visible: false }
@@ -634,7 +685,7 @@ Item {
             width: sky.width; height: sky.height
             fragmentShader: sky.shaderOf(sky.entry)
             uResolution: Qt.vector2d(probeOut.textureSize.width, probeOut.textureSize.height)
-            uTime: sky.worldTime + 1800; uTier: sky.asking; uSkyTex: 1
+            uTime: sky.worldTime + 1800; uTier: Desks.LEVELS[sky.asking].work; uSkyTex: 1
             uSky: skyOut; uBake: bakeFx.item ? bakeOut : none
         }
     }
@@ -668,7 +719,8 @@ Item {
         return [Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.asin(Math.max(-1, Math.min(1, v[2]))) * 180 / Math.PI];
     }
     // Stars are out when the Sun is well down and the air is clear.
-    readonly property real starry: u.uNight * Math.max(0, 1 - weatherNow.cloud * 1.5) * (1 - 0.9 * fog)
+    // Cloud and fog dim them and never put them out (the light model says how much of either is drawn at night).
+    readonly property real starry: u.uNight * (1 - 0.5 * u.uCloud) * (1 - 0.4 * u.uFog)
     // The molecules in view now, by name (previews say so).
     readonly property var moleculesInView: molecules.named ? [molecules.named] : []
     // What a molecule never crosses: the Moon and the emblem.
@@ -781,7 +833,7 @@ Item {
         sourceComponent: WorldEffect {
             fragmentShader: sky.shaderOf(sky.entry)
             uResolution: Qt.vector2d(worldOut.textureSize.width, worldOut.textureSize.height)
-            uTime: sky.worldTime; uTier: sky.tier; uSkyTex: 1
+            uTime: sky.worldTime; uTier: sky.work; uSkyTex: 1
             uSky: skyOut; uBake: bakeFx.item ? bakeOut : none
             onStatusChanged: {
                 if (status === ShaderEffect.Error) console.warn("Tlonix Sky: the World " + sky.entry.id + " did not load, showing the sky alone. " + log);
@@ -794,7 +846,8 @@ Item {
         parent: scene; z: 1
         anchors.fill: parent
         // (Not while the rings show it: they draw it themselves, beside the World that was.)
-        visible: worldFx.item !== null && worldFx.item.status !== ShaderEffect.Error && !(sky.how === "through" && (sky.phase === "arriving" || sky.phase === "rings"))
+        visible: shown && !softly.visible
+        readonly property bool shown: worldFx.item !== null && worldFx.item.status !== ShaderEffect.Error && !(sky.how === "through" && (sky.phase === "arriving" || sky.phase === "rings"))
         sourceItem: worldFx.item ? worldFx.item : nothing
         hideSource: worldFx.item !== null
         live: false
@@ -804,6 +857,17 @@ Item {
         textureSize: Qt.size(Math.max(2, Math.round(width * sky.scaleOfTier)), Math.max(2, Math.round(height * sky.scaleOfTier)))
         onTextureSizeChanged: sky.redraw()
     }
+    // Fewer pixels than the screen has are not stretched but painted: soft where there are few, crisp where they nearly suffice.
+    ShaderEffect {
+        id: softly
+        parent: scene; z: 1
+        anchors.fill: parent
+        visible: worldOut.shown && sky.tier < 2 && (sky.phase === "" || sky.settling) && status !== ShaderEffect.Error
+        fragmentShader: Qt.resolvedUrl("../shaders/soft.frag.qsb")
+        property variant world: worldOut
+        property vector2d grid: Qt.vector2d(worldOut.textureSize.width, worldOut.textureSize.height)
+        property real keen: sky.tier > 0 ? 0.7 : 0.2
+    }
     Loader {
         id: veilFx
         anchors.fill: parent
@@ -812,7 +876,7 @@ Item {
         sourceComponent: WorldEffect {
             fragmentShader: Qt.resolvedUrl("../worlds/_veil.frag.qsb")
             uResolution: Qt.vector2d(veilOut.textureSize.width, veilOut.textureSize.height)
-            uTime: sky.worldTime; uTier: sky.tier; uSkyTex: 1
+            uTime: sky.worldTime; uTier: sky.work; uSkyTex: 1
             uSky: skyOut; uBake: none
             onStatusChanged: sky.redraw()
         }
