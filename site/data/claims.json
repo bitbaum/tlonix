@@ -1,19 +1,92 @@
 {
-  "about": "The facts this site once got wrong, in one place. scripts/claims.test.ts (part of verify) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise. Change the fact here and on the page in the same commit. A measured figure (how much processor, how many right, how many seconds) may stand on a page only when it is in `numbers`, with where it was measured and when; the date is the day it was written into the repository.",
-  "licence": "MIT",
-  "versions": {
-    "module": "0.1",
-    "image": "0.3.0-preview"
+  "about": "The facts this site once got wrong, in one place. `bip-claims check` (@bitbaum/bip-kit, part of verify as check:claims) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise; scripts/claims.test.ts holds what only this site has (the roadmap page word for word, the versions a page may name, the sentence that counts the labels). Change the fact here and on the page in the same commit. A measured figure (how much processor, how many right, how many seconds) may stand on a page only when it is in `numbers`, with where it was measured and when; the date is the day it was written into the repository.",
+  "pages": [
+    "site/*.html"
+  ],
+  "facts": {
+    "licence": {
+      "value": "MIT",
+      "counted": {
+        "json": {
+          "file": "package.json",
+          "key": "license"
+        }
+      },
+      "wrong": [
+        "licen[cs]e[^.]{0,60}\\b(?:not chosen|not decided|being decided|undecided)\\b",
+        "\\bNot decided yet: MIT\\b"
+      ]
+    },
+    "licenceFile": {
+      "value": "MIT",
+      "counted": {
+        "capture": {
+          "file": "LICENSE",
+          "pattern": "^\\s*(\\w+) License"
+        }
+      }
+    },
+    "worlds": {
+      "value": 12,
+      "counted": {
+        "matches": {
+          "file": "distro/worlds/registry.json",
+          "pattern": "\\n    \\{\\n      \"id\": \""
+        }
+      },
+      "stated": [
+        "\\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\\d+) (?:painted |shipped )?Worlds\\b"
+      ]
+    },
+    "languages": {
+      "value": 9,
+      "counted": {
+        "matches": {
+          "file": "site/i18n/locales.json",
+          "pattern": "\"code\":"
+        }
+      },
+      "stated": [
+        "\\bsite is in (zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\\d+) languages\\b"
+      ]
+    },
+    "moduleVersion": {
+      "value": "0.1"
+    },
+    "imageVersion": {
+      "value": "0.3.0-preview",
+      "counted": {
+        "capture": {
+          "file": "distro/iso/live.nix",
+          "pattern": "(?:^|\\n)\\s*version = \"([^\"]+)\";"
+        }
+      }
+    }
   },
-  "worlds": 12,
-  "languages": 9,
   "labels": {
+    "tag": "(?:<li id=\"rm-[a-z0-9-]+\"><span>(?:(?!</li>)[\\s\\S])*?</span>)?<(?:a|span)\\b[^>]*\\bclass=\"st st-([a-z]+)\"[^>]*>",
+    "kinds": {
+      "today": "works",
+      "hand": "works",
+      "dev": "preview",
+      "plan": "planned",
+      "idea": "idea"
+    },
+    "link": "(?:\\bhref=\"mission\\.html#|\\bdata-roadmap=\"|<li id=\")(rm-[a-z0-9-]+)\"",
+    "exception": "\\bdata-why=\"([a-z0-9-]+)\""
+  },
+  "labelNames": {
     "today": "works today",
     "hand": "works today, by hand",
     "dev": "in development, or preview",
     "plan": "planned",
     "idea": "idea"
   },
+  "measured": [
+    "\\b(?:\\d[\\d.,]*|[a-z]+) ?(?:percent|%) of (?:one |a |the )?(?:processor |CPU )?(?:cores?|processor|CPU|memory)\\b",
+    "\\bgot \\d+ right\\b",
+    "\\bin about \\d+ seconds\\b"
+  ],
   "numbers": [
     {
       "say": "less than one percent of one processor core",
