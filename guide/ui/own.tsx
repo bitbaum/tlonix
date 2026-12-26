@@ -26,7 +26,7 @@ type Act = (act: string, args: object, said: string) => Promise<boolean>;
 const APP = new URLSearchParams(location.search).get("app") === "orangecat" ? "orangecat" : "loki";
 const PAGES: Record<string, [string, string][]> = {
   loki: [["ask", "Ask Loki"], ["projects", "Projects"], ["sessions", "Working now"], ["sites", "Websites"], ["waiting", "Waiting for you"]],
-  orangecat: [["today", "Today"], ["todos", "To-dos"], ["bots", "Bots"], ["waiting", "Waiting for you"]],
+  orangecat: [["today", "Today"], ["talk", "Talk"], ["todos", "To-dos"], ["bots", "Bots"], ["waiting", "Waiting for you"]],
 };
 const EVERY = 3 * 60_000; // read again while the window is looked at
 const SOON = 20_000; // and on coming back to it, when it is older than this
@@ -92,25 +92,31 @@ function YesNo({ onAnswer }: { onAnswer: (yes: boolean) => Promise<boolean> }) {
   );
 }
 
-// ── Loki ────────────────────────────────────────────────────────────────────
-function AskLoki({ onAnswered }: { onAnswered: () => void }) {
+// ── a conversation: with Loki, the Cat or a bot ─────────────────────────────
+type Talker = { who: string; name: string; title: string; line: string; status: string; anew?: boolean };
+const LOKI: Talker = { who: "loki", name: "Loki", title: "What do you want built?", line: "Ask about your projects, your agents or your websites.", status: "Loki is looking", anew: true };
+function Talk({ to, act, onAnswered }: { to: Talker; act: Act; onAnswered: () => void }) {
+  const [waits, setWaits] = useState<Waits[]>([]);
   const [messages, setMessages] = useState<ChatMessageData[] | null>(null);
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
   const turn = useRef(0);
   useEffect(() => {
-    api<{ turns: { role: "user" | "assistant"; text: string }[] }>("/api/our/talk")
+    api<{ turns: { role: "user" | "assistant"; text: string }[] }>(`/api/our/talk?with=${encodeURIComponent(to.who)}`)
       .then(({ turns }) => setMessages((m) => m ?? turns.map((t, i) => ({ id: `k${i}`, role: t.role, content: t.text }))))
       .catch(() => setMessages((m) => m ?? []));
-  }, []);
+  }, [to.who]);
   const send = async (question: string) => {
     if (asked !== null) return;
     const mine = ++turn.current;
     setText("");
     setAsked(question);
     setMessages((m) => [...(m ?? []), { id: `u${mine}`, role: "user", content: question }]);
-    const answer = await api<{ text: string }>("/api/our/talk", { text: question })
-      .then((r): ChatMessageData => ({ id: `a${mine}`, role: "assistant", content: r.text }))
+    const answer = await api<{ text: string; waiting?: Waits[] }>("/api/our/talk", { text: question, with: to.who })
+      .then((r): ChatMessageData => {
+        if (turn.current === mine && r.waiting) setWaits((w) => [...w.filter((x) => !r.waiting!.some((y) => y.id === x.id)), ...r.waiting!]);
+        return { id: `a${mine}`, role: "assistant", content: r.text };
+      })
       .catch((e): ChatMessageData => ({ id: `a${mine}`, role: "assistant", content: "", failed: true, failure: { message: e.message } }));
     if (turn.current !== mine) return; // a new chat was begun meanwhile
     setMessages((m) => [...(m ?? []), answer]);
@@ -121,7 +127,7 @@ function AskLoki({ onAnswered }: { onAnswered: () => void }) {
     turn.current++;
     setAsked(null);
     setMessages([]);
-    await api("/api/our/talk/new", {}).catch(() => {});
+    await api("/api/our/talk/new", { with: to.who }).catch(() => {});
   };
   const retry = (id: string) => {
     const list = messages ?? [];
@@ -134,30 +140,58 @@ function AskLoki({ onAnswered }: { onAnswered: () => void }) {
   const empty = messages?.length === 0;
   return (
     <div className="o-chat">
-      {messages && messages.length > 0 && <button className="g-link o-new" onClick={() => void anew()}>New chat</button>}
+      {to.anew && messages && messages.length > 0 && <button className="g-link o-new" onClick={() => void anew()}>New chat</button>}
       <div className="o-thread">
         {empty ? (
           <div className="g-welcome">
-            <h1>What do you want built?</h1>
-            <p className="g-quiet">Ask about your projects, your agents or your websites.</p>
+            <h1>{to.title}</h1>
+            <p className="g-quiet">{to.line}</p>
           </div>
         ) : (
           <ChatThread
             messages={messages ?? []}
             loading={messages === null}
-            live={asked === null ? null : { status: "Loki is looking" }}
+            live={asked === null ? null : { status: to.status }}
             onReply={(t) => void send(t)}
             onRetry={(answer) => retry(answer?.id ?? messages?.at(-1)?.id ?? "")}
             share={false}
             speaker={null}
           />
         )}
+        {waits.length > 0 && (
+          <section className="o-asks" aria-label={`${to.name} asks for your yes`}>
+            <CatWaits part={{ list: waits }} act={async (what, args, said) => {
+              const ok = await act(what, args, said);
+              if (ok) setWaits((w) => w.filter((x) => x.id !== (args as { id: string }).id));
+              return ok;
+            }} />
+          </section>
+        )}
       </div>
-      <Composer value={text} onValueChange={setText} onSend={(t) => void send(t)} placeholder="Ask Loki…" ariaLabel="Ask Loki" sending={asked !== null} density="compact" layout="inline" autoFocus voice={{ transcribe, showServerDetail: true }} />
+      <Composer value={text} onValueChange={setText} onSend={(t) => void send(t)} placeholder={to.who === "loki" ? "Ask Loki…" : `Write to ${to.name}…`} ariaLabel={to.who === "loki" ? "Ask Loki" : `Write to ${to.name}`} sending={asked !== null} density="compact" layout="inline" autoFocus voice={{ transcribe, showServerDetail: true }} />
     </div>
   );
 }
 
+/** The Cat or one of the bots, and the conversation with it. */
+function TalkAtCat({ bots, who, onWho, act, onAnswered }: { bots: Bot[]; who: string; onWho: (who: string) => void; act: Act; onAnswered: () => void }) {
+  const bot = bots.find((b) => b.id === who);
+  const to: Talker = bot
+    ? { who: bot.id, name: bot.name, title: bot.name, line: bot.about ?? "One of your bots.", status: `${bot.name} is thinking` }
+    : { who: "cat", name: "the Cat", title: "What is on your mind?", line: "The Cat knows your days, your to-dos and what you offer.", status: "The Cat is thinking" };
+  return (
+    <div className="o-talk">
+      {bots.length > 0 && (
+        <div className="o-who" role="group" aria-label="Who you talk to">
+          {[{ id: "cat", name: "The Cat" }, ...bots].map((b) => <button key={b.id} aria-pressed={b.id === to.who} onClick={() => onWho(b.id)}>{b.name}</button>)}
+        </div>
+      )}
+      <Talk key={to.who} to={to} act={act} onAnswered={onAnswered} />
+    </div>
+  );
+}
+
+// ── Loki ────────────────────────────────────────────────────────────────────
 function Projects({ part, act }: { part?: Part<Project>; act: Act }) {
   const [open, setOpen] = useState("");
   return (
@@ -367,14 +401,14 @@ const Todos = ({ parts, act }: { parts?: View["parts"]; act: Act }) => (
 );
 
 const DOING: Record<string, string> = { working: "at work on", needs_you: "needs you for", reported: "has finished" };
-const Bots = ({ part, act, site }: { part?: Part<Bot>; act: Act; site: string }) => (
+const Bots = ({ part, act, site, onTalk }: { part?: Part<Bot>; act: Act; site: string; onTalk: (id: string) => void }) => (
   <>
     <List part={part} none="No bots yet. You make your first one on the website.">
       {(list) => (
         <ul className="o-list">
           {list.map((b) => (
             <li key={b.id}>
-              <div className="o-line"><b>{b.name}</b><Out to={b.url}>Chat</Out></div>
+              <div className="o-line"><b>{b.name}</b><button className="g-link" onClick={() => onTalk(b.id)}>Talk</button></div>
               {b.about && <p>{b.about}</p>}
               {b.working_on.map((w) => <p key={w.id} className="g-quiet">{DOING[w.state] ?? w.state.replaceAll("_", " ")}: {w.title}</p>)}
               {b.asks_first.length > 0 && <p className="g-quiet">Asks you first: {b.asks_first.join(", ")}</p>}
@@ -409,6 +443,7 @@ const CatWaits = ({ part, act }: { part?: Part<Waits>; act: Act }) => (
 function Own() {
   const [view, setView] = useState<View | null>(null);
   const [page, setPage] = useState(PAGES[APP][0][0]);
+  const [who, setWho] = useState("cat");
   const [trouble, setTrouble] = useState("");
   const [note, setNote] = useState<{ text: string; undo?: string; bad?: boolean } | null>(null);
   const [opening, setOpening] = useState(false);
@@ -507,10 +542,12 @@ function Own() {
         ))}
         <span className="o-foot">{view.account.name && <span>{view.account.name}</span>}<Out to={view.site}>Open the website</Out></span>
       </nav>
-      <main className={page === "ask" ? "is-chat" : undefined}>
+      <main className={page === "ask" || page === "talk" ? "is-chat" : undefined}>
         {trouble && <p className="g-note" role="status">{trouble}</p>}
         {page === "ask" ? (
-          <AskLoki onAnswered={() => void read()} />
+          <Talk to={LOKI} act={act} onAnswered={() => void read()} />
+        ) : page === "talk" ? (
+          <TalkAtCat bots={(parts?.bots?.list ?? []) as Bot[]} who={who} onWho={setWho} act={act} onAnswered={() => void read()} />
         ) : (
           <div className="o-page" key={page}>
             <h1>{PAGES[APP].find(([id]) => id === page)?.[1]}</h1>
@@ -519,7 +556,7 @@ function Own() {
             {page === "sites" && <Sites part={parts?.sites} act={act} />}
             {page === "today" && <Today parts={parts} act={act} />}
             {page === "todos" && <Todos parts={parts} act={act} />}
-            {page === "bots" && <Bots part={parts?.bots} act={act} site={view.site} />}
+            {page === "bots" && <Bots part={parts?.bots} act={act} site={view.site} onTalk={(id) => (setWho(id), setPage("talk"))} />}
             {page === "waiting" && (APP === "loki" ? <LokiWaits part={parts?.waiting} act={act} /> : <CatWaits part={parts?.waiting} act={act} />)}
           </div>
         )}

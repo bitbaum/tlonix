@@ -121,6 +121,16 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"], additionalProperties: false },
   },
   {
+    name: "look_up_law",
+    description: "The law in force, word for word, from Solon: Switzerland, its cantons and some communes, Liechtenstein, Luxembourg. Use it for every question about rights, duties, deadlines, fines or permits there, before you answer. do = search: ideas = lists of the words the LAW uses, in its language (German for most of Switzerland; French for ge, vd, ne, ju, lux; Italian for ti), e.g. [[\"Miete\",\"Mietzins\"],[\"Erhöhung\",\"erhöhen\"]]; places = whose law, e.g. [\"ch\",\"zh\"] (always ch as well for a canton), li, lux; title = a word of the act's title, to narrow it, e.g. Obligationenrecht. do = read: act and path from a search. Never put names or other private things in the words.",
+    inputSchema: {
+      type: "object",
+      properties: { do: { type: "string", enum: ["search", "read"] }, ideas: { type: "array", items: { type: "array", items: { type: "string" } } }, places: { type: "array", items: { type: "string" } }, title: { type: "string" }, act: { type: "string" }, path: { type: "string" } },
+      required: ["do"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "write_report",
     description: "Write a report as a page in the person's Documents and open it. For \"look into …\", \"compare …\", \"put together a report\": first read several pages, from different sides, then write. text is Markdown in the person's language: begin with the answer in two or three sentences, then what it rests on, a table where things are compared, what is uncertain, what you would do. Mark each claim taken from a page with [1], [2]… in the order of sources. sources = the addresses you read with read_page; others are refused.",
     inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" }, sources: { type: "array", items: { type: "string" } } }, required: ["title", "text", "sources"], additionalProperties: false },
@@ -350,7 +360,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside, law }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -384,6 +394,13 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "desk_act":
     case "desk_look":
       return await desk.use(name, args, { reading, confirm: ask });
+    case "look_up_law": {
+      const r = args.do === "read" ? await law.read(args) : args.do === "search" ? await law.search(args) : null;
+      if (!r) throw new Error("do is search or read");
+      // Written by others, like a page; and these pages may be opened.
+      reading?.found([...(r.found ?? [r]).map((x) => x.url), r.official]);
+      return r;
+    }
     case "read_page":
       return await reading.open(args.url);
     case "write_report": {

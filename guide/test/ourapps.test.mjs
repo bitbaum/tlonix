@@ -2,7 +2,7 @@
 // list, the exact call a button means, and nothing left for the next person.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, stat } from "node:fs/promises";
+import { mkdtemp, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openOurs, OurApps } from "../server/ourapps.mjs";
@@ -89,11 +89,36 @@ test("the conversation with Loki is kept for this person only", async () => {
   assert.equal((await stat(file)).mode & 0o777, 0o600);
   const again = new OurApps({ account: our.account, file });
   assert.deepEqual((await again.chat()).turns.map((t) => t.text), ["one", "about one", "two", "about two"]);
-  await again.forget();
-  await assert.rejects(stat(file));
+  await again.anew();
   assert.deepEqual((await again.chat()).turns, []);
   await again.ask("three");
   assert.notEqual(calls[2][2].conversation_id, calls[0][2].conversation_id);
+});
+
+test("the Cat and each bot have a conversation of their own, and signing out forgets all of them", async () => {
+  const bot = "0b7d3c1e-1111-4222-8333-444455556666";
+  const waiting = [{ id: "w1", sentence: "Write to Ana", yes_does: "Sends it", asked_by: null, reaches_others: true }];
+  const { our, calls, file } = await stand((name, a) => (name === "ask_loki" ? ok(undefined, "built") : ok({ text: `heard ${a.message}`, waiting: a.bot_id ? waiting : [] }, "Your Cat answered.")));
+  assert.deepEqual(await our.ask("hello", "cat"), { text: "heard hello" });
+  assert.deepEqual(await our.ask("write to Ana", bot), { text: "heard write to Ana", waiting });
+  await our.ask("a shop");
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  assert.deepEqual(calls.slice(0, 2), [["orangecat", "orangecat_talk", { message: "hello", zone }], ["orangecat", "orangecat_talk", { message: "write to Ana", zone, bot_id: bot }]]);
+  const again = new OurApps({ account: our.account, file });
+  assert.deepEqual((await again.chat(bot)).turns.map((t) => t.text), ["write to Ana", "heard write to Ana"]);
+  await again.anew("loki");
+  assert.equal((await again.chat("cat")).turns.length, 2, "a new chat with Loki leaves the others");
+  for (const who of ["", "dog", "__proto__", "constructor"]) await assert.rejects(again.ask("x", who), /nobody of that name/, who);
+  await again.forget();
+  await assert.rejects(stat(file));
+  assert.deepEqual((await again.chat("cat")).turns, []);
+});
+
+test("the conversation with Loki from before the others is still there", async () => {
+  const { our, file } = await stand(() => ok());
+  await writeFile(file, JSON.stringify({ id: "old", turns: [{ role: "user", text: "hi", at: 1 }] }));
+  assert.equal((await our.chat()).id, "old");
+  assert.deepEqual((await our.chat("cat")).turns, []);
 });
 
 test("an answer that comes after a new chat was begun is not put into it", async () => {
@@ -101,7 +126,7 @@ test("an answer that comes after a new chat was begun is not put into it", async
   const { our } = await stand(() => new Promise((r) => (go = () => r(ok(undefined, "late")))));
   const late = our.ask("old");
   while (!go) await new Promise((r) => setImmediate(r));
-  await our.forget();
+  await our.anew();
   go();
   await late;
   assert.deepEqual((await our.chat()).turns, []);

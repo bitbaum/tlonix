@@ -1,0 +1,47 @@
+{
+  "id": "virgil-law",
+  "at": "2026-12-26T13:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil looks up the law before he answers",
+      "body": [
+        "<p>Ask \"may my landlord raise the rent?\" or \"how long is my notice period?\", and Virgil looks up the article that is in force today, reads it and tells you in plain words what it means, with a link to the text.</p>",
+        "<p>The texts come from Solon, our app for law and voting: Switzerland and its cantons, some communes, Liechtenstein and Luxembourg. You need no account. The words of the search go to Solon; he is told never to put names in them.</p>",
+        "<p>If he finds nothing, he should say so, and not that there is no such law. He is no lawyer: when a deadline or much money is at stake, ask one.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil schlägt im Gesetz nach, bevor er antwortet",
+      "body": [
+        "<p>Fragen Sie \"Darf mein Vermieter die Miete erhöhen?\" oder \"Wie lange ist meine Kündigungsfrist?\", und Virgil sucht den Artikel, der heute gilt, liest ihn und sagt Ihnen in einfachen Worten, was er bedeutet, mit einem Link zum Text.</p>",
+        "<p>Die Texte kommen aus Solon, unserer App für Recht und Abstimmungen: die Schweiz und ihre Kantone, einige Gemeinden, Liechtenstein und Luxemburg. Sie brauchen kein Konto. Die Suchwörter gehen an Solon; er ist angewiesen, nie Namen hineinzuschreiben.</p>",
+        "<p>Findet er nichts, soll er das sagen, und nicht, dass es kein solches Gesetz gibt. Er ist kein Anwalt: Geht es um eine Frist oder um viel Geld, fragen Sie einen.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil consulta la ley antes de responder",
+      "body": [
+        "<p>Pregunta \"¿puede mi casero subirme el alquiler?\" o \"¿qué plazo de preaviso tengo?\", y Virgil busca el artículo vigente hoy, lo lee y te dice con palabras sencillas qué significa, con un enlace al texto.</p>",
+        "<p>Los textos vienen de Solon, nuestra aplicación de leyes y votaciones: Suiza y sus cantones, algunos municipios, Liechtenstein y Luxemburgo. No necesitas cuenta. Las palabras de la búsqueda van a Solon; tiene la instrucción de no poner nunca nombres en ellas.</p>",
+        "<p>Si no encuentra nada, debe decirlo, y no que esa ley no existe. No es abogado: si hay un plazo o mucho dinero en juego, pregunta a uno.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil consulte la loi avant de répondre",
+      "body": [
+        "<p>Demandez « mon propriétaire peut-il augmenter le loyer ? » ou « quel est mon délai de congé ? », et Virgil cherche l'article en vigueur aujourd'hui, le lit et vous dit en mots simples ce qu'il signifie, avec un lien vers le texte.</p>",
+        "<p>Les textes viennent de Solon, notre application pour le droit et les votes : la Suisse et ses cantons, quelques communes, le Liechtenstein et le Luxembourg. Aucun compte n'est nécessaire. Les mots de la recherche vont à Solon ; il a pour consigne de ne jamais y mettre de noms.</p>",
+        "<p>S'il ne trouve rien, il doit le dire, et non que cette loi n'existe pas. Il n'est pas avocat : si un délai ou beaucoup d'argent est en jeu, consultez-en un.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O Virgil consulta a lei antes de responder",
+      "body": [
+        "<p>Pergunte \"o dono do imóvel pode aumentar meu aluguel?\" ou \"qual é o meu prazo de aviso prévio?\", e o Virgil procura o artigo em vigor hoje, lê e diz em palavras simples o que ele significa, com um link para o texto.</p>",
+        "<p>Os textos vêm do Solon, nosso aplicativo de leis e votações: a Suíça e seus cantões, alguns municípios, Liechtenstein e Luxemburgo. Você não precisa de conta. As palavras da busca vão para o Solon; ele é instruído a nunca colocar nomes nelas.</p>",
+        "<p>Se não encontrar nada, ele deve dizer isso, e não que essa lei não existe. Ele não é advogado: se houver um prazo ou muito dinheiro em jogo, consulte um.</p>"
+      ]
+    }
+  }
+}

@@ -139,7 +139,7 @@ const PRODUCTS = () => ({
   loki_pending_approvals: { pending: [{ id: "p1", type: "calendar", title: "Put the tasting on 3 January, 18:00, in your calendar", description: "Bakery, back room. Two hours.", reasoning: "You asked for a date after the holidays." }] },
   orangecat_agenda: { events: [{ id: "e1", title: "Dentist", start: at(0, 9), end: at(0, 10), all_day: false, where: "Bahnhofstrasse 12", url: "https://orangecat.ch/x" }, { id: "e2", title: "Choir", start: at(1, 19, 30), end: at(1, 21), all_day: false, where: null, url: null }] },
   orangecat_todos: { todos: todos },
-  orangecat_bots: { bots: [{ id: "b1", name: "Scout", about: "Finds places, prices and people.", does_alone: [], asks_first: ["Make an event"], working_on: [{ id: "t3", title: "Find three venues for the winter concert", state: "working" }], url: "https://orangecat.ch/x" }] },
+  orangecat_bots: { bots: [{ id: "0b7d3c1e-1111-4222-8333-444455556666", name: "Scout", about: "Finds places, prices and people.", does_alone: [], asks_first: ["Make an event"], working_on: [{ id: "t3", title: "Find three venues for the winter concert", state: "working" }], url: "https://orangecat.ch/x" }] },
   orangecat_waiting: { waiting: [{ id: "w1", sentence: "Create event “Winter concert” on 16 January, 20:00, and post it", yes_does: "Makes the event and puts it on your page. Anyone can see it.", asked_by: { name: "Scout" }, reaches_others: true }] },
 });
 const TODOS = () => [{ id: "t1", title: "Send the invoice to Marta", notes: null, due: at(0, 23, 59), due_has_time: false, overdue: false, with_bot: null }, { id: "t2", title: "Buy milk", notes: null, due: at(-1, 9), due_has_time: true, overdue: true, with_bot: null }, { id: "t3", title: "Find three venues for the winter concert", notes: "Zurich, 80 people, January", due: null, due_has_time: false, overdue: false, with_bot: { name: "Scout" } }];
@@ -153,6 +153,9 @@ const our = new OurApps({
         previews.push({ name, args });
         if (scenario.broken === name) return { isError: true, text: "Loki is being updated." };
         if (name === "ask_loki") return { text: "Two things moved today: **bakery-website** got its opening hours, and the choir planner waits for your answer about the cake list." };
+        if (name === "orangecat_talk") return args.bot_id
+          ? { text: "Scout answered, and asks for a yes.", structured: { text: "The back room at Café Lang is free on 16 January and holds sixty people. I can write to them and ask them to keep it for you.", waiting: [{ id: "w9", sentence: "Write to Café Lang: “Please keep the back room for us on 16 January, from 19:00.”", yes_does: "Sends the message in your name.", asked_by: { name: "Scout" }, reaches_others: true }] } }
+          : { text: "Your Cat answered.", structured: { text: "Two things today: the dentist at 9:00, and the invoice for Marta. The milk is overdue since yesterday.", waiting: [] } };
         if (name === "orangecat_add_todo") todos = [{ ...todos[0], id: "t9", title: args.title, due: null }, ...todos];
         if (name === "orangecat_remove_todo") todos = todos.filter((t) => t.id !== args.id);
         if (name === "orangecat_update_todo") todos = todos.filter((t) => t.id !== args.id);
@@ -176,9 +179,12 @@ const routes = {
     return await our.do(app, act, args);
   },
   "POST /api/our/undo": async (req) => await our.undo((await readJson(req)).undo),
-  "GET /api/our/talk": async () => ({ turns: (await our.chat()).turns }),
-  "POST /api/our/talk": async (req) => await our.ask((await readJson(req)).text),
-  "POST /api/our/talk/new": async () => (await our.forget(), {}),
+  "GET /api/our/talk": async (req, res, u) => ({ turns: (await our.chat(u.searchParams.get("with") || "loki")).turns }),
+  "POST /api/our/talk": async (req) => {
+    const q = await readJson(req);
+    return await our.ask(q.text, q.with);
+  },
+  "POST /api/our/talk/new": async (req) => (await our.anew((await readJson(req)).with), {}),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -602,6 +608,10 @@ const STATES = [
   { name: "45b-orangecat-added", own: "orangecat", set: IN, do: [clickNamed("To-dos"), typeIn(".o-say input", "Call the piano tuner"), clickNamed("Add")], wait: 700, has: "Added: Call the piano tuner", sees: ".o-said button" },
   { name: "45c-orangecat-undone", own: "orangecat", set: IN, do: [clickNamed("To-dos"), typeIn(".o-say input", "Call the piano tuner"), clickNamed("Add"), pause(500), clickNamed("Undo")], wait: 700, has: "Taken back.", hasNot: "Call the piano tuner" },
   { name: "45d-orangecat-bots", own: "orangecat", set: IN, do: [clickNamed("Bots")], has: "Asks you first: Make an event" },
+  { name: "45f-orangecat-talk", own: "orangecat", set: IN, do: [clickNamed("Talk")], has: "What is on your mind?", sees: ".ck-composer textarea" },
+  { name: "45g-orangecat-cat-answers", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), type("What is on today?"), enter], wait: 900, has: "the invoice for Marta", yes: (c) => c.js(`innerHeight - document.querySelector(".ck-composer").getBoundingClientRect().bottom < 60`) },
+  { name: "45h-orangecat-bot-asks", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter], wait: 900, has: "Sends the message in your name.", sees: ".o-asks .g-primary" },
+  { name: "45i-orangecat-bot-yes-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter, pause(700), clickNamed("Yes")], wait: 700, has: "Your yes is given.", yes: () => previews.some((p) => p.name === "orangecat_decide" && p.args.id === "w9" && p.args.decision === "yes") },
   { name: "45e-orangecat-waiting-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickStart("Waiting for you")], has: "Anyone can see it.", sees: ".g-primary" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },

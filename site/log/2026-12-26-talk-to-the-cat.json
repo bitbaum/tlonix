@@ -1,0 +1,47 @@
+{
+  "id": "talk-to-the-cat",
+  "at": "2026-12-26T14:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Talk to the Cat and your bots without a browser",
+      "body": [
+        "<p>OrangeCat's window has a new page, \"Talk\". Write or speak to the Cat, OrangeCat's assistant, or to any of your bots.</p>",
+        "<p>It is the same conversation you have on the website, so you can begin here and go on there. When a bot wants to do something that needs your yes, such as writing to somebody, you see exactly what, with Yes and No under it.</p>",
+        "<p>You need an OrangeCat account with an email address to talk to the Cat here. Tried with invented answers in the real window, not yet with a real account.</p>"
+      ]
+    },
+    "de": {
+      "title": "Mit der Cat und Ihren Bots reden, ohne Browser",
+      "body": [
+        "<p>Das Fenster von OrangeCat hat eine neue Seite, \"Talk\". Schreiben oder sprechen Sie mit der Cat, der Assistentin von OrangeCat, oder mit einem Ihrer Bots.</p>",
+        "<p>Es ist dasselbe Gespräch wie auf der Website: Sie können hier anfangen und dort weitermachen. Will ein Bot etwas tun, das Ihr Ja braucht, zum Beispiel jemandem schreiben, sehen Sie genau was, mit Ja und Nein darunter.</p>",
+        "<p>Um hier mit der Cat zu reden, brauchen Sie ein OrangeCat-Konto mit E-Mail-Adresse. Ausprobiert mit erfundenen Antworten im echten Fenster, noch nicht mit einem echten Konto.</p>"
+      ]
+    },
+    "es": {
+      "title": "Habla con el Cat y tus bots sin navegador",
+      "body": [
+        "<p>La ventana de OrangeCat tiene una página nueva, \"Talk\". Escribe o habla con el Cat, el asistente de OrangeCat, o con cualquiera de tus bots.</p>",
+        "<p>Es la misma conversación que tienes en el sitio web: puedes empezar aquí y seguir allí. Cuando un bot quiere hacer algo que necesita tu sí, como escribir a alguien, ves exactamente qué, con Sí y No debajo.</p>",
+        "<p>Para hablar aquí con el Cat necesitas una cuenta de OrangeCat con correo electrónico. Probado con respuestas inventadas en la ventana real, todavía no con una cuenta real.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Parlez au Cat et à vos bots sans navigateur",
+      "body": [
+        "<p>La fenêtre d'OrangeCat a une nouvelle page, « Talk ». Écrivez ou parlez au Cat, l'assistant d'OrangeCat, ou à l'un de vos bots.</p>",
+        "<p>C'est la même conversation que sur le site : vous pouvez commencer ici et continuer là-bas. Quand un bot veut faire quelque chose qui demande votre oui, comme écrire à quelqu'un, vous voyez exactement quoi, avec Oui et Non en dessous.</p>",
+        "<p>Pour parler ici au Cat, il faut un compte OrangeCat avec une adresse e-mail. Essayé avec des réponses inventées dans la vraie fenêtre, pas encore avec un vrai compte.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Converse com o Cat e seus bots sem navegador",
+      "body": [
+        "<p>A janela do OrangeCat tem uma página nova, \"Talk\". Escreva ou fale com o Cat, o assistente do OrangeCat, ou com qualquer um dos seus bots.</p>",
+        "<p>É a mesma conversa que você tem no site: pode começar aqui e continuar lá. Quando um bot quer fazer algo que precisa do seu sim, como escrever para alguém, você vê exatamente o quê, com Sim e Não embaixo.</p>",
+        "<p>Para conversar com o Cat aqui, você precisa de uma conta do OrangeCat com e-mail. Testado com respostas inventadas na janela real, ainda não com uma conta real.</p>"
+      ]
+    }
+  }
+}
