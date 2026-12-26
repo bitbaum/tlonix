@@ -391,7 +391,7 @@
                   let
                     sketch = name: idea: show: red: {
                       inherit name idea show;
-                      shader = "vec4 world(vec2 uv) { float a = smoothstep(0.31, 0.29, uv.y); return vec4(vec3(''${red}, 0.12, 0.2) * a, a); }";
+                      shader = "vec4 world(vec2 uv) { float a = smoothstep(0.31, 0.29, uv.y); return vec4(vec3(${red}, 0.12, 0.2) * a, a); }";
                     };
                   in
                   [
