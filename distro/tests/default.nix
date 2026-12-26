@@ -986,7 +986,7 @@ in
           cp -r "$@" $tests/$name.qml $tests/fits.js work-$name/
           chmod -R u+w work-$name
           # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
-          if [ $name != login ]; then rm work-$name/main.qml; fi
+          if [ $name != login ]; then rm -f work-$name/main.qml; fi
           if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
           # The sky has its own checks; here a plain evening is behind it.
           echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
