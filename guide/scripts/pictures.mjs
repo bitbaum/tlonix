@@ -12,6 +12,7 @@
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
 import { inWords as lokiInWords } from "../server/lokihere.mjs";
+import { inWords as helpersInWords } from "../server/helpers.mjs";
 import { OurApps } from "../server/ourapps.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -153,6 +154,7 @@ const our = new OurApps({
         previews.push({ name, args });
         if (scenario.broken === name) return { isError: true, text: "Loki is being updated." };
         if (name === "ask_loki") return { text: "Two things moved today: **bakery-website** got its opening hours, and the choir planner waits for your answer about the cake list." };
+        if (name === "orangecat_conversation") return { text: "", structured: { conversation_id: null, turns: scenario.said ?? [], url: null } };
         if (name === "orangecat_talk") return args.bot_id
           ? { text: "Scout answered, and asks for a yes.", structured: { text: "The back room at Café Lang is free on 16 January and holds sixty people. I can write to them and ask them to keep it for you.", waiting: [{ id: "w9", sentence: "Write to Café Lang: “Please keep the back room for us on 16 January, from 19:00.”", yes_does: "Sends the message in your name.", asked_by: { name: "Scout" }, reaches_others: true }] } }
           : { text: "Your Cat answered.", structured: { text: "Two things today: the dentist at 9:00, and the invoice for Marta. The milk is overdue since yesterday.", waiting: [] } };
@@ -179,12 +181,12 @@ const routes = {
     return await our.do(app, act, args);
   },
   "POST /api/our/undo": async (req) => await our.undo((await readJson(req)).undo),
-  "GET /api/our/talk": async (req, res, u) => ({ turns: (await our.chat(u.searchParams.get("with") || "loki")).turns }),
+  "GET /api/our/talk": async (req, res, u) => ({ turns: await our.turns(u.searchParams.get("with") || "loki") }),
   "POST /api/our/talk": async (req) => {
     const q = await readJson(req);
     return await our.ask(q.text, q.with);
   },
-  "POST /api/our/talk/new": async (req) => (await our.anew((await readJson(req)).with), {}),
+  "POST /api/our/talk/new": async () => (await our.anew(), {}),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -320,6 +322,24 @@ const LOKI = { agent: true, key: false, running: false, known: null, name: "" };
 routes["GET /api/loki"] = () => {
   const v = { ...LOKI, ...scenario.loki };
   return { ...v, said: lokiInWords(v) };
+};
+// As `tlonix safety --json` says it.
+const LEVELS = [
+  { id: "open", name: "Open", means: ["They reach everything you do."], stillPossible: ["A mistake, or a text that tricks them, can touch anything of yours: files, passwords, accounts."] },
+  { id: "protected", name: "Protected", means: ["They see your files and work as before, signed in as before.", "They do not see where browsers, KDE's wallet, SSH and other known programs keep passwords and keys."], stillPossible: ["They can read, change and delete your other files, and see passwords you wrote into them.", "They can send out what they see: the network stays open."] },
+  { id: "locked", name: "Locked", means: ["They see only the folder they work in; work from Loki, only the folders you name.", "They sign in once more, in a space of their own."], stillPossible: ["They can change and delete what is in those folders, and leave something there that runs when you use it later."] },
+];
+const helpersNow = (more = {}) => {
+  const v = scenario.helpers ? { level: "open", folders: [], levels: LEVELS, weak: [], notes: [], ...scenario.helpers, ...more } : { missing: true };
+  return { ...v, said: helpersInWords(v) };
+};
+routes["GET /api/helpers"] = () => helpersNow();
+routes["POST /api/helpers"] = async (req) => {
+  const q = await readJson(req);
+  previews.push({ name: "helpers", args: q });
+  const v = helpersNow({ ...q, running: 1 });
+  for (const l of listeners) l("helpers", v);
+  return v;
 };
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
@@ -525,6 +545,9 @@ const STATES = [
   { name: "36b-app-settings-look", app: true, do: [page("Settings"), door("Look")], wait: 900, has: "Night light" },
   { name: "36c-app-settings-ask", app: true, do: [page("Settings"), door("Screens and sound"), type("why is it slow?"), enter], wait: 1500, has: "Memory is nearly full", sees: ".g-aside" },
   { name: "36d-app-settings-computer", app: true, do: [page("Settings"), door("This computer")], wait: 900, has: "Stopped without shutting down" },
+  { name: "36u-coding-helpers", app: true, set: { helpers: { notes: ["You may use Docker, and through Docker any program of yours can take over the computer. Protected and Locked close that way."] } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Protected")], wait: 500, has: "Use Protected" },
+  { name: "36v-coding-helpers-locked", app: true, set: { helpers: { level: "protected" } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Locked"), pause(200), clickNamed("Use Locked")], wait: 700, has: "until you name the folders", yes: () => previews.some((p) => p.name === "helpers" && p.args.level === "locked") },
+  { name: "36w-coding-helpers-lower", app: true, set: { helpers: { level: "locked", folders: ["Projects"] } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Open")], wait: 500, has: "Yes, let them reach more: Open" },
   { name: "36e-app-settings-privacy", app: true, do: [page("Settings"), door("Privacy")], wait: 700, has: "To Anthropic" },
   { name: "36f-app-settings-and-back", app: true, do: [page("Settings"), door("Look"), door("Worlds"), clickNamed("Look"), clickNamed("Settings")], wait: 700, has: "This computer" },
   { name: "36g-app-settings-narrow", app: { width: 480, height: 740 }, do: [type("settings"), enter], wait: 900, has: "Connections" },
@@ -611,6 +634,7 @@ const STATES = [
   { name: "45f-orangecat-talk", own: "orangecat", set: IN, do: [clickNamed("Talk")], has: "What is on your mind?", sees: ".ck-composer textarea" },
   { name: "45g-orangecat-cat-answers", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), type("What is on today?"), enter], wait: 900, has: "the invoice for Marta", yes: (c) => c.js(`innerHeight - document.querySelector(".ck-composer").getBoundingClientRect().bottom < 60`) },
   { name: "45h-orangecat-bot-asks", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter], wait: 900, has: "Sends the message in your name.", sees: ".o-asks .g-primary" },
+  { name: "45j-orangecat-said-on-the-website", own: "orangecat", set: { ...IN, said: [{ from: "me", text: "What do I offer at the moment?", at: "2026-12-26T09:00:00Z" }, { from: "cat", text: "Two things: guitar lessons, and the cargo bike for a day.", at: "2026-12-26T09:00:04Z" }] }, do: [clickNamed("Talk")], wait: 700, has: "the cargo bike for a day" },
   { name: "45i-orangecat-bot-yes-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter, pause(700), clickNamed("Yes")], wait: 700, has: "Your yes is given.", yes: () => previews.some((p) => p.name === "orangecat_decide" && p.args.id === "w9" && p.args.decision === "yes") },
   { name: "45e-orangecat-waiting-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickStart("Waiting for you")], has: "Anyone can see it.", sees: ".g-primary" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },

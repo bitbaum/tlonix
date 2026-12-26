@@ -18,6 +18,7 @@ import { LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { ago, api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
+import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
 import { modelName, Models as ModelsPage } from "./models";
 import { Setup } from "./setup";
@@ -28,7 +29,7 @@ import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
 /** An attachment as the file the paperclip would have read. */
@@ -136,6 +137,8 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Reading what changed lately" };
     case "look_at_screen":
       return { label: input?.what === "screen" ? "Looking at your screen" : "Looking at the window you were in" };
+    case "coding_helpers":
+      return { label: input?.do === "set" ? "Setting what coding helpers may reach" : "Looking at what coding helpers may reach" };
     case "look_up_law":
       return { label: input?.do === "read" ? "Reading the law" : "Looking up the law", detail: short(input?.do === "read" ? "" : [input?.ideas ?? []].flat(2).join(" "), 80) };
     case "terminal":
@@ -210,6 +213,7 @@ function App() {
   const [memory, setMemory] = useState<MemoryView | null>(null);
   const [account, setAccount] = useState<AccountView | null>(null);
   const [loki, setLoki] = useState<LokiView | null>(null);
+  const [helpers, setHelpers] = useState<HelpersView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   // The answer being given, and in which conversation: it goes on there while
@@ -351,6 +355,7 @@ function App() {
   // Whether this computer is on their Loki account is looked up when they look.
   useEffect(() => {
     if (area?.id === "virgil") api<LokiView>("/api/loki").then(setLoki).catch(() => {});
+    if (area?.id === "privacy") api<HelpersView>("/api/helpers").then(setHelpers).catch(() => {});
   }, [area?.id]);
   const refreshArea = useCallback(() => void loadValues(areaSettings.map((s) => s.id)), [loadValues, areaSettings]);
 
@@ -502,6 +507,7 @@ function App() {
             } else if (ev === "memory") setMemory(data);
             else if (ev === "account") setAccount(data);
             else if (ev === "loki") setLoki(data);
+            else if (ev === "helpers") setHelpers(data);
             else if (ev === "account-trouble") setNote(data.message);
             else if (ev === "desk") setDesk(data);
             else if (ev === "draft") {
@@ -1556,6 +1562,7 @@ function App() {
                   {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
                   {area.id === "virgil" ? <Account account={account} onTrouble={setNote} /> : null}
                   {area.id === "virgil" ? <LokiHere loki={loki} onTrouble={setNote} onAsk={settingsCtx.onAsk} /> : null}
+                  {area.id === "privacy" ? <CodingHelpers view={helpers} /> : null}
                   {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (

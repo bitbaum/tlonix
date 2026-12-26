@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SPEECH, Speech } from "../server/speech.mjs";
@@ -112,7 +113,11 @@ test("a download cut short goes on from where it was", async () => {
   const s = make({
     get: async (url, { headers }) => {
       ranges.push(headers.range);
-      if (!headers.range) return new Response(new ReadableStream({ start(c) { c.enqueue(SOUND.subarray(0, 10)); setTimeout(() => c.error(new Error("the network went")), 30); } }));
+      if (!headers.range) return new Response(new ReadableStream({ start(c) { c.enqueue(SOUND.subarray(0, 10)); }, async pull(c) {
+        // Once what came is written down; before that a busy computer loses it.
+        while ((await stat(join(s.dir, "english.part")).catch(() => null))?.size !== 10) await new Promise((r) => setTimeout(r, 5));
+        c.error(new Error("the network went"));
+      } }));
       return new Response(SOUND.subarray(10), { status: 206 });
     },
   });

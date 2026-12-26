@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import sys
 
-from . import helpers, virgil
+from . import doors, helpers, virgil
 
 # Of the surroundings, what goes along: how the terminal is, and what the helper itself is told with.
 ALONG = {"TERM", "COLORTERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "LANG", "LANGUAGE", "TZ", "TZDIR", "LOCALE_ARCHIVE", "USER", "LOGNAME", "EDITOR", "PAGER", "NIX_PATH", "NO_COLOR", "PATH"}
@@ -43,7 +43,7 @@ def names():
     return sorted(k for k in os.environ if k not in ALONG and not k.startswith("LC_"))
 
 
-def command(folder, helper, args, outside=()):
+def command(folder, helper, args, outside=(), opened=None):
     """What starts it: bwrap and everything it is told."""
     home, folder = os.path.realpath(os.path.expanduser("~")), os.path.realpath(folder)
     if folder == "/" or home == folder or home.startswith(folder + "/"):
@@ -68,6 +68,9 @@ def command(folder, helper, args, outside=()):
     ]  # fmt: skip
     for path in ("/bin", "/usr", "/lib", "/lib64", "/sys/devices/system/cpu", "/run/current-system", "/run/nscd", "/run/systemd/resolve"):
         box += ["--ro-bind-try", path, path]
+    # Not by the usual entrance to Nix: for a person Nix trusts it leads out of the box (doors.py).
+    if os.path.isdir("/nix/var/nix/daemon-socket"):
+        box += ["--tmpfs", "/nix/var/nix/daemon-socket"]
     box += ["--bind", own, home, "--bind", folder, folder]
     # A worktree's git is somewhere else.
     git = _git(folder, "rev-parse", "--path-format=absolute", "--git-common-dir")
@@ -82,7 +85,11 @@ def command(folder, helper, args, outside=()):
     for name in outside:
         if name in os.environ and not name.startswith(mine or ("\0",)):
             box += ["--unsetenv", name]
-    box += ["--setenv", "HOME", home, "--setenv", "SHELL", "/bin/sh", "--setenv", "TLONIX_BOX", "1", "--setenv", "XDG_RUNTIME_DIR", "/tmp"]
+    box += ["--setenv", "HOME", home, "--setenv", "SHELL", "/bin/sh", "--setenv", "TLONIX_BOX", "locked", "--setenv", "XDG_RUNTIME_DIR", "/tmp"]
+    if opened:
+        box += ["--ro-bind", opened.at, opened.INSIDE]
+        for name, value in opened.env.items():
+            box += ["--setenv", name, value]
     # So that what it commits is still the person's.
     for key, name in (("user.name", "NAME"), ("user.email", "EMAIL")):
         if value := _git(folder, "config", key):
@@ -100,11 +107,16 @@ def command(folder, helper, args, outside=()):
 def main(folder, helper, *args):
     outside = os.environ.pop("TLONIX_BOX_OUTSIDE", "").split()
     first = not os.path.isdir(home_of_the_box())
-    line = command(folder, helper, args, outside)
+    opened = doors.Doors(key="")  # (it signs in to GitHub by itself, if at all)
+    try:
+        line = command(folder, helper, args, outside, opened)
+    except BaseException:
+        opened.close()
+        raise
     print(f"{helper} is in a box: it sees {helpers._short(os.path.realpath(folder))} and no other folder of yours. The network stays open.", file=sys.stderr)
     if first:
         print("The box has a home of its own, so it asks you to sign in there once.", file=sys.stderr)
     try:
-        os.execvp(line[0], line)
+        return opened.around(line)
     except FileNotFoundError:
         raise No("The box cannot be made here: bwrap is missing.") from None

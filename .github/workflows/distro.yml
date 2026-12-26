@@ -34,6 +34,12 @@ on:
 permissions:
   contents: read
 
+# "bash" by name also means pipefail: without it, GitHub sees only the last
+# command of "nix build … | xargs cat", and a failed check is green.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sky:
     name: sky (${{ matrix.system }})
@@ -90,7 +96,7 @@ jobs:
 
       - name: Check the `tlonix` command, the shell, the updater, what a builder expects, the apps and their needs, the backup, what coding agents are told and the account
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.colours .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.apps .#checks.x86_64-linux.backup .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.account .#checks.x86_64-linux.webs .#checks.x86_64-linux.crash-card -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.colours .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.apps .#checks.x86_64-linux.backup .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.account .#checks.x86_64-linux.webs .#checks.x86_64-linux.crash-card --keep-going -L --print-out-paths | xargs cat
 
       - name: Check that a computer joins Loki, and what it sends
         if: matrix.system == 'x86_64-linux'
