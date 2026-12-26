@@ -490,14 +490,22 @@ onPage(function dockFold(signal) {
   b.addEventListener("click", () => set(!dock.classList.contains("folded"), true), { signal });
 });
 
-/* ------------------------------------------------------------------ a stage that steps back: words greet once, controls sleep when you only watch */
+/* ------------------------------------------------------------------ a stage that steps back when you only watch, and comes back whole when you move:
+   the controls after 3.5 s, the words after 7. On a touch screen nothing moves by itself, so nothing leaves by itself: a tap on the picture clears it, a tap brings it back. */
 onPage(function film(signal) {
   for (const st of $$("[data-film]")) {
-    let t = 0;
-    const wake = () => { st.classList.remove("idle"); clearTimeout(t); t = setTimeout(() => { if (!st.contains(document.activeElement)) st.classList.add("idle"); }, 3500); };
-    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { passive: true, signal });
+    let t = 0, told = 0;
+    const touch = matchMedia("(hover: none)").matches;
+    const rest = () => st.classList.add("idle", "told");
+    const wake = () => {
+      st.classList.remove("idle", "told"); clearTimeout(t); clearTimeout(told);
+      if (touch) return;
+      t = setTimeout(() => { if (!st.contains(document.activeElement)) st.classList.add("idle"); }, 3500);
+      told = setTimeout(() => st.classList.add("told"), 7000);
+    };
+    if (touch) st.addEventListener("click", (e) => { if (!e.target.closest(".stage-ctl,a,button,input,select,summary,label")) (st.classList.contains("told") ? wake : rest)(); }, { signal });
+    else for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { passive: true, signal });
     st.addEventListener("focusin", wake, { signal });
-    const told = setTimeout(() => st.classList.add("told"), 7000);
     signal.addEventListener("abort", () => { clearTimeout(t); clearTimeout(told); });
     wake();
   }

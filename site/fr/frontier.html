@@ -50,6 +50,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/vendor/kits.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -57,23 +58,39 @@
 
 <main id="main">
 
-<section class="band-top" aria-labelledby="page-title">
+<section class="band-top lib-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow"><span>Frontière</span><span class="sep" aria-hidden="true"></span><span>Le plus récent d'abord</span></p>
     <h1 id="page-title">La frontière. <em>La recherche, dès sa parution.</em></h1>
     <p class="lede">Les nouveaux articles sur ce dont Tlonix est fait et ce pour quoi il est fait : les agents qui pilotent des ordinateurs et la manière de les garder sûrs, la cryptographie après l'ordinateur quantique, les systèmes que l'on peut reconstruire et prouver, les modèles qui tournent chez soi. La liste se renouvelle d'elle-même plusieurs fois par jour.</p>
-    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Un programme interroge <a href="https://arxiv.org/" rel="noopener">arXiv</a> et <a href="https://openalex.org/" rel="noopener">OpenAlex</a> sur chaque sujet et garde ce qui est paru au cours des trente derniers jours et nomme le sujet dans son titre, ou dans son résumé avec les mots du domaine dans son titre. Le titre, les auteurs, le jour et le lieu sont ceux de la source. Les lignes sous un titre sont le début du résumé de l'article lui-même.</p><p>Personne chez Tlonix n'a lu un article avant qu'il paraisse ici, et aucun modèle ne le résume. Une prépublication n'a pas été évaluée par les pairs, et c'est indiqué. Ce que nous avons lu et choisi se trouve dans la <a href="fr/library.html">Bibliothèque</a>.</p><p>Votre navigateur ne demande la liste qu'à ce site. Les sujets tiennent en <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">un seul fichier</a> : proposez-en un autre là.</p></div></details>
+    <p class="fr-hint">Vous n'avez pas à lire un article pour savoir ce qu'il dit : interrogez Virgil à son sujet.</p>
+    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Un programme interroge <a href="https://arxiv.org/" rel="noopener">arXiv</a> et <a href="https://openalex.org/" rel="noopener">OpenAlex</a> sur chaque sujet et garde ce qui est paru au cours des trente derniers jours et nomme le sujet dans son titre, ou dans son résumé avec les mots du domaine dans son titre. Le titre, les auteurs, le jour et le lieu sont ceux de la source. Le texte sous un titre est le résumé de l'article lui-même.</p><p>Personne chez Tlonix n'a lu un article avant qu'il paraisse ici, et rien dans la liste n'est écrit par un modèle. Une prépublication n'a pas été évaluée par les pairs, et c'est indiqué. Ce que nous avons lu et choisi se trouve dans la <a href="fr/library.html">Bibliothèque</a>.</p><p>Interrogez Virgil sur un article, et le guide répond à partir des mots de l'article lui-même : son texte quand arXiv en a une édition web, sinon son résumé. Votre question et ces mots sont envoyés à un modèle de langage chez un fournisseur externe et ne sont pas stockés (<a href="fr/privacy.html#ask">confidentialité</a>). Une réponse est une aide à la lecture, pas une évaluation.</p><p>Votre navigateur ne demande la liste qu'à ce site. Les sujets tiennent en <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">un seul fichier</a> : proposez-en un autre là.</p></div></details>
   </div>
 </section>
 
 <section id="papers" class="fr-sec" aria-label="Articles">
   <div class="wrap">
-    <div class="lib-types fr-topics" data-fr-topics role="group" aria-label="Sujet" hidden></div>
-    <p class="lib-count fr-status" data-fr-status aria-live="polite"></p>
-    <ol class="log-list fr-list" data-fr-list></ol>
-    <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
-    <noscript><p class="fr-plain">La liste est assemblée par un script. Sans scripts, la liste avec laquelle ce site a été construit est ici, sous forme de données : <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+    <div class="lib-layout">
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>Filtre<span class="n"></span></button>
+      <div class="lib-scrim" data-fr-scrim hidden></div>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="Filtrer les articles" hidden>
+        <div class="lib-rail-head"><p class="lib-rail-t">Filtre</p><button type="button" class="lib-close" data-fr-close>Fermer</button></div>
+        <form class="lib-search" role="search"><label for="fr-q">Rechercher</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Titre, auteur ou idée"></form>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">Parution</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">3 derniers jours</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">7 derniers jours</span><span class="n"></span></button></li></ul></div>
+        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">Sujets</p><ul data-fr-topics></ul></div>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">Évaluation</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">Évalués par les pairs</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">Prépublications</span><span class="n"></span></button></li></ul></div>
+        <button type="button" class="lib-clear" data-fr-clear hidden>Tout effacer</button>
+        <button type="button" class="lib-show" data-fr-show>Afficher</button>
+      </aside>
+      <div class="lib-results fr-results">
+        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">Ordre</span><button type="button" data-sort="new" aria-pressed="false">Plus récent</button><button type="button" data-sort="old" aria-pressed="false">Plus ancien</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <ol class="log-list fr-list" data-fr-list></ol>
+        <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
+        <noscript><p class="fr-plain">La liste est assemblée par un script. Sans scripts, la liste avec laquelle ce site a été construit est ici, sous forme de données : <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+      </div>
+    </div>
   </div>
 </section>
 

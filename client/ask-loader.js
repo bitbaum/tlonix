@@ -4,6 +4,7 @@
 //
 //   window.tlonixAskPanel(question?)   open the panel; with a question, ask it
 //   window.tlonixAskPanel.close()      close it
+//   window.tlonixAskPanel.about(paper) open it to questions about a Frontier paper ({id, title})
 //
 // The panel is /ask/embed in a frame, mounted into <div id="ask-root"> (made
 // here if the page has none). Nothing is loaded until the first open. The
@@ -42,6 +43,7 @@
   var fab = null;
   var ready = false;
   var pending = null;
+  var pendingPaper = null;
   var opener = null;
   var styled = false;
 
@@ -275,9 +277,11 @@
     if (data.type === "ready") {
       ready = true;
       paint();
+      if (pendingPaper) post({ type: "paper", paper: pendingPaper });
       if (pending) post({ type: "ask", question: pending });
-      else post({ type: "focus" });
+      else if (!pendingPaper) post({ type: "focus" });
       pending = null;
+      pendingPaper = null;
     } else if (data.type === "close") close();
     else if (data.type === "navigate" && typeof data.href === "string") follow(data.href);
   });
@@ -315,8 +319,18 @@
     document.addEventListener("DOMContentLoaded", mountFab, { once: true });
   else mountFab();
 
+  // A paper of the Frontier page ({id, title}): the panel opens to questions about it.
+  function about(paper) {
+    if (!paper || typeof paper.id !== "string" || typeof paper.title !== "string") return open();
+    paper = { id: paper.id, title: paper.title };
+    if (ready) post({ type: "paper", paper: paper });
+    else pendingPaper = paper;
+    open();
+  }
+
   window.tlonixAskPanel = open;
   window.tlonixAskPanel.close = close;
+  window.tlonixAskPanel.about = about;
   // A page that defines no entry point of its own gets the panel's.
   if (typeof window.tlonixAsk !== "function") {
     window.tlonixAsk = function (question) {
