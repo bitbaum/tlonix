@@ -88,6 +88,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      // Tlonix's mark, and nothing else, may stand on another site: the shared
+      // sign-in shows it beside "Continue to Tlonix".
+      {
+        source: "/img/brand/favicon.svg",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
       // When two rules set one header the later rule wins.
       { source: "/ask/embed", headers: EMBED_SECURITY_HEADERS },
       // The header's account control is that page in a frame on the site's pages.

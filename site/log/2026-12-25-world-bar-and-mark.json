@@ -1,0 +1,37 @@
+{
+  "id": "world-bar-and-mark",
+  "at": "2026-12-25T23:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Two small things, tidied",
+      "body": [
+        "<p>Inside a World on a phone, a long name no longer breaks in the middle of a word: the card above says it, and the bar has room for the buttons. The page that continues to Google or GitHub shows Tlonix's mark.</p>"
+      ]
+    },
+    "de": {
+      "title": "Zwei Kleinigkeiten, aufgeräumt",
+      "body": [
+        "<p>In einer Welt auf dem Handy bricht ein langer Name nicht mehr mitten im Wort: Die Karte darüber nennt ihn, und die Leiste hat Platz für die Knöpfe. Die Seite, die zu Google oder GitHub weiterführt, zeigt das Zeichen von Tlonix.</p>"
+      ]
+    },
+    "es": {
+      "title": "Dos detalles, arreglados",
+      "body": [
+        "<p>Dentro de un Mundo en el móvil, un nombre largo ya no se parte en mitad de una palabra: lo dice la tarjeta de arriba, y la barra tiene sitio para los botones. La página que lleva a Google o GitHub muestra el símbolo de Tlonix.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Deux détails, remis en ordre",
+      "body": [
+        "<p>Dans un Monde sur téléphone, un long nom ne se coupe plus au milieu d'un mot : la carte au-dessus le dit, et la barre a la place pour les boutons. La page qui mène à Google ou GitHub montre le signe de Tlonix.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Dois detalhes, arrumados",
+      "body": [
+        "<p>Dentro de um Mundo no celular, um nome comprido não quebra mais no meio de uma palavra: o cartão acima o diz, e a barra tem espaço para os botões. A página que leva ao Google ou ao GitHub mostra o símbolo do Tlonix.</p>"
+      ]
+    }
+  }
+}
