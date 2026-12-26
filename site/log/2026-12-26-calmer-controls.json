@@ -1,0 +1,61 @@
+{
+  "id": "calmer-controls",
+  "at": "2026-12-26T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Calmer controls on this site",
+      "body": [
+        "<p>On this site: the clock and place of the sky fit in one small panel, the music list shows whole titles and names, the menu is easier to read, and each entry has its own sign.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ruhigere Bedienung auf dieser Website",
+      "body": [
+        "<p>Auf dieser Website: Uhrzeit und Ort des Himmels passen in ein kleines Feld, die Musikliste zeigt ganze Titel und Namen, das Menü ist leichter zu lesen, und jeder Eintrag hat sein eigenes Zeichen.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Des commandes plus calmes sur ce site",
+      "body": [
+        "<p>Sur ce site : l’heure et le lieu du ciel tiennent dans un petit panneau, la liste de musique montre les titres et les noms en entier, le menu se lit mieux, et chaque entrée a son propre signe.</p>"
+      ]
+    },
+    "es": {
+      "title": "Controles más tranquilos en este sitio",
+      "body": [
+        "<p>En este sitio: la hora y el lugar del cielo caben en un panel pequeño, la lista de música muestra títulos y nombres completos, el menú se lee mejor y cada entrada tiene su propio signo.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Controles mais calmos neste site",
+      "body": [
+        "<p>Neste site: a hora e o lugar do céu cabem em um painel pequeno, a lista de músicas mostra títulos e nomes inteiros, o menu ficou mais fácil de ler e cada item tem seu próprio sinal.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Более спокойное управление на этом сайте",
+      "body": [
+        "<p>На этом сайте: время и место неба помещаются в одну небольшую панель, список музыки показывает названия и имена целиком, меню легче читать, и у каждого пункта свой знак.</p>"
+      ]
+    },
+    "ja": {
+      "title": "このサイトの操作がすっきりしました",
+      "body": [
+        "<p>このサイトでは、空の時刻と場所が小さなパネルに収まり、音楽リストには曲名と名前が最後まで表示され、メニューは読みやすくなり、各項目に固有の印が付きました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "本网站的操作更清爽",
+      "body": [
+        "<p>在本网站上：天空的时间和地点放进了一个小面板，音乐列表显示完整的曲名和姓名，菜单更易读，每一项都有自己的图标。</p>"
+      ]
+    },
+    "ko": {
+      "title": "이 사이트의 조작이 더 차분해졌습니다",
+      "body": [
+        "<p>이 사이트에서는 하늘의 시간과 장소가 작은 패널 하나에 들어가고, 음악 목록은 제목과 이름을 끝까지 보여 주며, 메뉴는 읽기 쉬워졌고, 항목마다 고유한 표시가 있습니다.</p>"
+      ]
+    }
+  }
+}

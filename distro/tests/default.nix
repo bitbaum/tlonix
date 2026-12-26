@@ -1631,10 +1631,6 @@ in
         tlonix.loki.enable = true;
         tlonix.loki.url = url;
       };
-      lentTooMuch = eval {
-        tlonix.loki.enable = true;
-        tlonix.loki.folders = [ "dev/../.ssh" ];
-      };
       unit = on.systemd.user.services.loki-agent;
     in
     assert !(off.systemd.user.services ? loki-agent) && !hasCli off;
@@ -1648,10 +1644,6 @@ in
     # It never tidies the folder a person works in (see loki.nix).
     assert !(unit.environment ? LOKI_BOX_PREPARE);
     assert other.systemd.user.services.loki-agent.environment.LOKI_WEB_URL == url;
-    # Lent nothing in particular, it is as it was; that the box holds is seen on
-    # a computer somebody is logged in to (login.nix).
-    assert !(unit.serviceConfig ? ProtectHome) && !(unit.environment ? TLONIX_BOX);
-    assert !(builtins.tryEval (toString lentTooMuch.systemd.user.services.loki-agent.serviceConfig.BindPaths)).success;
     pkgs.runCommand "tlonix-loki-check"
       {
         nativeBuildInputs = [

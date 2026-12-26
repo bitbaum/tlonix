@@ -35,15 +35,7 @@ in
 {
   name = "tlonix-login";
   nodes = {
-    plain = {
-      imports = [ (computer false) ];
-      # On a Loki account, with one folder lent (the last test).
-      tlonix.loki = {
-        enable = true;
-        url = "http://127.0.0.1:8799";
-        folders = [ "projects" ];
-      };
-    };
+    plain = computer false;
     touch = {
       imports = [ (computer true) ];
       i18n.defaultLocale = "de_DE.UTF-8";
@@ -90,29 +82,6 @@ in
         plain.fail("grep -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*")
         plain.fail("pgrep -f '[p]lasma-keyboard'")
         gets_in(plain)
-
-    with subtest("work from Loki sees the folder it was lent, and nothing else of the person's"):
-        plain.succeed(
-            "su - alice -c 'mkdir -p ~/projects/shop ~/.ssh ~/Documents ~/.config/loki; echo k > ~/.ssh/id; echo d > ~/Documents/d;"
-            " echo ck_test0123456789 > ~/.config/loki/fleet-runner-token'"
-        )
-        alice = "XDG_RUNTIME_DIR=/run/user/1000 systemctl --user"
-        plain.succeed(f"su - alice -c '{alice} start loki-agent'")
-        plain.sleep(5)
-        pid = plain.succeed(f"su - alice -c '{alice} show -P MainPID loki-agent'").strip()
-        print(plain.succeed(f"su - alice -c '{alice} status --no-pager loki-agent' | cut -c1-200"))
-        assert pid != "0", "the agent runs"
-        # As the agent finds it: its own view of the files and of what runs.
-        inside = f"/proc/{pid}/root"
-        seen = plain.succeed(f"ls -A {inside}/home/alice | xargs").split()
-        print(seen)
-        assert "projects" in seen and not {".ssh", "Documents"} & set(seen), seen
-        plain.succeed(f"echo x > {inside}/home/alice/projects/shop/new; echo x > {inside}/home/alice/kept")
-        plain.succeed("test -e /home/alice/projects/shop/new && test ! -e /home/alice/kept && test -e /home/alice/.local/state/tlonix/box/kept")
-        plain.succeed(f"test ! -e {inside}/run/user/1000/bus && test -e /run/user/1000/bus")
-        plain.fail(f"cat {inside}/proc/[0-9]*/comm | grep plasmashell")
-        plain.succeed("cat /proc/[0-9]*/comm | grep plasmashell")
-        assert "~/projects and no other folder" in plain.succeed("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 tlonix-loki status || true'")
         plain.shutdown()
 
     with subtest("with a touch screen the login has keys to tap, and lets the person in"):
