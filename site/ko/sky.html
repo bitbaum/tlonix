@@ -111,7 +111,7 @@
       <li><b>페이지의 빛은 해를 따릅니다.</b><span>고도 4도 위는 낮, 지평선 아래 12도까지는 새벽이나 황혼, 그보다 아래는 밤입니다. 이 사이트와 데스크톱의 색은 같은 순간에 바뀝니다.</span></li>
     </ol>
     <p class="body reveal" data-gap="s">데스크톱에서는 같은 천체력이 QML과 프래그먼트 셰이더 하나에서, 화면의 전체 해상도로 실행됩니다.</p>
-    <details class="how reveal"><summary>어떻게?</summary><div class="how-body"><p><code>astro.js</code>는 해와 달의 시차를 PyEphem과 0.03° 이내로 계산하고(CI에서 확인), 위치를 시간대나 <code>tlonix.sky.location</code>에서 읽으며, 그린 월드 여덟 개에 걸쳐 <code>Sky.qml</code>와 <code>sky.frag</code>를 움직입니다. 약한 하드웨어에서는 Calm과 Still 외관이 하늘 갱신 사이에 셰이더를 멈춰 둡니다. <a href="ko/manual.html#sky">매뉴얼</a>에는 원하는 순간을 렌더링하는 방법이 있습니다.</p></div></details>
+    <details class="how reveal"><summary>어떻게?</summary><div class="how-body"><p><code>astro.js</code>는 해와 달의 시차를 PyEphem과 0.03° 이내로 계산하고(CI에서 확인), 위치를 시간대나 <code>tlonix.sky.location</code>에서 읽으며, 그린 월드 열두 개에 걸쳐 <code>Sky.qml</code>와 <code>sky.frag</code>를 움직입니다. 약한 하드웨어에서는 Calm과 Still 외관이 하늘 갱신 사이에 셰이더를 멈춰 둡니다. <a href="ko/manual.html#sky">매뉴얼</a>에는 원하는 순간을 렌더링하는 방법이 있습니다.</p></div></details>
   </div>
 </section>
 

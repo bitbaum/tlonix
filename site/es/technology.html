@@ -89,7 +89,7 @@
       </figure>
       <ol class="layers reveal" reversed>
         <li data-n="05" data-layer="5" tabindex="0">
-          <div class="row"><h3>Servicios, opcionales</h3><span class="st st-idea">idea</span></div>
+          <div class="row"><h3>Servicios, opcionales</h3><span class="st st-idea" data-why="services-state">idea</span></div>
           <p>Inferencia, copia de seguridad cifrada, cómputo y Mundos nuevos, para quien prefiera no gestionarlos. Cada uno tiene una vía gratuita y autoalojada. <a href="es/mission.html#pricing">Cómo se paga</a>.</p>
         </li>
         <li data-n="04" data-layer="4" tabindex="0">
@@ -98,15 +98,15 @@
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3>Módulos de <span data-brand></span></h3><span class="st st-today">funciona hoy</span></div>
-          <p>El aspecto (<span data-brand></span> Sky y ocho Mundos), los perfiles Light y Full y las conexiones del guía, publicados como un módulo de NixOS independiente en <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
+          <p>El aspecto (<span data-brand></span> Sky y doce Mundos), los perfiles Light y Full y las conexiones del guía, publicados como un módulo de NixOS independiente en <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
-          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">funciona hoy</span></div>
+          <div class="row"><h3>NixOS</h3><span class="st st-today">funciona hoy</span></div>
           <p>Toda la máquina, sistema y usuario, en un flake cuyas entradas están todas fijadas por <code>flake.lock</code>.</p>
-          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+          <code class="check">nix flake show github:bitbaum/tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">portátiles x86-64: funciona hoy</span><span class="st st-plan">máquinas con el sistema preinstalado: planeado</span></span></div>
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">portátiles x86-64: funciona hoy</span><a class="st st-plan" href="es/mission.html#rm-evig">máquinas con el sistema preinstalado: planeado</a></span></div>
           <p>Portátiles x86-64 comunes con KDE Plasma 6 en Wayland, probados en máquinas virtuales NixOS automatizadas en cada commit (incluido un perfil Light de 2 núcleos y 4 GB). <a href="es/hardware.html">La línea de hardware</a>.</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
@@ -140,8 +140,8 @@
       <ul>
         <li><b>Se restaura:</b> cada programa, cada ajuste, el aspecto, los servicios: todo lo que dice la descripción, mientras exista la generación anterior (dos semanas en el portátil de referencia). <span class="st st-today">funciona hoy</span></li>
         <li><b>No se restaura:</b> los ajustes cambiados dentro de las aplicaciones, y los datos que un servicio migró hacia delante al cambiar (una base de datos actualizada a un formato nuevo se queda actualizada).</li>
-        <li><b>Un cambio que falla a medias</b> puede dejar el sistema cambiado en parte, con la nueva generación como arranque por defecto. Volver por sí solo en ese caso está <span class="st st-plan">planeado</span>.</li>
-        <li><b>Tus propios archivos</b> (documentos, fotos, correo) no forman parte de la descripción. Necesitan instantáneas y una copia de seguridad. <span class="st st-plan">planeado</span></li>
+        <li><b>Un cambio que falla a medias</b> puede dejar el sistema cambiado en parte, con la nueva generación como arranque por defecto. Volver por sí solo en ese caso está <a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a>.</li>
+        <li><b>Tus propios archivos</b> (documentos, fotos, correo) no forman parte de la descripción. <code>tlonix backup</code> los guarda, cifrados, en un disco que conectas. Instantáneas y copia de seguridad por la red: <a class="st st-plan" href="es/mission.html#rm-secrets-backup">planeado</a></li>
         <li><b>Fuera de la computadora:</b> un correo enviado, un archivo subido o un pago realizado no los puede deshacer ninguna computadora.</li>
       </ul>
     </div>
@@ -178,7 +178,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">Qué viene por defecto</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
     <h2 class="title reveal" id="defaults-title">Limpio por defecto. <span class="soft">Añade cualquier cosa en una línea.</span></h2>
-    <p class="intro reveal">La versión 0.1 incluye solo el sistema base, Plasma 6, Tlonix Sky con ocho Mundos y Virgil. No se te impone ninguna aplicación de IA ni navegador de fabricante; cada aplicación adicional es opcional y se declara en tu flake.</p>
+    <p class="intro reveal">La versión 0.1 incluye solo el sistema base, Plasma 6, Tlonix Sky con doce Mundos y Virgil. No se te impone ninguna aplicación de IA ni navegador de fabricante; cada aplicación adicional es opcional y se declara en tu flake.</p>
     <div class="apps-wrap reveal">
       <table class="apps">
         <caption class="sr">Componentes incluidos y aplicaciones opcionales habituales, con licencia y fuente</caption>
@@ -186,7 +186,7 @@
         <tbody>
           <tr class="group"><th colspan="4" scope="colgroup">Incluido en Tlonix 0.1</th></tr>
           <tr><th scope="row">NixOS</th><td data-k="What">sistema Linux declarativo, fijado por <code>flake.lock</code></td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">el escritorio, con <span data-brand></span> Sky y ocho Mundos</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">el escritorio, con <span data-brand></span> Sky y doce Mundos</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
           <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
           <tr><th scope="row">Perfiles Full y Light</th><td data-k="What">intercambio zram y aspectos Full / Calm / Still para máquinas antiguas</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">Aplicaciones opcionales (se añaden con una línea del flake, no incluidas en la 0.1)</th></tr>

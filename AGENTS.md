@@ -94,6 +94,12 @@ Repo-only notes live below this line.
   file); `site/data/frontier.json` is the list a release starts with
   (`node scripts/frontier-seed.mjs` renews it). No model writes a word of it,
   and a visitor's browser asks only this site.
+- **The facts that drifted live in `site/data/claims.json`**: the licence, the
+  versions, the number of Worlds and languages, and every roadmap item with its
+  state. `scripts/claims.test.ts` (in `verify`) fails when a page says
+  otherwise, or when a "planned"/"idea" label has no link to a roadmap item
+  (`mission.html#rm-…`) and no listed reason (`data-why`). Change the fact
+  there and on the page in one commit.
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,
   Content-Length), `next.config.ts` adds the clean addresses, the security

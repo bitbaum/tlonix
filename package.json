@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "The Tlonix website: the static site in site/, served by a Next app that adds early-access sign-up and Virgil, the guide who answers from the site's own pages.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24"
@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
-    "@bitbaum/accountkit": "^0.41.1",
+    "@bitbaum/accountkit": "^0.42.1",
     "@bitbaum/adminkit": "^0.8.0",
     "@bitbaum/ai-kit": "^1.38.0",
     "@bitbaum/chartkit": "^0.10.2",

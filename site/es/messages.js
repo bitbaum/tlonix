@@ -292,7 +292,7 @@ self.MSG = {
 "Self-improving AI": "IA que se mejora a sí misma",
 "Sending…": "Enviando…",
 "Serene": "Serena",
-"Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "Incluye un perfil Light con intercambio zram comprimido (~0,96 GB de RAM, ~1,5 % de CPU en reposo en una máquina virtual de 2 núcleos y 4 GB) y los aspectos de cielo Still y Calm (~0,7 % y ~13,5 % de CPU sin GPU), y hereda las construcciones remotas de Nix. El préstamo automático de cómputo del Orbis está planeado.",
+"Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "Incluye un perfil Light con intercambio zram comprimido y los aspectos de cielo Still y Calm (quieto y sin GPU, el cielo costó menos del uno por ciento de un núcleo del procesador en nuestra prueba), y hereda las construcciones remotas de Nix. El préstamo automático de cómputo del Orbis está planeado.",
 "Show the controls (H)": "Mostrar los controles (H)",
 "Show {count} more": "Mostrar {count} más",
 "Show {n}": "Mostrar {n}",

@@ -213,7 +213,7 @@
 </section>
 
 <section id="safety" data-index="安全" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>案内役の安全モデル <span class="st st-plan">計画中</span></h2>
+  <h2 id="safety-title"><span class="n">5</span>案内役の安全モデル <a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></h2>
   <p>現在Virgilは、アプリ、タイムゾーン、そしてモデルがあれば本人が提案するその他の変更についても、利用者自身のアカウントでループを実行し、<code>run0</code>で切り替えます。この際、システムのダイアログで利用者のパスワードが求められます。端末内のエージェントもシステムを変更でき、その場合は利用者が<code>sudo</code>を入力します。以下の設計は計画中のものです。</p>
   <h3>権限の分離</h3>
   <p>当初の案のように、利用者のセッション内の非特権プロセスとして作ると、案内役はそのアカウントの権限を持つことになります。同じユーザーIDのプロセスは、利用者の認証エージェントを置き換えたり操ったり、そっくりのダイアログを表示したりできます。そこで次の設計にします。案内役は独自のユーザーIDで動き、利用者のセッションバス、入力、自動起動ファイルにはアクセスできません。rootのヘルパーが、要求で指定された1つのストアパスを有効化します。ダイアログはヘルパー側で表示し、そのパスから計算したクロージャの差分を示すため、承認から有効化までの間にflakeが変わることはありません。同じセッションのプロセスがそれでもダイアログに応答できるかは、まだ実験していません。現在はこのどれも存在せず、Virgilもエージェントも所有者のアカウントで動いています（第8節）。</p>
@@ -230,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="再生" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>生まれ変わり <span class="st st-plan">計画中</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>生まれ変わり <a class="st st-plan" href="ja/mission.html#rm-reincarnation-test">計画中</a></h2>
   <p>新しいハードウェアへのマシンの復元には、3つのものを使います。</p>
   <dl class="kv">
     <dt>構成</dt><dd>flake。利用者が保管している場所から取得します。そこからの再ビルドは、原理上、現在も動作します。</dd>
@@ -246,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="The Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>The Orbis：プロトコルの素案 <span class="st st-idea">構想</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>The Orbis：プロトコルの素案 <a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></h2>
   <p>このシステムが動くマシン同士がビルド能力を貸し合い、ビルドした側を信頼するのではなく結果を検証し、仕事ごとにLightningで支払いを済ませるネットワークです。この節の内容はまだ何も存在せず、設計の選択肢と既知の問題を記録したものです。</p>
   <h3>役割とメッセージ</h3>
   <figure class="wp-fig">
@@ -293,14 +293,14 @@
       <thead><tr><th scope="col">脅威</th><th scope="col">対策</th><th scope="col">状況</th></tr></thead>
       <tbody>
         <tr><th scope="row">エージェントがシステムを壊す</th><td data-k="Mitigation">差分、ビルド、承認を経た変更（慣習によるもので、現在は強制する仕組みがない）、ロールバック</td><td data-k="Status"><span class="st st-hand">現在動作（手作業）</span></td></tr>
-        <tr><th scope="row">プロンプトインジェクションでエージェントが行動する</th><td data-k="Mitigation">出所の表示、内容はデータとして扱う、内容に由来する操作には承認</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
-        <tr><th scope="row">エージェントがデータを削除する、または金銭を使う</th><td data-k="Mitigation">元に戻せない種類は毎回明示的な「はい」が必要</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
-        <tr><th scope="row">秘密情報がモデル提供者に漏れる</th><td data-k="Mitigation">秘密情報はエージェントではなくサービスのために復号し、用途ごとに同意を得る</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
+        <tr><th scope="row">プロンプトインジェクションでエージェントが行動する</th><td data-k="Mitigation">出所の表示、内容はデータとして扱う、内容に由来する操作には承認</td><td data-k="Status"><a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></td></tr>
+        <tr><th scope="row">エージェントがデータを削除する、または金銭を使う</th><td data-k="Mitigation">元に戻せない種類は毎回明示的な「はい」が必要</td><td data-k="Status"><a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></td></tr>
+        <tr><th scope="row">秘密情報がモデル提供者に漏れる</th><td data-k="Mitigation">秘密情報はエージェントではなくサービスのために復号し、用途ごとに同意を得る</td><td data-k="Status"><a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></td></tr>
         <tr><th scope="row">改ざんされたベンダーのパッケージ</th><td data-k="Mitigation">更新のたびにリポジトリーの署名を手作業で確認し、ハッシュをflakeに固定します。ビルドが強制するのはハッシュだけです。署名の確認を取得の処理に組み込むことは計画中です。</td><td data-k="Status"><span class="st st-hand">現在動作（手作業）</span></td></tr>
-        <tr><th scope="row">侵害されたバイナリキャッシュ</th><td data-k="Mitigation">現在は対策がありません。署名は通信経路を守りますが、ビルド側は守りません。侵害されたキャッシュは本物の鍵で署名します。計画中：一部を再ビルドして比較。構想：複数の独立したビルド担当（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
-        <tr><th scope="row">盗まれたノートパソコン</th><td data-k="Mitigation">ディスク全体の暗号化（LUKS）、鍵の失効、別の場所での復元</td><td data-k="Status"><span class="st st-today">暗号化：現在動作</span> <span class="st st-plan">その他：計画中</span></td></tr>
+        <tr><th scope="row">侵害されたバイナリキャッシュ</th><td data-k="Mitigation">現在は対策がありません。署名は通信経路を守りますが、ビルド側は守りません。侵害されたキャッシュは本物の鍵で署名します。計画中：一部を再ビルドして比較。構想：複数の独立したビルド担当（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">計画中</span></td></tr>
+        <tr><th scope="row">盗まれたノートパソコン</th><td data-k="Mitigation">ディスク全体の暗号化（LUKS）、鍵の失効、別の場所での復元</td><td data-k="Status"><span class="st st-today">暗号化：現在動作</span> <a class="st st-plan" href="ja/mission.html#rm-secrets-backup">その他：計画中</a></td></tr>
         <tr><th scope="row">テレメトリーと追跡</th><td data-k="Mitigation">私たち自身のコードが自ら行う通信は2種類です。天気と、1時間ごとの更新確認です。台帳にはこれまでに見つけたものを記載していますが、まだ完全ではありません（時刻同期、ブラウザー自体のバックグラウンド通信、Tailscaleのログを追加中です）。通信のキャプチャに基づくテストを計画しています。</td><td data-k="Status"><span class="st st-dev">開発中</span></td></tr>
-        <tr><th scope="row">不正なOrbisのビルド担当</th><td data-k="Mitigation">無作為の検査、ハッシュによる比較、検証後の支払い</td><td data-k="Status"><span class="st st-idea">構想</span></td></tr>
+        <tr><th scope="row">不正なOrbisのビルド担当</th><td data-k="Mitigation">無作為の検査、ハッシュによる比較、検証後の支払い</td><td data-k="Status"><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -341,11 +341,11 @@
     <li><span>NixOSの上にインストールする、共有ディストリビューションモジュール（<a href="ja/install.html">バージョン0.1</a>）</span><span class="st st-today">現在動作</span></li>
     <li><span>プレビュー版インストーライメージ（Calamares + 既定でLUKS2暗号化、CIでテスト済み）</span><span class="st st-dev">プレビュー</span></li>
     <li><span>案内役のウィンドウ（システムのパスワードダイアログによる承認）</span><span class="st st-today">現在動作</span></li>
-    <li><span>独自のユーザーIDで動く案内役、事前承認の方針</span><span class="st st-plan">計画中</span></li>
-    <li><span>秘密情報の暗号化、暗号化バックアップ、生まれ変わりのテスト</span><span class="st st-plan">計画中</span></li>
-    <li><span>自分のマシン間のリモートビルド（案内付き）</span><span class="st st-plan">計画中</span></li>
-    <li><span>The Orbis：仕事ごとに支払う検証済みの計算</span><span class="st st-idea">構想</span></li>
-    <li><span>案内役同士での、確認を経た改良の共有</span><span class="st st-idea">構想</span></li>
+    <li><span>独自のユーザーIDで動く案内役、事前承認の方針</span><a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></li>
+    <li><span>秘密情報の暗号化、ネットワーク経由のバックアップ、生まれ変わりのテスト</span><a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></li>
+    <li><span>自分のマシン間のリモートビルド（案内付き）</span><a class="st st-plan" href="ja/mission.html#rm-distributed">計画中</a></li>
+    <li><span>The Orbis：仕事ごとに支払う検証済みの計算</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
+    <li><span>案内役同士での、確認を経た改良の共有</span><a class="st st-idea" href="ja/mission.html#rm-shared-improvements">構想</a></li>
   </ul>
 </section>
 

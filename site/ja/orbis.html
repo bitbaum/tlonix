@@ -61,7 +61,7 @@
   <div class="sky" data-sky="band" aria-hidden="true"></div>
   <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
-    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">構想</span></p>
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></p>
     <h1 id="page-title">共有し、貸し合い、支払い、<em>互いの仕事を確認するマシン。</em></h1>
     <p class="lede">これは製品ではなく方向性で、まだ何も作っていません。<span data-os></span>が動くコンピュータは、書き記したものを共有し、計算を貸し合い、少額を支払い合い、互いの仕事を確認できるかもしれません。以下では、名前の由来、すでに他者が成し遂げたもの、私たち独自になるもの、そして誰も解いていないことを述べます。</p>
   </div>
@@ -69,7 +69,7 @@
 
 <section id="what" aria-labelledby="what-title" data-index="これは何か">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">これは何か、誰の考えか</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <div class="sh reveal"><span class="n">01</span><span class="t">これは何か、誰の考えか</span><span class="rule"></span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></div>
     <h2 class="title reveal" id="what-title">製品ではなく、<span class="soft">方向性です。</span></h2>
     <div class="split">
       <div class="reveal">
@@ -77,16 +77,16 @@
         <p class="body" data-gap="s">Orbisとは、<span data-os></span>が動くマシンが一緒にできることで、四つの部分からなります。互いの仕事の確認は、その一つにすぎません。</p>
       </div>
       <ol class="orb-four reveal">
-        <li><b>記述を共有する</b><span>ワールド、セットアップ、誰かの案内役が覚えた修正。どれもすでにテキストなので、同様のすべてのマシンに提供できます。</span><span class="st st-idea">構想</span></li>
-        <li><b>計算を貸す</b><span>ノートPCが自宅のマシンにビルドを頼みます。将来は、自分で定めた制限のもとで、他人のマシンにも。</span><span class="st st-plan">計画中 · 現在は手作業</span></li>
-        <li><b>少額を支払う</b><span>仕事一件につき一回の支払いを、Lightningで。どこにもアカウントは不要です。</span><span class="st st-idea">構想</span></li>
-        <li><b>互いの仕事を確認する</b><span>同じレシピをもう一度ビルドし、結果のフィンガープリントを比較します。比較は現在でもNixのコマンドでできます。それを見知らぬ者同士で行うのが構想です。</span><span class="st st-idea">構想</span></li>
+        <li><b>記述を共有する</b><span>ワールド、セットアップ、誰かの案内役が覚えた修正。どれもすでにテキストなので、同様のすべてのマシンに提供できます。</span><a class="st st-idea" href="ja/mission.html#rm-shared-improvements">構想</a></li>
+        <li><b>計算を貸す</b><span>ノートPCが自宅のマシンにビルドを頼みます。将来は、自分で定めた制限のもとで、他人のマシンにも。</span><a class="st st-plan" href="ja/mission.html#rm-distributed">計画中 · 現在は手作業</a></li>
+        <li><b>少額を支払う</b><span>仕事一件につき一回の支払いを、Lightningで。どこにもアカウントは不要です。</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
+        <li><b>互いの仕事を確認する</b><span>同じレシピをもう一度ビルドし、結果のフィンガープリントを比較します。比較は現在でもNixのコマンドでできます。それを見知らぬ者同士で行うのが構想です。</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
       </ol>
     </div>
     <div class="orb-whose reveal">
       <div><h3>私たちのものではないもの</h3><p>部品はすべて存在します。</p>
 <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>再現可能ビルド（<a href="ja/library.html#e08">Lamb and Zacchiroli</a>、<a href="ja/library.html#e09">Malka et al.</a>）。中身のフィンガープリントを名前にして保存するプログラム（<a href="ja/library.html#e01">Dolstra's Nix</a>、<a href="ja/library.html#e15">IPFS</a>）。ペイメントチャネル（<a href="ja/library.html#d09">the Lightning Network</a>）。<a href="ja/library.html#f12">Sutherland in 1968</a>以来の計算機時間の市場と、ボランティアコンピューティング（<a href="ja/library.html#f10">BOINC</a>）。ビルダー間のビルド結果の比較（<a href="ja/library.html#f08">Trustix</a>）と、計算をやり直さずに確認する方法（<a href="ja/library.html#f02">Walfish and Blumberg</a>）。</p></div></details></div>
-      <div><h3>私たちのもの</h3><p>それらを、全状態がテキストであるOSの下に置くことです。そのテキストはエージェントが読み、一つのトランザクションで変更し、元に戻せます。すると修正も、ワールドも、ビルドの仕事も同じ種類のものになります。共有し、ビルドし、確認し、支払える記述です。<span class="st st-idea">構想</span></p></div>
+      <div><h3>私たちのもの</h3><p>それらを、全状態がテキストであるOSの下に置くことです。そのテキストはエージェントが読み、一つのトランザクションで変更し、元に戻せます。すると修正も、ワールドも、ビルドの仕事も同じ種類のものになります。共有し、ビルドし、確認し、支払える記述です。<a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></p></div>
       <div><h3>未解決</h3><p>再現可能なビルドは、マシンがその仕事をした証明にはなりません。</p>
 <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>二つのフィンガープリントが一致すれば答えが正しいことは分かりますが、誰が計算したかは分かりません。ビルダーは他人の答えを写したり、キャッシュから取ってきたりして、していない仕事の支払いを受けられます。一人の所有者が多数のビルダーを装うこともできます（<a href="ja/library.html#j06">シビル攻撃</a>）。これは未解決です。</p></div></details></div>
     </div>
@@ -114,7 +114,7 @@
 
 <section id="protocol" aria-labelledby="protocol-title" data-index="一つの仕事">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">一つの仕事、始めから終わりまで</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">一つの仕事、始めから終わりまで</span><span class="rule"></span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></div>
     <h2 class="title reveal" id="protocol-title">頼み、ビルドし、確認し、支払い、記憶する。</h2>
     <ol class="flow reveal">
       <li><b>頼む</b><span>あなたのマシンがderivationと支払う額を公開します。秘密は外に出ません。ビルドの入力は公開ソースで、そうでなければ仕事を出しません。</span></li>
@@ -129,7 +129,7 @@
 
 <section id="market" aria-labelledby="market-title" data-index="市場">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">検証可能な計算の市場</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">検証可能な計算の市場</span><span class="rule"></span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></div>
     <h2 class="title reveal" id="market-title">どのマシンも買い手で、<span class="soft">どのマシンも売り手。</span></h2>
     <div class="split">
       <div class="reveal">
@@ -138,11 +138,11 @@
         <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>チャネルを開いたLightningウォレットと、ビルダーを見つける方法が必要です。後者はまだ設計していません。価格は買い手と売り手が合意したものになります。システムは、仕事を確認できるようにし、支払いを即時にするだけです。</p></div></details>
       </div>
       <ul class="statlist reveal">
-        <li><span>自分のマシン同士がビルドし合う</span><span class="st st-plan">計画中 · 現在は手作業</span></li>
-        <li><span>重い仕事は、空いている自分のマシンに回る</span><span class="st st-plan">計画中</span></li>
-        <li><span>仕事ごとに他人のマシンを借りる</span><span class="st st-idea">構想</span></li>
-        <li><span>自分の制限の範囲でマシンを貸す</span><span class="st st-idea">構想</span></li>
-        <li><span>結果をハッシュか再ビルドで確認する</span><span class="st st-idea">構想</span></li>
+        <li><span>自分のマシン同士がビルドし合う</span><a class="st st-plan" href="ja/mission.html#rm-distributed">計画中 · 現在は手作業</a></li>
+        <li><span>重い仕事は、空いている自分のマシンに回る</span><a class="st st-plan" href="ja/mission.html#rm-distributed">計画中</a></li>
+        <li><span>仕事ごとに他人のマシンを借りる</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
+        <li><span>自分の制限の範囲でマシンを貸す</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
+        <li><span>結果をハッシュか再ビルドで確認する</span><a class="st st-idea" href="ja/mission.html#rm-orbis">構想</a></li>
       </ul>
     </div>
   </div>
@@ -150,7 +150,7 @@
 
 <section id="learning" aria-labelledby="learning-title" data-index="学び">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">案内役が学ぶこと</span><span class="rule"></span><span class="st st-idea">構想 · オプトイン</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">案内役が学ぶこと</span><span class="rule"></span><a class="st st-idea" href="ja/mission.html#rm-shared-improvements">構想 · オプトイン</a></div>
     <h2 class="title reveal" id="learning-title">一度見つけた改善は、<span class="soft">二度と見つけ直す必要がありません。</span></h2>
     <p class="intro reveal">ノートPCのWi-Fiを直したり、バッテリーのより良い設定を見つけたりした案内役は、同じ機種のすべてのマシンが使えることを学んでいます。普通のコンピュータでは、その知識は一人の頭の中にとどまります。ここでは書き記せます。修正はflakeの差分なので、すでに書かれているからです。</p>
     <div class="steps-3">

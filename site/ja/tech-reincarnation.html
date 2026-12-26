@@ -79,7 +79,7 @@
     <p class="intro reveal">従来のバックアップは、散らかったディスクイメージを丸ごと写して壊れたキャッシュや古い失敗を引き継ぐか、ファイルをベンダーのクラウドアカウントに、相手の条件で閉じ込めるかです。すっきりした設計では、コンピュータが<em>何であるか</em>と、あなたが<em>作ったもの</em>、そして誰がそれを<em>開けられるか</em>を分けます。</p>
     <p class="intro reveal"><strong>第1層（システムのレシピ）：</strong>プレーンテキストファイル（<code>flake.nix</code>と<code>flake.lock</code>）の小さなフォルダが、すべてのプログラム、ドライバー、フォント、サービス、デスクトップ設定を指定します。個人の文書もパスワードも含まないので、どのGitリポジトリにも、予備のUSBメモリにも安全に置けます。</p>
     <p class="intro reveal"><strong>第2層（個人ファイル）：</strong>ホームフォルダのすべては、LUKS2で暗号化した内蔵ドライブに置き、<a href="https://restic.net/">restic</a>や<a href="https://www.borgbackup.org/">BorgBackup</a>などのオープンな道具で、クライアント側でエンドツーエンド暗号化したスナップショットとして外部にバックアップします。暗号化ブロックの保存先は自分で選びます。外付けドライブ、自宅のNAS、VPS、任意のS3バケット、<a href="https://ipfs.tech/">IPFS</a>などです。</p>
-    <p class="intro reveal"><strong>第3層（シークレット）：</strong>SSH鍵、APIキー、Wi-Fiのパスワード、復旧用の認証情報は、<a href="https://age-encryption.org/">age</a>と<a href="https://github.com/Mic92/sops-nix">sops-nix</a>で手元で暗号化し、ハードウェアキー（YubiKey / FIDO2）、パスキー、オフラインの復旧フレーズでのみ解除できます。</p>
+    <p class="intro reveal"><strong>第3層（シークレット）：</strong>SSH鍵、APIキー、Wi-Fiのパスワード、復旧用の認証情報は、<a href="https://age-encryption.org/">age</a>と<a href="https://github.com/Mic92/sops-nix">sops-nix</a>で手元で暗号化する予定で、ハードウェアキー（YubiKey / FIDO2）、パスキー、オフラインの復旧フレーズでのみ解除できるようにします。システムにはまだその仕組みがありません。<a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></p>
   </div>
 </section>
 

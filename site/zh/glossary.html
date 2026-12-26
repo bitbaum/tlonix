@@ -80,13 +80,13 @@
       <div id="closure"><dt>闭包</dt><dd>一个程序连同它运行所需的一切，层层向下全部包括在内。闭包相同的两个系统，运行的是以相同方式构建的相同程序。<a href="zh/whitepaper.html#store">白皮书：存储区</a></dd></div>
       <div id="reproducible"><dt>可复现</dt><dd>同一配方构建两次，得到相同的字节。nixpkgs 的大部分内容如此，但并非全部。正因如此，一台机器可以靠重新构建来检验另一台的工作。<a href="zh/whitepaper.html#store">白皮书：可复现性</a></dd></div>
       <div id="generation"><dt>世代</dt><dd>系统的一个完整、可启动的版本。每次系统改动都会生成一个新世代；之前的世代留在磁盘和启动菜单里，直到被清理（参考笔记本上为两周）。<a href="zh/technology.html#generations">世代</a></dd></div>
-      <div id="rollback"><dt>回滚</dt><dd>回到上一个世代：一条命令，或在启动菜单里选一下。什么都不用重新构建，较新的版本也依然保留。无论往哪个方向，你的文件和程序数据都不会被动到。只要旧世代还在，回滚就能恢复程序和设置；某个服务做过的数据迁移不会被撤销。你自己的文件（文档、照片）需要快照和备份，这些尚在<span class="st st-plan">计划中</span>；而发生在电脑之外的事，比如已经发出的邮件，是无法撤销的。<a href="zh/whitepaper.html#generations">白皮书：世代</a></dd></div>
-      <div id="change-loop"><dt>改动循环</dt><dd>每一项改动的做法：说出你想要什么，写出改动，先构建以证明能构建成功，解释差异，得到人的同意，切换，然后检查结果。如果求值或构建失败，正在运行的系统原封不动；如果切换到一半失败，系统可能停在部分切换的状态，自动退回功能尚在<span class="st st-plan">计划中</span>。<a href="zh/manual.html#change-loop">手册：改动循环</a></dd></div>
+      <div id="rollback"><dt>回滚</dt><dd>回到上一个世代：一条命令，或在启动菜单里选一下。什么都不用重新构建，较新的版本也依然保留。无论往哪个方向，你的文件和程序数据都不会被动到。只要旧世代还在，回滚就能恢复程序和设置；某个服务做过的数据迁移不会被撤销。你自己的文件（文档、照片）需要备份：<code>tlonix backup</code> 会把它们加密保存到你插上的硬盘，快照尚在<a class="st st-plan" href="zh/mission.html#rm-secrets-backup">计划中</a>；而发生在电脑之外的事，比如已经发出的邮件，是无法撤销的。<a href="zh/whitepaper.html#generations">白皮书：世代</a></dd></div>
+      <div id="change-loop"><dt>改动循环</dt><dd>每一项改动的做法：说出你想要什么，写出改动，先构建以证明能构建成功，解释差异，得到人的同意，切换，然后检查结果。如果求值或构建失败，正在运行的系统原封不动；如果切换到一半失败，系统可能停在部分切换的状态，自动退回功能尚在<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a>。<a href="zh/manual.html#change-loop">手册：改动循环</a></dd></div>
       <div id="guide"><dt>向导</dt><dd>按一个键（Meta+Space）就能唤出的 AI 助手。他认得的设置，会当着你的面改，并提供“保留”和“撤销”；应用和时区则先构建，输入你的密码后才切换。用你选定的模型，他可以提出任何其他改动，以同样方式构建和切换。默认名字是 Virgil，你可以改名。<span class="st st-today">现已可用</span> <a href="zh/guide.html">向导</a></dd></div>
       <div id="sky"><dt>天空</dt><dd>本站的天空，由你的浏览器按你的地点（从时区推测，或由你设定）和时间计算，并带上天气。桌面壁纸是较简单的版本，目前按苏黎世计算；正在把它提升到同样的精度。<a href="zh/sky.html">天空</a></dd></div>
-      <div id="world"><dt>世界</dt><dd>显示在真实天空之下、被天空照亮的一幅风景：黄昏时温暖，夜里幽暗。桌面上每天一幅，<span class="st st-dev">开发中</span>。世界页面上有八幅实时绘制。<a href="zh/worlds.html#how">世界</a></dd></div>
-      <div id="reincarnation"><dt>转生</dt><dd>用你保存的三样东西，让一台机器在新硬件上复活：flake、加密的密钥和加密的数据备份。<span class="st st-plan">计划中</span> <a href="zh/whitepaper.html#reincarnation">白皮书：转生</a></dd></div>
-      <div id="orbis"><dt>Orbis</dt><dd>一个构想：由机器组成网络，互相构建软件、按哈希核对彼此的结果，并用小额支付结算每一项任务。<span class="st st-idea">构想</span> <a href="zh/orbis.html">Orbis</a></dd></div>
+      <div id="world"><dt>世界</dt><dd>显示在真实天空之下、被天空照亮的一幅风景：黄昏时温暖，夜里幽暗。桌面上每天一幅，<span class="st st-today">现已可用</span>。世界页面上有十二幅实时绘制。<a href="zh/worlds.html#how">世界</a></dd></div>
+      <div id="reincarnation"><dt>转生</dt><dd>用你保存的三样东西，让一台机器在新硬件上复活：flake、加密的密钥和加密的数据备份。<a class="st st-plan" href="zh/mission.html#rm-reincarnation-test">计划中</a> <a href="zh/whitepaper.html#reincarnation">白皮书：转生</a></dd></div>
+      <div id="orbis"><dt>Orbis</dt><dd>一个构想：由机器组成网络，互相构建软件、按哈希核对彼此的结果，并用小额支付结算每一项任务。<a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a> <a href="zh/orbis.html">Orbis</a></dd></div>
       <div id="lightning"><dt>Lightning</dt><dd>一个用于快速小额比特币支付的网络。Orbis 会用它为单个任务付款。<a href="zh/orbis.html#market">Orbis：市场</a></dd></div>
       <div id="binary-cache"><dt>二进制缓存</dt><dd>存放着已按配方构建好的程序的服务器，你的机器可以直接下载，不必自己构建。程序的名字（哈希）说明它应当由什么构建而成，缓存的签名则担保确实如此。<a href="zh/whitepaper.html#trust">白皮书：信任</a></dd></div>
       <div id="polkit"><dt>polkit</dt><dd>Linux 中负责在程序执行特权操作（例如切换系统）之前向人请求许可的部分。如今 Virgil 的切换就经过它：系统向你要密码，他从不持有 root。终端里的代理则由 <code>sudo</code> 约束。<a href="zh/whitepaper.html#safety">白皮书：安全</a></dd></div>

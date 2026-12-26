@@ -213,7 +213,7 @@
 </section>
 
 <section id="safety" data-index="安全" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>向导的安全模型<span class="st st-plan">计划中</span></h2>
+  <h2 id="safety-title"><span class="n">5</span>向导的安全模型<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></h2>
   <p>目前 Virgil 在使用者本人的账户中为应用、时区以及（在有模型时）他提议的任何其他改动运行该循环，并通过 <code>run0</code> 切换，它会在系统对话框中要求使用者的密码。终端中的智能体也能改动系统，由使用者输入 <code>sudo</code>。以下设计尚在计划中。</p>
   <h3>权限隔离</h3>
   <p>如果最初写成使用者会话中的一个非特权进程，向导就会拥有该账户的权限，而同一用户 ID 的进程可以替换或操控使用者的认证代理，或者画出一个仿冒的对话框。因此设计是：向导将以自己的用户 ID 运行，无法访问使用者的会话总线、输入或自启动文件。一个 root 辅助程序激活请求中指名的单一 store 路径；对话框在辅助程序一侧绘制，并显示由该路径计算出的闭包差异，因此在批准与激活之间 flake 无法被更换。同一会话中的进程是否仍能应答对话框，这项实验尚未进行。目前这些都不存在：Virgil 和智能体都以所有者账户运行（第 8 节）。</p>
@@ -230,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="转生" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>转世<span class="st st-plan">计划中</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>转世<a class="st st-plan" href="zh/mission.html#rm-reincarnation-test">计划中</a></h2>
   <p>一台机器在新硬件上凭三样东西恢复：</p>
   <dl class="kv">
     <dt>配置</dt><dd>flake，从使用者存放它的任何地方取得。原则上，现在就能从它重新构建。</dd>
@@ -246,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>Orbis：协议草图<span class="st st-idea">设想</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>Orbis：协议草图<a class="st st-idea" href="zh/mission.html#rm-orbis">设想</a></h2>
   <p>一个网络，运行本系统的机器在其中相互出借构建能力，核验结果而非信任构建方，并用一笔 Lightning 支付结算每项任务。本节内容尚不存在；它记录的是设计空间和已知问题。</p>
   <h3>角色与消息</h3>
   <figure class="wp-fig">
@@ -293,14 +293,14 @@
       <thead><tr><th scope="col">威胁</th><th scope="col">缓解措施</th><th scope="col">状态</th></tr></thead>
       <tbody>
         <tr><th scope="row">智能体弄坏系统</th><td data-k="Mitigation">改动经由差异、构建和批准，靠约定执行：目前没有任何机制强制；回滚</td><td data-k="Status"><span class="st st-hand">现已可用，手动</span></td></tr>
-        <tr><th scope="row">提示注入引导智能体行动</th><td data-k="Mitigation">来源标注；内容即数据；源自内容的操作需批准</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
-        <tr><th scope="row">智能体删除数据或花钱</th><td data-k="Mitigation">不可逆类别每次都需要明确同意</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
-        <tr><th scope="row">密钥泄露给模型提供商</th><td data-k="Mitigation">密钥为服务解密，不为智能体解密；按次同意</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
+        <tr><th scope="row">提示注入引导智能体行动</th><td data-k="Mitigation">来源标注；内容即数据；源自内容的操作需批准</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></td></tr>
+        <tr><th scope="row">智能体删除数据或花钱</th><td data-k="Mitigation">不可逆类别每次都需要明确同意</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></td></tr>
+        <tr><th scope="row">密钥泄露给模型提供商</th><td data-k="Mitigation">密钥为服务解密，不为智能体解密；按次同意</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></td></tr>
         <tr><th scope="row">被篡改的厂商软件包</th><td data-k="Mitigation">每次更新时人工核对软件源签名，然后在 flake 中锁定哈希；构建只强制检查哈希。把签名检查移入下载步骤尚在计划中。</td><td data-k="Status"><span class="st st-hand">现已可用，手动</span></td></tr>
-        <tr><th scope="row">被攻破的二进制缓存</th><td data-k="Mitigation">目前没有缓解措施。签名保护的是传输，而不是构建方：被攻破的缓存用真正的密钥签名。计划中：抽样重新构建并比较。设想：多个独立构建方（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
-        <tr><th scope="row">笔记本被盗</th><td data-k="Mitigation">全盘加密（LUKS）；吊销密钥；在别处恢复</td><td data-k="Status"><span class="st st-today">加密：现已可用</span> <span class="st st-plan">其余：计划中</span></td></tr>
+        <tr><th scope="row">被攻破的二进制缓存</th><td data-k="Mitigation">目前没有缓解措施。签名保护的是传输，而不是构建方：被攻破的缓存用真正的密钥签名。计划中：抽样重新构建并比较。设想：多个独立构建方（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">计划中</span></td></tr>
+        <tr><th scope="row">笔记本被盗</th><td data-k="Mitigation">全盘加密（LUKS）；吊销密钥；在别处恢复</td><td data-k="Status"><span class="st st-today">加密：现已可用</span> <a class="st st-plan" href="zh/mission.html#rm-secrets-backup">其余：计划中</a></td></tr>
         <tr><th scope="row">遥测与跟踪</th><td data-k="Mitigation">我们自己的代码会主动发出两类请求：天气，以及每小时一次的更新检查。清单列出了我们目前发现的内容；它还不完整（时间同步、浏览器自身的后台流量和 Tailscale 的日志正在补充）。计划做一项基于抓包的测试。</td><td data-k="Status"><span class="st st-dev">开发中</span></td></tr>
-        <tr><th scope="row">不诚实的 Orbis 构建方</th><td data-k="Mitigation">随机核查、按哈希比较、核验后付款</td><td data-k="Status"><span class="st st-idea">设想</span></td></tr>
+        <tr><th scope="row">不诚实的 Orbis 构建方</th><td data-k="Mitigation">随机核查、按哈希比较、核验后付款</td><td data-k="Status"><a class="st st-idea" href="zh/mission.html#rm-orbis">设想</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -341,11 +341,11 @@
     <li><span>共享发行版模块（<a href="zh/install.html">0.1 版</a>），安装在 NixOS 之上</span><span class="st st-today">现已可用</span></li>
     <li><span>预览版安装镜像（默认 Calamares + LUKS2 加密，经 CI 测试）</span><span class="st st-dev">预览版</span></li>
     <li><span>向导的窗口，通过系统密码对话框批准</span><span class="st st-today">现已可用</span></li>
-    <li><span>向导使用独立的用户 ID，预先批准策略</span><span class="st st-plan">计划中</span></li>
-    <li><span>加密密钥、加密备份、转世测试</span><span class="st st-plan">计划中</span></li>
-    <li><span>在自己的机器之间进行远程构建，带引导</span><span class="st st-plan">计划中</span></li>
-    <li><span>Orbis：按任务付费的可验证计算</span><span class="st st-idea">设想</span></li>
-    <li><span>向导之间分享经审阅的改进</span><span class="st st-idea">设想</span></li>
+    <li><span>向导使用独立的用户 ID，预先批准策略</span><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></li>
+    <li><span>加密密钥、通过网络的备份、转世测试</span><a class="st st-plan" href="zh/mission.html#rm-secrets-backup">计划中</a></li>
+    <li><span>在自己的机器之间进行远程构建，带引导</span><a class="st st-plan" href="zh/mission.html#rm-distributed">计划中</a></li>
+    <li><span>Orbis：按任务付费的可验证计算</span><a class="st st-idea" href="zh/mission.html#rm-orbis">设想</a></li>
+    <li><span>向导之间分享经审阅的改进</span><a class="st st-idea" href="zh/mission.html#rm-shared-improvements">设想</a></li>
   </ul>
 </section>
 
