@@ -66,15 +66,34 @@ export async function startChrome() {
     { stdio: ["ignore", "ignore", "pipe"], detached: true },
   );
   let browser = null;
-  const stop = async () => {
-    browser?.close();
-    // The whole group: where Chrome is started through a wrapper, ending the
-    // wrapper leaves the browser running.
+  // The whole group: where Chrome is started through a wrapper, ending the
+  // wrapper leaves the browser running.
+  const end = () => {
     try {
       process.kill(-child.pid, "SIGKILL");
     } catch {
       child.kill("SIGKILL");
     }
+  };
+  // A script that is stopped (a time limit, Ctrl+C) or that dies takes its
+  // browser along: two left behind ran for three hours on 2026-12-26.
+  const signals = { SIGTERM: 143, SIGINT: 130, SIGHUP: 129 };
+  const quit = (signal) => process.exit(signals[signal]);
+  const leave = () => {
+    end();
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      // the profile stays in the temporary folder; the browser does not
+    }
+  };
+  process.once("exit", leave);
+  for (const signal of Object.keys(signals)) process.once(signal, quit);
+  const stop = async () => {
+    browser?.close();
+    end();
+    process.off("exit", leave);
+    for (const signal of Object.keys(signals)) process.off(signal, quit);
     await sleep(200);
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   };
