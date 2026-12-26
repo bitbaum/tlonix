@@ -238,6 +238,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { what: { type: "string", enum: ["window", "screen"] } }, additionalProperties: false },
   },
   {
+    name: "terminal",
+    description: "The person's own terminal. do = beside: puts it next to your window (opens one if none is open); apart: both windows back where they were; read: what is on it, ONLY when their words are about it (\"what does this error in my terminal mean\"); run: one line in a tab of your own there, shown to them first, run after their yes, and you get what it said. Changing the computer needs no terminal: use the other tools. run is for what they do in one, such as their own project. Never a password.",
+    inputSchema: { type: "object", properties: { do: { type: "string", enum: ["beside", "apart", "read", "run"] }, line: { type: "string", description: "run: the line" } }, required: ["do"], additionalProperties: false },
+  },
+  {
     name: "propose_config_edit",
     description: "Propose any change to the machine's configuration as exact replacements in one to four existing files. Read the file first and quote old_text exactly (it must occur once). The window builds the new system and asks the person to approve; nothing changes before that. Prefer propose_system_change for its kinds.",
     inputSchema: {
@@ -345,7 +350,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -412,6 +417,17 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       const what = args.what === "screen" ? "screen" : "window";
       screen.told?.(what);
       return await lookAtScreen({ what, dir: screen.dir, hide: screen.hide, show: screen.show });
+    }
+    case "terminal": {
+      if (args.do === "beside") return await beside.place();
+      if (args.do === "apart") return await beside.apart();
+      if (args.do !== "read" && args.do !== "run") throw new Error("do is beside, apart, read or run");
+      if (!screen?.enabled) throw new Error("looking at the screen is switched off on this machine, and that includes the terminal");
+      if (args.do === "read") screen.told?.("terminal");
+      const r = args.do === "read" ? await beside.read() : await beside.type(args.line, ({ line, folder }) => confirm({ product: "Terminal", title: "run this in a new tab of your terminal", lines: [line, ...(folder ? [`In the folder ${folder}`] : [])] }));
+      // Others may have written what stands there: a page fetched, a log, a message.
+      if (reading) reading.strange = true;
+      return r;
     }
     case "propose_config_edit": {
       const p = await system.propose({ kind: "edit", value: { summary: args.summary, files: args.files } }, "model");

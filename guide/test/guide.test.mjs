@@ -210,6 +210,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "search_web",
     "show_setting",
     "system_status",
+    "terminal",
     "try_app",
     "undo",
     "use_product",
