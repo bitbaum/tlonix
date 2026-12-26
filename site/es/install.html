@@ -49,7 +49,7 @@
 <script src="js/install-guide.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/privacy.html">Privacidad</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/music.html">Música</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/apps.html">Aplicaciones y cambio de sistema</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/sovereignty.html">Tecnologías de la libertad</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/frontier.html">Frontera</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -58,43 +58,43 @@
   <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
   <div class="wrap">
     <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.3.0-preview</span><span class="st st-today">works today</span></p>
-    <h1 id="page-title">Try it from a USB stick. <em>Nothing on your computer is erased.</em></h1>
-    <p class="lede">Pick what you use today — Windows, Mac, Linux, or NixOS — and how much detail you want. We'll walk you through trying <span data-os></span> safely from a USB stick, or adding it to an existing NixOS machine in three lines. Free and open source under the MIT Licence. No account, no email.</p>
+    <h1 id="page-title">Pruébalo desde una memoria USB. <em>No se borra nada de tu computadora.</em></h1>
+    <p class="lede">Elige lo que usas hoy (Windows, Mac, Linux o NixOS) y cuánto detalle quieres. Te acompañamos para probar <span data-os></span> de forma segura desde una memoria USB, o para añadirlo a una máquina NixOS existente en tres líneas. Libre y de código abierto bajo la licencia MIT. Sin cuenta, sin correo.</p>
     <div class="cta">
-      <a class="btn primary" href="es/install.html#iso">Start the install guide</a>
-      <button type="button" class="btn" data-ask="Help me install Tlonix on my computer">Ask Virgil for help</button>
-      <a class="btn quiet" href="es/install.html#nixos">Already on NixOS</a>
+      <a class="btn primary" href="es/install.html#iso">Empezar la guía de instalación</a>
+      <button type="button" class="btn" data-ask="Ayúdame a instalar Tlonix en mi computadora">Pide ayuda a Virgil</button>
+      <a class="btn quiet" href="es/install.html#nixos">Ya uso NixOS</a>
     </div>
   </div>
 </section>
 
-<section id="iso" aria-labelledby="iso-title" data-index="Get started">
+<section id="iso" aria-labelledby="iso-title" data-index="Empezar">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">Your path to <span data-os></span></span><span class="rule"></span><span class="st st-dev">preview</span></div>
-    <h2 class="title reveal" id="iso-title">Two quick questions. <span class="soft">Then your exact steps.</span></h2>
+    <div class="sh reveal"><span class="n">01</span><span class="t">Tu camino a <span data-os></span></span><span class="rule"></span><span class="st st-dev">vista previa</span></div>
+    <h2 class="title reveal" id="iso-title">Dos preguntas rápidas. <span class="soft">Luego, tus pasos exactos.</span></h2>
     <div class="inst-wizard reveal" data-install-wizard>
       <div class="inst-q-grid">
         <div class="inst-q">
-          <span class="label" id="q-os-label">1. What computer are you using right now?</span>
+          <span class="label" id="q-os-label">1. ¿Qué computadora usas ahora mismo?</span>
           <div class="inst-pills" role="group" aria-labelledby="q-os-label">
             <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
             <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
-            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">Another Linux</button>
-            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">Already on NixOS</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">Otro Linux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">Ya uso NixOS</button>
           </div>
         </div>
         <div class="inst-q" data-lvl-row>
-          <span class="label" id="q-lvl-label">2. How familiar are you with Linux?</span>
+          <span class="label" id="q-lvl-label">2. ¿Cuánto conoces Linux?</span>
           <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
-            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">First time (step by step)</button>
-            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">Comfortable in a terminal</button>
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">Primera vez (paso a paso)</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">Me manejo bien en una terminal</button>
           </div>
         </div>
       </div>
       <div class="inst-out" data-install-out>
-        <div class="inst-safe"><b>Safe to try — nothing on your computer is erased.</b> Booting from a USB stick runs <span data-os></span> in memory. Unplug the stick and restart, and your current system comes right back untouched.</div>
+        <div class="inst-safe"><b>Puedes probarlo sin riesgo: no se borra nada de tu computadora.</b> Al arrancar desde una memoria USB, <span data-os></span> se ejecuta en la memoria del equipo. Desconecta la memoria USB, reinicia y tu sistema actual vuelve intacto.</div>
         <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">Download Tlonix 0.3.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
-        <p class="inst-note">Turn on JavaScript above for interactive Windows, Mac, Linux, and NixOS steps, or follow <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a> directly.</p>
+        <p class="inst-note">Activa JavaScript arriba para ver los pasos interactivos para Windows, Mac, Linux y NixOS, o sigue directamente <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
       </div>
       <div class="inst-sha" id="sha256">
         <p><b>Comprueba la descarga: su SHA-256</b></p>
@@ -107,24 +107,24 @@
 
 <section id="what" aria-labelledby="what-title" data-index="Qué obtienes">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">What it is, and is not</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Qué es y qué no es</span><span class="rule"></span></div>
     <h2 class="title reveal" id="what-title">El escritorio, el cielo <span class="soft">y un guía a una tecla de distancia.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>Qué obtienes</h3>
         <ul class="inst-list">
           <li><span class="st st-dev">versión preliminar</span><b>Imagen de instalación propia para USB.</b> Arranca un portátil x86-64 con UEFI desde la memoria, prueba el escritorio e instala con cifrado LUKS2 de todo el disco.</li>
-          <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the Plasma 6 desktop with custom Tlonix icons, the live sky and Worlds, teleportation between Worlds, and colours switched by the sun.</li>
-          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. Model-agnostic: runs locally (Ollama) or with your own API key (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq, or local llama.cpp). <a href="es/guide.html">The guide</a>.</li>
-          <li><span class="st st-today">works today</span><b>MIT Licence.</b> Free and open source at <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>.</li>
+          <li><span class="st st-today">funciona hoy</span><b>Todo <span data-os></span>, en NixOS.</b> Tres líneas convierten una computadora con NixOS en <span data-os></span>: el escritorio Plasma 6 con iconos propios de Tlonix, el cielo en vivo y los Mundos, el teletransporte entre Mundos y colores que cambian con el sol.</li>
+          <li><span class="st st-today">funciona hoy</span><b>Virgil, el guía.</b> Meta+Space abre una ventana pequeña: di o toca lo que quieres, y el escritorio cambia mientras miras. Independiente del modelo: funciona en local (Ollama) o con tu propia clave de API (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq o llama.cpp local). <a href="es/guide.html">El guía</a>.</li>
+          <li><span class="st st-today">funciona hoy</span><b>Licencia MIT.</b> Libre y de código abierto en <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>.</li>
         </ul>
       </div>
       <div>
         <h3>Qué no es, todavía</h3>
         <ul class="inst-list">
-          <li><span class="st st-dev">preview</span><b>Early hardware mileage.</b> The ISO passes automated VM tests; real-laptop testing across Wi-Fi cards, suspend states and GPUs is still growing.</li>
-          <li><b>No bloatware.</b> It ships a lean Plasma base; every app you want is one line in your flake or one request to Virgil.</li>
-          <li><b>Guided backup sync.</b> The system itself rebuilds from your flake; encrypted personal-data sync backends (your own drive, NAS, S3 or IPFS) are explained on <a href="es/sovereignty.html#reincarnation">Technologies of freedom</a> and guided automation is next.</li>
+          <li><span class="st st-dev">vista previa</span><b>Poco rodaje en hardware todavía.</b> La ISO supera las pruebas automatizadas en máquinas virtuales; las pruebas en portátiles reales, con distintas tarjetas wifi, estados de suspensión y GPU, siguen creciendo.</li>
+          <li><b>Sin software de relleno.</b> Trae una base Plasma ligera; cada aplicación que quieras es una línea en tu flake o una petición a Virgil.</li>
+          <li><b>Sincronización guiada de copias de seguridad.</b> El propio sistema se reconstruye a partir de tu flake; los destinos de sincronización cifrada de datos personales (tu propio disco, NAS, S3 o IPFS) se explican en <a href="es/sovereignty.html#reincarnation">Tecnologías de la libertad</a>, y la automatización guiada es lo siguiente.</li>
         </ul>
       </div>
     </div>
@@ -133,12 +133,12 @@
 
 <section id="before" aria-labelledby="before-title" data-index="Antes de empezar">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Before you start</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Antes de empezar</span><span class="rule"></span></div>
     <h2 class="title reveal" id="before-title">Lo que necesita tu computadora.</h2>
     <dl class="inst-req reveal">
-      <div><dt>Sistema</dt><dd>Any 64-bit Intel or AMD PC/Mac via the preview USB installer (no Linux needed first). Or existing NixOS in three lines, or any Linux with Plasma 6 and <a href="https://nixos.org/download/">Nix</a> for the sky only.</dd></div>
+      <div><dt>Sistema</dt><dd>Cualquier PC o Mac de 64 bits con Intel o AMD mediante el instalador USB de vista previa (sin necesidad de tener antes Linux). O un NixOS existente en tres líneas, o cualquier Linux con Plasma 6 y <a href="https://nixos.org/download/">Nix</a> solo para el cielo.</dd></div>
       <div><dt>Procesador</dt><dd>Intel o AMD de 64 bits, o ARM de 64 bits.</dd></div>
-      <div><dt>Gráficos</dt><dd><b>Runs with or without a GPU.</b> With GPU acceleration (measured on Intel Iris Xe), the Full live sky runs smoothly. Without a GPU — or on older laptops — the Light profile and Still / Calm looks hold the sky still between updates (~0.7% CPU in Still mode, ~0.96 GB RAM in Light profile on a 2-core 4 GB VM).</dd></div>
+      <div><dt>Gráficos</dt><dd><b>Funciona con o sin GPU.</b> Con aceleración por GPU (medida en Intel Iris Xe), el cielo en vivo Full funciona con fluidez. Sin GPU, o en portátiles antiguos, el perfil Light y los aspectos Still / Calm mantienen el cielo quieto entre actualizaciones (~0,7 % de CPU en modo Still, ~0,96 GB de RAM en el perfil Light en una máquina virtual de 2 núcleos y 4 GB).</dd></div>
       <div><dt>Disco</dt><dd>Unos 8 GiB libres. El sistema de prueba ocupa 7,6 GiB, casi todo Plasma, frente a 1,0 GiB del NixOS básico desde el que se cambió.</dd></div>
       <div><dt>Memoria</dt><dd>4 GiB bastan para el escritorio: la máquina de prueba tiene eso.</dd></div>
       <div><dt>Versión</dt><dd>Probado en NixOS 26.11. Los comandos ponen tu máquina en NixOS 26.11; desde un NixOS más antiguo eso es una actualización de todo el sistema, y se aplican las notas de la versión de NixOS.</dd></div>
@@ -148,7 +148,7 @@
 
 <section id="nixos" aria-labelledby="nixos-title" data-index="En NixOS">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">All of <span data-os></span>, on NixOS</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Todo <span data-os></span>, en NixOS</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
     <h2 class="title reveal" id="nixos-title">Abre una terminal. <span class="soft">Pega tres líneas.</span></h2>
     <p class="intro">La primera línea va a la carpeta donde NixOS guarda la descripción de tu máquina. La segunda escribe allí un archivo nuevo, <code>flake.nix</code>: construye esta máquina a partir del <code>configuration.nix</code> que ya está ahí y añade <span data-os></span>. Cada línea del archivo se explica en el propio archivo. La tercera construye esa máquina y cambia a ella; descarga el escritorio, así que tarda lo que tu conexión necesite para unos pocos gigabytes.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>cd /etc/nixos
@@ -179,7 +179,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="sky-only" aria-labelledby="sky-title" data-index="Solo el cielo">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Solo el cielo, en cualquier escritorio Plasma 6</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
     <h2 class="title reveal" id="sky-title">Una línea. <span class="soft">Sin root, sin cambiar nada más.</span></h2>
     <p class="intro">Esto instala el fondo de pantalla solo para ti, en <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Luego haz clic derecho en el escritorio, elige «Escritorio y fondo de pantalla» y pon «Tipo de fondo de pantalla» en «Tlonix Sky».</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
@@ -195,7 +195,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="see" aria-labelledby="see-title" data-index="Qué verás">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">What you'll see</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">Qué verás</span><span class="rule"></span></div>
     <h2 class="title reveal" id="see-title">Tu escritorio, <span class="soft">al atardecer, de noche, de día.</span></h2>
     <div class="inst-stills reveal">
       <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="El fondo de pantalla de la 0.1 al atardecer: un cielo violeta que brilla rosado donde el Sol se ha puesto tras colinas oscuras, la Luna alta, dos tenues figuras de constelaciones." loading="lazy"><figcaption>Atardecer, 16:55</figcaption></figure>
@@ -208,7 +208,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="check" aria-labelledby="check-title" data-index="Compruébalo">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Check it</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Compruébalo</span><span class="rule"></span></div>
     <h2 class="title reveal" id="check-title">Nada de aquí es cierto <span class="soft">porque lo diga esta página.</span></h2>
     <p class="intro">Cada afirmación tiene un comando. Nuestras pruebas teclean los mismos comandos en una máquina recién instalada, en cada cambio.</p>
     <dl class="inst-checks">
@@ -239,7 +239,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="undo" aria-labelledby="undo-title" data-index="Deshacer">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">09</span><span class="t">Undo</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">09</span><span class="t">Deshacer</span><span class="rule"></span></div>
     <h2 class="title reveal" id="undo-title">Cada sistema anterior <span class="soft">está a un paso.</span></h2>
     <p class="intro">Vuelve al sistema que tenías antes de la última reconstrucción. El menú de arranque de NixOS también enumera los anteriores.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
@@ -251,7 +251,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="limits" aria-labelledby="limits-title" data-index="Límites conocidos">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">10</span><span class="t">Known limits</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">10</span><span class="t">Límites conocidos</span><span class="rule"></span></div>
     <h2 class="title reveal" id="limits-title">Lo que no se ha probado, <span class="soft">dicho claramente.</span></h2>
     <ul class="inst-limits">
       <li>Probado solo en NixOS 26.11 con Plasma 6.8.</li>
@@ -265,13 +265,13 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
   </div>
 </section>
 
-<section id="not-nixos" aria-labelledby="not-title" data-index="Alternative path">
+<section id="not-nixos" aria-labelledby="not-title" data-index="Vía alternativa">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">11</span><span class="t">Prefer plain NixOS first?</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="not-title">Start from NixOS. <span class="soft">Then add three lines.</span></h2>
-    <p class="intro">If you want NixOS's own installer (for example on ARM hardware or custom disk layouts), install NixOS first, then return to <a href="es/install.html#nixos">the three commands</a> to layer <span data-os></span> on top.</p>
-    <div class="cta"><a class="btn primary" href="es/install.html#iso">Use the Tlonix ISO instead</a> <a class="btn" href="https://nixos.org/download/">Get plain NixOS</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS manual</a></div>
-    <p class="inst-note">On another Linux with Plasma 6 you can try the sky today without reinstalling: install <a href="https://nixos.org/download/">Nix</a>, then run <a href="es/install.html#sky-only">one line</a>.</p>
+    <div class="sh reveal"><span class="n">11</span><span class="t">¿Prefieres empezar con NixOS sin más?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Parte de NixOS. <span class="soft">Luego añade tres líneas.</span></h2>
+    <p class="intro">Si quieres el instalador propio de NixOS (por ejemplo, en hardware ARM o con particiones personalizadas), instala primero NixOS y luego vuelve a <a href="es/install.html#nixos">los tres comandos</a> para añadir <span data-os></span> encima.</p>
+    <div class="cta"><a class="btn primary" href="es/install.html#iso">Usar mejor la ISO de Tlonix</a> <a class="btn" href="https://nixos.org/download/">Conseguir NixOS sin más</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">Manual de NixOS</a></div>
+    <p class="inst-note">En otro Linux con Plasma 6 puedes probar el cielo hoy sin reinstalar: instala <a href="https://nixos.org/download/">Nix</a> y luego ejecuta <a href="es/install.html#sky-only">una línea</a>.</p>
   </div>
 </section>
 
