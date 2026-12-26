@@ -1568,12 +1568,49 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .lib-rail { display: grid; gap: var(--space-3); align-content: start; }
 .lib-rail-head { display: none; align-items: center; justify-content: space-between; }
 .lib-rail-t, .lib-facet-t { font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
-.lib-start { all: unset; box-sizing: border-box; display: grid; gap: 0.2rem; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--color-line-strong); cursor: pointer; transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
-.lib-start .l { font: italic 400 var(--step-1)/1.2 var(--font-serif); color: var(--ink-1); }
-.lib-start .d { font-size: var(--step--1); line-height: 1.4; color: var(--color-text-muted); }
-.lib-start:hover { border-color: var(--color-text-faint); }
-.lib-start:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.lib-start[aria-pressed="true"] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+/* the way in: six rooms, then questions to follow */
+.lib-doors ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.lib-door { box-sizing: border-box; height: 100%; display: grid; align-content: start; gap: 0.3rem; padding: 1.1rem 1.2rem; border: 1px solid var(--color-line); border-radius: 12px; background: rgba(var(--fg-rgb), 0.025); color: inherit; text-decoration: none; transition: border-color 0.3s var(--ease), background 0.3s var(--ease); }
+.lib-door .l, .lib-path .l { font: italic 400 var(--step-1)/1.2 var(--font-serif); color: var(--ink-1); overflow-wrap: anywhere; }
+.lib-door .d, .lib-path .d { font-size: var(--step--1); line-height: 1.4; color: var(--color-text-muted); }
+.lib-door .n { align-self: end; margin-top: 0.2rem; font: 400 var(--step--2)/1 var(--font-mono); color: var(--color-text-faint); }
+.lib-door:hover, .lib-path:hover { border-color: var(--color-text-faint); }
+.lib-door:focus-visible, .lib-path:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.lib-door[aria-current], .lib-path[aria-pressed="true"] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.lib-paths { margin: var(--space-3) 0 var(--space-4, var(--space-5)); }
+.lib-paths[hidden], .lib-room[hidden] { display: none; }
+.lib-paths-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.3rem; }
+.lib-path { all: unset; box-sizing: border-box; display: grid; align-content: start; gap: 0.2rem; min-height: 2.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-line); border-radius: 12px; cursor: pointer; transition: border-color 0.3s var(--ease); }
+.lib-path .l { font-size: 1.12rem; }
+.lib-any { min-height: 2.75rem; padding: 0 0.2rem; background: none; border: 0; color: var(--color-accent-text); font: 400 var(--step--1)/1 var(--font-sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.lib-any:focus-visible, .lib-ask button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.lib-paths:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.lib-paths-row { grid-column: 1 / -1; }
+.lib-new { margin-top: 0.2rem; font-size: var(--step--1); }
+.lib-new a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* the ways into a work; only where the guide can be asked */
+.lib-ask { display: none; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.can-ask .lib-ask { display: flex; }
+.lib-ask .lib-k { flex: 0 0 100%; }
+.lib-ask button { min-height: 2.75rem; padding: 0 0.95rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: none; color: var(--color-text); font: 400 var(--step--1)/1 var(--font-sans); cursor: pointer; }
+.lib-ask button:hover { border-color: var(--color-accent); }
+.lib-results { scroll-margin-top: 5.5rem; }
+.lib-room { margin-top: var(--space-6, var(--space-5)); padding-top: var(--space-3); border-top: 1px solid var(--color-line-strong); scroll-margin-top: 6rem; }
+.lib-room + .lib-shelf { margin-top: var(--space-3); }
+.lib-js .lib-results > .lib-room:not([hidden]):not(.lib-room:not([hidden]) ~ .lib-room) { margin-top: 0; }
+.lib-room-t { font: italic 400 var(--step-2)/1.15 var(--font-serif); color: var(--ink-1); }
+.lib-room-q { margin-top: 0.3rem; color: var(--color-text-muted); max-width: var(--measure); }
+.lib-line { margin-top: 0.3rem; max-width: var(--measure); color: var(--color-text-muted); }
+.lib-rail-room { margin-top: 0.9rem; font: italic 400 var(--step-0)/1.3 var(--font-serif); color: var(--ink-1); }
+@media (max-width: 899.98px) {
+  .lib-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .lib-door { padding: 0.9rem; }
+  .lib-door .l { font-size: 1.2rem; }
+  /* on a phone the questions are one row that slides */
+  .lib-paths-row { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 3px var(--gutter); }
+  .lib-path { flex: 0 0 14rem; scroll-snap-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .lib-door, .lib-path { transition: none; } }
 .lib-search label { display: block; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); margin-bottom: 0.4rem; }
 .lib-search input, .lib-find { width: 100%; min-height: 2.75rem; padding: 0 0.9rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-text); font: 400 1rem/1.2 var(--font-sans); }
 .lib-search input::placeholder, .lib-find::placeholder { color: var(--color-text-faint); }

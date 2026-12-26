@@ -1,0 +1,79 @@
+{
+  "id": "library-rooms",
+  "at": "2026-12-26T14:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Library has rooms, and questions to follow",
+      "body": [
+        "<p><a href=\"library.html\">The Library</a> now opens with six rooms, from made worlds to machines that think, and with questions you can follow through five works in order, such as “Why do we want what we want?”. Critics stand beside what they criticise, and books and papers stand together.</p>",
+        "<p>A new shelf is about living with others: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott and Prince Hans-Adam II of Liechtenstein, among others.</p>",
+        "<p>Open a work and ask Virgil about it: in one minute, from the beginning, or for and against. He answers from what he knows, so check what matters in the work itself.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Bibliothek hat Räume, und Fragen, denen man folgen kann",
+      "body": [
+        "<p><a href=\"library.html\">Die Bibliothek</a> beginnt jetzt mit sechs Räumen, von erdachten Welten bis zu denkenden Maschinen, und mit Fragen, denen man durch fünf Werke folgen kann, etwa «Warum wollen wir, was wir wollen?». Kritiker stehen neben dem, was sie kritisieren, und Bücher und Fachartikel stehen beisammen.</p>",
+        "<p>Ein neues Regal handelt vom Leben mit anderen: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, Fürst Hans-Adam II. von Liechtenstein und weitere.</p>",
+        "<p>Öffnen Sie ein Werk und fragen Sie Virgil danach: in einer Minute, von Grund auf oder dafür und dagegen. Er antwortet aus dem, was er weiss; Wichtiges prüfen Sie am besten im Werk selbst.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La bibliothèque a des salles, et des questions à suivre",
+      "body": [
+        "<p><a href=\"library.html\">La bibliothèque</a> s'ouvre désormais sur six salles, des mondes inventés aux machines qui pensent, et sur des questions à suivre à travers cinq œuvres, comme « Pourquoi voulons-nous ce que nous voulons ? ». Les critiques se tiennent à côté de ce qu'ils critiquent, et livres et articles sont ensemble.</p>",
+        "<p>Une nouvelle étagère parle de la vie avec les autres : René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, le prince Hans-Adam II de Liechtenstein et d'autres.</p>",
+        "<p>Ouvrez une œuvre et interrogez Virgil : en une minute, depuis le début, ou pour et contre. Il répond d'après ce qu'il sait ; vérifiez ce qui compte dans l'œuvre elle-même.</p>"
+      ]
+    },
+    "es": {
+      "title": "La Biblioteca tiene salas, y preguntas que seguir",
+      "body": [
+        "<p><a href=\"library.html\">La Biblioteca</a> se abre ahora con seis salas, de los mundos inventados a las máquinas que piensan, y con preguntas que puedes seguir a través de cinco obras, como «¿Por qué queremos lo que queremos?». Los críticos están junto a lo que critican, y los libros y los artículos están juntos.</p>",
+        "<p>Un estante nuevo trata de vivir con los demás: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, el príncipe Hans-Adam II de Liechtenstein y otros.</p>",
+        "<p>Abre una obra y pregúntale a Virgil: en un minuto, desde el principio, o a favor y en contra. Responde con lo que sabe; comprueba lo importante en la propia obra.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A Biblioteca tem salas, e perguntas para seguir",
+      "body": [
+        "<p><a href=\"library.html\">A Biblioteca</a> agora se abre com seis salas, dos mundos inventados às máquinas que pensam, e com perguntas para seguir por cinco obras, como “Por que queremos o que queremos?”. Os críticos ficam ao lado do que criticam, e livros e artigos ficam juntos.</p>",
+        "<p>Uma nova estante trata de viver com os outros: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, o príncipe Hans-Adam II de Liechtenstein e outros.</p>",
+        "<p>Abra uma obra e pergunte ao Virgil: em um minuto, desde o começo, ou a favor e contra. Ele responde com o que sabe; confira o que importa na própria obra.</p>"
+      ]
+    },
+    "ru": {
+      "title": "В Библиотеке появились залы и вопросы, за которыми можно идти",
+      "body": [
+        "<p><a href=\"library.html\">Библиотека</a> теперь открывается шестью залами, от придуманных миров до думающих машин, и вопросами, по которым можно пройти через пять работ подряд, например «Почему мы хотим того, чего хотим?». Критики стоят рядом с тем, что они критикуют, а книги и статьи стоят вместе.</p>",
+        "<p>Новая полка — о жизни с другими людьми: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, князь Лихтенштейна Ханс-Адам II и другие.</p>",
+        "<p>Откройте работу и спросите о ней Virgil: за одну минуту, с самого начала или за и против. Он отвечает по памяти, поэтому важное проверяйте в самой работе.</p>"
+      ]
+    },
+    "ja": {
+      "title": "図書館に部屋ができ、問いをたどれるようになりました",
+      "body": [
+        "<p><a href=\"library.html\">図書館</a>の入口は、つくられた世界から考える機械まで六つの部屋になりました。「私たちはなぜ、それを欲しがるのか」のような問いを、五つの作品で順にたどることもできます。批判は批判される考えの隣に置き、本と論文は一緒に並べています。</p>",
+        "<p>新しい棚のテーマは、人と共に生きることです。René Girard、Albert Hirschman、Hannah Arendt、Simone Weil、John Rawls、James C. Scott、リヒテンシュタイン侯ハンス・アダム2世などを置いています。</p>",
+        "<p>作品を開いて、Virgil に聞いてみてください。一分で、最初から、あるいは賛成と反対の両方から。答えは Virgil の知識によるものなので、大事なことは作品そのもので確かめてください。</p>"
+      ]
+    },
+    "zh": {
+      "title": "图书馆有了阅览室，也有了可以追寻的问题",
+      "body": [
+        "<p><a href=\"library.html\">图书馆</a>现在以六间阅览室开场，从想象的世界到会思考的机器；还可以沿着一个问题依次读五部作品，例如“我们为什么想要自己想要的东西？”。批评者就站在被批评者旁边，书籍和论文放在一起。</p>",
+        "<p>新书架讲的是与他人共处：René Girard、Albert Hirschman、Hannah Arendt、Simone Weil、John Rawls、James C. Scott、列支敦士登大公汉斯-亚当二世等。</p>",
+        "<p>打开一部作品，向 Virgil 提问：一分钟讲完、从头讲起，或者正反两面。他凭自己的知识回答，重要的内容请在原作中核对。</p>"
+      ]
+    },
+    "ko": {
+      "title": "도서관에 방이 생기고, 따라갈 질문이 생겼습니다",
+      "body": [
+        "<p><a href=\"library.html\">도서관</a>은 이제 여섯 개의 방으로 시작합니다. 만들어진 세계에서 생각하는 기계까지 있습니다. “우리는 왜 그것을 원할까?” 같은 질문을 다섯 작품으로 차례차례 따라갈 수도 있습니다. 비판은 비판받는 생각 옆에 놓였고, 책과 논문은 함께 있습니다.</p>",
+        "<p>새 서가의 주제는 다른 사람과 함께 사는 일입니다. René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, 리히텐슈타인 공 한스 아담 2세 등이 있습니다.</p>",
+        "<p>작품을 열고 Virgil에게 물어보세요. 1분 만에, 처음부터, 또는 찬성과 반대로. 그는 아는 것을 바탕으로 답하므로, 중요한 내용은 작품에서 직접 확인하세요.</p>"
+      ]
+    }
+  }
+}
