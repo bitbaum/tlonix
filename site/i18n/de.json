@@ -1697,6 +1697,7 @@
  "48a7b8889e": "optional",
  "48b3d00b8e": "<0>Sagt</0> Schlägt einen Markt vor, in dem Lösende für Berechnungen bezahlt werden und Herausfordernde dafür, Fehler zu finden, mit einem «Verifikationsspiel», das einen Streit Schritt für Schritt eingrenzt.",
  "48b585532d": "<0>Sagt</0> Definiert ein JSON-RPC-Protokoll, mit dem Anwendungen einem Modell Ressourcen, Prompts und Werkzeuge anbieten, und legt fest, dass Nutzer einwilligen müssen, bevor ihre Daten geteilt oder ein Werkzeug ausgeführt wird.",
+ "48ba0d8361": "<0>Dein Terminal neben Virgil</0><1>Wenn du in einem Terminal arbeitest, sag \"stell mein Terminal neben dich\". Er liest es, wenn du fragst, was dort etwas bedeutet, und führt eine Zeile erst aus, wenn du sie gesehen und Ja gesagt hast, in einem eigenen Tab. Um deinen Computer zu ändern, braucht er kein Terminal.</1>",
  "48bfb03e03": "Paul Christiano (postet als paulfchristiano) · 2019 · <0>für Neugierige</0>",
  "48c7b1b010": "<0>N13</0> <1>Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku</1>",
  "48cd18dabc": "Deine Daten",

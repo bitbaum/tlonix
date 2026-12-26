@@ -23,14 +23,19 @@ const FRONT = `
 
 export const isTerminal = (file) => ["tlonix-terminal.desktop", "kitty.desktop"].includes(basename(file));
 
+/** The Zellij sessions that are running. */
+export const liveSessions = async (run = plain) => (await run("zellij", ["list-sessions", "--no-formatting"])).split("\n").filter((l) => l && !l.includes("(EXITED")).map((l) => l.split(" ")[0]);
+/** The one a window shows, by its name; nothing for another terminal. */
+export const sessionOf = (caption, live) => live.find((s) => caption === s || caption.startsWith(`${s} | `));
+
 /** True when a tab was opened in a terminal that is on the desktop; false: open a window. */
 export async function tabInOpenTerminal({ ask = askKwin, run = plain } = {}) {
   try {
-    const live = (await run("zellij", ["list-sessions", "--no-formatting"])).split("\n").filter((l) => l && !l.includes("(EXITED")).map((l) => l.split(" ")[0]);
+    const live = await liveSessions(run);
     if (!live.length) return false;
     const windows = (await ask(WINDOWS)).reverse();
     for (const w of windows) {
-      const session = live.find((s) => w.caption.startsWith(`${s} | `));
+      const session = sessionOf(w.caption, live);
       if (!session) continue;
       await run("zellij", ["--session", session, "action", "new-tab"]);
       await ask(FRONT, { id: w.id }).catch(() => {});

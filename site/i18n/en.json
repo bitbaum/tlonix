@@ -1697,6 +1697,7 @@
  "48a7b8889e": "optional",
  "48b3d00b8e": "<0>Says</0> Proposes a market in which solvers are paid for computations and challengers are paid for catching errors, with a \"verification game\" that narrows a dispute step by step.",
  "48b585532d": "<0>Says</0> Defines a JSON-RPC protocol by which applications offer a model resources, prompts and tools, and says that users must consent before their data is shared or any tool is run.",
+ "48ba0d8361": "<0>Your terminal beside Virgil</0><1>If you work in a terminal, say \"put my terminal next to you\". He reads it when you ask what something there means, and runs a line only after you have seen it and said yes, in a tab of his own. He needs no terminal to change your computer.</1>",
  "48bfb03e03": "Paul Christiano (posting as paulfchristiano) · 2019 · <0>for the curious</0>",
  "48c7b1b010": "<0>N13</0> <1>Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku</1>",
  "48cd18dabc": "Your data",

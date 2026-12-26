@@ -1697,6 +1697,7 @@
  "48a7b8889e": "facultatif",
  "48b3d00b8e": "<0>Dit</0> Propose un marché dans lequel des solveurs sont payés pour des calculs et des contestataires sont payés pour repérer des erreurs, avec un « jeu de vérification » qui resserre un litige étape par étape.",
  "48b585532d": "<0>Dit</0> Définit un protocole JSON-RPC par lequel des applications offrent à un modèle des ressources, des prompts et des outils, et dit que les utilisateurs doivent consentir avant que leurs données soient partagées ou qu'un outil soit exécuté.",
+ "48ba0d8361": "<0>Votre terminal à côté de Virgil</0><1>Si vous travaillez dans un terminal, dites « mets mon terminal à côté de toi ». Il le lit quand vous demandez ce que quelque chose y veut dire, et n'exécute une ligne qu'après que vous l'avez vue et acceptée, dans un onglet à lui. Pour changer votre ordinateur, il n'a pas besoin de terminal.</1>",
  "48bfb03e03": "Paul Christiano (publiant sous le nom paulfchristiano) · 2019 · <0>pour les curieux</0>",
  "48c7b1b010": "<0>N13</0> <1>Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku</1>",
  "48cd18dabc": "Vos données",

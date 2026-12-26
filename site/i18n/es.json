@@ -1697,6 +1697,7 @@
  "48a7b8889e": "opcional",
  "48b3d00b8e": "<0>Dice</0> Propone un mercado en el que a quienes resuelven se les paga por los cálculos y a quienes desafían se les paga por detectar errores, con un «juego de verificación» que acota una disputa paso a paso.",
  "48b585532d": "<0>Dice</0> Define un protocolo JSON-RPC por el que las aplicaciones ofrecen a un modelo recursos, prompts y herramientas, y dice que los usuarios deben dar su consentimiento antes de que se compartan sus datos o se ejecute cualquier herramienta.",
+ "48ba0d8361": "<0>Tu terminal junto a Virgil</0><1>Si trabajas en una terminal, di \"pon mi terminal a tu lado\". La lee cuando preguntas qué significa algo que hay en ella, y ejecuta una línea solo después de que la hayas visto y dicho que sí, en una pestaña propia. Para cambiar tu ordenador no necesita terminal.</1>",
  "48bfb03e03": "Paul Christiano (publicando como paulfchristiano) · 2019 · <0>para los curiosos</0>",
  "48c7b1b010": "<0>N13</0> <1>Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku</1>",
  "48cd18dabc": "Tus datos",

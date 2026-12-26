@@ -295,6 +295,22 @@
           ffmpeg -loglevel error -f lavfi -i sine=frequency=440:duration=300 "$out/Test Artist/02 Second tone.ogg"
         '';
       # "Play Test Artist", as a model would ask for it.
+      # Virgil's terminal tool, one call.
+      terminalDo =
+        what:
+        builtins.toFile "terminal-${what}.jsonl" (
+          lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
+            { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
+            {
+              id = 2;
+              method = "tools/call";
+              params = {
+                name = "terminal";
+                arguments."do" = what;
+              };
+            }
+          ]
+        );
       playArtist = builtins.toFile "play-artist.jsonl" (
         lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
           { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
@@ -749,6 +765,23 @@
           machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet behind"}", timeout=20)
           machine.succeed("${asAlice "systemctl --user stop before player"}")
           machine.sleep(3)
+
+      with subtest("the terminal and Virgil side by side, read when asked, and back again"):
+          said = machine.succeed("${asAlice "tlonix-guide mcp < ${terminalDo "beside"}"}")
+          assert "placed" in said, said[:2000]
+          machine.sleep(3)
+          now = look()
+          machine.screenshot("terminal-beside")
+          his = next(w for w in now["windows"] if w["title"] == "Virgil")["at"]
+          theirs = next(w for w in now["windows"] if "terminal" in w["kind"] or "kitty" in w["kind"])["at"]
+          assert theirs[0] == 0 and theirs[0] + theirs[2] == his[0] and his[0] + his[2] == 1280, now
+          said = machine.succeed("${asAlice "tlonix-guide mcp < ${terminalDo "read"}"}")
+          assert "/home/alice" in said, said[:2000]
+          said = machine.succeed("${asAlice "tlonix-guide mcp < ${terminalDo "apart"}"}")
+          assert "apart" in said, said[:2000]
+          machine.succeed("pkill -u alice -f 'kitty|zellij|tlonix-terminal' || true")
+          machine.succeed("${asAlice "systemctl --user restart tlonix-guide.service"}")
+          machine.wait_until_succeeds("test -s /run/user/1000/tlonix-guide/token", timeout=60)
 
       with subtest("what Virgil plays from alice's own files is in the bar, and answers the hand there"):
           machine.succeed("${asAlice "mkdir -p /home/alice/Music"}")
