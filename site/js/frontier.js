@@ -12,12 +12,12 @@
 // guide answers from the paper's own text. Only the paper's id and title are handed over; the server finds the rest.
 onPage((signal) => {
   const list = document.querySelector("[data-fr-list]"), rail = document.querySelector("[data-fr-rail]");
-  if (!list || !rail || !window.kits) return;
+  if (!list || !rail || !window.kits || !window.libBar) return;
   const { parseQuery, writeQuery, emptyQuery, isNarrowed, matches, facetCounts, toggleInSet, compareBy, createSearch } = window.kits;
   const $1 = (sel, root = document) => root.querySelector(sel);
   const count = $1("[data-fr-status]"), asked = $1("[data-fr-asked]"), more = $1("[data-fr-more]"), active = $1("[data-fr-active]");
-  const orderRow = $1("[data-fr-order]"), openBtn = $1("[data-fr-open]"), scrim = $1("[data-fr-scrim]");
-  const box = $1("input[type=search]", rail), showBtn = $1("[data-fr-show]", rail), clearBtn = $1("[data-fr-clear]", rail), topicList = $1("[data-fr-topics]", rail);
+  const bar = $1("[data-fr-bar]"), sortBox = $1("[data-fr-sort]"), openBtn = $1("[data-fr-open]"), scrim = $1("[data-fr-scrim]");
+  const box = $1("input[type=search]", bar), showBtn = $1("[data-fr-show]", rail), clearBtn = $1("[data-fr-clear]", rail), topicList = $1("[data-fr-topics]", rail);
   // The topics of scripts/lib/research-topics.mjs, each under a short name of its own (a test keeps the ids the same).
   const TOPICS = [
     ["agent-security", t("Safe AI agents")],
@@ -156,7 +156,9 @@ onPage((signal) => {
       $1(".n", b).textContent = String(n);
       b.classList.toggle("none", !n && !picked);
     }
-    for (const b of orderRow.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === query.sort));
+    filter.sync(counts, query.facets, label);
+    sortBox.value = query.sort;
+    sortBox.hidden = on.length < 2;
     const narrowed = isNarrowed(query);
     clearBtn.hidden = !narrowed && query.sort === "new";
     count.textContent = !narrowed ? t("{all} papers from the last thirty days", { all: rows.length }) : on.length ? t("{shown} of {all} shown", { shown: on.length, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
@@ -176,7 +178,8 @@ onPage((signal) => {
       b.type = "button"; b.dataset.drop = "*";
       li.append(b); active.append(li);
     }
-    if (openBtn) $1(".n", openBtn).textContent = chips.length ? `· ${chips.length}` : "";
+    const picked = Object.values(query.facets).reduce((n, vs) => n + (vs?.length || 0), 0);
+    $1(".n", openBtn).textContent = picked ? String(picked) : "";
     showBtn.textContent = t("Show {n}", { n: on.length });
     if (box.value.trim() !== query.q) box.value = query.q;
   }
@@ -192,13 +195,14 @@ onPage((signal) => {
     const now = query.facets[key] || [];
     commit({ ...query, facets: { ...query.facets, [key]: ONE.has(key) ? (now.includes(v) ? [] : [v]) : toggleInSet(now, v) } }, true);
   };
+  const filter = window.libBar({ signal, bar, scrim, choose: (key, vs) => commit({ ...query, facets: { ...query.facets, [key]: vs } }, true) });
   rail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-f]");
     if (b) { const [key, v] = b.dataset.f.split(":"); toggle(key, v); }
     if (e.target.closest("[data-fr-clear]")) commit(emptyQuery(spec), true);
-    if (e.target.closest("[data-fr-show], [data-fr-close]")) sheet(false);
+    if (e.target.closest("[data-fr-show], [data-fr-close]")) filter.sheet(false);
   }, { signal });
-  orderRow.addEventListener("click", (e) => { const o = e.target.closest("[data-sort]"); if (o) commit({ ...query, sort: o.dataset.sort, dir: "asc" }, true); }, { signal });
+  sortBox.addEventListener("change", () => commit({ ...query, sort: sortBox.value, dir: "asc" }, true), { signal });
   active.addEventListener("click", (e) => {
     const b = e.target.closest("[data-drop]");
     if (!b) return;
@@ -232,33 +236,16 @@ onPage((signal) => {
   more.addEventListener("click", () => { shown += STEP; render(); }, { signal });
   let typing = 0;
   box.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => commit({ ...query, q: box.value.trim() }, false), 150); }, { signal });
-  $1("form", rail).addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); sheet(false); }, { signal });
+  $1("form", bar).addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); box.blur(); }, { signal });
   addEventListener("popstate", () => { query = parseQuery(new URLSearchParams(location.search), spec); shown = STEP; render(); }, { signal });
   // "/" goes to the search box, from anywhere on the page that is not already a field
   addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
-    if (!wide.matches) sheet(true);
     box.focus();
   }, { signal });
 
-  // on a phone the rail is a sheet, opened by one button (the Library's, and its styles)
-  const wide = matchMedia("(min-width: 1100px)");
-  function sheet(open) {
-    if (wide.matches && open) return;
-    const was = rail.classList.contains("open");
-    rail.classList.toggle("open", open);
-    scrim.hidden = !open;
-    openBtn?.setAttribute("aria-expanded", String(open));
-    document.documentElement.classList.toggle("lib-sheet-open", open);
-    if (open) $1("[data-fr-close]", rail)?.focus();
-    else if (was) openBtn?.focus();
-  }
-  openBtn?.addEventListener("click", () => sheet(true), { signal });
-  scrim.addEventListener("click", () => sheet(false), { signal });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("open")) sheet(false); }, { signal });
-  wide.addEventListener("change", () => sheet(false), { signal });
-  signal.addEventListener("abort", () => { openBtn?.remove(); document.documentElement.classList.remove("lib-js", "lib-sheet-open"); });
+  signal.addEventListener("abort", () => document.documentElement.classList.remove("lib-js"));
 
   const start = (got) => {
     if (signal.aborted || !got || !Array.isArray(got.papers)) return false;
@@ -276,13 +263,7 @@ onPage((signal) => {
       typos: { oneTypoFrom: 6, twoTyposFrom: 9 }, // as on the Library: a short word one letter off matches too much
     });
     document.documentElement.classList.add("lib-js");
-    rail.hidden = false; orderRow.hidden = false;
-    if (openBtn && openBtn.parentElement !== document.body) {
-      // the page's sections are stacking contexts, so a fixed button inside one would sit under the music bar:
-      // it lives at the top of the body while this page is shown (as on the Library)
-      document.body.append(openBtn);
-      openBtn.hidden = false;
-    }
+    bar.hidden = false;
     render();
     return true;
   };

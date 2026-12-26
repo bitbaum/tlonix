@@ -70,3 +70,33 @@ describe("the Library page", () => {
     }
   });
 });
+
+// Both pages stand on the same bar and the same styles. When the Library was
+// rebuilt, styles only the Frontier still used went with it, and the Frontier
+// was left without a filter: a page may not use a class nobody styles.
+describe("the bar the Library and the Frontier share", () => {
+  const css = readFileSync(join(process.cwd(), "site", "style.css"), "utf8");
+  // names a script or a reader of the page looks for, with no look of their own
+  const NAMES = new Set(["lib-kw", "lib-level", "lib-read", "lib-why", "fr-results"]);
+
+  for (const name of ["library", "frontier"]) {
+    const page = readFileSync(join(process.cwd(), "site", `${name}.html`), "utf8");
+
+    it(`styles every class of its own that ${name}.html uses`, () => {
+      const used = new Set(
+        [...page.matchAll(/class="([^"]*)"/g)]
+          .flatMap((m) => m[1]!.split(/\s+/))
+          .filter((c) => /^(lib|fr)-/.test(c) && !NAMES.has(c)),
+      );
+      const bare = [...used].filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(css));
+      expect(bare).toEqual([]);
+    });
+
+    it(`gives ${name}.html the search, the button and the sheet inside one bar`, () => {
+      const bar = page.match(/<div class="lib-bar"[\s\S]*?<\/aside>/)?.[0] ?? "";
+      for (const part of ["lib-search", "lib-open", "lib-rail", "lib-panel", "lib-show"])
+        expect(bar).toContain(`class="${part}"`);
+      expect(page).toContain('src="js/lib-bar.js"');
+    });
+  }
+});

@@ -7,7 +7,7 @@
 // what was meant (typos, prefixes while typing). Without JavaScript the page is the plain list, every entry on its shelf.
 onPage((signal) => {
   const rail = document.querySelector("[data-lib-rail]");
-  if (!rail || !window.kits) return;
+  if (!rail || !window.kits || !window.libBar) return;
   const { parseQuery, writeQuery, emptyQuery, isNarrowed, matches, facetCounts, toggleInSet, compareBy, createSearch } = window.kits;
   const bar = document.querySelector("[data-lib-bar]");
   const shelves = [...document.querySelectorAll(".lib-shelf")];
@@ -78,15 +78,6 @@ onPage((signal) => {
   const openBtn = document.querySelector("[data-lib-open]");
   const scrim = document.querySelector("[data-lib-scrim]");
   const showBtn = rail.querySelector("[data-lib-show]");
-  // on a wide screen the filter is not behind a button: each of its groups is a menu beside the search, made of the same words
-  const picks = [...rail.querySelectorAll(".lib-facet")].map((g) => {
-    const name = g.querySelector(".lib-facet-t").textContent, menu = document.createElement("select");
-    menu.className = "lib-pick"; menu.dataset.libPick = g.querySelector("[data-f]").dataset.f.split(":")[0];
-    menu.setAttribute("aria-label", name);
-    menu.append(new Option(name, ""), ...[...g.querySelectorAll("[data-f]")].map((b) => new Option("", b.dataset.f.slice(b.dataset.f.indexOf(":") + 1))));
-    openBtn.before(menu);
-    return menu;
-  });
   const clearBtn = rail.querySelector("[data-lib-clear]");
   const active = document.querySelector("[data-lib-active]");
   // a shelf shows its first works and a way to the rest
@@ -225,17 +216,7 @@ onPage((signal) => {
       b.querySelector(".n").textContent = String(n);
       b.classList.toggle("none", !n && !picked);
     }
-    for (const menu of picks) {
-      const key = menu.dataset.libPick, chosen = query.facets[key] || [];
-      for (const o of [...menu.options].slice(1)) {
-        const n = counts[key]?.[o.value] ?? 0;
-        o.textContent = `${label(key, o.value)} (${n})`;
-        o.hidden = o.disabled = !n && !chosen.includes(o.value);
-      }
-      menu.value = chosen[0] ?? "";
-      menu.classList.toggle("on", chosen.length > 0);
-      menu.disabled = [...menu.options].slice(1).every((o) => o.disabled);
-    }
+    filter.sync(counts, query.facets, label);
     // a question and Start here have an order of their own
     const own = query.sort === "path" || query.sort === "start";
     sortBox.hidden = home || own || on.size < 2;
@@ -290,7 +271,7 @@ onPage((signal) => {
     const left = query.facets.path?.length || query.facets.start?.length;
     commit({ ...query, facets: { ...query.facets, path: [], start: [], [key]: values }, ...(left ? { sort: "shelf", dir: "asc" } : {}) }, true);
   }
-  for (const menu of picks) menu.addEventListener("change", () => narrow(menu.dataset.libPick, menu.value ? [menu.value] : []), { signal });
+  const filter = window.libBar({ signal, bar, scrim, choose: narrow });
   rail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-f]");
     if (b) {
@@ -298,7 +279,7 @@ onPage((signal) => {
       narrow(key, toggleInSet(query.facets[key] || [], v));
     }
     if (e.target.closest("[data-lib-clear]")) commit({ ...query, facets: { ...query.facets, level: [], era: [], vibe: [], rec: [] } }, true);
-    if (e.target.closest("[data-lib-show], [data-lib-close]")) sheet(false);
+    if (e.target.closest("[data-lib-show], [data-lib-close]")) filter.sheet(false);
   }, { signal });
   typesRow.addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]");
@@ -391,28 +372,8 @@ onPage((signal) => {
   bar.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); box.blur(); }, { signal });
   addEventListener("popstate", () => { query = read(); chosenType = readType(); render(); }, { signal });
 
-  // works pass behind the bar only once it has stopped at the top: then it has a ground of its own
-  const stick = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top < 72);
-  addEventListener("scroll", stick, { signal, passive: true });
-  stick();
-
-  // the filter: a sheet from below on a phone, a panel under its button elsewhere
-  function sheet(open) {
-    const was = rail.classList.contains("open");
-    rail.classList.toggle("open", open);
-    scrim.hidden = !open;
-    openBtn.setAttribute("aria-expanded", String(open));
-    document.documentElement.classList.toggle("lib-sheet-open", open);
-    if (open) rail.querySelector("[data-lib-close]").focus({ preventScroll: true });
-    else if (was) openBtn.focus({ preventScroll: true });
-  }
-  openBtn.addEventListener("click", () => sheet(!rail.classList.contains("open")), { signal });
-  scrim.addEventListener("click", () => sheet(false), { signal });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("open")) sheet(false); }, { signal });
-  signal.addEventListener("abort", () => document.documentElement.classList.remove("lib-sheet-open", "lib-in"));
+  signal.addEventListener("abort", () => document.documentElement.classList.remove("lib-in"));
   phone.addEventListener("change", render, { signal });
-  matchMedia("(min-width: 1000px)").addEventListener("change", () => sheet(false), { signal }); // the menus take over
-  signal.addEventListener("abort", () => picks.forEach((menu) => menu.remove()));
 
   // a link to one entry (library.html#g09, or from the thesis) always shows it, whatever was filtered
   const reveal = () => {
