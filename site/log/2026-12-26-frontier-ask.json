@@ -1,0 +1,79 @@
+{
+  "id": "frontier-ask",
+  "at": "2026-12-26T19:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Frontier, easier to work with: search, filters, and asking Virgil about a paper",
+      "body": [
+        "<p>The <a href=\"frontier.html\">Frontier</a> page now has a search box that forgives a typo, filters for topic, for how new a paper is and for whether it was peer reviewed, three orders, and a heading for each day. On a phone the filters open as one sheet. A narrowed list is in the address, so it can be shared.</p>",
+        "<p>Every paper has an Ask Virgil button. The guide answers from the paper's own words: its text where arXiv has a web edition, otherwise only its abstract, and it says which of the two it had. The answers are written by a language model at an outside provider and can be wrong; nobody at Tlonix has reviewed the papers. Not tried yet with many readers at once.</p>",
+        "<p>On a phone, the words on an open <a href=\"worlds.html\">World</a> no longer fade by themselves after six seconds: a tap on the picture hides them and the controls, another brings them back. And Tlonix now offers Sign in with OrangeCat.</p>"
+      ]
+    },
+    "de": {
+      "title": "Frontier, leichter zu benutzen: Suche, Filter und Fragen an Virgil zu einer Arbeit",
+      "body": [
+        "<p>Die Seite <a href=\"frontier.html\">Frontier</a> hat jetzt ein Suchfeld, das einen Tippfehler verzeiht, Filter nach Thema, nach dem Alter einer Arbeit und danach, ob sie begutachtet wurde, drei Reihenfolgen und eine Überschrift für jeden Tag. Auf dem Telefon öffnen sich die Filter als ein Blatt. Eine eingegrenzte Liste steht in der Adresse und lässt sich so weitergeben.</p>",
+        "<p>Jede Arbeit hat einen Knopf «Virgil fragen». Der Guide antwortet aus den Worten der Arbeit selbst: aus ihrem Text, wo arXiv eine Web-Ausgabe hat, sonst nur aus ihrer Zusammenfassung, und er sagt, was von beidem er hatte. Die Antworten schreibt ein Sprachmodell bei einem fremden Anbieter, und sie können falsch sein; niemand bei Tlonix hat die Arbeiten begutachtet. Mit vielen Lesern zugleich ist das noch nicht erprobt.</p>",
+        "<p>Auf dem Telefon verschwinden die Worte einer geöffneten <a href=\"worlds.html\">Welt</a> nicht mehr von selbst nach sechs Sekunden: Ein Tippen auf das Bild blendet sie und die Bedienung aus, ein weiteres holt sie zurück. Und Tlonix bietet jetzt die Anmeldung mit OrangeCat an.</p>"
+      ]
+    },
+    "es": {
+      "title": "Frontier, más fácil de usar: búsqueda, filtros y preguntas a Virgil sobre un artículo",
+      "body": [
+        "<p>La página <a href=\"frontier.html\">Frontier</a> tiene ahora un buscador que perdona una errata, filtros por tema, por lo reciente que es un artículo y por si pasó revisión por pares, tres órdenes y un encabezado para cada día. En un teléfono los filtros se abren en un solo panel. Una lista acotada queda en la dirección, así que se puede compartir.</p>",
+        "<p>Cada artículo tiene un botón «Preguntar a Virgil». El guía responde con las palabras del propio artículo: su texto donde arXiv tiene una edición web, y si no, solo su resumen, y dice cuál de los dos tenía. Las respuestas vienen de un modelo de lenguaje de un proveedor externo y pueden ser erróneas; nadie en Tlonix ha revisado los artículos. Aún no se ha probado con muchos lectores a la vez.</p>",
+        "<p>En un teléfono, las palabras de un <a href=\"worlds.html\">Mundo</a> abierto ya no se desvanecen solas a los seis segundos: un toque en la imagen las oculta junto con los controles, y otro las devuelve. Y Tlonix ofrece ahora iniciar sesión con OrangeCat.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Frontier, plus facile à utiliser : recherche, filtres, et des questions à Virgil sur un article",
+      "body": [
+        "<p>La page <a href=\"frontier.html\">Frontier</a> a maintenant un champ de recherche qui pardonne une faute de frappe, des filtres par sujet, par ancienneté de l'article et selon qu'il a été évalué par les pairs, trois ordres, et un titre pour chaque jour. Sur un téléphone, les filtres s'ouvrent en un seul panneau. Une liste réduite est dans l'adresse, et peut donc être partagée.</p>",
+        "<p>Chaque article a un bouton « Demander à Virgil ». Le guide répond à partir des mots de l'article lui-même : son texte quand arXiv en a une édition web, sinon seulement son résumé, et il dit lequel des deux il avait. Les réponses viennent d'un modèle de langage chez un fournisseur externe et peuvent être fausses ; personne chez Tlonix n'a évalué les articles. Pas encore essayé avec beaucoup de lecteurs à la fois.</p>",
+        "<p>Sur un téléphone, les mots d'un <a href=\"worlds.html\">Monde</a> ouvert ne s'effacent plus d'eux-mêmes après six secondes : un toucher sur l'image les masque avec les commandes, un autre les ramène. Et Tlonix propose maintenant la connexion avec OrangeCat.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Frontier, mais fácil de usar: busca, filtros e perguntas a Virgil sobre um artigo",
+      "body": [
+        "<p>A página <a href=\"frontier.html\">Frontier</a> agora tem uma busca que perdoa um erro de digitação, filtros por tema, por quão novo é o artigo e por ter ou não passado por revisão por pares, três ordens e um título para cada dia. No celular os filtros abrem em um só painel. Uma lista filtrada fica no endereço, então pode ser compartilhada.</p>",
+        "<p>Cada artigo tem um botão «Perguntar a Virgil». O guia responde com as palavras do próprio artigo: o texto, onde o arXiv tem uma edição web, ou então só o resumo, e diz qual dos dois tinha. As respostas vêm de um modelo de linguagem de um provedor externo e podem estar erradas; ninguém no Tlonix revisou os artigos. Ainda não foi testado com muitos leitores ao mesmo tempo.</p>",
+        "<p>No celular, as palavras de um <a href=\"worlds.html\">Mundo</a> aberto não somem mais sozinhas depois de seis segundos: um toque na imagem esconde as palavras e os controles, outro traz tudo de volta. E o Tlonix agora oferece o login com OrangeCat.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Фронтир стал удобнее: поиск, фильтры и вопросы Virgil о статье",
+      "body": [
+        "<p>На странице <a href=\"frontier.html\">Фронтир</a> теперь есть поиск, который прощает опечатку, фильтры по теме, по новизне статьи и по тому, прошла ли она рецензирование, три порядка сортировки и заголовок для каждого дня. На телефоне фильтры открываются одной панелью. Суженный список записан в адресе, так что им можно поделиться.</p>",
+        "<p>У каждой статьи есть кнопка «Спросить: Virgil». Проводник отвечает словами самой статьи: по её тексту, если у arXiv есть веб-версия, иначе только по аннотации, и говорит, что именно у него было. Ответы пишет языковая модель у стороннего провайдера, и они могут быть неверны; никто в Tlonix эти статьи не рецензировал. С большим числом читателей сразу это ещё не проверено.</p>",
+        "<p>На телефоне слова на открытом <a href=\"worlds.html\">Мире</a> больше не исчезают сами через шесть секунд: касание картинки скрывает их вместе с управлением, ещё одно — возвращает. И в Tlonix теперь можно войти через OrangeCat.</p>"
+      ]
+    },
+    "ja": {
+      "title": "フロンティアが使いやすく：検索、絞り込み、論文についてVirgilに質問",
+      "body": [
+        "<p><a href=\"frontier.html\">フロンティア</a>のページに、入力ミスを許容する検索欄、トピック・新しさ・査読の有無による絞り込み、三つの並び順、日ごとの見出しが加わりました。スマートフォンでは絞り込みが一枚のシートとして開きます。絞り込んだ一覧はアドレスに残るので、そのまま共有できます。</p>",
+        "<p>どの論文にも「Virgilに聞く」ボタンがあります。案内役は論文自身の言葉から答えます。arXivにウェブ版があれば本文から、なければ要旨だけからで、どちらを読んだかも伝えます。回答は外部の事業者の言語モデルが書くもので、誤ることがあります。Tlonixの誰も論文を査読していません。多くの読者が同時に使う状況では、まだ試していません。</p>",
+        "<p>スマートフォンでは、開いた<a href=\"worlds.html\">ワールド</a>の文字が六秒後にひとりでに消えることはなくなりました。画像をタップすると文字と操作部が隠れ、もう一度タップすると戻ります。また、TlonixでOrangeCatによるサインインが使えるようになりました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "前沿更好用了：搜索、筛选，以及就论文向 Virgil 提问",
+      "body": [
+        "<p><a href=\"frontier.html\">前沿</a>页面现在有一个能容忍错别字的搜索框，可以按主题、按论文的新旧、按是否经过同行评审来筛选，有三种排序，并为每一天加了小标题。在手机上，筛选项会作为一个面板打开。筛选后的列表保存在地址里，因此可以分享。</p>",
+        "<p>每篇论文都有“问 Virgil”按钮。向导依据论文自身的文字作答：arXiv 有网页版时依据正文，否则只依据摘要，并会说明它读到的是哪一种。回答由外部服务商运行的语言模型写成，可能出错；Tlonix 没有人评审过这些论文。尚未在许多读者同时使用的情况下试过。</p>",
+        "<p>在手机上，打开的<a href=\"worlds.html\">世界</a>上的文字不会再在六秒后自行消失：轻点画面会隐藏文字和控件，再点一次就会回来。另外，Tlonix 现在支持用 OrangeCat 登录。</p>"
+      ]
+    },
+    "ko": {
+      "title": "더 쓰기 쉬워진 프런티어: 검색, 필터, 그리고 논문에 대해 Virgil에게 묻기",
+      "body": [
+        "<p><a href=\"frontier.html\">프런티어</a> 페이지에 오타를 너그럽게 받아 주는 검색창, 주제·논문의 최신 정도·동료 심사 여부에 따른 필터, 세 가지 정렬, 날짜별 제목이 생겼습니다. 휴대폰에서는 필터가 하나의 시트로 열립니다. 좁힌 목록은 주소에 담기므로 그대로 공유할 수 있습니다.</p>",
+        "<p>모든 논문에 ‘Virgil에게 묻기’ 버튼이 있습니다. 안내자는 논문 자체의 글에서 답합니다. arXiv에 웹 버전이 있으면 본문에서, 없으면 초록에서만 답하며, 어느 쪽을 읽었는지도 알려 줍니다. 답변은 외부 제공자의 언어 모델이 쓰며 틀릴 수 있습니다. Tlonix의 누구도 이 논문들을 심사하지 않았습니다. 많은 독자가 동시에 쓰는 상황에서는 아직 시험하지 않았습니다.</p>",
+        "<p>휴대폰에서 열린 <a href=\"worlds.html\">월드</a>의 글이 6초 뒤에 저절로 사라지지 않습니다. 화면을 탭하면 글과 조작부가 숨겨지고, 다시 탭하면 돌아옵니다. 그리고 이제 Tlonix에서 OrangeCat으로 로그인할 수 있습니다.</p>"
+      ]
+    }
+  }
+}

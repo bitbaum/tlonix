@@ -15,11 +15,15 @@ import { AI_APP, aiCooldown, aiHealth, askLinks } from "@/lib/ai";
 import {
   MAX_QUESTION,
   ground,
+  groundPaper,
+  paperGoneAnswer,
+  paperPrompt,
   restingAnswer,
   retrievalQuery,
   systemPrompt,
   trimHistory,
   unknownAnswer,
+  type PaperSource,
 } from "@/lib/ask/prompt";
 import {
   MAX_ATTACHMENTS,
@@ -33,6 +37,7 @@ import {
 import { passagesForRoute, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
+import { paperOnFrontier } from "@/lib/routes/frontier";
 import { SITE } from "@/lib/site";
 import { visitorKey } from "@/lib/visitor";
 
@@ -83,6 +88,8 @@ const Body = z.object({
   model: z.string().trim().max(160).optional(),
   byok: ByokSchema.optional(),
   attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
+  /** A paper's id on the Frontier list: the question is about that paper. */
+  paper: z.string().min(1).max(300).optional(),
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8_000) }))
     .max(40)
@@ -96,6 +103,8 @@ export interface AskDeps {
   links: Link[];
   stream: typeof completeStream;
   env: Record<string, string | undefined>;
+  /** A paper of the Frontier list by its id, and its words; null when the list does not hold it. */
+  paper: (id: string) => { read: () => Promise<PaperSource> } | null;
 }
 
 export function defaultAskDeps(): AskDeps {
@@ -105,6 +114,16 @@ export function defaultAskDeps(): AskDeps {
     links: askLinks(process.env),
     stream: completeStream,
     env: process.env,
+    paper: (id) => {
+      const found = paperOnFrontier(id);
+      if (!found) return null;
+      return {
+        read: async () => {
+          const { paper, text, full } = await found.read();
+          return { ...paper, text, full };
+        },
+      };
+    },
   };
 }
 
@@ -147,12 +166,16 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
   const parsed = Body.safeParse(await readJson(request, 6_000_000));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
   const { question, route, model: preferredModel, byok, attachments } = parsed.data;
+  // A question about a paper is answered from the paper: the page the visitor is on adds nothing.
+  const aboutPaper = parsed.data.paper !== undefined;
+  const paper = aboutPaper ? deps.paper(parsed.data.paper ?? "") : null;
   const history = trimHistory(parsed.data.history);
 
   // Finding the passages is free, so it happens before any allowance is
   // checked: whatever stops the model, the visitor still gets the pages.
   let hits = deps.search(retrievalQuery(question, history), 5);
-  if (hits.length === 0 && route) {
+  if (aboutPaper) hits = hits.slice(0, 3);
+  else if (hits.length === 0 && route) {
     hits = passagesForRoute(route, 3);
   } else if (hits.length > 0 && hits.length < 3 && route) {
     const seenIds = new Set(hits.map((h) => h.id));
@@ -163,7 +186,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
       }
     }
   }
-  if (hits.length === 0 && attachments && attachments.length > 0) {
+  if (!aboutPaper && hits.length === 0 && attachments && attachments.length > 0) {
     hits = deps.search("install hardware desktop virgil nixos", 3);
   }
   const grounding = ground(hits);
@@ -186,7 +209,8 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
   }
 
   let mode: AskMode = "answer";
-  if (hits.length === 0 && (!attachments || attachments.length === 0)) mode = "unknown";
+  if (aboutPaper ? !paper : hits.length === 0 && (!attachments || attachments.length === 0))
+    mode = "unknown";
   else if (callChain.length === 0) mode = "resting";
   else if (!usingByok) {
     const daily = deps.limits.askDaily.check(`ask-day:${visitor}`);
@@ -195,8 +219,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
     else if (!deps.limits.askGlobal.check("ask:all").allowed) mode = "resting";
   }
 
-  const messages: ChatMessage[] = [
-    { role: "system", content: systemPrompt(grounding) },
+  const turns: ChatMessage[] = [
     ...history,
     { role: "user", content: buildUserContent(question, attachments) },
   ];
@@ -210,12 +233,24 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
     };
     if (mode === "unknown") {
       emit({ type: "meta", mode, citations: {} });
-      emit({ type: "text", text: unknownAnswer() });
+      emit({ type: "text", text: aboutPaper ? paperGoneAnswer() : unknownAnswer() });
       emit({ type: "done", mode });
       console.info("[ask] unknown");
       return;
     }
     if (mode === "resting") return rest();
+
+    // The paper is read only now, when a model will answer: arXiv is not asked for nothing.
+    let system = systemPrompt(grounding);
+    let citations = grounding.citations;
+    if (paper) {
+      const source = await paper.read();
+      if (signal.aborted) return;
+      const about = groundPaper(source, hits);
+      system = paperPrompt(about, source);
+      citations = about.citations;
+    }
+    const messages: ChatMessage[] = [{ role: "system", content: system }, ...turns];
 
     // The model is announced with its first word, not before: until then
     // another speaker (resting) may still have to take the turn.
@@ -238,7 +273,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         signal,
       })) {
         if (delta.type === "text") {
-          if (!written) emit({ type: "meta", mode: "answer", citations: grounding.citations });
+          if (!written) emit({ type: "meta", mode: "answer", citations });
           written = true;
           emit({ type: "text", text: delta.text });
         } else if (delta.type === "end") servedBy = delta.id;

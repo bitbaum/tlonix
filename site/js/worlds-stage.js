@@ -86,8 +86,6 @@ onPage((signal) => {
     }
     if (was) { show(key); return; }
     scrollTo({ top: 0, behavior: "instant" });
-    stage.classList.remove("told");
-    clearTimeout(told); told = setTimeout(() => stage.classList.add("told"), 6000);
     dispatchEvent(new Event("resize")); // the sky and the land were not on the page until now
     if (key === current) root.dataset.world = key;
     show(key);
@@ -106,18 +104,24 @@ onPage((signal) => {
   // ------------------------------------------------------------------ chrome like a film player: it fades when you only watch
   let idleT = 0, bare = false;
   const inView = () => { if (!root.classList.contains("in-world")) return false; const r = stage.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; };
-  function setIdle(on) {
+  // The words (a World's name and what it is) come back with the controls whenever you move, and leave 6 s after you stop.
+  // On a touch screen nothing moves by itself, so nothing leaves by itself: a tap on the picture clears it, a tap brings it back.
+  const touch = matchMedia("(hover: none)").matches;
+  function setIdle(on, words = on) {
     stage.classList.toggle("idle", on);
+    stage.classList.toggle("told", words);
     root.classList.toggle("stage-idle", on && inView());
   }
   function wake() {
     if (bare) return;
     setIdle(false);
-    clearTimeout(idleT);
+    clearTimeout(idleT); clearTimeout(told);
+    if (touch) return;
     idleT = setTimeout(() => {
       if (bar.querySelector(":focus-visible") || !inView()) return wake();
-      setIdle(true);
+      setIdle(true, stage.classList.contains("told"));
     }, 3000);
+    told = setTimeout(() => stage.classList.add("told"), 6000);
   }
   function setBare(on) {
     bare = on;
@@ -127,9 +131,10 @@ onPage((signal) => {
     eye.setAttribute("aria-pressed", String(on));
     eye.setAttribute("aria-label", on ? t("Show the controls (H)") : t("Hide the controls (H)"));
     if (root.classList.contains("in-world")) say.textContent = on ? t("Controls hidden. Press H to show them.") : t("Controls shown.");
-    if (!on) wake(); else { clearTimeout(idleT); setIdle(true); }
+    if (!on) wake(); else { clearTimeout(idleT); clearTimeout(told); setIdle(true); }
   }
-  for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, () => { if (!bare) wake(); }, { passive: true, signal });
+  // A finger's pointerdown must not wake the stage: the tap that follows it would then always find it awake, and could only clear it.
+  for (const ev of touch ? ["keydown"] : ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, () => { if (!bare) wake(); }, { passive: true, signal });
   addEventListener("scroll", () => { if (!inView()) { root.classList.remove("stage-idle"); } }, { passive: true, signal });
   stage.addEventListener("focusin", () => { if (bare && bar.contains(document.activeElement) && !document.activeElement.matches(".weye")) setBare(false); wake(); });
   $(".weye", bar).addEventListener("click", () => setBare(!bare));
@@ -154,9 +159,10 @@ onPage((signal) => {
   stage.addEventListener("pointerup", (e) => {
     if (sx == null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { step(dx < 0 ? 1 : -1); if (!bare) wake(); } // the World you swiped to says its name
     else if (e.pointerType !== "mouse" && Math.hypot(dx, dy) < 10 && performance.now() - s0 < 400) {
-      if (stage.classList.contains("idle")) wake(); else { clearTimeout(idleT); setIdle(true); }
+      if (bare) setBare(false); // hidden with the eye: a tap is the only way back on a phone
+      else if (stage.classList.contains("idle")) wake(); else { clearTimeout(idleT); clearTimeout(told); setIdle(true); }
     }
   });
 

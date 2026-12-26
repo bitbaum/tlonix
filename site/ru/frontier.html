@@ -50,6 +50,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/vendor/kits.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -57,23 +58,39 @@
 
 <main id="main">
 
-<section class="band-top" aria-labelledby="page-title">
+<section class="band-top lib-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow"><span>Фронтир</span><span class="sep" aria-hidden="true"></span><span>Сначала новые</span></p>
     <h1 id="page-title">Фронтир. <em>Исследования по мере их выхода.</em></h1>
     <p class="lede">Новые статьи о том, из чего и для чего строится Tlonix: агенты, управляющие компьютерами, и как сделать их безопасными, криптография после квантовых компьютеров, системы, которые можно пересобрать и доказать, модели, работающие дома. Список обновляется несколько раз в день.</p>
-    <details class="how"><summary>Как?</summary><div class="how-body"><p>Программа опрашивает <a href="https://arxiv.org/" rel="noopener">arXiv</a> и <a href="https://openalex.org/" rel="noopener">OpenAlex</a> по каждой теме и оставляет то, что вышло за последние тридцать дней и называет тему в заголовке или в аннотации, если в заголовке есть термины этой области. Название, авторы, дата и место — из записи источника. Строки под заголовком — начало аннотации самой статьи.</p><p>Никто в Tlonix не читал статью до того, как она здесь появилась, и никакая модель её не пересказывает. Препринт не прошёл рецензирование, и это отмечено. То, что мы прочли и отобрали, — в <a href="ru/library.html">Библиотеке</a>.</p><p>Ваш браузер запрашивает список только у этого сайта. Темы собраны в <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">одном файле</a>: предложите там ещё одну.</p></div></details>
+    <p class="fr-hint">Не обязательно читать статью, чтобы узнать, о чём она: спросите о ней Virgil.</p>
+    <details class="how"><summary>Как?</summary><div class="how-body"><p>Программа опрашивает <a href="https://arxiv.org/" rel="noopener">arXiv</a> и <a href="https://openalex.org/" rel="noopener">OpenAlex</a> по каждой теме и оставляет то, что вышло за последние тридцать дней и называет тему в заголовке или в аннотации, если в заголовке есть термины этой области. Название, авторы, дата и место — из записи источника. Текст под заголовком — аннотация самой статьи.</p><p>Никто в Tlonix не читал статью до того, как она здесь появилась, и ничто в списке не написано моделью. Препринт не прошёл рецензирование, и это отмечено. То, что мы прочли и отобрали, — в <a href="ru/library.html">Библиотеке</a>.</p><p>Спросите Virgil о статье, и проводник ответит словами самой статьи: по её тексту, если у arXiv есть веб-версия, иначе по аннотации. Ваш вопрос и эти слова уходят языковой модели у стороннего провайдера и не сохраняются (<a href="ru/privacy.html#ask">приватность</a>). Ответ помогает читать, но это не рецензия.</p><p>Ваш браузер запрашивает список только у этого сайта. Темы собраны в <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">одном файле</a>: предложите там ещё одну.</p></div></details>
   </div>
 </section>
 
 <section id="papers" class="fr-sec" aria-label="Статьи">
   <div class="wrap">
-    <div class="lib-types fr-topics" data-fr-topics role="group" aria-label="Тема" hidden></div>
-    <p class="lib-count fr-status" data-fr-status aria-live="polite"></p>
-    <ol class="log-list fr-list" data-fr-list></ol>
-    <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
-    <noscript><p class="fr-plain">Список составляет скрипт. Без скриптов список, с которым был собран сайт, доступен как данные: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+    <div class="lib-layout">
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>Фильтр<span class="n"></span></button>
+      <div class="lib-scrim" data-fr-scrim hidden></div>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="Фильтр статей" hidden>
+        <div class="lib-rail-head"><p class="lib-rail-t">Фильтр</p><button type="button" class="lib-close" data-fr-close>Закрыть</button></div>
+        <form class="lib-search" role="search"><label for="fr-q">Поиск</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Название, автор или идея"></form>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">Опубликовано</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">За 3 дня</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">За 7 дней</span><span class="n"></span></button></li></ul></div>
+        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">Темы</p><ul data-fr-topics></ul></div>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">Рецензирование</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">Рецензированные</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">Препринты</span><span class="n"></span></button></li></ul></div>
+        <button type="button" class="lib-clear" data-fr-clear hidden>Сбросить всё</button>
+        <button type="button" class="lib-show" data-fr-show>Показать</button>
+      </aside>
+      <div class="lib-results fr-results">
+        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">Порядок</span><button type="button" data-sort="new" aria-pressed="false">Сначала новые</button><button type="button" data-sort="old" aria-pressed="false">Сначала старые</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <ol class="log-list fr-list" data-fr-list></ol>
+        <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
+        <noscript><p class="fr-plain">Список составляет скрипт. Без скриптов список, с которым был собран сайт, доступен как данные: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+      </div>
+    </div>
   </div>
 </section>
 
