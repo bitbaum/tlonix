@@ -1,0 +1,2323 @@
+{
+ "updatedAt": "2026-12-26T09:55:03.647Z",
+ "papers": [
+  {
+   "id": "arxiv:2612.40616",
+   "title": "A System Dynamics Model for Physical Limits on Recursive Self-Improvement in Artificial Intelligence",
+   "url": "https://doi.org/10.48550/arxiv.2612.40616",
+   "authors": [
+    "Syed Haseeb Shah"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "A system dynamics model is used to examine whether such a loop could run away and how fast capability could grow. The outcome depends on how much additional research a more capable system produces as computing power increases. Growth stays finite if successive increases in…"
+  },
+  {
+   "id": "arxiv:2612.41292",
+   "title": "Beyond target-score optimization: safety-gated recursive self-improvement of clinical AI agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.41292",
+   "authors": [
+    "Suyang Xi",
+    "Songtao Hu",
+    "Shansong Wang"
+   ],
+   "moreAuthors": 7,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Recursive self-improvement lets artificial intelligence agents rewrite their own programs and the procedures that generate those rewrites. In clinical decision-making, however, an edit that corrects one decision can break others, and a rising target score cannot reveal whether…"
+  },
+  {
+   "id": "arxiv:2612.41332",
+   "title": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
+   "url": "https://arxiv.org/abs/2612.41332",
+   "authors": [
+    "Yuchi Wang",
+    "Xinyu Fang",
+    "Rongyao Fang"
+   ],
+   "moreAuthors": 7,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "models-and-agents"
+   ],
+   "excerpt": "Multimodal large language models are increasingly deployed as agents for professional work, making it essential to evaluate whether advances in their capabilities translate into reliable completion of workflows traditionally carried out by human experts. We study this question…"
+  },
+  {
+   "id": "arxiv:2612.40753",
+   "title": "Calibrated Refusal Optimization for Multimodal Tool-Use Agents",
+   "url": "https://arxiv.org/abs/2612.40753",
+   "authors": [
+    "Hyemin Boo",
+    "Yeongeun Byeon",
+    "Jiyoung Lee"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "models-and-agents"
+   ],
+   "excerpt": "Multimodal tool-use agents have solved complex multimodal reasoning tasks beyond their initial perceptual capabilities. However, this work shows that agentic fine-tuning can sharply degrade their ability to recognize unanswerable questions, a phenomenon we term refusal collapse…"
+  },
+  {
+   "id": "arxiv:2612.40396",
+   "title": "Compare the Effects, Not the Run: Typed-Effect Metamorphic Testing for LLM-Agent Prompt Injection",
+   "url": "https://arxiv.org/abs/2612.40396",
+   "authors": [
+    "Wei Ma"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "LLM agents act through tools, making them targets for indirect prompt injection: an attacker hides an instruction in content the agent reads, and the agent runs it. Measuring robustness faces a test-oracle problem: no automatic criterion says what the agent should do with an…"
+  },
+  {
+   "id": "doi:10.3390/electronics0004680333",
+   "title": "Computational Design of a PZT-on-Silicon Ultrasonic Resonator for Neural Interfaces",
+   "url": "https://doi.org/10.3390/electronics0004680333",
+   "authors": [
+    "Manuel Reis Carneiro"
+   ],
+   "moreAuthors": 0,
+   "where": "Electronics",
+   "publishedOn": "2026-12-24",
+   "preprint": false,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Miniaturized ultrasonic neural interfaces require membrane geometries that reconcile mechanical resonance with acoustic radiation. This computational study examines the mechanical sizing and aperture constraints of a PZT-on-silicon resonator intended for integration with…"
+  },
+  {
+   "id": "arxiv:2612.40263",
+   "title": "Don't Trust, Certify: Neuro-Symbolic Triage of Quantum-Vulnerable Cryptography",
+   "url": "https://arxiv.org/abs/2612.40263",
+   "authors": [
+    "Lei Zhang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Fault-tolerant quantum computers running Shor's algorithm threaten widely deployed RSA and elliptic-curve cryptography. Migrating affected software to post-quantum cryptography requires identifying which source occurrences need modification and which can be dismissed. We propose…"
+  },
+  {
+   "id": "doi:10.1177/15500594261515232",
+   "title": "FBINet: A Frequency-Band Interpretable CNN–LSTM for Trustworthy Imagined-Speech EEG Decoding",
+   "url": "https://doi.org/10.1177/15500594261515232",
+   "authors": [
+    "Nabajyoti Machahary",
+    "Bhabesh Kalita",
+    "Daisy Das"
+   ],
+   "moreAuthors": 1,
+   "where": "Clinical EEG and Neuroscience",
+   "publishedOn": "2026-12-24",
+   "preprint": false,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Imagined-speech decoding from electroencephalography (EEG) could give people with severe motor impairments a silent brain-computer interface (BCI) channel, but on standard benchmarks accuracy is already saturated (several systems exceed 98%) while the models remain black boxes…"
+  },
+  {
+   "id": "arxiv:2612.41074",
+   "title": "ForeGuard: Task-Grounded Predictive Multimodal Safety for Embodied Agents",
+   "url": "https://arxiv.org/abs/2612.41074",
+   "authors": [
+    "Bohao Liao",
+    "Boyu Deng",
+    "Qipeng Song"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Embodied agents follow natural language instructions by repeatedly observing and acting on their surroundings. External messages can distort an agent's interpretation of its task, and each action changes what the agent sees and does next. Existing safeguards often overlook the…"
+  },
+  {
+   "id": "arxiv:2612.40874",
+   "title": "How Can Existing Lab Instruments Become Self-Driving? A First Look at KVM-Based Computer-Use Agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.40874",
+   "authors": [
+    "Masatoshi Hanai",
+    "Ryo Ishikawa",
+    "Taichi Kusumi"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Self-driving laboratories aim to accelerate scientific discovery by letting AI plan and run experiments in a closed loop, which requires every instrument to be controllable by software. Existing laboratories often fall short of this requirement, because many of their instruments…"
+  },
+  {
+   "id": "arxiv:2612.40277",
+   "title": "Improving Attacks on Agents with Adversarial Decision Support",
+   "url": "https://arxiv.org/abs/2612.40277",
+   "authors": [
+    "Roman Belaire",
+    "Ramayya Krishnan"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "LLM-powered agents interact autonomously with the world by using software tools to understand and complete long-running tasks. To evaluate such agents and understand how they can be led to fail (for example, execute unsafe code or leak private information), a red team attacker…"
+  },
+  {
+   "id": "arxiv:2612.40652",
+   "title": "Inferring counterfactual traffic worlds under heterogeneous driving styles: A diverse interactive world model",
+   "url": "https://doi.org/10.48550/arxiv.2612.40652",
+   "authors": [
+    "Jipu Li",
+    "Shan Tian",
+    "Marco Diana"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "World models enable closed-loop safety testing for autonomous driving, yet many video-oriented approaches do not explicitly model endogenous multi-agent interactions and persistent driving style heterogeneity, limiting authentic interaction diversity. We propose the Diverse…"
+  },
+  {
+   "id": "arxiv:2612.41018",
+   "title": "LPMGen: Generating Vectorized NTT-Based Polynomial Multipliers for Lattice Cryptography",
+   "url": "https://arxiv.org/abs/2612.41018",
+   "authors": [
+    "Jieyu Zheng"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Building efficient vectorized implementations of NTT-based polynomial multiplication in lattice-based cryptography still demands extensive manual optimization whenever the polynomial ring or target vector architecture changes. We present LPMGen, an automatic code generator…"
+  },
+  {
+   "id": "doi:10.12688/f1000research.174573.1",
+   "title": "Neurithm: a BCI-based Deep Learning Algorithm that Generates Speech from EEG Signals",
+   "url": "https://doi.org/10.12688/f1000research.174573.1",
+   "authors": [
+    "Hossam Abdelrahman",
+    "Noha ElMasry",
+    "Jana Hani Omran"
+   ],
+   "moreAuthors": 4,
+   "where": "F1000Research",
+   "publishedOn": "2026-12-24",
+   "preprint": false,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Background Speech loss in individuals with amyotrophic lateral sclerosis (ALS), locked-in syndrome, and severe paralysis can limit communication despite preserved cognition. Non-invasive electroencephalography (EEG)-based brain–computer interfaces (BCIs) offer a potential…"
+  },
+  {
+   "id": "arxiv:2612.41320",
+   "title": "Patch-Conditioned Regression Recovery from Partial Success in Coding Agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.41320",
+   "authors": [
+    "Lang Hong Nguyet Anh",
+    "Ho Viet Duc Luong"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Autonomous coding agents are typically evaluated by whether they ultimately produce a patch that resolves a software issue. Yet an agent may reach an intermediate state that is neither a complete failure nor a correct solution: its edit can fix the requested behavior while…"
+  },
+  {
+   "id": "arxiv:2612.41225",
+   "title": "Post-quantum migration of a deployed quantum-computing web platform: key-storage repair, ML-DSA attestation and remote readiness measurement",
+   "url": "https://arxiv.org/abs/2612.41225",
+   "authors": [
+    "Hussain Billah",
+    "Murad Hossain Sarker",
+    "Nasrullah Masud"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Data encrypted today can be recorded and decrypted once a large quantum computer exists, and the standards that answer this threat, ML-KEM (FIPS 203) and ML-DSA (FIPS 204), were published in 2024. We give a reproducible account of a partial, measured migration of a small platform…"
+  },
+  {
+   "id": "arxiv:2612.40340",
+   "title": "Recursive Self-Improvement of Agentic Systems for Spacecraft Rendezvous Trajectory Design",
+   "url": "https://doi.org/10.48550/arxiv.2612.40340",
+   "authors": [
+    "Eleanor Brosius",
+    "Leonardo Liparulo",
+    "Daniele Gammelli"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Agentic artificial intelligence (AI) offers a promising pathway to automating complex engineering workflows by translating high-level requirements into executable computational models. Its effectiveness, however, often depends on human-curated workflows and rules that encode…"
+  },
+  {
+   "id": "arxiv:2612.41368",
+   "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.41368",
+   "authors": [
+    "Yingxin Li",
+    "Mingqiao Liu",
+    "Kaiyu Jiang"
+   ],
+   "moreAuthors": 8,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement",
+    "models-and-agents"
+   ],
+   "excerpt": "Reliable execution of long-horizon LLM agents in complex tool-use environments depends decisively on the surrounding agent harness - the scaffold governing prompts, planning, tools, memory, and context engineering. We address this in RSI-Galaxy (Evolve, Scale and Internalize…"
+  },
+  {
+   "id": "arxiv:2612.41450",
+   "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+   "url": "https://doi.org/10.48550/arxiv.2612.41450",
+   "authors": [
+    "Yuxuan Zhang",
+    "Haoxiang Cao",
+    "Weicheng Gu"
+   ],
+   "moreAuthors": 59,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term…"
+  },
+  {
+   "id": "arxiv:2612.40648",
+   "title": "Security of Mobile AI Agents: Threat Models, Attack Scenarios, and Defense-in-Depth",
+   "url": "https://arxiv.org/abs/2612.40648",
+   "authors": [
+    "Li Shi",
+    "Shipei Qu",
+    "Xuangan Xiao"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "System-level AI agents shipped on mainstream smartphones in 2026. These agents read the screen, inspect notifications, access the clipboard, and inject touch and text input across apps. Unlike standalone chatbots, they wire probabilistic language and vision-language models…"
+  },
+  {
+   "id": "arxiv:2612.40453",
+   "title": "Titrate: Evaluating LLM agents with fewer executions",
+   "url": "https://doi.org/10.48550/arxiv.2612.40453",
+   "authors": [
+    "Junda He",
+    "Zhensu Sun",
+    "Yuling Shi"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "How many more tasks we ought to run in evaluating a large language model agent depends, among other things, on what we mean by an accurate score. On SWE-bench Verified one can be off by twenty successes and still be within four percentage points of the full score. On CORE-bench…"
+  },
+  {
+   "id": "arxiv:2612.41014",
+   "title": "Which Repairs Would Have Failed? Partial Identification of Watermark Effects in Coding Agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.41014",
+   "authors": [
+    "Xiaoyu Li",
+    "Penghao Jiang",
+    "Bokang Zeng"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "A watermark is a signal embedded in a record to help verify its origin or integrity. A file read inserted to mark a coding agent's log also changes what the agent sees. Which successful repairs would have failed after the read? We show that two ways of pairing runs can preserve…"
+  },
+  {
+   "id": "arxiv:2612.41084",
+   "title": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
+   "url": "https://doi.org/10.48550/arxiv.2612.41084",
+   "authors": [
+    "Xuechen Wang",
+    "Yangguang Zhang",
+    "Yanming Yang"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Video world models leverage video diffusion models to generate dynamic and interactive virtual worlds, yet struggle to maintain persistent world states and causal consistency. Code World Models (CWMs) address these challenges through executable code and explicit 3D proxies…"
+  },
+  {
+   "id": "arxiv:2612.41455",
+   "title": "WorldShop: Training-Free Scene Editing for Interactive World Models",
+   "url": "https://doi.org/10.48550/arxiv.2612.41455",
+   "authors": [
+    "Kiymet Akdemir",
+    "Yusuf Dalva",
+    "Pinar Yanardag"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-24",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Autoregressive world models turn a single reference image into an explorable environment, generating unseen content chunk by chunk as the user navigates. However, while these models allow users to control how a world is explored, revising content that has already been generated…"
+  },
+  {
+   "id": "arxiv:2612.39352",
+   "title": "BabelTox: A Multilingual Benchmark of Tool-Poisoning Defenses and Where They Fail",
+   "url": "https://arxiv.org/abs/2612.39352",
+   "authors": [
+    "Aravind S",
+    "Harsh Kasyap"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Large language model agents choose tools by reading publisher-written descriptions in any language; tool poisoning hides an instruction in one so that the agent harms its user. Because checks are normally built in English, a defense can first normalize the description: a language…"
+  },
+  {
+   "id": "arxiv:2612.39665",
+   "title": "Bayesian phase-coherent timing of the Be/X-ray pulsar 2S 1553-542: a 16-yr orbital ephemeris and a spin-up rate scaling as $L^{1.3}$",
+   "url": "https://arxiv.org/abs/2612.39665",
+   "authors": [
+    "Subhadeep Dutta",
+    "Sabyasachi Pal"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "Be/X-ray binary pulsars are natural laboratories for measuring parameters related to binary orbits and accretion torques, but within one outburst the orbital Doppler shifts and the intrinsic spin-up are hard to separate. For 2S 1553-542, previous orbital solutions rely on single…"
+  },
+  {
+   "id": "doi:10.1016/j.jcat.2026.117374",
+   "title": "Data-driven hypothesis generation: automated feature engineering vs. large language models in the context of AI for science",
+   "url": "https://doi.org/10.1016/j.jcat.2026.117374",
+   "authors": [
+    "Poulami Mukherjee",
+    "Kyo Yanagiyama",
+    "Naoto Nagata"
+   ],
+   "moreAuthors": 1,
+   "where": "Journal of Catalysis",
+   "publishedOn": "2026-12-23",
+   "preprint": false,
+   "topics": [
+    "progress"
+   ],
+   "excerpt": ""
+  },
+  {
+   "id": "doi:10.3389/fneur.2026.2012482",
+   "title": "Effectiveness of brain–computer interface-based rehabilitation for functional recovery after stroke: a systematic review and meta-analysis of randomized controlled trials",
+   "url": "https://doi.org/10.3389/fneur.2026.2012482",
+   "authors": [
+    "Jing Wang",
+    "Tong Wu",
+    "Jian-an Li"
+   ],
+   "moreAuthors": 2,
+   "where": "Frontiers in Neurology",
+   "publishedOn": "2026-12-23",
+   "preprint": false,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Objective Based on the literature, this study systematically reviews the effects of brain–computer interface (BCI)-assisted rehabilitation on functional recovery among stroke patients. Particular attention is given to its effects on upper limb motor function, activities of daily…"
+  },
+  {
+   "id": "arxiv:2612.40619",
+   "title": "From Security to Safety: Towards Non-Adversarial Risks of AI Agents",
+   "url": "https://arxiv.org/abs/2612.40619",
+   "authors": [
+    "Yukun Chen",
+    "Jiayuan Li",
+    "Yige Liu"
+   ],
+   "moreAuthors": 7,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "As AI agents increasingly enter production workflows and take autonomous actions, ensuring their safe and reliable operation becomes critical for real-world deployment. While existing research has extensively studied adversarial threats in Agent Security, Agent Safety risks…"
+  },
+  {
+   "id": "arxiv:2612.38446",
+   "title": "JevBot: Embodied Decision Models as Efficient Robot-Use Agents",
+   "url": "https://doi.org/10.48550/arxiv.2612.38446",
+   "authors": [
+    "Tianshan Zhang",
+    "Arsh Chawla",
+    "Akira Zhao"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Robot-use agents (RUAs) operate a robot in the way that computer-use agents operate a computer: a vision-language model observes the camera images and decides the next move. However, recent RUAs reason for thousands of tokens before every move, so a single round takes seconds…"
+  },
+  {
+   "id": "arxiv:2612.40020",
+   "title": "MEM-GEPA: Experience-Driven Evolution of LLM-Based Agents through Mutation Memory",
+   "url": "https://arxiv.org/abs/2612.40020",
+   "authors": [
+    "Amin Nikanjam",
+    "Ching-Ting Tsai",
+    "Bradley Rose"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "models-and-agents"
+   ],
+   "excerpt": "Agents increasingly need to improve their behavior on complex tasks through repeated execution, evaluation, and adaptation. However, improvement attempts are often treated as individual steps, leaving limited persistent knowledge of which modifications were tried, why they were…"
+  },
+  {
+   "id": "arxiv:2612.38307",
+   "title": "MemReVeil: Agentic Predictive Multimodal Memory with Recursive Self-Improvement for Out-of-Sight Video Generation",
+   "url": "https://doi.org/10.48550/arxiv.2612.38307",
+   "authors": [
+    "Pin-Yen Chiu",
+    "Jiang Liu",
+    "Jun-Cheng Chen"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Video world models must preserve scene identity and physical state evolution even when a scene is temporarily unobserved. Current video generators often freeze or reset hidden processes, while memories of past observations do not explicitly specify how those processes should…"
+  },
+  {
+   "id": "arxiv:2612.39353",
+   "title": "Multivac-RSI: Enabling General Recursive Self-Improvement with a Unified Loop and Gate",
+   "url": "https://doi.org/10.48550/arxiv.2612.39353",
+   "authors": [
+    "Guanxu Chen",
+    "Qihao Lin",
+    "Jingyi Yang"
+   ],
+   "moreAuthors": 6,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "We present Multivac-RSI, a platform for general recursive self-improvement aimed at evolving arbitrary objects toward diverse objectives. Acting as a mediated bridge between improvement algorithms and experimental environments, the platform pairs a Unified Loop with a Unified…"
+  },
+  {
+   "id": "arxiv:2612.40065",
+   "title": "Post-Quantum OpenID Connect: Measuring the Performance Overhead of ML-DSA Token Signatures and Hybrid TLS in Authorization Code Flows",
+   "url": "https://arxiv.org/abs/2612.40065",
+   "authors": [
+    "Naohiro Fujie",
+    "Shigeya Suzuki"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "The OpenID Foundation (OIDF) and its Connect Working Group began active work on post-quantum (PQ) migration in 2026, following the publication of ML-DSA for JOSE (RFC 9964) and hybrid ML-KEM key agreement for TLS 1.3 (RFC 10024). Most of the debate concerns interoperability and…"
+  },
+  {
+   "id": "arxiv:2612.38572",
+   "title": "QEDCheck: Dual Z3 and Lean 4 Cross-Artifact Verification for Autonomous AI Science",
+   "url": "https://arxiv.org/abs/2612.38572",
+   "authors": [
+    "Yifeng Qin"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "verified-software"
+   ],
+   "excerpt": "Autonomous research agents in the US, Japan, and China now write complete papers, codebases, run logs, and biological hypotheses faster than peer reviewers can inspect them. Fake references are mostly gone, yet checking a manuscript alone still misses contradictions against…"
+  },
+  {
+   "id": "arxiv:2612.39765",
+   "title": "SolarWM-Lite: Less Is More for Interactive World Models",
+   "url": "https://doi.org/10.48550/arxiv.2612.39765",
+   "authors": [
+    "Junchao Huang",
+    "Shengju Qian",
+    "Zixin Zhang"
+   ],
+   "moreAuthors": 12,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive video world models are usually improved with more data and more training steps, and each new capability often requires re-running the full pipeline of bidirectional training, teacher-forced training, and DMD. We present SolarWM-Lite, a training framework, and…"
+  },
+  {
+   "id": "arxiv:2612.38128",
+   "title": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
+   "url": "https://doi.org/10.48550/arxiv.2612.38128",
+   "authors": [
+    "Mohammad M Maheri",
+    "Alberto Centelles",
+    "Hamed Haddadi"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Large language model (LLM) agents decide which of a user's private attributes flow to which tool and for what purpose. When an agent over-requests because of reasoning errors, hallucinated dependencies, or adversarial tool metadata, the user cannot verify that the disclosure was…"
+  },
+  {
+   "id": "arxiv:2612.37829",
+   "title": "Adapting Pretrained ASR Models for Brain-to-Text Decoding",
+   "url": "https://arxiv.org/abs/2612.37829",
+   "authors": [
+    "Joseph T. Costello",
+    "Prateeksunder C. Pinchi",
+    "Matthew S. Willsey"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Intracortical brain-computer interfaces that transcribe text from neural activity were first introduced by cascading a phoneme decoder with a language model converting phonemes to words. However, in the field of automatic speech recognition (ASR), many decoders transcribe audio…"
+  },
+  {
+   "id": "arxiv:2612.36688",
+   "title": "AGENTGUARD: Authenticated Delegation and Just-in-Time Policy Synthesis for Securing LLM Agents",
+   "url": "https://arxiv.org/abs/2612.36688",
+   "authors": [
+    "Radouane Bouchekir",
+    "Damir Safin",
+    "Dian Balta"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Large language model (LLM) agents increasingly act on users' behalf through external tools and services, exposing a gap between authentication and task-level authorization. Today an agent acts under a bearer credential that impersonates the user. Such a credential carries neither…"
+  },
+  {
+   "id": "doi:10.1016/j.jisa.2026.104760",
+   "title": "An efficient PSI-CA protocol in the dynamic unbalanced setting over confidential computing environments",
+   "url": "https://doi.org/10.1016/j.jisa.2026.104760",
+   "authors": [
+    "Taisho Sasada",
+    "Wutichai Chongchitmate",
+    "N’guessan Yves-Roland Douha"
+   ],
+   "moreAuthors": 0,
+   "where": "Journal of Information Security and Applications",
+   "publishedOn": "2026-12-22",
+   "preprint": false,
+   "topics": [
+    "system-security"
+   ],
+   "excerpt": ""
+  },
+  {
+   "id": "doi:10.20535/tacs.2664-29132026.4.380253",
+   "title": "Bayesian Model of Software Supply Chain Security",
+   "url": "https://doi.org/10.20535/tacs.2664-29132026.4.380253",
+   "authors": [
+    "Михайло Володимирович Коломицев",
+    "Світлана Олександрівна Носок"
+   ],
+   "moreAuthors": 0,
+   "where": "Theoretical and Applied Cybersecurity",
+   "publishedOn": "2026-12-22",
+   "preprint": false,
+   "topics": [
+    "system-security"
+   ],
+   "excerpt": "This paper proposes a model that combines a directed acyclic graph representation of the software supply chain with a Bayesian model of compromise propagation. The graph’s nodes correspond to entities, infrastructure components, processes, and software artifacts, while the edges…"
+  },
+  {
+   "id": "arxiv:2612.36515",
+   "title": "Behavior-Aligned Causal Transformer for Real-Time Neural Population Decoding",
+   "url": "https://arxiv.org/abs/2612.36515",
+   "authors": [
+    "Xianheng Wang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Behavior-aligned latent dynamical models have demonstrated promising performance and interpretability in neural population decoding. However, their commonly used recurrent architectures may limit the modeling of long-range temporal dependencies. Although recent Transformer-based…"
+  },
+  {
+   "id": "arxiv:2612.37946",
+   "title": "Beyond a Single Agent: Information-Flow Control Against Prompt Infection in Multi-Agent LLM Systems",
+   "url": "https://arxiv.org/abs/2612.37946",
+   "authors": [
+    "Marlena Flüh",
+    "Tolga Erdönmez",
+    "Johannes Lohmöller"
+   ],
+   "moreAuthors": 5,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "In LLM-based multi-agent systems, the well-studied problem of prompt injection escalates since a single injected payload can propagate through routine inter-agent messages. This phenomenon is known as prompt infection. By exploiting inter-agent trust, prompt infection can lead to…"
+  },
+  {
+   "id": "arxiv:2612.36208",
+   "title": "DepthGate: Depth-Aware Gated Steering for Instruction-Data Separation in LLMs",
+   "url": "https://arxiv.org/abs/2612.36208",
+   "authors": [
+    "Guiyi Zeng",
+    "Wei Liu",
+    "Junqing Yu"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Large language models often process trusted instructions that specify the task and untrusted data that supply task-relevant content within the same context. Prompt injection arises when adversarial instructions embedded in untrusted data override the trusted task…"
+  },
+  {
+   "id": "arxiv:2612.36512",
+   "title": "Entropy Signatures of Adversarial Suffixes for Indirect Prompt Injection in Tool-Using LLM Agents",
+   "url": "https://arxiv.org/abs/2612.36512",
+   "authors": [
+    "Mohammed Alshaalan",
+    "Miguel R. D. Rodrigues"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "models-and-agents",
+    "agent-security"
+   ],
+   "excerpt": "Tool-using large language model (LLM) agents are vulnerable to indirect prompt injection: an adversarial instruction hidden in a tool observation. We study defended cases where the bare injection fails but a fluent, optimization-based adversarial suffix induces an attacker-chosen…"
+  },
+  {
+   "id": "arxiv:2612.36417",
+   "title": "EvolveSPI: A Self-Recursive Multi-Agent Framework for Social Proactive Intelligence in Embodied Agents",
+   "url": "https://arxiv.org/abs/2612.36417",
+   "authors": [
+    "Kuofei Fang",
+    "Xinyi Che",
+    "Zheng Lian"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Social Proactive Intelligence (SPI) is the capacity of embodied agents to transcend mere task completion, enabling them to perceive nuanced social contexts and act in accordance with social conventions. However, most existing embodied agents fall short of truly understanding or…"
+  },
+  {
+   "id": "arxiv:2612.36344",
+   "title": "How Much of Agent-Benchmark Progress Is Certifiable?",
+   "url": "https://arxiv.org/abs/2612.36344",
+   "authors": [
+    "Ayan Chatterjee"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Agent benchmarks are used both to build systems and to report them, so a reported gain is a gain after selection. We charge selection in bits and ask which claims survive. A benchmark score can support two claims: that a system does better on new tasks from the benchmark's own…"
+  },
+  {
+   "id": "arxiv:2612.39772",
+   "title": "Linear-Attention Transformers Are Turing Complete: A Machine-Checked Proof in Lean 4",
+   "url": "https://arxiv.org/abs/2612.39772",
+   "authors": [
+    "Shaotong Sun"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "verified-software"
+   ],
+   "excerpt": "Linear attention replaces the softmax of a transformer with a dot product, so the whole past fits in a fixed-size state matrix. Recent production models use it in most of their layers. We ask whether such a model can carry out any computation, and prove in Lean 4 that it can. For…"
+  },
+  {
+   "id": "arxiv:2612.37939",
+   "title": "One Session or Many? Comparing How LLM Agents Search Code for Specification Violations",
+   "url": "https://arxiv.org/abs/2612.37939",
+   "authors": [
+    "Lev Zyurikov",
+    "Maria Khodorchenko"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "computer-agents",
+    "models-and-agents"
+   ],
+   "excerpt": "A software specification describes in natural language what a program should do and how it is built, from user scenarios and functional requirements to interfaces and architecture. Checking code against such a document differs from reviewing a pull request. A pull request comes…"
+  },
+  {
+   "id": "arxiv:2612.37516",
+   "title": "RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents",
+   "url": "https://arxiv.org/abs/2612.37516",
+   "authors": [
+    "Xingwu Zhang",
+    "Jingyi Zhang",
+    "Yuxi Wei"
+   ],
+   "moreAuthors": 8,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Robot-Use Agents (RUAs) pair a foundation model with a software harness of code, skills, and memory, enabling iterative self-improvement through physical trial and error. Existing robotics benchmarks mainly compare models under one fixed harness or examine self-improvement within…"
+  },
+  {
+   "id": "arxiv:2612.36131",
+   "title": "Self-Persisting Prompt Injection and Suffix-Cache Staleness in Context Language Models",
+   "url": "https://arxiv.org/abs/2612.36131",
+   "authors": [
+    "Georgios Politis",
+    "Evangelos Pappas"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Modern AI agents save compute by editing or deleting parts of their own prompt mid-task. Context Language Models (CLMs) pair those live edits with Suffix Cache Reuse, which keeps GPU key-value memory for surviving text and shifts its positions backward instead of recomputing from…"
+  },
+  {
+   "id": "arxiv:2612.37103",
+   "title": "Simulating Ultrasound Brain Sensing Through the Human Skull: An Open-Source Framework for Wearable BCI Design",
+   "url": "https://arxiv.org/abs/2612.37103",
+   "authors": [
+    "Adam Cohen Hillel"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Functional ultrasound uses changes in cerebral blood flow as an indirect measure of brain activity. Which of these changes could a wearable brain-computer interface detect through the human skull? We present twsim, a simulation framework for comparing headset designs before…"
+  },
+  {
+   "id": "arxiv:2612.36607",
+   "title": "Skydive-Neo: An Open-Source Native Full-Duplex Voice Computer-Use Agent",
+   "url": "https://arxiv.org/abs/2612.36607",
+   "authors": [
+    "Qize Yu",
+    "Yue Chen",
+    "Hongming Chen"
+   ],
+   "moreAuthors": 19,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Full-duplex interaction matters. It lets a computer-use agent (CUA) listen, perceive a live graphical user interface (GUI), and act without turn-locked waiting. OpenAI's recent release of Skydive demonstrated a major leap in desktop agency by uniting native voice interaction…"
+  },
+  {
+   "id": "arxiv:2612.38017",
+   "title": "Small Language Models as Autonomous Operational Agents",
+   "url": "https://arxiv.org/abs/2612.38017",
+   "authors": [
+    "Ahmed Elmokashfi",
+    "Usama Ahmed"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "models-and-agents"
+   ],
+   "excerpt": "Small language models are usually cast as executors inside agentic systems: they call tools, follow procedures, and defer anything hard to a frontier model. We ask whether an 8B model can instead hold the \\emph{planning} role in a production incident-response pipeline, for a…"
+  },
+  {
+   "id": "arxiv:2612.38031",
+   "title": "Vary the Statement, Not the Attempt: Maximizing Software Engineering Agent Distillation via Statement Portfolios",
+   "url": "https://arxiv.org/abs/2612.38031",
+   "authors": [
+    "Youssef Esseddiq Ouatiti",
+    "Yihao Chen",
+    "Boyuan Chen"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Software engineering agents are trained by distilling a teacher model into a student model. The teacher generates rollouts on executable tasks that hidden tests check, and its successful rollouts become the student's training examples. Existing training sets provide one problem…"
+  },
+  {
+   "id": "arxiv:2612.34776",
+   "title": "AutoRSI: Recursive Self-Improvement for End-to-End Autonomous Driving",
+   "url": "https://arxiv.org/abs/2612.34776",
+   "authors": [
+    "Jiwei Yang",
+    "Zhengxian Chen",
+    "Pengyi Xiao"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "End-to-end driving models rely heavily on large datasets but make limited use of their own planning experience. Can they continue to improve without collecting new driving data? AutoRSI is a framework for recursive selfimprovement in end-to-end autonomous driving. Its Future…"
+  },
+  {
+   "id": "arxiv:2612.35590",
+   "title": "Can You Track Your Post-Quantum Migration? Lessons from a Ground-Truth Testbed for PQC Readiness Tools",
+   "url": "https://arxiv.org/abs/2612.35590",
+   "authors": [
+    "Ferhat Ozgur Catak",
+    "Murat Kuzlu"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "In recent years, organizations have widely used assessment tools and cryptographic inventories to track their migration to post-quantum cryptography (PQC). This study aims to investigate and evaluate well-known assessment tools on an open testbed of 16 TLS, SSH, and MQTT server…"
+  },
+  {
+   "id": "arxiv:2612.34443",
+   "title": "Causal Pathways of Residual Steering and Its Complementarity with Prompt Defenses Against Indirect Prompt Injection in Mixture-of-Experts Language Models",
+   "url": "https://arxiv.org/abs/2612.34443",
+   "authors": [
+    "Takufumi Abe",
+    "Chonho Lee"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Indirect prompt injection (IPI) causes large language models (LLMs) to follow instructions embedded in external data. We investigate the causal pathway through which residual steering suppresses IPI in two mixture-of-experts (MoE) models (gpt-oss-20b and Qwen3-30B-A3B) and one…"
+  },
+  {
+   "id": "arxiv:2612.33907",
+   "title": "Clicking the Past: When Screen History Misdirects Computer-Use Agents",
+   "url": "https://arxiv.org/abs/2612.33907",
+   "authors": [
+    "Tianyu Ding",
+    "Jinxin Zhou",
+    "Luming Liang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Computer-use agents (CUAs) are shifting from static screenshots to desktop video streams (e.g., OpenAI's Skydive). We uncover clicking the past: prepending screen history to the current frame pulls clicks toward where a moved target used to be. Discarding history hides targets…"
+  },
+  {
+   "id": "arxiv:2612.35114",
+   "title": "CLS-RSI: Complementary Learning Systems for Recursive Self-Improving Agents",
+   "url": "https://arxiv.org/abs/2612.35114",
+   "authors": [
+    "Ziyang Zhou",
+    "Fangzhou Xie",
+    "Ziqi Liu"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Recursive self-improving (RSI) agents learn from their own experience by updating either their model weights or, with the model frozen, the prompts, skills and code of their harness. Most harness-level methods keep an edit whenever it raises the benchmark mean, yet an edit…"
+  },
+  {
+   "id": "arxiv:2612.35728",
+   "title": "FinMAS: Evaluating Indirect Prompt Injection in Financial Multi-Agent Systems",
+   "url": "https://arxiv.org/abs/2612.35728",
+   "authors": [
+    "Shuquan Wang",
+    "Erfan Pirmorad",
+    "Jack Ji"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "LLM agents are increasingly deployed as teams, in which some agents read untrusted external data while more privileged agents take consequential actions. We ask how this division of labor changes a system's exposure to indirect prompt injection, where an attacker hides an…"
+  },
+  {
+   "id": "arxiv:2612.35488",
+   "title": "LLM Agents Can Beat Commercial EDA Tool from Scratch",
+   "url": "https://arxiv.org/abs/2612.35488",
+   "authors": [
+    "Ming Chen",
+    "Chengrui Gao",
+    "Rong-Xi Tan"
+   ],
+   "moreAuthors": 9,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "In Electronic Design Automation (EDA), physical design largely determines a chip's power, performance, and area (PPA). While some AI-for-EDA approaches tune flow parameters, we ask whether Large Language Model (LLM) agents can design and implement placement and routing algorithms…"
+  },
+  {
+   "id": "arxiv:2612.35112",
+   "title": "med-e1: Towards Building Action Infrastructure for Medical Agents by Recursive Self-Improvement",
+   "url": "https://arxiv.org/abs/2612.35112",
+   "authors": [
+    "Huihui Xu",
+    "Lei Chen",
+    "Pengcheng Chen"
+   ],
+   "moreAuthors": 47,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Tackling a clinical task often requires a medical agent to consult reference sources and to judge whether their recommendations apply to the patient at hand. The sources, the tools that reach them and the clinical skills that guide their use form the agent's action…"
+  },
+  {
+   "id": "arxiv:2612.35593",
+   "title": "MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction",
+   "url": "https://arxiv.org/abs/2612.35593",
+   "authors": [
+    "Chang Nie",
+    "Xiaoyu Liu",
+    "Yuhao Ji"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Computer-use agents (CUAs) are moving toward real-time human-AI desktop collaboration. However, existing open-source CUAs remain turn-based and rely on heavyweight reasoning, failing to meet real-time requirements, whereas emerging full-duplex multimodal models (e.g., MiniCPM-o…"
+  },
+  {
+   "id": "arxiv:2612.35350",
+   "title": "Project MoMaInf: Towards Scaling and Standardizing Sandbox Infrastructure for Embodied Agents",
+   "url": "https://arxiv.org/abs/2612.35350",
+   "authors": [
+    "Congsheng Xu",
+    "Mingzhe Ye",
+    "Xiaoqian Wu"
+   ],
+   "moreAuthors": 35,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Advances in foundation models show that embodied agents can move beyond tabletop manipulation to reason and act as a scene-level intelligence. Realizing this potential requires infrastructure that supports large-scale interaction with diverse environments and consistent…"
+  },
+  {
+   "id": "arxiv:2612.34533",
+   "title": "Provenance-Grounded Runtime Enforcement for Agentic SOC Assistants under Prompt Injection",
+   "url": "https://arxiv.org/abs/2612.34533",
+   "authors": [
+    "Georgios Koutidis",
+    "Nikolaos Kekatos",
+    "Theodoros Nestoridis"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "In this paper, we study how to stop a large language model assistant in a security operations centre (SOC) from executing response actions that an attacker has planted in the data it reads. Such assistants triage alerts and act through response tools, for example by isolating a…"
+  },
+  {
+   "id": "arxiv:2612.34437",
+   "title": "REPLAIER: Investigation of Cross-platform Isolation and Monitoring Mechanisms for AI Agents",
+   "url": "https://arxiv.org/abs/2612.34437",
+   "authors": [
+    "Fabio Aliberti",
+    "Utkarsh Gupta",
+    "Lara Magdalena Lazier"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "AI agents execute code, commands, and API calls chosen by an LLM. Prompt injection or hallucination can steer the LLM's decisions toward malicious actions. Existing defenses are limited: guardrails are probabilistic, and monitoring models can be prompt-injected. Sandboxes limit…"
+  },
+  {
+   "id": "arxiv:2612.35103",
+   "title": "Robust Cross Subject EEG Decoding via Distributional Variance Modeling",
+   "url": "https://arxiv.org/abs/2612.35103",
+   "authors": [
+    "Tiehang Duan",
+    "Al Zadid Sultan Bin Habib",
+    "Donald A. Adjeroh"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Latest progresses in brain computer interfaces (BCI) highlights the potential of deep learning for accurate interpretation of brain signals. The current challenges for further improvement of decoding performance involve: 1) substantial variability in signal patterns across…"
+  },
+  {
+   "id": "arxiv:2612.35119",
+   "title": "Senior SWE-bench: Evaluating Coding Agents as Senior Software Engineers",
+   "url": "https://arxiv.org/abs/2612.35119",
+   "authors": [
+    "Henry R. Ehrenberg",
+    "Vincent Sunn Chen",
+    "Austin W. Hanjie"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Coding agents are expected to perform like senior engineers: they are tasked with building features from underspecified requirements, investigating and fixing bugs from user-reported symptoms, and writing high-quality code that meets broader codebase standards. However, popular…"
+  },
+  {
+   "id": "arxiv:2612.35155",
+   "title": "The Winner's Curse in Recursive Self-Improvement",
+   "url": "https://arxiv.org/abs/2612.35155",
+   "authors": [
+    "Erfan Darzi",
+    "Buse Demir"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-21",
+   "preprint": true,
+   "topics": [
+    "self-improvement"
+   ],
+   "excerpt": "Self-improving code agents choose among $K$ edits evaluated on $m$ tasks. Using the largest observed gain as evidence for an edit can overstate its value. Double-Checked Acceptance selects a winner on each half of a validation batch and evaluates it on the other half. For a fixed…"
+  },
+  {
+   "id": "arxiv:2612.33042",
+   "title": "CryptoCTBench: Can LLMs Write Correct, Constant-Time Cryptography? Evidence from ML-KEM and Ascon",
+   "url": "https://arxiv.org/abs/2612.33042",
+   "authors": [
+    "Vijay Dahiphale"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-20",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Large language models now generate cryptographic code, and NIST has standardized the post-quantum ML-KEM as FIPS 203 and the lightweight Ascon as SP 800-232, replacing the round-three Kyber and Ascon v1.2 submissions. With CryptoCTBench, a benchmark for LLM-generated…"
+  },
+  {
+   "id": "arxiv:2612.33685",
+   "title": "Diluted, Not Removed: How System Limits Slow Down AI Coding Agents",
+   "url": "https://arxiv.org/abs/2612.33685",
+   "authors": [
+    "Yuvraj Sehgal",
+    "Sneh Patel",
+    "Mahsa Panahandeh"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-20",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Cloud platforms run AI coding agents in containers with fixed CPU and memory limits, from two vCPUs down to a quarter of a core. An agent waits for a remote language model for much of each run, so the size of its container matters less than for other workloads. It is not known…"
+  },
+  {
+   "id": "arxiv:2612.33376",
+   "title": "On the Impact of Quantum-Safe Authentication for Safety-Critical V2X Communications",
+   "url": "https://arxiv.org/abs/2612.33376",
+   "authors": [
+    "Muzamil Raheman Shaik",
+    "Muhammad Baqer Mollah",
+    "Yunpeng Zhang"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-20",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "As connected and autonomous vehicles increasingly rely on 5G New Radio Vehicle-to-Everything (5G NR-V2X) direct sidelink communications for safety applications, transitioning to Post-Quantum Cryptography (PQC) is important to protect vehicular networks against potential future…"
+  },
+  {
+   "id": "arxiv:2612.32281",
+   "title": "Compact Assumption-Robust Post-Quantum Signatures",
+   "url": "https://arxiv.org/abs/2612.32281",
+   "authors": [
+    "Anis Bkakria"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-19",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Independent composition of signatures based on different hardness assumptions can preserve unforgeability if one assumption fails, but adds their signature lengths. We propose quantized-target recovery (QTR), a modification of lattice hash-and-sign that embeds part or all of a…"
+  },
+  {
+   "id": "arxiv:2612.32416",
+   "title": "DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use",
+   "url": "https://arxiv.org/abs/2612.32416",
+   "authors": [
+    "Jingduo Pan",
+    "Kaidi Yang",
+    "Junfang Wang"
+   ],
+   "moreAuthors": 6,
+   "where": "arXiv",
+   "publishedOn": "2026-12-19",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Recent advances in full-duplex speech models and computer-use agents have opened up new possibilities for continuous human-agent interaction. Through speech, users can guide, correct, or redirect agents while they perform computer tasks. However, existing benchmarks provide…"
+  },
+  {
+   "id": "arxiv:2612.31782",
+   "title": "Prompt Injection That Survives Recovery in LLM Agents",
+   "url": "https://arxiv.org/abs/2612.31782",
+   "authors": [
+    "S M Asif Hossain",
+    "Ruksat Khan Shayoni"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-19",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Prompt injection is unlikely to be fully prevented, so agent deployments increasingly rely on detecting a compromise and then recovering from it, by clearing the conversation, asking the agent to repair its own actions, undoing logged tool calls, or restoring a snapshot. Existing…"
+  },
+  {
+   "id": "arxiv:2612.32257",
+   "title": "Runtime Intervention for Reliable Coding Agents",
+   "url": "https://arxiv.org/abs/2612.32257",
+   "authors": [
+    "Zhonghao Jiang",
+    "Haoye Wang",
+    "Jiakun Liu"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-19",
+   "preprint": true,
+   "topics": [
+    "computer-agents"
+   ],
+   "excerpt": "Large language model-based coding agents resolve repository-level software engineering tasks through long-horizon autonomous execution. During such executions, they are prone to process defects that undermine both task resolution and the value of the resulting trajectories as…"
+  },
+  {
+   "id": "doi:10.5281/zenodo.19918373",
+   "title": "Beyond GDPR: The Architectural Challenge of Data Sovereignty and Confidential Computing in the Post-2024 Era",
+   "url": "https://doi.org/10.5281/zenodo.19918373",
+   "authors": [
+    "Tayabur Rahman Laskar"
+   ],
+   "moreAuthors": 0,
+   "where": "International Comprehensive Technology and Science Journal",
+   "publishedOn": "2026-12-18",
+   "preprint": false,
+   "topics": [
+    "system-security"
+   ],
+   "excerpt": "As organizations migrate legacy datasets to cloud-native architectures, the tension between Big Data analytics and data privacy regulations has reached a critical inflection point. With the full operationalization of India’s Digital Personal Data Protection (DPDP) Act in 2025 and…"
+  },
+  {
+   "id": "arxiv:2612.30820",
+   "title": "CorticAll: A Universal Intracortical Decoder For Communication BCIs",
+   "url": "https://arxiv.org/abs/2612.30820",
+   "authors": [
+    "Michal Olak",
+    "Margarida Sousa",
+    "Tommaso Boccato"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Intracortical brain-computer interfaces (BCIs) for communication remain difficult to scale across participants because their input is heterogeneous: individuals differ in the number and placement of implanted arrays, and each channel samples a distinct neural population. Decoders…"
+  },
+  {
+   "id": "doi:10.33365/jatika.v7i4.2786",
+   "title": "Design and Development of an Android-Based Japanese Learning Game Using Procedural Content Generation",
+   "url": "https://doi.org/10.33365/jatika.v7i4.2786",
+   "authors": [
+    "Nabila Syabina",
+    "Hardi Saputra",
+    "Kevin Alvian"
+   ],
+   "moreAuthors": 0,
+   "where": "Jurnal Informatika Dan Rekayasa Perangkat Lunak/Jurnal Informatika dan Rekayasa Perangkat Lunak",
+   "publishedOn": "2026-12-18",
+   "preprint": false,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Students at vocational training institutions (Lembaga Pelatihan Kerja/LPK) preparing for employment in Japan through the Specified Skilled Worker (SSW) program are required to master fundamental Japanese language skills, particularly Kanji. A preliminary survey conducted at a…"
+  },
+  {
+   "id": "arxiv:2612.31511",
+   "title": "Directed open-endedness: a framework for inhabitable stories",
+   "url": "https://doi.org/10.48550/arxiv.2612.31511",
+   "authors": [
+    "Borja G. León",
+    "Johnny Venables"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "What would it take to live inside a story, free to be someone else, somewhere else, as if it were real? Every established storytelling medium rests on an understood contract with its audience, but none offers terms such as these. Authored media deliver narrative significance, yet…"
+  },
+  {
+   "id": "arxiv:2612.30935",
+   "title": "EMDiT: A Multimodal Diffusion Transformer for Unified EEG Decoding",
+   "url": "https://arxiv.org/abs/2612.30935",
+   "authors": [
+    "Weihao Li",
+    "Jiaxin Qi",
+    "Shaofeng Zhang"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "A fundamental challenge in EEG-based brain-computer interfaces (BCIs) is to model the relationships among stimulus-evoked neural responses, perceived visual content, and natural language. However, existing frameworks typically treat EEG image reconstruction and EEG captioning as…"
+  },
+  {
+   "id": "arxiv:2612.30844",
+   "title": "Measured quantum attack kernels on superconducting processors: a pre-registered prediction study and its pairing with code-level cryptographic inventories",
+   "url": "https://arxiv.org/abs/2612.30844",
+   "authors": [
+    "Aniket Mohan Tapre"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Migration away from quantum-vulnerable public-key cryptography is planned against published fault-tolerant resource estimates, while hardware demonstrations of small Shor and Grover circuits are reported separately. We report a pre-registered study that measures textbook-scale…"
+  },
+  {
+   "id": "doi:10.14288/1.0459069",
+   "title": "Open-ended self-improving AI",
+   "url": "https://doi.org/10.14288/1.0459069",
+   "authors": [
+    "Jenny Zhang"
+   ],
+   "moreAuthors": 0,
+   "where": "cIRcle (University of British Columbia)",
+   "publishedOn": "2026-12-18",
+   "preprint": false,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Turing-complete programming languages can express any computable function, including superhuman programs such as AlphaGo. The challenge is not whether such systems can exist, but how to search the vast code space to find them. This thesis argues that open-endedness is key to this…"
+  },
+  {
+   "id": "arxiv:2612.31553",
+   "title": "Recalibrating Prompt-Injection Guards from Unlabelled Traffic: False-Positive Guarantees under Shift and Poisoning",
+   "url": "https://arxiv.org/abs/2612.31553",
+   "authors": [
+    "Mahyar Mahmoudi",
+    "Tieming Liu"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "agent-security"
+   ],
+   "excerpt": "Prompt-injection guards are deployed at an operating point, usually a target false-positive rate (FPR) such as 1%, and split conformal calibration can turn that target into a finite-sample guarantee. The guarantee assumes that deployment traffic is exchangeable with the builder's…"
+  },
+  {
+   "id": "arxiv:2612.37963",
+   "title": "Revisiting the Ephemeris of WASP-52b Using an Extended Transit Timing Baseline",
+   "url": "https://arxiv.org/abs/2612.37963",
+   "authors": [
+    "Kunwoo Yoon"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "WASP-52b is a well-studied hot Jupiter for which orbital decay has been proposed based on transit timing observations. This study reexamines published orbital ephemerides by extending the transit timing baseline through 2025. Four new transit light curves were obtained using the…"
+  },
+  {
+   "id": "doi:10.1007/978-3-032-46905-2_25",
+   "title": "TAISM: A Programming-Model Abstraction for Heterogeneous Trusted Execution Environments",
+   "url": "https://doi.org/10.1007/978-3-032-46905-2_25",
+   "authors": [
+    "Ke Xiao",
+    "Hengming Liu",
+    "Xu Wang"
+   ],
+   "moreAuthors": 5,
+   "where": "Lecture Notes in Computer Science",
+   "publishedOn": "2026-12-18",
+   "preprint": false,
+   "topics": [
+    "system-security"
+   ],
+   "excerpt": ""
+  },
+  {
+   "id": "arxiv:2612.30737",
+   "title": "Towards Achieving Incentive Guarantees for Proof-of-Stake BFT Consensus",
+   "url": "https://arxiv.org/abs/2612.30737",
+   "authors": [
+    "Feifan Wang",
+    "Jingfan Yu",
+    "Zhixuan Fang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-18",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Proof-of-Stake (PoS) Byzantine fault-tolerant (BFT) consensus has become a common paradigm for permissionless blockchains, where stakeholders participate in committee-based BFT consensus according to their stake. BFT protocols typically assume a sufficient fraction of honest…"
+  },
+  {
+   "id": "arxiv:2612.28373",
+   "title": "Channel-Assisted Efficient Post-Quantum Cryptography for Wireless Networks: A Survey and Research Roadmap",
+   "url": "https://arxiv.org/abs/2612.28373",
+   "authors": [
+    "Hamid Amiriara",
+    "Mahtab Mirmohseni",
+    "Rahim Tafazolli"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-17",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Quantum-safe wireless communication is being shaped by two research directions that have largely evolved in parallel. Post-quantum cryptography (PQC) provides protection against quantum-capable adversaries but introduces computational, memory, communication, and energy costs that…"
+  },
+  {
+   "id": "arxiv:2612.28210",
+   "title": "Measuring the Network Cost of Post-Quantum Signatures in Bitcoin Core",
+   "url": "https://arxiv.org/abs/2612.28210",
+   "authors": [
+    "Vincent Cautaerts",
+    "Kevin Bogner",
+    "Varesh Mishra"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-17",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Post-quantum public keys and signatures are many times larger than those of ECDSA, yet, to our knowledge, their effect on Bitcoin's network has not been measured with Bitcoin Core on a geographically distributed network. We integrate HAWK-512, a lattice-based signature scheme…"
+  },
+  {
+   "id": "arxiv:2612.29691",
+   "title": "Variability analysis of K giants for their use as mid-infrared standard stars",
+   "url": "https://arxiv.org/abs/2612.29691",
+   "authors": [
+    "Yuki Kojima",
+    "Takafumi Kamizuka",
+    "Takashi Miyata"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-17",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "In ground-based observations, we need to calibrate data using standard stars close to the observation target for atmospheric absorption correction. To observe objects distributed across the entire sky, we need to increase the number of standard stars in the mid-infrared (MIR)…"
+  },
+  {
+   "id": "arxiv:2612.26575",
+   "title": "An Absorbing Problem: Second-Order Key Recovery from the Masked Keccak Absorption of a Unified ML-KEM/ML-DSA FPGA Implementation",
+   "url": "https://arxiv.org/abs/2612.26575",
+   "authors": [
+    "Peio Urrutibeaskoa",
+    "Diego Munuera",
+    "Patrik Dobias"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "The transition to post-quantum cryptography has moved from standardization to deployment, and hardware accelerators for the NIST standards FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) are now becoming available. To resist side-channel analysis, these designs usually adopt the masking…"
+  },
+  {
+   "id": "arxiv:2612.25931",
+   "title": "Characterizing Responsiveness in Interactive World Model Serving",
+   "url": "https://arxiv.org/abs/2612.25931",
+   "authors": [
+    "Jimin Lee",
+    "Sanghyeon Lee",
+    "Hongbeen Kim"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive world models, which generate a world as video while a player or an agent acts in it, are moving into games, agent training, and robotics. Their serving is judged by throughput, which developers raise by adding GPUs per session. A session at the native frame rate of…"
+  },
+  {
+   "id": "arxiv:2612.25948",
+   "title": "Few-Shot Cross-Day Neural Decoding of Attempted Handwriting",
+   "url": "https://arxiv.org/abs/2612.25948",
+   "authors": [
+    "Yue Chen",
+    "Menghan Li",
+    "Tatsuo S. Okubo"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Intracortical brain-computer interfaces (iBCIs) can restore movement and communication, but neural drift can degrade performance across recording sessions and make frequent recalibration burdensome. Conventional approaches jointly train a shared decoder with session-specific…"
+  },
+  {
+   "id": "arxiv:2612.26618",
+   "title": "Multimodal Learning Analytics in Open-Ended Learning Environments",
+   "url": "https://arxiv.org/abs/2612.26618",
+   "authors": [
+    "Gautam Biswas",
+    "Joyce H. Fonteles",
+    "Clayton Cohn"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "This chapter provides an overview of Multimodal Learning Analytics (MMLA) and introduces a Human-AI framework for implementing MMLA in K-12 open-ended learning environments. In these contexts, learning encompasses conversation, gestures, emotional expressions, and rich…"
+  },
+  {
+   "id": "arxiv:2612.25886",
+   "title": "Pre-Q-Day Watch: A Daily Web Tracker for the Post-Quantum Transition After Early AI-Driven Cryptographic Warnings",
+   "url": "https://arxiv.org/abs/2612.25886",
+   "authors": [
+    "Mengxiao Wang",
+    "Nitesh Saxena"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Websites protect their visitors with two uses of classical public-key cryptography (e.g., RSA or discrete-logarithm-based schemes). For confidentiality, a key exchange feeds into the symmetric-key encryption that hides the traffic, and for authentication, certificate authority…"
+  },
+  {
+   "id": "arxiv:2612.25541",
+   "title": "An information budget for neural decoding",
+   "url": "https://arxiv.org/abs/2612.25541",
+   "authors": [
+    "Michael X Cohen"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-15",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Decoding accuracy is used as evidence for neural representations, as the objective of brain-computer interfaces, and as the premise of neural-data regulation, yet it confounds how much information a recording contains with how well a decoder extracts it. We present a decoding…"
+  },
+  {
+   "id": "arxiv:2612.25547",
+   "title": "Motor Imagery EEG Signal Classification Using Machine Learning for Brain-Computer Interfaces: A Comparative Analysis",
+   "url": "https://arxiv.org/abs/2612.25547",
+   "authors": [
+    "Subrato Bharati"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-15",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "This paper focuses on the classification of motor imagery for EEG-based brain-computer interface (BCI) applications using machine learning. This technology will assist patients with motor disabilities, support rehabilitation and diagnosis, and open the path to future…"
+  },
+  {
+   "id": "arxiv:2612.24729",
+   "title": "Neural Decoding for Brain-Machine Interfaces: A Review and Roadmap via the Lens of Signal Separation",
+   "url": "https://arxiv.org/abs/2612.24729",
+   "authors": [
+    "Yangang Li",
+    "Yueming Wang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-15",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Neural decoding for intracortical brain-machine interfaces (BMIs) faces two persistent challenges: achieving high within-domain accuracy and maintaining cross-domain robustness. Substantial trial-to-trial variability and limited understanding of complex neural structures and…"
+  },
+  {
+   "id": "arxiv:2612.25261",
+   "title": "2.5D registration for functional ultrasound brain-computer interfaces: a novel, computationally feasible approach towards reliable and consistent functional recording",
+   "url": "https://arxiv.org/abs/2612.25261",
+   "authors": [
+    "Omer Shalev",
+    "Yuval Tamir",
+    "Omri Ben Zion"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Objective. A brain-computer interface based on functional ultrasound must record the same patch of cortex in every session. Through the intact skull the brain cannot be seen and the imaging plane is only a few millimetres thick, so a probe put back slightly off records a…"
+  },
+  {
+   "id": "arxiv:2612.22348",
+   "title": "ALCHEMY: Modular Auto-Parallel GPU Compilation for Lattice-Based Cryptography",
+   "url": "https://arxiv.org/abs/2612.22348",
+   "authors": [
+    "Xingyu Jiang",
+    "Chenya Sun",
+    "Xiao Liang"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "As post-quantum deployment accelerates, lattice-based cryptography increasingly spans KEMs, signatures, and proof systems. Although these workloads share highly parallel polynomial arithmetic, their GPU implementations remain mostly handwritten and scheme-specific, entangling…"
+  },
+  {
+   "id": "arxiv:2612.21563",
+   "title": "Enhancing Zero-Shot Intention Decoding by Focusing on the Speech Planning Phase",
+   "url": "https://arxiv.org/abs/2612.21563",
+   "authors": [
+    "Ha-Na Jo",
+    "Eunyeong Ko",
+    "Jung-Sun Lee"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Zero-shot intention decoding is important for speech brain-computer interfaces (BCIs), where neural activity at inference may differ from controlled conditions used for model training. This challenge becomes pronounced in noisy speech, where target-related planning activity…"
+  },
+  {
+   "id": "arxiv:2612.21595",
+   "title": "Few-Shot Cross-Subject Intracortical Speech Decoding Using the Shared Response Model",
+   "url": "https://arxiv.org/abs/2612.21595",
+   "authors": [
+    "Ji-Hoon Heo",
+    "Jun-Young Kim",
+    "Seo-Hyun Lee"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Recent advances in invasive speech brain-computer interfaces (BCIs) have demonstrated promising speech decoding performance. However, most existing approaches remain subject-dependent, requiring substantial amounts of neural data from each new user. In this study, we propose a…"
+  },
+  {
+   "id": "arxiv:2612.21597",
+   "title": "Low-Rank Recurrent Spiking Encoder for Implantable Speech Brain-Computer Interfaces",
+   "url": "https://arxiv.org/abs/2612.21597",
+   "authors": [
+    "Eunyeong Ko",
+    "Ha-Na Jo",
+    "Seung-Han Kim"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Fully implantable speech brain-computer interfaces require a neural encoder that runs within a tight power budget, while the most accurate intracortical speech decoders rely on dense recurrent networks. This study proposes a spiking neural network encoder for implantable speech…"
+  },
+  {
+   "id": "arxiv:2612.23091",
+   "title": "Temporal Processing with Delays in Spiking Neural Networks for Intracortical Phoneme Decoding",
+   "url": "https://arxiv.org/abs/2612.23091",
+   "authors": [
+    "Aleksandra Wisniewska",
+    "Jun-Young Kim",
+    "Seo-Hyun Lee"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Spiking neural networks (SNNs) have recently shown promising results for efficient intracortical phoneme decoding, with connection delays improving performance under constrained model capacity. However, the mechanisms through which these delays contribute to phoneme decoding…"
+  },
+  {
+   "id": "arxiv:2612.22355",
+   "title": "Verifiable Data Readiness: A Zero-Knowledge Approach to Privacy-Preserving Dataset Auditing",
+   "url": "https://arxiv.org/abs/2612.22355",
+   "authors": [
+    "Filippo Scaramuzza",
+    "Roya Nasiri",
+    "Cristoffer Leite"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Auditing the quality of datasets used to train Artificial Intelligence (AI) systems is essential to ensure fairness, reliability, and regulatory compliance. Conversely, existing data readiness frameworks universally assume unrestricted access to raw data, creating a fundamental…"
+  },
+  {
+   "id": "arxiv:2612.20661",
+   "title": "Decoding of visual image categories with time-domain fNIRS",
+   "url": "https://arxiv.org/abs/2612.20661",
+   "authors": [
+    "Gao Wang",
+    "Yingying Huang",
+    "Oliver D. Neill"
+   ],
+   "moreAuthors": 5,
+   "where": "arXiv",
+   "publishedOn": "2026-12-13",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Decoding what a person sees from their brain activity is well established with functional magnetic resonance imaging, but is confined to dedicated imaging facilities. Practical brain-computer interfaces need the same brain-reading capability from sensors that can be worn in…"
+  },
+  {
+   "id": "arxiv:2612.20280",
+   "title": "Hide It All, Prove It Anyway: OPAL, a Function-Hiding, Anytime-Valid Zero-Knowledge Proof of Model Ownership",
+   "url": "https://arxiv.org/abs/2612.20280",
+   "authors": [
+    "Redwanul Karim",
+    "Tobias Feigl",
+    "Christopher Mutschler"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-12",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Neural-watermark verification must validate a decision while keeping credentials and detector parameters private. With data-dependent stopping, the false-positive bound must hold whenever testing stops. We present OPAL, a protocol that makes this sequential decision publicly…"
+  },
+  {
+   "id": "arxiv:2612.19644",
+   "title": "VeriChain-FL: Decentralized federated learning via verifiable computation and consensus",
+   "url": "https://arxiv.org/abs/2612.19644",
+   "authors": [
+    "Zhizhong Tan",
+    "Xingxing Yang",
+    "Jiaowen Xu"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-12",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Current decentralized federated learning faces two unresolved challenges. consensus and privacy preservation remain decoupled, with aggregation correctness relying on behavioral trust in coordinators; cross-domain collaboration lacks a decentralized verification framework…"
+  },
+  {
+   "id": "arxiv:2612.18453",
+   "title": "Removing the Last Trusted Server: Self-Hosted VPNs with Live Post-Quantum Rekeying Through NATs",
+   "url": "https://arxiv.org/abs/2612.18453",
+   "authors": [
+    "Manuel Herrador"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-11",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "VPNs are among the most widely used privacy tools, yet they move trust rather than remove it: a commercial provider sees its customers' destinations and identity, and mesh VPNs depend on a coordination server that registers every device, distributes its keys and learns its…"
+  },
+  {
+   "id": "arxiv:2612.17608",
+   "title": "Detecting Clouds with Night-Sky-Brightness Photometers",
+   "url": "https://arxiv.org/abs/2612.17608",
+   "authors": [
+    "Emilio E. Falco"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "Ground-based night-sky-brightness photometers are widely used to monitor light pollution, and the same time series can be used to flag cloud cover. We evaluate a sliding-window $χ^2$ statistic, the summed squared residuals of the readings in a moving window about a locally linear…"
+  },
+  {
+   "id": "arxiv:2612.17780",
+   "title": "Localizing Post-Quantum TLS Authentication Overhead in TLS 1.3: An Empirical Study for Migration Readiness",
+   "url": "https://arxiv.org/abs/2612.17780",
+   "authors": [
+    "Md Tareq Hasan",
+    "Asif Alif",
+    "Khondokar Fida Hasan"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Over the past few years, post-quantum cryptography has moved from a research agenda into a standardization reality, and the discussion has shifted from whether migration is necessary to how deployed systems will absorb it. Because the replacement signatures are larger by orders…"
+  },
+  {
+   "id": "arxiv:2612.16964",
+   "title": "PLINK: Verified Constraint Generation for the PLONK zkSNARK",
+   "url": "https://arxiv.org/abs/2612.16964",
+   "authors": [
+    "Pablo Castellanos-García",
+    "Ignacio Cascudo",
+    "Dario Fiore"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "A zkSNARK is a cryptographic primitive that allows a \\emph{prover} to convince a \\emph{verifier} that they know some private piece of information satisfying a given mathematical relation \\(\\R\\); however, zkSNARKs require that this relation \\(\\R\\) is encoded as an algebraic…"
+  },
+  {
+   "id": "arxiv:2612.16781",
+   "title": "Post-quantum cryptography readiness in higher education: Institutional governance, barriers and external prompts",
+   "url": "https://arxiv.org/abs/2612.16781",
+   "authors": [
+    "Andrew Holmes",
+    "Hsia-Ching Chang",
+    "Brady D. Lund"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Post-quantum cryptography (PQC) migration is usually framed as a technical problem, but for organizations outside direct government mandates it is largely a governance problem. Universities hold student, health and research data that stay sensitive for decades, yet U.S. federal…"
+  },
+  {
+   "id": "arxiv:2612.16739",
+   "title": "QEdgeChainDB: Efficient Post-Quantum Edge Ledgers for Resilient IoT Telemetry Through Signed Batching and Asynchronous Finalization",
+   "url": "https://arxiv.org/abs/2612.16739",
+   "authors": [
+    "Kabeh Mohsenzadegan",
+    "Vahid Tavakkoli",
+    "Kyandoghere Kyamakya"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Long-lived Internet of Things (IoT) telemetry requires verifiable retention and recovery despite intermittent connectivity. Post-quantum signatures increase ledger overhead, while synchronous quorum finalization can delay recovery. QEdgeChainDB extends a continuity-aware edge…"
+  },
+  {
+   "id": "arxiv:2612.14136",
+   "title": "Feeding Back Only What the Orbit Cannot Predict: Ephemeris-Aided Learned CSI Feedback for LEO Satellite Downlinks",
+   "url": "https://arxiv.org/abs/2612.14136",
+   "authors": [
+    "Jalal Jalali",
+    "Mostafa Darabi",
+    "Furkan Bagci"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-09",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "Multi-user precoding from a low-Earth-orbit (LEO) satellite requires current channel state information (CSI), but the channel changes within the feedback delay of several milliseconds. We show that most of this CSI is predictable from the orbit. For a geometry-based multipath…"
+  },
+  {
+   "id": "arxiv:2612.14524",
+   "title": "GeoRefiner: Ephemeris- and Attitude-Free Georeferencing of Satellite Imagery via Deep Feature Matching and Rational Function Models",
+   "url": "https://arxiv.org/abs/2612.14524",
+   "authors": [
+    "Luca Marini",
+    "Joris Timmermans",
+    "Gabriele Meoni"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-09",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "Small satellites often lack accurate geolocation, limiting their use in precision Earth observation applications such as disaster monitoring. For PhiSat-2, the observed onboard georeferencing errors reach 5.6-35.9 km. We present GeoRefiner, a largely automated pipeline that…"
+  },
+  {
+   "id": "arxiv:2612.14665",
+   "title": "pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures",
+   "url": "https://arxiv.org/abs/2612.14665",
+   "authors": [
+    "Hsuan-Yun Hung",
+    "Jenq-Kuen Lee",
+    "Jia-Hui Su"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-09",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "Fast implementations of standardized post-quantum cryptography rely heavily on architecture-specific optimizations, making performance portability difficult to achieve. We present pqc-mlir, an MLIR-based compiler that generates high-performance implementations of ML-KEM and…"
+  },
+  {
+   "id": "arxiv:2612.12650",
+   "title": "HiFuse: A Hierarchical Visual Fusion Framework for Unified EEG Visual Decoding",
+   "url": "https://arxiv.org/abs/2612.12650",
+   "authors": [
+    "Wenjiang Zhang",
+    "Chen Zhang",
+    "Huimin Zhao"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-08",
+   "preprint": true,
+   "topics": [
+    "minds-joined"
+   ],
+   "excerpt": "Decoding visual perception from electroencephalography (EEG) is a key step toward understanding human vision and building practical brain-computer interfaces. Recent methods achieve this by aligning EEG with pretrained visual representations, yet a substantial modality gap…"
+  },
+  {
+   "id": "arxiv:2612.14013",
+   "title": "Post-quantum cryptography (PQC) in higher education: quantum security awareness, threat perception and anxiety among campus IT and cybersecurity leaders",
+   "url": "https://arxiv.org/abs/2612.14013",
+   "authors": [
+    "Brady D. Lund",
+    "Andrew Holmes",
+    "Bryan Anderson"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-08",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "This study examines post-quantum cryptography (PQC) awareness, threat perception and anxiety among higher education IT and cybersecurity leaders, whose understanding shapes institutional preparation for quantum cybersecurity risks. Semi-structured interviews with 13 leaders at US…"
+  },
+  {
+   "id": "arxiv:2612.13109",
+   "title": "Towards Post-Quantum Blockchain Migration: Benchmarking ML-DSA, FN-DSA, and SLH-DSA in Polkadot Substrate",
+   "url": "https://arxiv.org/abs/2612.13109",
+   "authors": [
+    "Raman Singh",
+    "Hitesh Tewari"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-08",
+   "preprint": true,
+   "topics": [
+    "post-quantum"
+   ],
+   "excerpt": "The advancement of post-quantum cryptography and the release of NIST-approved post-quantum digital signature algorithms are supporting the post-quantum migration. Blockchain technology currently relies on classical signature algorithms for transaction signing and validation…"
+  },
+  {
+   "id": "arxiv:2612.11503",
+   "title": "End-to-End Hardware Acceleration of GKR-Based Zero-Knowledge Proofs for Verifiable Inference",
+   "url": "https://arxiv.org/abs/2612.11503",
+   "authors": [
+    "Jianqiao Mo",
+    "Alhad Daftardar",
+    "Gaurav Kuwar"
+   ],
+   "moreAuthors": 2,
+   "where": "arXiv",
+   "publishedOn": "2026-12-07",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Zero-knowledge proofs (ZKPs) enable verifiable inference without revealing private model weights, but generating proofs remains orders of magnitude slower than inference. Provers built on the GKR protocol and SumCheck are widely used for large, layered computations. Existing…"
+  },
+  {
+   "id": "arxiv:2612.09075",
+   "title": "Unveiling Compact Objects with Radial Velocity and Astrometry: I. A Sample from 35 Million Radial Velocities and the {\\it Gaia} DR4 Non-Single Star Catalog",
+   "url": "https://arxiv.org/abs/2612.09075",
+   "authors": [
+    "Xinlin Zhao",
+    "Song Wang",
+    "Buhui Lv"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-05",
+   "preprint": true,
+   "topics": [
+    "sky"
+   ],
+   "excerpt": "A number of dormant compact objects in detached binaries have been discovered through radial velocity and astrometry, enabling the construction of a more complete mass distribution function for them. Recently, {\\it Gaia} DR4 released a non-single-star two-body orbit catalog…"
+  },
+  {
+   "id": "arxiv:2612.07941",
+   "title": "Denoising Predictive Coding: End-to-End Generative World Models",
+   "url": "https://arxiv.org/abs/2612.07941",
+   "authors": [
+    "Dongwon Kim",
+    "Yeho Gwon",
+    "Gawon Seo"
+   ],
+   "moreAuthors": 4,
+   "where": "arXiv",
+   "publishedOn": "2026-12-04",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "World models predict how an environment evolves from past observations and actions, a basis for policy learning and planning. Real-world observations are partial and bury high-level structure in perceptual detail, calling for a stochastic world model whose representation is…"
+  },
+  {
+   "id": "arxiv:2612.05223",
+   "title": "Reflex: Serving Interactive World Models in Real Time",
+   "url": "https://arxiv.org/abs/2612.05223",
+   "authors": [
+    "Xiaoxiao Jiang",
+    "Hanfeng Lu",
+    "Wei Wang"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-03",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive world models generate continuous video conditioned on live user controls, requiring fast session startup, stall-free playback, and low action-to-display latency. Serving these workloads faces two coupled challenges: dynamic session arrivals require activating…"
+  },
+  {
+   "id": "arxiv:2612.05396",
+   "title": "WBench-Long: Benchmarking Interactive World Models from Minute to Hour",
+   "url": "https://arxiv.org/abs/2612.05396",
+   "authors": [
+    "Kaining Ying",
+    "Hengrui Hu",
+    "Siyu Ren"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-03",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive world models must follow navigation commands and preserve spatial memory over long interactions. Existing benchmarks rarely evaluate interactions beyond several minutes. We introduce WBench-Long, a benchmark of 840 first-person navigation sessions across 120…"
+  },
+  {
+   "id": "arxiv:2612.06368",
+   "title": "Succinct Post-Quantum Zero-Knowledge Proofs of Floating-Point Language-Model Inference",
+   "url": "https://arxiv.org/abs/2612.06368",
+   "authors": [
+    "Hassan Khodaiemehr",
+    "Khadijeh Bagheri",
+    "Chen Feng"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-02",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Large language models are usually served through interfaces that keep their weights secret, and a user cannot check that an answer was really computed by the advertised model and not by a cheaper substitute. The provider can settle this with a zero-knowledge proof: it commits to…"
+  },
+  {
+   "id": "arxiv:2612.02452",
+   "title": "CohereWorld: Reinforcing Spatial and Long-Horizon Consistency in Interactive World Models",
+   "url": "https://arxiv.org/abs/2612.02452",
+   "authors": [
+    "Junyuan Xiao",
+    "Yawen Shao",
+    "Siyu Ren"
+   ],
+   "moreAuthors": 12,
+   "where": "arXiv",
+   "publishedOn": "2026-12-01",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive video world models often struggle to preserve scene identity and geometry across viewpoint changes and extended exploration. We present CohereWorld, a reinforcement learning post-training framework that introduces two complementary rewards for spatial and long-horizon…"
+  },
+  {
+   "id": "doi:10.65590/conferences.v1i1.6",
+   "title": "Some Lessons learnt on FPM promises with NixOS-Compose",
+   "url": "https://doi.org/10.65590/conferences.v1i1.6",
+   "authors": [
+    "Amine Salmane",
+    "Yifei Sun",
+    "Hugo Brunie"
+   ],
+   "moreAuthors": 1,
+   "where": "Open Conference Insights",
+   "publishedOn": "2026-12-01",
+   "preprint": false,
+   "topics": [
+    "reproducible-systems"
+   ],
+   "excerpt": "Reproducibility in distributed systems research is often treated as an afterthought, and achieving it in practice remains difficult. Functional Package Managers (FPM), and Nix in particular, have emerged as strong candidates for addressing this gap by making system configurations…"
+  },
+  {
+   "id": "arxiv:2612.01392",
+   "title": "zk-Sable: Per-Client Zero-Knowledge Proofs of Batched, Bit-Exact LLM Inference with Open Weights",
+   "url": "https://arxiv.org/abs/2612.01392",
+   "authors": [
+    "Tomer Solberg"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-01",
+   "preprint": true,
+   "topics": [
+    "verifying-machines"
+   ],
+   "excerpt": "Sable proves that a committed, integer-quantized transformer produced a given reply from a given prompt, bit for bit, but its proofs are hundreds of MiB, are not zero-knowledge, and reveal every sequence of a batch. zk-Sable turns a Sable proof of a batch into a zero-knowledge…"
+  },
+  {
+   "id": "arxiv:2611.40351",
+   "title": "Swerve, Don't Wait: In-Flight Action Response for Interactive World Models",
+   "url": "https://arxiv.org/abs/2611.40351",
+   "authors": [
+    "Moxu Duan",
+    "Mengfei Gu",
+    "Jingwen Fu"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-11-30",
+   "preprint": true,
+   "topics": [
+    "open-worlds"
+   ],
+   "excerpt": "Interactive video world models generate video chunk by chunk, causing a critical latency bottleneck: actions arriving mid-generation (in-flight actions) are delayed until the next chunk. Existing training-free updates fail to effectively alter the current chunk's trajectory…"
+  },
+  {
+   "id": "arxiv:2611.36952",
+   "title": "Towards Decentralized Trust and Governance for SSI-Compliant EUDI Wallets using Trusted Execution Environments and Zero-Knowledge Proofs",
+   "url": "https://arxiv.org/abs/2611.36952",
+   "authors": [
+    "Nacereddine Sitouah",
+    "Francesco Bruschi"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-11-27",
+   "preprint": true,
+   "topics": [
+    "system-security"
+   ],
+   "excerpt": "The European Digital Identity Wallet (EUDI Wallet), and its Italian implementation, the IT-Wallet, introduced under eIDAS 2.0, enables citizens to store and manage their digital identity and personal attributes through a mobile application. Italy is among the leading European…"
+  }
+ ],
+ "missed": []
+}

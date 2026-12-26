@@ -49,6 +49,7 @@ const GLYPH = {
   road: '<path d="M4 17c0-5 12-3 12-8 0-3-3-5.5-6-5.5"/><circle cx="10" cy="3.5" r="1"/>',
   hand: '<path d="M10 4v12M4 10h12"/>',
   log: '<path d="M4 4.5h12M4 8.5h12M4 12.5h8M4 16.5h5"/>',
+  frontier: '<path d="M3 16.5h14M5 16.5c0-6 3-10 7-12M9 16.5c0-4 2-7 5-8.5M13 16.5c0-2 1-3.5 3-4.5"/>',
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
   spiral: '<circle cx="10" cy="10" r="6.5"/><circle cx="11.4" cy="9.3" r="4.3"/><circle cx="12.3" cy="9.4" r="2.2"/>',
   music: '<path d="M8.5 15V5.5l8-1.5V13.5"/><circle cx="6.5" cy="15" r="2"/><circle cx="14.5" cy="13.5" r="2"/>',
@@ -77,6 +78,7 @@ const MENU = [
     { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
     { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },
+    { href: "frontier.html", label: t("Frontier"), line: t("New research, as it is published"), g: "frontier" },
     { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
   ] },
   { name: t("Join"), items: [
@@ -114,9 +116,9 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   <div class="wrap">
     <a class="brand" href="index.html"><span class="sr" data-os></span>${MARK}${WORDMARK}</a>
     <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
-    <span data-account-slot></span>
-    <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a><a href="log.xml" type="application/atom+xml">${esc(t("Feed"))}</a></span>
+    <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a></span>
     <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").slice(0, 2).toUpperCase())}</summary></details>
+    <span data-account-slot></span>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
   <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>

@@ -4,15 +4,15 @@
 <base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Content-Addressed Storage &amp; Open Commons · Tlonix</title>
-<meta name="description" content="How IPFS, BitTorrent, the Nix store, and open cultural commons let anyone publish, verify, and share books, music, and software permanently.">
+<title>Almacenamiento direccionado por contenido y bienes comunes abiertos · Tlonix</title>
+<meta name="description" content="Cómo IPFS, BitTorrent, el store de Nix y los bienes comunes culturales abiertos permiten a cualquiera publicar, verificar y compartir libros, música y software de forma permanente.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Content-Addressed Storage &amp; Open Commons · Tlonix">
-<meta property="og:description" content="How IPFS, BitTorrent, the Nix store, and open cultural commons let anyone publish, verify, and share books, music, and software permanently.">
+<meta property="og:title" content="Almacenamiento direccionado por contenido y bienes comunes abiertos · Tlonix">
+<meta property="og:description" content="Cómo IPFS, BitTorrent, el store de Nix y los bienes comunes culturales abiertos permiten a cualquiera publicar, verificar y compartir libros, música y software de forma permanente.">
 <meta property="og:url" content="https://tlonix.com/es/tech-storage.html">
 <link rel="canonical" href="https://tlonix.com/es/tech-storage.html">
 <!-- i18n: the same page in each language -->
@@ -49,7 +49,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/privacy.html">Privacidad</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/music.html">Música</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Instalar</a> · <a href="es/apps.html">Aplicaciones y cambio de sistema</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/sovereignty.html">Tecnologías de la libertad</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/frontier.html">Frontera</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -57,58 +57,58 @@
   <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
   <div class="art" aria-hidden="true"><canvas class="bio" data-piece="seahorse" data-seed="53"></canvas></div>
   <div class="wrap">
-    <p class="eyebrow"><a href="es/sovereignty.html">Technologies of freedom</a><span class="sep" aria-hidden="true"></span><span>Knowledge &amp; culture</span></p>
-    <h1 id="page-title">Content-addressed storage. <em>Files named by what they are, not who controls the server.</em></h1>
-    <p class="lede">On today's web, a link points to a landlord's server. If the company shuts down, changes its terms, or quietly edits the file, the link breaks or lies. Content-addressed systems invert that model: every file is named by its cryptographic fingerprint, so anyone can mirror it and your own machine proves every byte is genuine.</p>
+    <p class="eyebrow"><a href="es/sovereignty.html">Tecnologías de la libertad</a><span class="sep" aria-hidden="true"></span><span>Conocimiento y cultura</span></p>
+    <h1 id="page-title">Almacenamiento direccionado por contenido. <em>Archivos nombrados por lo que son, no por quién controla el servidor.</em></h1>
+    <p class="lede">En la web de hoy, un enlace apunta al servidor de un casero. Si la empresa cierra, cambia sus condiciones o edita el archivo sin decirlo, el enlace se rompe o miente. Los sistemas direccionados por contenido invierten ese modelo: cada archivo se nombra por su huella criptográfica, así que cualquiera puede replicarlo y tu propia máquina prueba que cada byte es auténtico.</p>
     <div class="cta">
-      <a class="btn primary" href="es/tech-storage.html#what">Read the primer</a>
-      <button type="button" class="btn" data-ask="How does content-addressed storage like IPFS and the Nix store work, and how does it relate to Libhaven and Soundkit?">Ask Virgil</button>
-      <a class="btn quiet" href="es/sovereignty.html">All technologies</a>
+      <a class="btn primary" href="es/tech-storage.html#what">Leer la introducción</a>
+      <button type="button" class="btn" data-ask="¿Cómo funciona el almacenamiento direccionado por contenido, como IPFS y el store de Nix, y qué relación tiene con Libhaven y Soundkit?">Pregunta a Virgil</button>
+      <a class="btn quiet" href="es/sovereignty.html">Todas las tecnologías</a>
     </div>
   </div>
 </section>
 
 <section id="what" aria-labelledby="what-title" data-index="Qué es">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">What it is</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="what-title">Addressing data by cryptographic hash.</h2>
-    <p class="intro reveal">When you hash a file with SHA-256, you get a unique mathematical fingerprint. Change a single comma or pixel and the fingerprint changes completely. Protocols like <a href="https://ipfs.tech/">IPFS</a>, BitTorrent, Git, and the <a href="https://nixos.org/">Nix store</a> use that fingerprint as the address itself.</p>
-    <p class="intro reveal">That simple idea unlocks two superpowers: <strong>permanence</strong> (as long as even one peer anywhere holds the file, it stays reachable) and <strong>verifiability</strong> (you can fetch a package, book, or audio recording from an untrusted stranger and verify locally with mathematical certainty that it has not been tampered with).</p>
+    <div class="sh reveal"><span class="n">01</span><span class="t">Qué es</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">Direccionar los datos por su hash criptográfico.</h2>
+    <p class="intro reveal">Cuando calculas el hash SHA-256 de un archivo, obtienes una huella matemática única. Cambia una sola coma o un píxel y la huella cambia por completo. Protocolos como <a href="https://ipfs.tech/">IPFS</a>, BitTorrent, Git y el <a href="https://nixos.org/">store de Nix</a> usan esa huella como la propia dirección.</p>
+    <p class="intro reveal">Esa idea sencilla da dos superpoderes: <strong>permanencia</strong> (mientras un solo par, en cualquier lugar, tenga el archivo, sigue siendo accesible) y <strong>verificabilidad</strong> (puedes obtener un paquete, un libro o una grabación de audio de un desconocido en quien no confías y verificar en local, con certeza matemática, que no se ha manipulado).</p>
   </div>
 </section>
 
-<section id="why" aria-labelledby="why-title" data-index="Why it matters">
+<section id="why" aria-labelledby="why-title" data-index="Por qué importa">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Why it matters</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="why-title">Preserving human knowledge, art, and shared libraries.</h2>
-    <p class="intro reveal">Digital culture is strangely fragile — streaming platforms pull albums overnight, publishers alter e-books remotely, and link rot erases scientific datasets within a decade. Content-addressed distribution lets public-domain music, scientific literature, open software, and community catalogues survive intact for generations.</p>
-    <p class="intro reveal">Paired with physical sharing networks — books, vinyl, and tools lent between neighbours — open protocols turn isolated personal collections into a resilient global commons without requiring a central corporation to own it.</p>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Por qué importa</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Preservar el conocimiento humano, el arte y las bibliotecas compartidas.</h2>
+    <p class="intro reveal">La cultura digital es extrañamente frágil: las plataformas de streaming retiran álbumes de un día para otro, las editoriales alteran libros electrónicos a distancia y los enlaces rotos borran conjuntos de datos científicos en una década. La distribución direccionada por contenido permite que la música de dominio público, la literatura científica, el software abierto y los catálogos comunitarios sobrevivan intactos durante generaciones.</p>
+    <p class="intro reveal">Junto con redes de intercambio físico (libros, vinilos y herramientas prestados entre vecinos), los protocolos abiertos convierten colecciones personales aisladas en un bien común global y resiliente, sin necesidad de que lo posea una empresa central.</p>
   </div>
 </section>
 
-<section id="relation" aria-labelledby="relation-title" data-index="In our universe">
+<section id="relation" aria-labelledby="relation-title" data-index="En nuestro universo">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">How it connects to Tlonix and our projects</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="relation-title">How Tlonix and our projects fit in.</h2>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Cómo se conecta con Tlonix y nuestros proyectos</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">Cómo encajan Tlonix y nuestros proyectos.</h2>
     <div class="sov-grid reveal">
-      <article class="sov-card"><span class="sov-k">The Nix store in Tlonix <span class="st st-today">works today</span></span><p>Every single binary, library, shader, and config in Tlonix is content-addressed and pinned in <code>flake.lock</code>, verified before execution.</p></article>
-      <article class="sov-card"><span class="sov-k">Libhaven <span class="st st-dev">in development</span></span><p><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Libhaven</a> (on OrangeCat) brings the same distributed spirit to physical bookshelves, public book boxes, vinyl, and art — a worldwide neighbourhood library.</p></article>
+      <article class="sov-card"><span class="sov-k">El store de Nix en Tlonix <span class="st st-today">funciona hoy</span></span><p>Cada binario, biblioteca, shader y configuración de Tlonix está direccionado por contenido, fijado en <code>flake.lock</code> y verificado antes de ejecutarse.</p></article>
+      <article class="sov-card"><span class="sov-k">Libhaven <span class="st st-dev">en desarrollo</span></span><p><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Libhaven</a> (en OrangeCat) lleva el mismo espíritu distribuido a las estanterías físicas, los puntos públicos de intercambio de libros, los vinilos y el arte: una biblioteca de barrio mundial.</p></article>
       <article class="sov-card"><span class="sov-k">Música <span class="st st-today">funciona hoy</span></span><p><a href="es/music.html">Klangy</a> solo reproduce grabaciones que cualquiera puede copiar y compartir, y dice de dónde viene cada una. Su motor, <code>@bitbaum/soundkit</code>, rechaza cualquier otra licencia.</p></article>
     </div>
   </div>
 </section>
 
-<section id="deeper" aria-labelledby="deeper-title" data-index="Go deeper">
+<section id="deeper" aria-labelledby="deeper-title" data-index="Profundiza">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Primary sources &amp; next</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="deeper-title">Read the sources. <span class="soft">Explore the rest of the stack.</span></h2>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Fuentes primarias y siguiente paso</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Lee las fuentes. <span class="soft">Explora el resto del conjunto.</span></h2>
     <ul class="inst-limits reveal">
-      <li><a href="https://ipfs.tech/">IPFS — InterPlanetary File System</a></li>
-      <li><a href="es/music.html">Explore Klangy, Tlonix's free music app</a></li>
-      <li><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Libhaven project draft on OrangeCat</a></li>
-      <li><a href="es/technology.html">How the Nix store powers Tlonix</a></li>
+      <li><a href="https://ipfs.tech/">IPFS: InterPlanetary File System</a></li>
+      <li><a href="es/music.html">Explora Klangy, la aplicación de música gratuita de Tlonix</a></li>
+      <li><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Borrador del proyecto Libhaven en OrangeCat</a></li>
+      <li><a href="es/technology.html">Cómo el store de Nix sostiene Tlonix</a></li>
     </ul>
-    <div class="tech-pager reveal"><a class="btn quiet" href="es/tech-networks.html">← Resilient &amp; Uncensorable Networks</a> <a class="btn" href="es/sovereignty.html">All 10 technologies</a> <a class="btn primary" href="es/tech-money.html">Sound Money &amp; Cryptographic Privacy →</a></div>
+    <div class="tech-pager reveal"><a class="btn quiet" href="es/tech-networks.html">← Redes resilientes e incensurables</a> <a class="btn" href="es/sovereignty.html">Las 10 tecnologías</a> <a class="btn primary" href="es/tech-money.html">Dinero sólido y privacidad criptográfica →</a></div>
   </div>
 </section>
 

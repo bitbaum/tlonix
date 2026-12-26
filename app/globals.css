@@ -500,6 +500,98 @@ body.tx:has(.tx-account-embed) {
   display: flex;
   justify-content: flex-end;
 }
+/* The control and its menu, drawn as the site draws its own header and menu
+   (site/style.css: .top-lang, .top-lang-list, .mm): a quiet ring for the
+   person, a panel of the page's ground with a hairline, names that take the
+   accent, the same small signs. The behaviour stays accountkit's. */
+.tx-account-embed .acct-trigger {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  overflow: visible;
+}
+.tx-account-embed .acct-trigger:hover,
+.tx-account-embed .acct-trigger[aria-expanded="true"] {
+  color: var(--color-text);
+}
+.tx-account-embed .acct-trigger .acct-initials,
+.tx-account-embed .acct-trigger .acct-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+}
+.tx-account-embed .acct-trigger .acct-initials {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.tx-account-embed .acct-trigger:hover .acct-initials,
+.tx-account-embed .acct-trigger:hover .acct-avatar,
+.tx-account-embed .acct-trigger[aria-expanded="true"] .acct-initials,
+.tx-account-embed .acct-trigger[aria-expanded="true"] .acct-avatar {
+  border-color: var(--color-accent);
+}
+.tx-account-embed .acct-panel {
+  inset-block-start: calc(100% + 0.3rem);
+  padding: 0.35rem;
+  border-color: var(--color-line);
+  border-radius: 0.6rem;
+  /* Opaque: a frame cannot blur the page behind it as the site's menu does. */
+  background: var(--color-ground);
+  /* Drawn in, so the frame's edge does not cut it. */
+  box-shadow: 0 16px 24px -20px rgb(0 0 0 / 0.55);
+}
+.tx-account-embed .acct-identity {
+  padding: 0.6rem 0.7rem 0.7rem;
+}
+.tx-account-embed .acct-name {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.tx-account-embed .acct-secondary {
+  margin-block-start: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-faint);
+}
+.tx-account-embed .acct-row {
+  gap: 0.8rem;
+  padding: 0 0.7rem;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+.tx-account-embed .acct-row:hover,
+.tx-account-embed .acct-row:focus-visible {
+  background: transparent;
+  color: var(--color-accent-text);
+}
+.tx-account-sign {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tx-account-embed .acct-row:hover .tx-account-sign,
+.tx-account-embed .acct-row:focus-visible .tx-account-sign {
+  stroke: var(--color-accent);
+}
+/* Signing out has no sign of its own: it lines up with the names above it. */
+.tx-account-embed .acct-group:last-child .acct-row:not(:has(.acct-icon)) {
+  padding-inline-start: calc(0.7rem + 1.15rem + 0.8rem);
+  color: var(--color-text-muted);
+}
 .tx-screen-suggestions {
   display: flex;
   flex-direction: column;

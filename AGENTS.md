@@ -78,6 +78,22 @@ Repo-only notes live below this line.
   languages (`scripts/lib/log.mjs` says how, and refuses one that is not
   whole). The log's pages and its feed are made of them; never write an entry
   into `log.html` or `log.xml`.
+- **The site's other languages are made, never written by hand.** The English
+  pages in `site/` are the source. `python3 -I scripts/site/i18n.py` reads
+  them into `site/i18n/en.json`; a language is `site/i18n/<code>.json`, and
+  `--build` writes its pages (`site/<code>/`) and its words for the scripts.
+  After changing any English text: run it, translate what is new in every
+  language, `--build`, then `--check` (`pnpm run check:i18n`, part of
+  `verify`), which fails on a text some language lacks. The no-script menu on
+  every page is written by `scripts/site/noscript-nav.py` from the menu in
+  `site/js/common.js`.
+- **The Frontier page lists what a program found, and says so.**
+  `/api/frontier` (`lib/frontier.ts`) asks arXiv and OpenAlex through
+  `@bitbaum/sciencekit` every six hours, about the topics in
+  `scripts/lib/research-topics.mjs` (the Library's weekly watch reads the same
+  file); `site/data/frontier.json` is the list a release starts with
+  (`node scripts/frontier-seed.mjs` renews it). No model writes a word of it,
+  and a visitor's browser asks only this site.
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,
   Content-Length), `next.config.ts` adds the clean addresses, the security

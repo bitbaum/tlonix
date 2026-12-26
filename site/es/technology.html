@@ -52,7 +52,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/privacy.html">Privacidad</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/music.html">Música</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Instalar</a> · <a href="es/apps.html">Aplicaciones y cambio de sistema</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/sovereignty.html">Tecnologías de la libertad</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/frontier.html">Frontera</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -94,7 +94,7 @@
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3>Módulos de <span data-brand></span></h3><span class="st st-today">funciona hoy</span></div>
-          <p>The look (<span data-brand></span> Sky and eight Worlds), the Light and Full profiles, and the guide's wiring, published as a standalone NixOS module at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
+          <p>El aspecto (<span data-brand></span> Sky y ocho Mundos), los perfiles Light y Full y las conexiones del guía, publicados como un módulo de NixOS independiente en <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
           <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">funciona hoy</span></div>
@@ -102,8 +102,8 @@
           <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">x86-64 laptops: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
-          <p>Common x86-64 laptops running KDE Plasma 6 on Wayland, tested in automated NixOS VMs on every commit (including a 2-core, 4 GB Light profile). <a href="es/hardware.html">The hardware track</a>.</p>
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">portátiles x86-64: funciona hoy</span><span class="st st-plan">máquinas con el sistema preinstalado: planeado</span></span></div>
+          <p>Portátiles x86-64 comunes con KDE Plasma 6 en Wayland, probados en máquinas virtuales NixOS automatizadas en cada commit (incluido un perfil Light de 2 núcleos y 4 GB). <a href="es/hardware.html">La línea de hardware</a>.</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
       </ol>
@@ -173,22 +173,22 @@
 <section id="defaults" aria-labelledby="defaults-title" data-index="Por defecto">
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">Qué viene por defecto</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
-    <h2 class="title reveal" id="defaults-title">Clean by default. <span class="soft">Add anything in one line.</span></h2>
-    <p class="intro reveal">Version 0.1 ships only the base system, Plasma 6, Tlonix Sky with eight Worlds, and Virgil. No vendor AI apps or browsers are forced on you; every extra app is optional and declared in your flake.</p>
+    <h2 class="title reveal" id="defaults-title">Limpio por defecto. <span class="soft">Añade cualquier cosa en una línea.</span></h2>
+    <p class="intro reveal">La versión 0.1 incluye solo el sistema base, Plasma 6, Tlonix Sky con ocho Mundos y Virgil. No se te impone ninguna aplicación de IA ni navegador de fabricante; cada aplicación adicional es opcional y se declara en tu flake.</p>
     <div class="apps-wrap reveal">
       <table class="apps">
-        <caption class="sr">Included components and common optional apps with licence and source</caption>
-        <thead><tr><th scope="col">Component</th><th scope="col">Qué es</th><th scope="col">Estado</th><th scope="col" class="src">Origen</th></tr></thead>
+        <caption class="sr">Componentes incluidos y aplicaciones opcionales habituales, con licencia y fuente</caption>
+        <thead><tr><th scope="col">Componente</th><th scope="col">Qué es</th><th scope="col">Estado</th><th scope="col" class="src">Origen</th></tr></thead>
         <tbody>
-          <tr class="group"><th colspan="4" scope="colgroup">Ships in Tlonix 0.1</th></tr>
-          <tr><th scope="row">NixOS</th><td data-k="What">declarative Linux system, pinned by <code>flake.lock</code></td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky and eight Worlds</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
-          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
-          <tr><th scope="row">Full &amp; Light profiles</th><td data-k="What">zram swap and Full / Calm / Still looks for older machines</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Optional apps (add in one flake line, not bundled in 0.1)</th></tr>
-          <tr><th scope="row">Brave / Firefox</th><td data-k="What">browsers from nixpkgs (open source)</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
-          <tr><th scope="row">Local models (Ollama)</th><td data-k="What">offline inference on your own hardware</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
-          <tr><th scope="row">Coding &amp; desktop agents</th><td data-k="What">Claude, Codex, Gemini, Grok, Cursor — your choice of provider</td><td data-k="Status" class="lic prop">optional · mixed licences</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Incluido en Tlonix 0.1</th></tr>
+          <tr><th scope="row">NixOS</th><td data-k="What">sistema Linux declarativo, fijado por <code>flake.lock</code></td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">el escritorio, con <span data-brand></span> Sky y ocho Mundos</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
+          <tr><th scope="row">Perfiles Full y Light</th><td data-k="What">intercambio zram y aspectos Full / Calm / Still para máquinas antiguas</td><td data-k="Status" class="lic free">incluido</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Aplicaciones opcionales (se añaden con una línea del flake, no incluidas en la 0.1)</th></tr>
+          <tr><th scope="row">Brave / Firefox</th><td data-k="What">navegadores de nixpkgs (código abierto)</td><td data-k="Status" class="lic free">opcional</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr><th scope="row">Modelos locales (Ollama)</th><td data-k="What">inferencia sin conexión en tu propio hardware</td><td data-k="Status" class="lic free">opcional</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
+          <tr><th scope="row">Agentes de programación y de escritorio</th><td data-k="What">Claude, Codex, Gemini, Grok, Cursor: tú eliges el proveedor</td><td data-k="Status" class="lic prop">opcional · licencias diversas</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -200,7 +200,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">Comparado, con honestidad</span><span class="rule"></span></div>
     <h2 class="title reveal" id="compare-title">Dónde gana. <span class="soft">Dónde no.</span></h2>
-    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: commercial apps, OEM hardware polish, battery. The table is dated 2026-12-20. Pick a system to set beside it, or click any cell in the full table below to read the exact reason, verification command and primary sources.</p>
+    <p class="intro reveal">Cada sistema de aquí es bueno en algo. Las filas dicen dónde está cada uno hoy, incluido dónde un Mac o Windows es simplemente mejor: aplicaciones comerciales, acabado del hardware OEM, batería. La tabla lleva fecha del 2026-12-20. Elige un sistema para ponerlo al lado, o haz clic en cualquier celda de la tabla completa de abajo para leer la razón exacta, el comando de verificación y las fuentes primarias.</p>
     <div class="compare-wrap reveal">
       <div class="legend" aria-hidden="true"><span><i class="v yes"></i>sí</span><span><i class="v part"></i>en parte</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planeado</span></div>
       <div class="cmp" id="cmp"><noscript><p class="intro">La comparación necesita JavaScript para mostrarse.</p></noscript></div>

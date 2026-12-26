@@ -1,0 +1,47 @@
+{
+  "id": "frontier",
+  "at": "2026-12-26T16:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Frontier: new research, as it is published",
+      "body": [
+        "<p>Beside the Library there is a new page, <a href=\"frontier.html\">Frontier</a>. It lists papers of the last thirty days on what Tlonix follows: safe AI agents, cryptography after quantum computers, system security, proven software and nine more topics. A program asks arXiv and OpenAlex several times a day; your browser asks only this site.</p>",
+        "<p>Nobody here has read a paper before it appears, and no model sums it up. A preprint says that it has not been peer reviewed. What we have read and chosen stays in the Library.</p>",
+        "<p>In the header your account is now at the right end, and its menu looks like the rest of the site. The link to the feed left the header; it is on this page.</p>"
+      ]
+    },
+    "de": {
+      "title": "Frontier: neue Forschung, sobald sie erscheint",
+      "body": [
+        "<p>Neben der Bibliothek gibt es eine neue Seite, <a href=\"de/frontier.html\">Frontier</a>. Sie listet Arbeiten der letzten dreissig Tage zu dem, was Tlonix verfolgt: sichere KI-Agenten, Kryptografie nach dem Quantencomputer, Sicherheit des Systems, bewiesene Software und neun weitere Themen. Ein Programm fragt arXiv und OpenAlex mehrmals am Tag; Ihr Browser fragt nur diese Website.</p>",
+        "<p>Niemand hier hat eine Arbeit gelesen, bevor sie erscheint, und kein Modell fasst sie zusammen. Bei einem Preprint steht, dass er nicht begutachtet ist. Was wir gelesen und ausgewählt haben, bleibt in der Bibliothek.</p>",
+        "<p>In der Kopfzeile steht Ihr Konto jetzt ganz rechts, und sein Menü sieht aus wie der Rest der Website. Der Link zum Feed ist aus der Kopfzeile verschwunden; er steht auf dieser Seite.</p>"
+      ]
+    },
+    "es": {
+      "title": "Frontera: investigación nueva, en cuanto se publica",
+      "body": [
+        "<p>Junto a la Biblioteca hay una página nueva, <a href=\"es/frontier.html\">Frontera</a>. Reúne artículos de los últimos treinta días sobre lo que Tlonix sigue: agentes de IA seguros, criptografía después del ordenador cuántico, seguridad del sistema, software demostrado y nueve temas más. Un programa pregunta a arXiv y a OpenAlex varias veces al día; tu navegador solo pregunta a este sitio.</p>",
+        "<p>Nadie aquí ha leído un artículo antes de que aparezca, y ningún modelo lo resume. Un preprint dice que no ha pasado revisión por pares. Lo que hemos leído y elegido sigue en la Biblioteca.</p>",
+        "<p>En la cabecera tu cuenta está ahora en el extremo derecho, y su menú se parece al resto del sitio. El enlace al feed salió de la cabecera; está en esta página.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Frontière : la recherche nouvelle, dès sa parution",
+      "body": [
+        "<p>À côté de la Bibliothèque, il y a une nouvelle page, <a href=\"fr/frontier.html\">Frontière</a>. Elle réunit les articles des trente derniers jours sur ce que Tlonix suit : des agents d'IA sûrs, la cryptographie après l'ordinateur quantique, la sécurité du système, le logiciel prouvé et neuf autres sujets. Un programme interroge arXiv et OpenAlex plusieurs fois par jour ; votre navigateur n'interroge que ce site.</p>",
+        "<p>Personne ici n'a lu un article avant qu'il paraisse, et aucun modèle ne le résume. Une prépublication dit qu'elle n'a pas été évaluée par les pairs. Ce que nous avons lu et choisi reste dans la Bibliothèque.</p>",
+        "<p>Dans l'en-tête, votre compte est maintenant tout à droite, et son menu ressemble au reste du site. Le lien vers le flux a quitté l'en-tête ; il est sur cette page.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Fronteira: pesquisa nova, assim que é publicada",
+      "body": [
+        "<p>Ao lado da Biblioteca há uma página nova, <a href=\"pt-BR/frontier.html\">Fronteira</a>. Ela reúne artigos dos últimos trinta dias sobre o que o Tlonix acompanha: agentes de IA seguros, criptografia depois do computador quântico, segurança do sistema, software provado e mais nove temas. Um programa pergunta ao arXiv e ao OpenAlex várias vezes por dia; seu navegador pergunta só a este site.</p>",
+        "<p>Ninguém aqui leu um artigo antes de ele aparecer, e nenhum modelo o resume. Um preprint diz que não passou por revisão por pares. O que lemos e escolhemos continua na Biblioteca.</p>",
+        "<p>No cabeçalho, sua conta agora fica na ponta direita, e o menu dela se parece com o resto do site. O link para o feed saiu do cabeçalho; ele está nesta página.</p>"
+      ]
+    }
+  }
+}

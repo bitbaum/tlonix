@@ -1,5 +1,5 @@
 # Words in scripts not yet written as t("..."): what a language other than English would still show in English.
-# tools/i18n/build.py --check fails on a sentence not in this list; the list may only shrink.
+# scripts/site/i18n.py --check fails on a sentence not in this list; the list may only shrink.
 js/common.js: #loop-steps li
 js/common.js: .layers li
 js/common.js: .layers li, .arch-fig .plate
@@ -23,6 +23,8 @@ js/demos.js: nixos-rebuild switch
 js/demos.js: nixos-rebuild switch --rollback
 js/demos.js: node cur
 js/demos.js: node on
+js/frontier.js: log-entry fr-entry
+js/frontier.js: st st-plan
 js/music.js: .ml-list section
 js/music.js: Early music
 js/music.js: bamboo flute
@@ -37,3 +39,4 @@ js/sky.js: a, button, input, .dock
 js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, summary, input, select, textarea, label, img, svg,
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input
+js/worlds-stage.js: makes it the home page
