@@ -25,7 +25,12 @@
   "Early music",
   "World",
   "Ambient",
-  "Electronic"
+  "Electronic",
+  "Techno",
+  "House",
+  "Drum & Bass",
+  "Dubstep",
+  "IDM"
  ],
  "regions": [
   "Europe",
@@ -5029,6 +5034,1497 @@
     "Licence: Public domain (performance and recording: work of the United States Army Band, a US government work; composition: traditional)",
     "From \"The United States Army Strings\", 2007"
    ]
+  },
+  {
+   "id": "audionautix-azimuth",
+   "title": "Azimuth",
+   "work": "Azimuth",
+   "composer": "Jason Shaw",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://audionautix.com/free-music/electronic",
+   "checked": "2026-12-24",
+   "seconds": 249,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
+   "genres": [
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Published by Audionautix; licence statement: https://audionautix.com/creative-commons-music"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.3
+   }
+  },
+  {
+   "id": "audionautix-continuum",
+   "title": "Continuum",
+   "work": "Continuum",
+   "composer": "Jason Shaw",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://audionautix.com/free-music/electronic",
+   "checked": "2026-12-24",
+   "seconds": 305,
+   "mood": "Deep",
+   "vibes": [
+    "Passionate",
+    "Vast"
+   ],
+   "genres": [
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Published by Audionautix; licence statement: https://audionautix.com/creative-commons-music"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.8
+   }
+  },
+  {
+   "id": "macleod-edm-detection-mode",
+   "title": "EDM Detection Mode",
+   "work": "EDM Detection Mode",
+   "composer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://incompetech.com/music/royalty-free/music.html",
+   "checked": "2026-12-24",
+   "seconds": 364,
+   "mood": "Night",
+   "vibes": [
+    "Playful",
+    "Passionate"
+   ],
+   "genres": [
+    "House",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Licence statement: https://incompetech.com/music/royalty-free/licenses/"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.1
+   }
+  },
+  {
+   "id": "macleod-deep-and-dirty",
+   "title": "Deep and Dirty",
+   "work": "Deep and Dirty",
+   "composer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://incompetech.com/music/royalty-free/music.html",
+   "checked": "2026-12-24",
+   "seconds": 440,
+   "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Licence statement: https://incompetech.com/music/royalty-free/licenses/"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.3
+   }
+  },
+  {
+   "id": "macleod-ethernight-club",
+   "title": "Ethernight Club",
+   "work": "Ethernight Club",
+   "composer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://incompetech.com/music/royalty-free/music.html",
+   "checked": "2026-12-24",
+   "seconds": 303,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Playful"
+   ],
+   "genres": [
+    "House",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Licence statement: https://incompetech.com/music/royalty-free/licenses/"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.5
+   }
+  },
+  {
+   "id": "teknoaxe-life-of-a-photon",
+   "title": "Life of a Photon",
+   "work": "Life of a Photon",
+   "composer": "TeknoAXE",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.teknoaxe.com/Link_Code_3.php?q=2499&genre=Breakbeats",
+   "checked": "2026-12-24",
+   "seconds": 266,
+   "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Vast"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.6
+   }
+  },
+  {
+   "id": "teknoaxe-diabolical-danger-dan",
+   "title": "Diabolical Danger Dan",
+   "work": "Diabolical Danger Dan",
+   "composer": "TeknoAXE",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.teknoaxe.com/Link_Code_3.php?q=2522&genre=Techno",
+   "checked": "2026-12-24",
+   "seconds": 274,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Techno",
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.7
+   }
+  },
+  {
+   "id": "cellardoor-solarflower",
+   "title": "Solarflower",
+   "work": "Solarflower",
+   "composer": "CellarDoor",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-017",
+   "checked": "2026-12-24",
+   "seconds": 282,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2.7
+   }
+  },
+  {
+   "id": "photophob-automatic-landing-zone",
+   "title": "Automatic Landing Zone",
+   "work": "Automatic Landing Zone",
+   "composer": "Photophob",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/EAR014",
+   "checked": "2026-12-24",
+   "seconds": 235,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.1
+   }
+  },
+  {
+   "id": "photophob-space-anthem-nr-42",
+   "title": "Space Anthem nr.42",
+   "work": "Space Anthem nr.42",
+   "composer": "Photophob",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/EAR014",
+   "checked": "2026-12-24",
+   "seconds": 359,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8
+   }
+  },
+  {
+   "id": "softspace-candle-flicker",
+   "title": "Candle Flicker",
+   "work": "Candle Flicker",
+   "composer": "Softspace",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/mt007",
+   "checked": "2026-12-24",
+   "seconds": 341,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.8
+   }
+  },
+  {
+   "id": "softspace-subliminal",
+   "title": "Subliminal",
+   "work": "Subliminal",
+   "composer": "Softspace",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/mt007",
+   "checked": "2026-12-24",
+   "seconds": 425,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.4
+   }
+  },
+  {
+   "id": "boktor-dead-ball-situation",
+   "title": "Dead ball situation",
+   "work": "Dead ball situation",
+   "composer": "Boktor",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/onmp225",
+   "checked": "2026-12-24",
+   "seconds": 442,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.5
+   }
+  },
+  {
+   "id": "boktor-bass-rebel",
+   "title": "Bass rebel",
+   "work": "Bass rebel",
+   "composer": "Boktor",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/onmp225",
+   "checked": "2026-12-24",
+   "seconds": 437,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.1
+   }
+  },
+  {
+   "id": "dafuqex-dead-rising",
+   "title": "Dead Rising",
+   "work": "Dead Rising",
+   "composer": "Dafuqex",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://archive.org/details/SRS03206",
+   "checked": "2026-12-24",
+   "seconds": 257,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -8.7
+   }
+  },
+  {
+   "id": "dafuqex-superheated",
+   "title": "Superheated",
+   "work": "Superheated",
+   "composer": "Dafuqex",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://archive.org/details/SRS03206",
+   "checked": "2026-12-24",
+   "seconds": 269,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -9.1
+   }
+  },
+  {
+   "id": "side-9000-phuture-original",
+   "title": "Phuture (Original)",
+   "work": "Phuture (Original)",
+   "composer": "Side 9000",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/stroboskop027",
+   "checked": "2026-12-24",
+   "seconds": 323,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.8
+   }
+  },
+  {
+   "id": "side-9000-illusion-original",
+   "title": "Illusion (Original)",
+   "work": "Illusion (Original)",
+   "composer": "Side 9000",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/stroboskop027",
+   "checked": "2026-12-24",
+   "seconds": 287,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2.8
+   }
+  },
+  {
+   "id": "drumsynth-moving-to-the-sun",
+   "title": "Moving to the Sun",
+   "work": "Moving to the Sun",
+   "composer": "Drumsynth",
+   "licence": {
+    "id": "CC0 1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/gt483Drumsynth-MovingToTheSun",
+   "checked": "2026-12-24",
+   "seconds": 434,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -8.3
+   }
+  },
+  {
+   "id": "drumsynth-space-fighter",
+   "title": "Space Fighter",
+   "work": "Space Fighter",
+   "composer": "Drumsynth",
+   "licence": {
+    "id": "CC0 1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/gt483Drumsynth-MovingToTheSun",
+   "checked": "2026-12-24",
+   "seconds": 362,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.8,
+    "truePeak": -6.8
+   }
+  },
+  {
+   "id": "fanu-brotz",
+   "title": "Brotz",
+   "work": "Brotz",
+   "composer": "Fanu",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/pcms008SanityAndSoundness",
+   "checked": "2026-12-24",
+   "seconds": 319,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -9.7
+   }
+  },
+  {
+   "id": "floating-mind-poison-form2",
+   "title": "Poison Form2",
+   "work": "Poison Form2",
+   "composer": "Floating Mind",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://archive.org/details/Monokrak209FloatingMind_Ready_For_Flying",
+   "checked": "2026-12-24",
+   "seconds": 469,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -4.6
+   }
+  },
+  {
+   "id": "the-rhythmist-derek-sc-ultra-hd",
+   "title": "Ultra HD",
+   "work": "Ultra HD",
+   "composer": "The Rhythmist (Derek Scott)",
+   "licence": {
+    "id": "CC BY-SA 2.5",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5/"
+   },
+   "source": "https://archive.org/details/RAR005_Derek_Scott_Tomorrow_EP",
+   "checked": "2026-12-24",
+   "seconds": 252,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.7
+   }
+  },
+  {
+   "id": "cdk-december-nights",
+   "title": "December Nights",
+   "work": "December Nights",
+   "composer": "cdk",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://ccmixter.org/files/cdk/34714",
+   "checked": "2026-12-24",
+   "seconds": 239,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.9
+   }
+  },
+  {
+   "id": "cdk-saturdays-basement",
+   "title": "Saturdays Basement",
+   "work": "Saturdays Basement",
+   "composer": "cdk",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://ccmixter.org/files/cdk/45072",
+   "checked": "2026-12-24",
+   "seconds": 210,
+   "mood": "Night",
+   "vibes": [
+    "Playful",
+    "Dark"
+   ],
+   "genres": [
+    "Techno",
+    "House",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -9.6
+   }
+  },
+  {
+   "id": "cdk-warriors-fall",
+   "title": "Warriors Fall (Original RumbleStep Mix)",
+   "work": "Warriors Fall (Original RumbleStep Mix)",
+   "composer": "cdk",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://ccmixter.org/files/cdk/50691",
+   "checked": "2026-12-24",
+   "seconds": 259,
+   "mood": "Deep",
+   "vibes": [
+    "Passionate",
+    "Dark"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Dubstep",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "notes": [
+    "Featuring Darryl J"
+   ],
+   "loudness": {
+    "lufs": -19.8,
+    "truePeak": -7.7
+   }
+  },
+  {
+   "id": "line-noise-border-of-the-universe-pt-iii",
+   "title": "Border Of The Universe pt III",
+   "work": "Border Of The Universe pt III",
+   "composer": "Line Noise",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-022",
+   "checked": "2026-12-24",
+   "seconds": 411,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.7,
+    "truePeak": -6.4
+   }
+  },
+  {
+   "id": "massju-nokii-a-conspiracy-of-light-an",
+   "title": "Nokii (a conspiracy of light and dust)",
+   "work": "Nokii (a conspiracy of light and dust)",
+   "composer": "Massju",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-023",
+   "checked": "2026-12-24",
+   "seconds": 377,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.5
+   }
+  },
+  {
+   "id": "massju-korikon-limping-eyes",
+   "title": "Korikon (limping eyes)",
+   "work": "Korikon (limping eyes)",
+   "composer": "Massju",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-023",
+   "checked": "2026-12-24",
+   "seconds": 334,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -8.4
+   }
+  },
+  {
+   "id": "monoculture-cause-and-consequence",
+   "title": "Cause and Consequence",
+   "work": "Cause and Consequence",
+   "composer": "MonoCulture",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-019",
+   "checked": "2026-12-24",
+   "seconds": 319,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.9
+   }
+  },
+  {
+   "id": "monoculture-parco-girls",
+   "title": "Parco Girls",
+   "work": "Parco Girls",
+   "composer": "MonoCulture",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-019",
+   "checked": "2026-12-24",
+   "seconds": 257,
+   "mood": "Night",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -6.6
+   }
+  },
+  {
+   "id": "alma-stars-are-shining-now",
+   "title": "Stars are Shining Now",
+   "work": "Stars are Shining Now",
+   "composer": "AlmA",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/alma-sententia",
+   "checked": "2026-12-24",
+   "seconds": 344,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.6
+   }
+  },
+  {
+   "id": "dmitriy-samoylenko-old-forms-must-die",
+   "title": "Old Forms Must Die",
+   "work": "Old Forms Must Die",
+   "composer": "Dmitriy Samoylenko",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/dmitriy-samoylenko-elements-knowledge",
+   "checked": "2026-12-24",
+   "seconds": 317,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.1
+   }
+  },
+  {
+   "id": "dmitriy-samoylenko-to-be-in-a-moment",
+   "title": "To Be in a Moment",
+   "work": "To Be in a Moment",
+   "composer": "Dmitriy Samoylenko",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/dmitriy-samoylenko-elements-knowledge",
+   "checked": "2026-12-24",
+   "seconds": 431,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -2.4
+   }
+  },
+  {
+   "id": "monoculture-lonely-cowpass",
+   "title": "Lonely Cowpass",
+   "work": "Lonely Cowpass",
+   "composer": "MonoCulture",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://archive.org/details/USR-002",
+   "checked": "2026-12-24",
+   "seconds": 384,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.9
+   }
+  },
+  {
+   "id": "softspace-spinner",
+   "title": "Spinner",
+   "work": "Spinner",
+   "composer": "Softspace",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/mt012",
+   "checked": "2026-12-24",
+   "seconds": 336,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.4
+   }
+  },
+  {
+   "id": "anchore-state-deep-forest",
+   "title": "Deep forest",
+   "work": "Deep forest",
+   "composer": "Anchore State",
+   "licence": {
+    "id": "CC0 1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/gt459AnchoreState-ChangesOfLifeEp",
+   "checked": "2026-12-24",
+   "seconds": 225,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.9
+   }
+  },
+  {
+   "id": "mathias-lohne-whalestep",
+   "title": "Whalestep",
+   "work": "Whalestep",
+   "composer": "Mathias Lohne",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Whalestep.ogg",
+   "checked": "2026-12-24",
+   "seconds": 194,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6
+   }
+  },
+  {
+   "id": "elysis-gerd-raudenbusc-infight",
+   "title": "Infight",
+   "work": "Infight",
+   "composer": "Elysis (Gerd Raudenbusch)",
+   "licence": {
+    "id": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0/"
+   },
+   "source": "https://archive.org/details/elysis-infight",
+   "checked": "2026-12-24",
+   "seconds": 358,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.1
+   }
+  },
+  {
+   "id": "fature-hornet",
+   "title": "Hornet",
+   "work": "Hornet",
+   "composer": "Fature",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/TheGatheringEp",
+   "checked": "2026-12-24",
+   "seconds": 314,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.7
+   }
+  },
+  {
+   "id": "ibunshi-indidjin-swamp-funk",
+   "title": "Swamp Funk",
+   "work": "Swamp Funk",
+   "composer": "Ibunshi & Indidjin",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/pcms008SanityAndSoundness",
+   "checked": "2026-12-24",
+   "seconds": 430,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.6
+   }
+  },
+  {
+   "id": "lodestar-tourist-trappin",
+   "title": "Tourist Trappin'",
+   "work": "Tourist Trappin'",
+   "composer": "Lodestar",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://archive.org/details/avxmp3_002_spectrum_ep",
+   "checked": "2026-12-24",
+   "seconds": 326,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.7
+   }
+  },
+  {
+   "id": "oedipax-with-digigeist-levitation",
+   "title": "Levitation",
+   "work": "Levitation",
+   "composer": "Oedipax (with digigeist, farci)",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Oedipax_-_Levitation.ogg",
+   "checked": "2026-12-24",
+   "seconds": 276,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -9.3
+   }
+  },
+  {
+   "id": "acidrain-lava",
+   "title": "Lava",
+   "work": "Lava",
+   "composer": "Acidrain",
+   "licence": {
+    "id": "CC BY-SA 2.5",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5/"
+   },
+   "source": "https://archive.org/details/gruen011",
+   "checked": "2026-12-24",
+   "seconds": 358,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.4
+   }
+  },
+  {
+   "id": "artem-folevski-china-butique",
+   "title": "China Butique",
+   "work": "China Butique",
+   "composer": "Artem Folevski",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/shoki005g",
+   "checked": "2026-12-24",
+   "seconds": 435,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.6
+   }
+  },
+  {
+   "id": "microfluid-morning-monochrome",
+   "title": "Morning Monochrome",
+   "work": "Morning Monochrome",
+   "composer": "Microfluid",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://archive.org/details/TAM026-microfluid",
+   "checked": "2026-12-24",
+   "seconds": 407,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.9
+   }
+  },
+  {
+   "id": "patrick-walker-irradiation",
+   "title": "Irradiation",
+   "work": "Irradiation",
+   "composer": "Patrick Walker",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://archive.org/details/avxmp3_001_irradiation_ep",
+   "checked": "2026-12-24",
+   "seconds": 484,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.2
+   }
   },
   {
    "id": "tlonix-the-cyclical-night",

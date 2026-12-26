@@ -9,9 +9,10 @@
 The words go to the window that is open, or to a new one: this is how Virgil
 plays music. They stay on this computer.
 
-The page is the website's own music page (site/music.html), which is an app
-in one window; it is on this computer, served by music_server.py, so it opens
-at once and without a network. Links to the world open in the browser.
+What it shows is Klangy as it runs on the web (klangy.orangecat.ch), without
+its server: the same files, on this computer (music/nix/package.nix), served by
+music_server.py. So it opens at once and without a network, and there is no
+account in it. Links to the world open in the browser.
 
 What is made there (a file, its parts, a project) is saved to Downloads. The
 microphone is given to this page only, and only when its button is pressed.
@@ -42,6 +43,7 @@ import music_server
 APP_ID = "tlonix-music"  # the same name as its menu entry, so the panel shows one icon for it
 NAME = "Klangy"
 PORT = 7727
+WEB = "https://klangy.orangecat.ch"  # the same app on the web: what is new, what comes next
 GROUND = "#040405"
 
 
@@ -50,9 +52,9 @@ def folder(variable, fallback):
 
 
 class Page(QWebEnginePage):
-    def __init__(self, profile, parent, home):
+    def __init__(self, profile, parent, home, places):
         super().__init__(profile, parent)
-        self.home = home
+        self.home, self.places = home, places
         self.permissionRequested.connect(self.permit)
 
     def permit(self, asked):
@@ -68,11 +70,11 @@ class Page(QWebEnginePage):
         if not main_frame:
             return True
         ours = url.host() == self.home.host() and url.port() == self.home.port()
-        if ours and url.path().endswith("/music.html"):
+        if ours and url.path().strip("/") in self.places:
             return True
-        # anything else is the website, or the world: it belongs in the browser
+        # anything else is a page of Klangy on the web, or the world: it belongs in the browser
         if ours:
-            url = QUrl(music_server.SITE + url.path())
+            url = QUrl(WEB + url.path())
         if url.scheme() in ("https", "http"):
             QDesktopServices.openUrl(url)
         return False
@@ -88,14 +90,14 @@ class Page(QWebEnginePage):
 
 
 class Window(QWebEngineView):
-    def __init__(self, profile, home):
+    def __init__(self, profile, home, places):
         super().__init__()
         self.setWindowTitle(NAME)
         self.setMinimumSize(360, 480)
         self.kept = QSettings(os.path.join(folder("XDG_STATE_HOME", "~/.local/state"), "window.ini"), QSettings.Format.IniFormat)
         if not self.restoreGeometry(self.kept.value("geometry") or b""):
             self.resize(1200, 780)
-        page = Page(profile, self, home)
+        page = Page(profile, self, home, places)
         page.setBackgroundColor(QColor(GROUND))  # never a white flash
         s = page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
@@ -124,15 +126,20 @@ class Window(QWebEngineView):
         super().closeEvent(event)
 
 
-def page_of(ui):
-    """The page in the person's language, when the site has it."""
+def places_of(ui):
+    """Where the app has a page: "" is English, "de" German, and so on."""
+    return [""] + sorted(d for d in os.listdir(ui) if os.path.isfile(os.path.join(ui, d, "index.html")))
+
+
+def language_of(places):
+    """The place in the person's language, when there is one."""
     for name in QLocale.system().uiLanguages():
         for code in (name, name.split("-")[0]):
-            if os.path.isfile(os.path.join(ui, code, "music.html")):
-                return f"{code}/music.html"
+            if code in places:
+                return code
             if code == "en":
-                return "music.html"
-    return "music.html"
+                return ""
+    return ""
 
 
 def wanted():
@@ -196,7 +203,8 @@ def main():
     profile.setPersistentStoragePath(os.path.join(state, "web"))
     profile.setCachePath(os.path.join(state, "cache"))
     profile.downloadRequested.connect(keep)
-    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{page_of(ui)}"))
+    places = places_of(ui)
+    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{language_of(places)}"), places)
 
     def knock():
         s = door.nextPendingConnection()

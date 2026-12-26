@@ -115,7 +115,7 @@ export const TLONIX_SCREENS: readonly TlonixScreen[] = [
     label: "Klangy (music)",
     page: "music.html",
     whenToUse:
-      "Free public-domain and permissive recordings to work to, powered by @bitbaum/soundkit",
+      "Klangy, the music app: free recordings found by feeling, mixing two that fit, making a track from a sentence",
     keywords: [
       "music",
       "klangy",

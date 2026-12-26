@@ -14,9 +14,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&
 const LANG = document.documentElement.lang || "en";
 const t = langkit.createFormatter({ locale: LANG, messages: self.MSG });
 
-// music.html is an app, not a page of the site: <html data-app> has no header, menu, footer or Ask, and is entered and
-// left by a whole load. The desktop runs the same page in a window of its own (bitbaum/tlonix, music/).
-const APP = document.documentElement.dataset.app != null;
 // A page the server renders (signing in, a person's own screens; components/site-frame.tsx): the same header and footer,
 // but its <main> is not swapped for a file's, and it has no translated files to switch to yet.
 const OWN = document.documentElement.dataset.own != null;
@@ -62,7 +59,7 @@ const MENU = [
   { name: t("See it"), items: [
     { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "worlds" },
     { href: "worlds.html", label: t("Worlds"), line: t("A description becomes a place, one a day"), g: "worlds" },
-    { href: "music.html", label: t("Music"), line: t("Free recordings to work to, on @bitbaum/soundkit"), g: "music" },
+    { href: "music.html", label: t("Music"), line: t("Klangy: say what you feel, hear it, mix it, change it"), g: "music" },
     { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
   ] },
   { name: t("Use it"), items: [
@@ -108,7 +105,6 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 
 /* ------------------------------------------------------------------ the header, its menu, and the footer */
 (function chrome() {
-  if (APP) return;
   const cur = (href) => (href === here ? ' aria-current="page"' : "");
   const groups = MENU.map((g, i) => `<div class="mm-col" data-group="${i}"><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}"${cur(it.href)}><svg class="glyph" viewBox="0 0 20 20" aria-hidden="true">${GLYPH[it.g]}</svg><span><b>${esc(it.label)}</b><small>${esc(it.line)}</small></span></a></li>`).join("")}</ul></div>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `
@@ -204,7 +200,6 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 /* ------------------------------------------------------------------ Ask and sign-up: mounted now, switched on when their endpoints exist */
 // FLAGS turns each on; ?preview=ask,signup shows them on one visit, for review.
 (function askAndSignup() {
-  if (APP) return;
   const preview = new URLSearchParams(location.search).get("preview")?.split(",") || [];
   const on = (k) => FLAGS[k] || preview.includes(k);
   document.body.insertAdjacentHTML("beforeend", '<div id="ask-root"></div>');
@@ -325,7 +320,6 @@ onPage(function quietImages() {
 
 /* ------------------------------------------------------------------ header, progress, section index */
 onPage(function scrolling(signal) {
-  if (APP) return;
   const header = $(".top"), progress = $(".progress"), index = $(".index");
   const sections = $$("main > section[data-index]");
   index.innerHTML = sections.map((s, i) => `<a href="#${s.id}"><span>${esc(s.dataset.index)}</span>${String(i + 1).padStart(2, "0")}</a>`).join("");
@@ -380,7 +374,7 @@ onPage(function reveal(signal) {
 /* ------------------------------------------------------------------ an outbound link's arrow stays with its last word */
 onPage(() => $$('a[href^="http"]').forEach((a) => {
   const last = a.lastChild;
-  if (!last || last.nodeType !== 3 || a.querySelector(".lw")) return;
+  if (!last || last.nodeType !== 3 || a.querySelector(".lw") || a.matches(".btn, .chip")) return; // a button carries no arrow
   const m = /(\S{1,8})\s*$/.exec(last.data); // the last few letters only: a long address still wraps before them
   if (!m) return;
   const span = document.createElement("span");
@@ -518,7 +512,7 @@ onPage(function film(signal) {
 // A same-site link fetches its page and swaps <main>, the title and the page's own scripts; the header, the footer,
 // the music and its controls are never torn down. Anything unexpected falls back to an ordinary page load.
 (function softNavigation() {
-  if (APP || OWN || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
+  if (OWN || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
   history.scrollRestoration = "manual";
   const live = document.createElement("p");
   live.className = "sr"; live.setAttribute("aria-live", "polite");
@@ -532,7 +526,6 @@ onPage(function film(signal) {
     if (!a || a.target && a.target !== "_self" || a.hasAttribute("download") || a.dataset.hard != null) return null;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || !/(\.html|\/)$/.test(u.pathname)) return null;
-    if (/\/music\.html$/.test(u.pathname)) return null; // the app has its own frame
     if (u.pathname === location.pathname && u.search === location.search) return null; // a jump within the page
     if (u.pathname.replace(/[^/]*$/, "") !== location.pathname.replace(/[^/]*$/, "")) return null; // another language
     return u;

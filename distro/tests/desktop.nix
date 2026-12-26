@@ -571,7 +571,7 @@
           # Klangy is a program of its own: a window under its own name, which a second start raises.
           # There is no network here: its page comes from the machine's disk.
           machine.succeed("${asAlice "systemd-run --user --collect --unit=music tlonix-music"}")
-          machine.wait_until_succeeds("curl -fsS http://127.0.0.1:7727/music.html | grep -q 'Klangy'", timeout=120)
+          machine.wait_until_succeeds("curl -fsS http://127.0.0.1:7727/ | grep -q 'Klangy'", timeout=120)
           machine.wait_until_succeeds("ls /home/alice/.local/state/tlonix-music/web", timeout=60)
           machine.sleep(12)
           machine.screenshot("listening-room")
@@ -704,13 +704,13 @@
 
       with subtest("nothing plays: one sign in the bar, and it starts music for this hour"):
           machine.screenshot("playing-nothing")
-          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/music.html")
+          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/")
           machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
-          machine.wait_until_succeeds("curl -fsS -m 3 http://127.0.0.1:7727/music.html | grep -q Klangy", timeout=120)
+          machine.wait_until_succeeds("curl -fsS -m 3 http://127.0.0.1:7727/ | grep -q Klangy", timeout=120)
           machine.sleep(5)
           machine.screenshot("playing-started")
           machine.succeed("pkill -u alice -f tlonix-music || true")
-          machine.wait_until_fails("curl -fsS -m 3 http://127.0.0.1:7727/music.html", timeout=30)
+          machine.wait_until_fails("curl -fsS -m 3 http://127.0.0.1:7727/", timeout=30)
           machine.sleep(3)
 
       with subtest("what plays is in the bar, and answers the hand there"):
@@ -1114,6 +1114,10 @@
           machine.succeed("logger the-key")
           machine.send_key("meta_l-shift-w")
           machine.wait_until_succeeds(since("the-key", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          # The key goes to the World after today's. On 37 days a year that is babel
+          # already (2026-12-26 was one), and then nothing would change below.
+          machine.succeed("${asAlice "tlonix-sky world village"}")
           machine.sleep(3)
           machine.succeed("logger by-name")
           assert "World babel" in machine.succeed("${asAlice "tlonix-sky world babel"}")

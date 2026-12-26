@@ -45,8 +45,10 @@ class MusicServer(unittest.TestCase):
         os.makedirs(os.path.join(ui, "data"))
         with open(os.path.join(ui, "data", "music.json"), "w") as f:
             json.dump({"tracks": [{"id": "moro"}, {"id": "aria"}]}, f)
-        with open(os.path.join(ui, "music.html"), "w") as f:
-            f.write("<p>app")
+        os.makedirs(os.path.join(ui, "de"))
+        for page, words in (("index.html", "<p>app"), ("de/index.html", "<p>App")):
+            with open(os.path.join(ui, page), "w") as f:
+                f.write(words)
         with open(os.path.join(self.dir.name, "secret"), "w") as f:
             f.write("no")
         port = music_server.serve(ui, self.store, 0, f"http://127.0.0.1:{self.site.server_address[1]}")
@@ -67,9 +69,12 @@ class MusicServer(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code
 
-    def test_the_page_and_nothing_outside_it(self):
-        self.assertEqual(self.get("/music.html")[2], b"<p>app")
-        self.assertEqual(self.get("/")[2], b"<p>app")
+    def test_the_pages_and_nothing_outside_them(self):
+        self.assertEqual(self.get("/?piece=moro")[2], b"<p>app")
+        for path in ("/de", "/de/"):
+            status, headers, body = self.get(path)
+            self.assertEqual((headers["Content-Type"], body), ("text/html; charset=utf-8", b"<p>App"))
+        self.assertEqual(self.code("/data/"), 404)
         self.assertEqual(self.code("/../secret"), 404)
         self.assertEqual(self.code("/%2e%2e/secret"), 404)
 
@@ -79,7 +84,7 @@ class MusicServer(unittest.TestCase):
         status, headers, body = self.get("/audio/moro.mp3", Range="bytes=100-199")
         self.assertEqual((status, body), (206, SONG[100:200]))
         self.assertEqual(headers["Content-Range"], f"bytes 100-199/{len(SONG)}")
-        self.assertEqual(self.get("/de/audio/moro.mp3", Range="bytes=-10")[2], SONG[-10:])
+        self.assertEqual(self.get("/audio/moro.mp3", Range="bytes=-10")[2], SONG[-10:])
         self.assertEqual(self.code("/audio/moro.mp3", Range=f"bytes={len(SONG)}-"), 416)
         self.assertEqual(Site.asked, ["/audio/moro.mp3"])
 
@@ -90,6 +95,30 @@ class MusicServer(unittest.TestCase):
         [t.join() for t in both]
         self.assertEqual(sorted(map(len, got)), [len(SONG) - 500000, len(SONG)])
         self.assertEqual(len(Site.asked), 1)
+
+    def test_a_computer_without_a_sequencer_says_so(self):
+        real, music_server.music_keys.Keys = music_server.music_keys.Keys, lambda: open("/nowhere")
+        self.addCleanup(setattr, music_server.music_keys, "Keys", real)
+        self.assertEqual(self.code("/midi"), 404)
+
+    def test_what_is_played_is_passed_on(self):
+        class Plugged:
+            names = {(20, 0): "LPK25"}
+            turns = [([("LPK25", (0x90, 60, 101))], False), ([], True)]
+
+            def read(self, wait):
+                if not self.turns:
+                    raise BrokenPipeError
+                return self.turns.pop(0)
+
+            def close(self):
+                self.names = None
+
+        real, music_server.music_keys.Keys = music_server.music_keys.Keys, Plugged
+        self.addCleanup(setattr, music_server.music_keys, "Keys", real)
+        status, headers, body = self.get("/midi")
+        ports = b'event: ports\ndata: ["LPK25"]\n\n'
+        self.assertEqual((headers["Content-Type"], body), ("text/event-stream", ports + b'data: ["LPK25", 144, 60, 101]\n\n' + ports))
 
     def test_only_what_the_catalogue_names(self):
         self.assertEqual(self.code("/audio/other.mp3"), 404)
