@@ -901,7 +901,8 @@
               machine.sleep(3)
           # Plasma looked in Tlonix's folder first, and all of it loaded.
           machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
-          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|clock|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          # (This computer has no NetworkManager: of the clock's panel the Wi-Fi row stays away, and only that.)
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|clock|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' | grep -vE 'com.tlonix.clock/contents/ui/here/Wifi.qml.*networkmanagement. is not installed' || true")
           assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
