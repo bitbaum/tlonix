@@ -46,6 +46,15 @@ const STATE_OF = {
   idea: "idea",
 };
 
+/**
+ * A measured figure: how much of a processor, how many right, how many
+ * seconds. Narrow on purpose. A size (a 4.8 GB download) or a requirement
+ * (16 GB of memory) is a fact about a file or a machine, not a measurement
+ * of ours, and is not caught here.
+ */
+const MEASURED =
+  /\b(?:\d[\d.,]*|[a-z]+) ?(?:percent|%) of (?:one |a |the )?(?:processor |CPU )?(?:cores?|processor|CPU|memory)\b|\bgot \d+ right\b|\bin about \d+ seconds\b/gi;
+
 /** A text without its tags (again and again, until none is left). */
 export function plain(html) {
   let text = String(html);
@@ -88,6 +97,18 @@ export function checkClaims({
 }) {
   const wrong = [];
   const { licence, versions, worlds, languages, roadmap, exceptions } = claims;
+  // (a made-up site in the tests may leave the labels out; the real list has them)
+  const labels = claims.labels;
+  const numbers = claims.numbers ?? [];
+
+  // every measured figure in the list says where it was measured and when
+  for (const n of numbers) {
+    if (String(n.where ?? "").length < 10)
+      wrong.push(`the number "${n.say}" does not say where it was measured`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date ?? "")) wrong.push(`the number "${n.say}" has no date`);
+  }
+  const numbersSeen = new Set();
+  const kindsSeen = new Set();
 
   // (d) the licence: the list, package.json and LICENSE say the same
   if (packageLicence !== licence)
@@ -149,6 +170,25 @@ export function checkClaims({
           `${name}: says "${said}"; the versions are ${versions.module} (the module) and ${versions.image} (the image)`,
         );
 
+    // a measured figure stands on a page only when the list has it
+    for (const hit of text.matchAll(MEASURED)) {
+      const known = numbers.find((n) => {
+        for (let at = text.indexOf(n.say); at >= 0; at = text.indexOf(n.say, at + 1))
+          if (at <= hit.index && hit.index < at + n.say.length) return true;
+        return false;
+      });
+      if (!known)
+        wrong.push(
+          `${name}: says "${hit[0]}", a measured figure the list of numbers does not have`,
+        );
+    }
+    for (const n of numbers) if (text.includes(n.say)) numbersSeen.add(n.say);
+    // the sentence that counts the labels
+    for (const [said, count] of text.matchAll(/\bone of ([a-z]+|\d+) labels\b/g))
+      if (labels && number(count) !== Object.keys(labels).length)
+        wrong.push(`${name}: says "${said}"; the site uses ${Object.keys(labels).length} labels`);
+    for (const [, kind] of page.matchAll(/\bclass="st st-([a-z]+)"/g)) kindsSeen.add(kind);
+
     // (b) and (c): the labels. The roadmap's own lines are the items themselves.
     const body = name === roadmapPage ? page.replace(ITEM, "") : page;
     for (const [tag, attrs, kind] of body.matchAll(
@@ -176,6 +216,14 @@ export function checkClaims({
       }
     }
   }
+  for (const n of numbers)
+    if (!numbersSeen.has(n.say))
+      wrong.push(`the list has the number "${n.say}", which no page says`);
+  for (const kind of labels ? kindsSeen : [])
+    if (!labels[kind])
+      wrong.push(`a page uses the label "${kind}", which the list of labels does not have`);
+  for (const kind of Object.keys(labels ?? {}))
+    if (!kindsSeen.has(kind)) wrong.push(`the list has the label "${kind}", which no page uses`);
   for (const key of Object.keys(exceptions))
     if (!usedExceptions.has(key))
       wrong.push(`the list has the exception "${key}", which no page uses`);

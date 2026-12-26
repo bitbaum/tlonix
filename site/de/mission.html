@@ -96,16 +96,16 @@
             <details class="how"><summary>Wie?</summary><div class="how-body"><p>Programme werden aus exakten Rezepten gebaut, also kann jeder deiner Rechner für einen anderen bauen, und das Ergebnis ist dasselbe. Schwere Aufträge gehen an den Rechner, der gerade frei ist.</p><p class="eg"><span class="label">Beispiel</span> der Laptop bittet den Desktop-Rechner zu Hause, ein grosses Programm zu bauen, und verwendet das Ergebnis dann, als hätte er es selbst gebaut.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How do my own machines share work?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details></li>
           <li><p>Später kann sich ein Rechner Leistung von dem eines anderen leihen und dafür bezahlen. <a class="st st-idea" href="de/mission.html#rm-orbis">Idee</a></p>
             <details class="how"><summary>Wie?</summary><div class="how-body"><p>Ein Auftrag und sein exaktes Rezept werden an einen Rechner geschickt, der anbietet, ihn auszuführen, und eine kleine Zahlung begleicht ihn. Zu prüfen, ob die Arbeit wirklich gemacht wurde, ist noch nicht gelöst; die Orbis-Seite sagt, was offen ist.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details></li>
-          <li><p>Deine Identität und dein Geld sind Schlüssel, die du hältst. <span class="st st-plan" data-why="keys-you-hold">geplant</span></p>
+          <li><p>Deine Identität und dein Geld sind Schlüssel, die du hältst. <a class="st st-idea" href="de/mission.html#rm-bitcoin-ipfs-zk">Idee</a></p>
             <details class="how"><summary>Wie?</summary><div class="how-body"><p>Ein Schlüssel ist eine geheime Zahl, die nur dein Rechner kennt; damit signiert und zahlt dein Rechner ohne ein Konto bei irgendeinem Dienst.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details></li>
           <li><p>Hardware ist etwas, das du reparieren und weitergeben kannst. <a class="st st-plan" href="de/mission.html#rm-evig">geplant</a></p>
             <details class="how"><summary>Wie?</summary><div class="how-body"><p>Weil das ganze System eine Beschreibung ist, ist ein ersetzter oder weitergegebener Rechner nicht das Ende des Setups: Der nächste baut daraus dasselbe System. Deine Dateien kommen aus einem Backup zurück, das geplant ist.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details></li>
         </ul>
         <p class="more"><a href="de/orbis.html">Der Orbis</a> · <a href="de/hardware.html">Hardware</a></p></article>
       <article class="reveal"><span class="k">Wie wir uns ehrlich halten</span>
-        <p class="big">Jede Funktion trägt eine von vier Kennzeichnungen: funktioniert heute, in Entwicklung, geplant, Idee.</p>
+        <p class="big">Jede Funktion trägt eine von fünf Kennzeichnungen: funktioniert heute, funktioniert heute von Hand, in Entwicklung (oder Vorschau), geplant, Idee.</p>
         <p class="small">Wo sich eine Behauptung prüfen lässt, drucken wir den Befehl ab, den wir ausgeführt haben. Jede Entscheidung ist mit Datum festgehalten, und eine Prüfung unserer Behauptungen von aussen wird auf der Seite beantwortet, die sie korrigiert.</p>
-        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Die Punkte des Fahrplans und die Tatsachen, bei denen man sich leicht irrt, stammen aus einer einzigen Liste, <code>site/data/claims.json</code>; ein Test schlägt fehl, wenn eine Seite mehr sagt, als die Liste erlaubt. Die Prüfungen sind die Befehle, die im Handbuch neben den Behauptungen abgedruckt sind.</p><p class="eg"><span class="label">Beispiel</span> «Aus dem flake installieren» im Handbuch ist mit funktioniert heute, auf einem Rechner, markiert und sagt, dass es noch niemand sonst installieren kann.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
+        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Die Punkte des Fahrplans und die Tatsachen, bei denen man sich leicht irrt, stammen aus einer einzigen Liste, <code>site/data/claims.json</code>; ein Test schlägt fehl, wenn eine Seite mehr sagt, als die Liste erlaubt. Die Prüfungen sind die Befehle, die im Handbuch neben den Behauptungen abgedruckt sind.</p><p class="eg"><span class="label">Beispiel</span> «Aus dem flake installieren» im Handbuch ist mit funktioniert heute, auf einem Rechner, markiert und sagt, dass es noch niemand sonst installieren kann.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How do the five labels work, and where are the decisions logged?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
         <p class="more"><a href="de/manual.html">Das Handbuch</a></p></article>
     </div>
   </div>
@@ -139,8 +139,8 @@
       <li class="reveal"><h3>Dir gehört alles.</h3><p>Schlüssel, Daten, Konfiguration und das Modell, das du wählst. Alles, was wir bereitstellen, lässt sich durch etwas ersetzen, das du mitbringst.</p></li>
       <li class="reveal"><h3>Standardmässig privat.</h3><p>Unser eigener Code stellt von sich aus zwei Arten von Anfragen: das Wetter und stündlich die Suche nach Updates. <a href="de/manual.html#ledger">Das Verzeichnis</a> listet die Netzwerkaufrufe auf, die wir bisher gefunden haben, mit dem, was sie senden; es ist noch nicht vollständig, und ein Test, der den tatsächlichen Verkehr mitschneidet, ist geplant.</p></li>
       <li class="reveal"><h3>Sicher durch Konstruktion. <a class="st st-plan" href="de/mission.html#rm-secrets-backup">geplant</a></h3><p>Festplattenvollverschlüsselung standardmässig an mit dem Installer; Geheimnisse verschlüsselt gespeichert; der Guide von der ersten Zeile an gegen Prompt-Injection entworfen.</p></li>
-      <li class="reveal"><h3>Mehrere Namen, wenn du willst. <span class="st st-idea" data-why="several-names">Idee</span></h3><p>Pseudonymität und Heteronymität sind vollwertig: mehrere Identitäten, nie verknüpft, ausser du verlangst es.</p></li>
-      <li class="reveal"><h3>Open Source, offene Gewichte.</h3><p>Die Distribution ist Open Source, unter der MIT-Lizenz. Lokale Open-Weight-Modelle sollen ebenso vollständig funktionieren wie gehostete <span class="st st-plan" data-why="local-as-full">geplant</span>. Proprietäre Apps sind erlaubt, gekennzeichnet und von dir entfernbar.</p></li>
+      <li class="reveal"><h3>Mehrere Namen, wenn du willst. <a class="st st-idea" href="de/mission.html#rm-several-names">Idee</a></h3><p>Pseudonymität und Heteronymität sind vollwertig: mehrere Identitäten, nie verknüpft, ausser du verlangst es.</p></li>
+      <li class="reveal"><h3>Open Source, offene Gewichte.</h3><p>Die Distribution ist Open Source, unter der MIT-Lizenz. Lokale Open-Weight-Modelle sollen ebenso vollständig funktionieren wie gehostete <a class="st st-plan" href="de/mission.html#rm-local-full">geplant</a>. Proprietäre Apps sind erlaubt, jede beim Namen, und von dir entfernbar.</p></li>
       <li class="reveal"><h3>Jede Behauptung kommt mit dem Befehl, den wir ausgeführt haben.</h3><p>Du wirst sie ausführen können, wenn die Konfiguration veröffentlicht ist; bis dahin sind sie unser Wort. Keine erfundenen Zahlen, keine erfundenen Stände.</p></li>
       <li class="reveal"><h3>Umkehrbar, soweit es das System betrifft.</h3><p>Eine Änderung an der Beschreibung ist eine Generation und lässt sich zurücknehmen. Dateien, App-Daten und alles, was verschickt wurde, nicht, und sie werden anders geschützt: <a href="de/technology.html#what-undo-restores">was das Zurückgehen wiederherstellt</a>.</p></li>
       <li class="reveal"><h3>Mit klarer Haltung.</h3><p>Starke, schöne Standards, die sofort funktionieren. Alles lässt sich ändern, indem man fragt.</p></li>
@@ -172,7 +172,7 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>Als Nächstes</div>
         <div><h3>Von einem Laptop zu einer Distribution.</h3>
-          <p class="story">Die Konfiguration in ein gemeinsames Distributionsmodul und eine persönliche Host-Datei aufteilen: erledigt in Version 0.1, die alle auf NixOS installieren können. Ein Installer-Image aus dem flake bauen. Dann der echte Test: auf einem dritten Computer installieren, wiederherstellen und die beiden Systeme Paket für Paket vergleichen.</p></div>
+          <p class="story">Die Konfiguration in ein gemeinsames Distributionsmodul und eine persönliche Host-Datei aufteilen: erledigt in Version 0.1 des Moduls, die alle auf NixOS installieren können. (Das Installer-Image hat seine eigene Nummer, 0.3.0-preview.) Ein Installer-Image aus dem flake bauen. Dann der echte Test: auf einem dritten Computer installieren, wiederherstellen und die beiden Systeme Paket für Paket vergleichen.</p></div>
         <div><ul class="statlist">
           <li id="rm-module"><span>Gemeinsames Modul + Host-Datei (<a href="de/install.html">Version 0.1</a>)</span><span class="st st-today">funktioniert heute</span></li>
           <li id="rm-installer-iso"><span>Installer-ISO aus dem flake</span><span class="st st-dev">Vorschau</span></li>
@@ -186,17 +186,20 @@
       <article class="chapter reveal">
         <div class="when"><b>III</b>Danach</div>
         <div><h3>Der Guide, für alle.</h3>
-          <p class="story">Das Fenster, mit Stimme und Tastenkürzel, ist da: Virgil, für Einstellungen, Stimmungen und Apps. Als Nächstes die sichere Schleife von Anfang bis Ende verdrahtet, für jede Änderung: flake-Diff, Test-Build, einfache Erklärung, ein Zustimmungsdialog des Systems, Umschalten, Rückgängig. Dann die proaktive Schicht: der Guide beim ersten Start, die Angebote, das Lehren.</p></div>
+          <p class="story">Das Fenster, mit Stimme und Tastenkürzel, ist da: Virgil, für Einstellungen, Stimmungen und Apps. Auch die sichere Schleife ist von Anfang bis Ende verdrahtet, für jede Änderung, die er mit einem Modell deiner Wahl vorschlägt: der Unterschied gezeigt, ein Test-Build, das Risiko benannt, der Passwortdialog des Systems, Umschalten, Rückgängig. Als Nächstes die proaktive Schicht: der Guide beim ersten Start, die Angebote, das Lehren.</p></div>
         <div><ul class="statlist">
           <li id="rm-guide-window"><span>Fenster, Stimme, Tastenkürzel</span><span class="st st-today">funktioniert heute</span></li>
           <li id="rm-loop-apps"><span>Die sichere Änderungsschleife, für Apps und die Zeitzone</span><span class="st st-today">funktioniert heute</span></li>
-          <li id="rm-loop-any"><span>Die sichere Änderungsschleife, für jede Änderung</span><span class="st st-plan">geplant</span></li>
+          <li id="rm-loop-any"><span>Die sichere Änderungsschleife, für jede andere Änderung mit einem Modell deiner Wahl: bis zu vier Dateien, nie Geheimnisse</span><span class="st st-today">funktioniert heute</span></li>
           <li id="rm-proactive"><span>Proaktive Schicht, Guide beim ersten Start</span><span class="st st-plan">geplant</span></li>
           <li id="rm-models"><span>Ein lokales Modell, dein eigener Key, dein eigenes Claude Code</span><span class="st st-today">funktioniert heute</span></li>
           <li id="rm-other-keys"><span>Keys anderer Anbieter</span><span class="st st-today">funktioniert heute</span></li>
           <li id="rm-guide-safety"><span>Eine Richtlinie, die kleine Änderungen vorab genehmigt; selbständige Rückkehr nach einem fehlgeschlagenen Umschalten</span><span class="st st-plan">geplant</span></li>
           <li id="rm-world-change"><span>Eine Welt durch Sagen ändern</span><span class="st st-plan">geplant</span></li>
           <li id="rm-world-share"><span>Teilen, was du machst</span><span class="st st-plan">geplant</span></li>
+          <li id="rm-local-full"><span>Lokale Modelle mit offenen Gewichten, die alles können, was gehostete können</span><span class="st st-plan">geplant</span></li>
+          <li id="rm-measured"><span>Gemessene Zahlen: Prozessor im Leerlauf, Speicher, Startzeit, veröffentlicht mit Methode und Datum</span><span class="st st-plan">geplant</span></li>
+          <li id="rm-cache-rebuild"><span>Eine Stichprobe des Binär-Caches neu bauen und vergleichen</span><span class="st st-plan">geplant</span></li>
           <li id="rm-network-test"><span>Ein Test, der den tatsächlichen Netzverkehr des Systems aufzeichnet</span><span class="st st-plan">geplant</span></li>
         </ul></div>
       </article>
@@ -221,6 +224,8 @@
           <li id="rm-one-system"><span>Dasselbe System auf Laptops, Servern, Robotern</span><span class="st st-plan">geplant</span></li>
           <li id="rm-distributed"><span>Verteilte Rechenleistung über deine Rechner</span><span class="st st-plan">geplant</span></li>
           <li id="rm-bitcoin-ipfs-zk"><span>Bitcoin, IPFS, Zero-Knowledge-Beweise</span><span class="st st-idea">Idee</span></li>
+          <li id="rm-several-names"><span>Mehrere Identitäten, nie verknüpft, ausser du willst es</span><span class="st st-idea">Idee</span></li>
+          <li id="rm-hardware-further"><span>Ein Knoten für zu Hause, eine Roboterbasis, ein Stück der Schicht darunter</span><span class="st st-idea">Idee</span></li>
           <li id="rm-self-config"><span>Ein System, das sich selbst konfiguriert, umkehrbar</span><span class="st st-idea">Idee</span></li>
           <li id="rm-orbis"><span>Der Orbis: geprüfte Berechnung, pro Auftrag bezahlt</span><span class="st st-idea">Idee</span></li>
           <li id="rm-shared-improvements"><span>Gemeinsame, geprüfte Verbesserungen zwischen Guides</span><span class="st st-idea">Idee</span></li>
@@ -263,13 +268,13 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="Preise">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Geschäft</span><span class="rule"></span><span class="st st-idea" data-why="services-state">Idee · vorgeschlagen am 2026-12-18</span></div>
-    <h2 class="title reveal" id="pricing-title">Das System ist kostenlos, für immer. <span class="soft">Dienste kosten, was sie kosten.</span></h2>
-    <p class="intro reveal">Jedes Modul, der Guide und das Aussehen sind frei und Open Source (MIT-Lizenz) und voll benutzbar, ohne irgendetwas zu bezahlen. Einnahmen kommen nur aus Diensten, deren Betrieb echtes Geld kostet und die die meisten Menschen lieber nicht selbst betreiben.</p>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Geschäft</span><span class="rule"></span><a class="st st-plan" href="de/mission.html#rm-services">geplant · vorgeschlagen am 2026-12-18</a></div>
+    <h2 class="title reveal" id="pricing-title">Das System ist heute kostenlos. <span class="soft">Dienste werden kosten, was sie kosten.</span></h2>
+    <p class="intro reveal">Jedes Modul, der Guide und das Aussehen sind heute frei und Open Source (MIT-Lizenz) und voll benutzbar, ohne irgendetwas zu bezahlen. Der Plan ist, mit Diensten zu verdienen, deren Betrieb echtes Geld kostet und die die meisten Menschen lieber nicht selbst betreiben. Noch wird nichts verkauft, und wir versprechen nicht, dass nie etwas etwas kosten wird.</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
-        <thead><tr><th scope="col">Dienst</th><th scope="col">Kostenloser Weg, immer</th><th scope="col">Bezahlter Weg</th></tr></thead>
+        <thead><tr><th scope="col">Dienst</th><th scope="col">Kostenloser Weg</th><th scope="col">Bezahlter Weg</th></tr></thead>
         <tbody>
           <tr><th scope="row">KI für den Guide</th><td data-k="Free path">Deine eigenen Keys oder ein lokales Modell</td><td data-k="Paid path">Inferenz inklusive: gebündelter Zugang zu starken Modellen, keine Keys zu verwalten</td></tr>
           <tr><th scope="row">Welten</th><td data-k="Free path">Deine eigenen Keys, ein kostenloser Generator oder ein lokales Modell</td><td data-k="Paid path">Neue Welten auf Wunsch, plus eine kuratierte monatliche Sammlung</td></tr>
@@ -282,7 +287,7 @@
     </div>
 
     <div class="tiers reveal">
-      <div><b>Kostenlos</b><span>Alles offen. Bring alles mit.</span><p class="price">kostenlos, für immer</p></div>
+      <div><b>Kostenlos</b><span>Alles offen. Bring alles mit.</span><p class="price">kostenlos</p></div>
       <div><b>Persönlich</b><span>Inferenz, Speicher und neue Welten.</span><p class="price">Preis nicht entschieden</p></div>
       <div><b>Entwickler</b><span>Mehr Rechenleistung, mehr Modelle.</span><p class="price">Preis nicht entschieden</p></div>
       <div><b>Teams / Roboterflotten</b><span>Support, Verwaltung, ein SLA.</span><p class="price">Preis nicht entschieden</p></div>
@@ -300,7 +305,7 @@
       <h3 class="h3">Widerspricht es der Idee von Linux, für Dienste Geld zu verlangen?</h3>
       <div>
         <p class="body">Nein. Die Abmachung von Open Source ist, dass der Code frei ist, nicht die Server. Die gesündesten Linux-Firmen arbeiten bereits so: <a href="https://www.redhat.com/en/about/open-source">Red Hat</a> und SUSE verkaufen Support und Dienste rund um freien Code, Canonical verkauft <a href="https://ubuntu.com/pro">Ubuntu Pro</a>, System76 verkauft Hardware mit <a href="https://system76.com/pop/">Pop!_OS</a>.</p>
-        <p class="body">Das echte Risiko ist Vertrauen. Die Menschen, für die das hier ist, sind genau die, die an dem Tag gehen, an dem eine bezahlte Schicht spioniert, einsperrt oder den kostenlosen Weg verschlechtert. Die fünf Regeln sind dazu da, das unmöglich zu machen, und prüfbar.</p>
+        <p class="body">Das echte Risiko ist Vertrauen. Die Menschen, für die das hier ist, sind genau die, die an dem Tag gehen, an dem eine bezahlte Schicht spioniert, einsperrt oder den kostenlosen Weg verschlechtert. Die fünf Regeln sind das, woran wir uns halten, so geschrieben, dass man sie prüfen kann.</p>
       </div>
     </div>
   </div>
