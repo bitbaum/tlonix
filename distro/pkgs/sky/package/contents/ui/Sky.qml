@@ -235,6 +235,8 @@ Item {
     readonly property bool falling: rain > 0 || snow > 0
     readonly property real calmFps: entry ? entry.calmFps : 4
     readonly property real wantedFps: falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : calmFps
+    // The drops fall thirty times a second in front of a World that needs far less: ten for the rings in its puddles.
+    readonly property real worldFps: falling ? Math.max(10, calmFps) : wantedFps
     readonly property real skyFps: falling ? 15 : weatherNow.wind >= 0.5 ? 8 : 2
     // Fast weather: drawn so often that every desktop's share of the graphics card counts.
     readonly property bool fast: wantedFps >= 15
@@ -362,7 +364,7 @@ Item {
     readonly property int ceiling: !entry ? 0 : fast ? 2 : 3
     // How many times a second a World has to come while it is measured, drawn twice over: twice as often as it
     // is drawn afterwards. At least 14: one drawing longer than that is felt in whatever else moves on the screen.
-    function needed(finer) { return (fast ? 22 : Math.max(14, Math.min(22, 2 * wantedFps))) + (finer ? (fast ? 5 : 3) : 0); }
+    function needed(finer) { return Math.max(14, Math.min(22, 2 * worldFps)) + (finer ? (fast ? 5 : 3) : 0); }
     // (More pixels than the screen has are for a computer that would not notice.)
     function wantedOf(level, finer) { return level > 2 ? Math.max(25, needed(finer)) : needed(finer); }
     readonly property real dpr: Math.min(1.5, Screen.devicePixelRatio)
@@ -388,6 +390,8 @@ Item {
     property int busy: 0                // how often in a row it was
     property var mark: null             // where a count began: { at, drawn, frames, fps }
     property int drawn: 0               // how often the World has been drawn
+    property int fell: 0                // and what falls in front of it
+    property real worldAt: 0            // when the World was last drawn (wall)
     property int bad: 0
     property var recent: []
     property var six: []
@@ -556,9 +560,10 @@ Item {
     function guard(now) {
         // Another pace, another tier, another desktop measuring: what was counted across that says nothing, and neither does the count before it.
         if (mark && (mark.fps !== fps || mark.at < Desks.quietAt() || Desks.measuring(desk, now))) { mark = null; bad = 0; }
-        if (!mark) { mark = { at: now, drawn: drawn, frames: seenFrames, fps: fps }; return; }
+        const count = falling ? fell : drawn;                       // in rain, what is asked for as often as the clock says is the rain
+        if (!mark) { mark = { at: now, drawn: count, frames: seenFrames, fps: fps }; return; }
         if (now - mark.at < Math.max(3000, 12000 / fps)) return;
-        const got = (drawn - mark.drawn) * 1000 / (now - mark.at), nothing = seenFrames === mark.frames, asked = mark.fps;
+        const got = (count - mark.drawn) * 1000 / (now - mark.at), nothing = seenFrames === mark.frames, asked = mark.fps;
         mark = null;
         if (nothing || got >= 0.8 * asked) { bad = 0; return; }      // drawn often enough, or not at all (the desktop is covered: that is not slowness)
         bad += 1;
@@ -905,11 +910,13 @@ Item {
         hideSource: veilFx.item !== null
         live: false
         smooth: true
+        onScheduledUpdateCompleted: sky.fell += 1
         textureSize: Qt.size(Math.max(2, Math.round(width * sky.dpr)), Math.max(2, Math.round(height * sky.dpr)))
         onTextureSizeChanged: sky.redraw()
     }
     // Everything again: the sky has changed, or a size, or a shader has arrived.
     function redraw() {
+        worldAt = wall;
         worldOut.scheduleUpdate();
         if (veilFx.item) veilOut.scheduleUpdate();
         if (probeFx.item) probeOut.scheduleUpdate();
@@ -918,7 +925,8 @@ Item {
     // (the sky, which is not kept as a picture of its own, follows by itself).
     onWorldTimeChanged: {
         if (settling) settle = Math.min(1, (wall - settleBegan) / settleSeconds);
-        if (worldLive || probing || settling) redraw();
+        // (Half a step early is on time: the clock's own steps are no finer.)
+        if (probing || settling || (worldLive && (!falling || Math.abs(wall - worldAt) >= 1 / worldFps - 0.5 / fps))) redraw();
         else if (veilFx.item) veilOut.scheduleUpdate();
         if (settling && settle >= 1) landed();
     }
