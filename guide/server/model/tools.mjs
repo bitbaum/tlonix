@@ -152,6 +152,7 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        plan: { type: "string", description: "Needed for a new World: one or two short sentences to the person, in their language: what you will make, and what of their words or pictures is in it. They read it at once, while you work." },
         id: { type: "string", description: "my-…, from list_worlds" },
         kind: { type: "string", enum: ["place", "dream"], description: "Which example to read: a place one could stand in, or something abstract or surreal" },
         picture: { type: "integer", description: "1 is the first picture they gave in this conversation; with id, the first that World was made from" },
@@ -442,6 +443,7 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
         if (!image) throw new Error(all.length ? `there are ${all.length} pictures` : "no picture was given");
         return { image, of: all.length };
       }
+      if (!args.id && !String(args.plan ?? "").trim()) throw new Error("say in plan, in one or two sentences, what you will make: the person reads it while you work");
       const text = await maker.guide(args.kind);
       return args.id ? { text, before: await maker.open(String(args.id)) } : { text, pictures: maker.given.length };
     }

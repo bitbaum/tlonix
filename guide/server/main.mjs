@@ -994,6 +994,8 @@ async function serve() {
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
           if (ev.type === "text") partly += ev.text;
+          // What World he will make, in his words, before the minutes it takes.
+          if (ev.type === "tool" && ev.name === "world_guide" && ev.input?.plan) send("text", { text: `${String(ev.input.plan).slice(0, 400)}\n\n` });
           send(ev.type, ev);
         },
         attachments,
