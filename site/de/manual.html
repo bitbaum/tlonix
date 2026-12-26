@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Oder wähle einen älteren Eintrag im Bootmenü. Der Referenz-Laptop behält fünfzehn (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) und räumt wöchentlich Generationen auf, die älter als vierzehn Tage sind.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Generationen des Systems"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">Generation <span data-gen-now>43</span> läuft.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Neu bauen</button> <button type="button" class="btn" data-gen="back">Zurückgehen</button></p>
+    <figcaption>Probier es aus. Jeder Rebuild fügt eine Generation hinzu und schaltet auf sie um. Zurückgehen schaltet auf die davor um und löscht nichts.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Apps" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="Tastenkürzel" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funktioniert heute</span></span>Tastenkürzel</h2>
   <p class="lead">Meta öffnet den Starter, Meta+Space öffnet Virgil, und Meta+K zeigt alle Tasten, so wie sie auf deinem Computer sind. Die Tasten von Plasma bleiben, wie sie sind, bis auf eine: Meta+Shift+S öffnet die Einstellungen, und Druck macht ein Bild vom Bildschirm. <kbd>Meta</kbd> ist die Taste mit dem Windows-Logo. Jede Taste lässt sich in den Systemeinstellungen unter Kurzbefehle ändern.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Eine Taste finden" placeholder="Eine Taste finden: Tipp ein, was du tun möchtest" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>Keine Taste hier tut das. Versuch ein anderes Wort.</p>
   <h3>Virgil, und was man oft öffnet</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="Änderungsschleife" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funktioniert heute, von Hand</span></span>Die Änderungsschleife als Befehle</h2>
   <p class="lead">Virgil führt diese Schritte für Apps und die Zeitzone aus und, mit einem Modell deiner Wahl, für jede andere Änderung, die er vorschlägt. Das sind die Schritte, und was jeder ausführt.</p>
-  <ol>
-    <li><strong>Absicht.</strong> Ein Satz, per Stimme oder Text. Nichts wird ausgeführt.</li>
-    <li><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="Die acht Schritte"><li><a href="de/manual.html#loop-intent">Absicht</a></li><li><a href="de/manual.html#loop-plan">Plan</a></li><li><a href="de/manual.html#loop-build">Build</a></li><li><a href="de/manual.html#loop-explain">Erklären</a></li><li><a href="de/manual.html#loop-approve">Zustimmen</a></li><li class="touch"><a href="de/manual.html#loop-switch">Umschalten</a></li><li><a href="de/manual.html#loop-check">Prüfen</a></li><li class="touch"><a href="de/manual.html#loop-undo">Rückgängig</a></li></ol>
+  <ul class="loop-key"><li>Das laufende System wird nicht angefasst</li><li class="touch">Das laufende System ändert sich</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Absicht.</strong> Ein Satz, per Stimme oder Text. Nichts wird ausgeführt.</li>
+    <li id="loop-plan"><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Erklären.</strong> Ein oder zwei einfache Sätze darüber, was sich ändern wird; der Diff und der Closure-Unterschied einen Klick entfernt.</li>
-    <li><strong>Zustimmen.</strong> Virgil: das Passwort des Menschen, vom System über <code>run0</code> abgefragt; er hat nie Root-Rechte. Ein Agent in einem Terminal: <code>sudo</code>, vom Menschen eingetippt. <a class="st st-plan" href="de/mission.html#rm-guide-safety">geplant</a>: der Guide unter einer eigenen Benutzer-ID, sodass kein Prozess von ihm den Dialog beantworten kann, und eine Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
-    <li><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
-    <li><strong>Prüfen.</strong> Auf dem Referenz-Laptop prüft der Agent das Ergebnis dann so, wie ein Mensch es täte: Er schaut sich einen Screenshot an.</li>
-    <li><strong>Rückgängig.</strong> Ein Schritt, solange die vorherige Generation existiert (der Referenz-Laptop behält zwei Wochen). Er bringt das System zurück, nicht deine Dateien, App-Daten oder irgendetwas, das verschickt wurde: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>Erklären.</strong> Ein oder zwei einfache Sätze darüber, was sich ändern wird; der Diff und der Closure-Unterschied einen Klick entfernt.</li>
+    <li id="loop-approve"><strong>Zustimmen.</strong> Virgil: das Passwort des Menschen, vom System über <code>run0</code> abgefragt; er hat nie Root-Rechte. Ein Agent in einem Terminal: <code>sudo</code>, vom Menschen eingetippt. <a class="st st-plan" href="de/mission.html#rm-guide-safety">geplant</a>: der Guide unter einer eigenen Benutzer-ID, sodass kein Prozess von ihm den Dialog beantworten kann, und eine Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
+    <li id="loop-switch"><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
+    <li id="loop-check"><strong>Prüfen.</strong> Auf dem Referenz-Laptop prüft der Agent das Ergebnis dann so, wie ein Mensch es täte: Er schaut sich einen Screenshot an.</li>
+    <li id="loop-undo"><strong>Rückgängig.</strong> Ein Schritt, solange die vorherige Generation existiert (der Referenz-Laptop behält zwei Wochen). Er bringt das System zurück, nicht deine Dateien, App-Daten oder irgendetwas, das verschickt wurde: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>Was keine Richtlinie vorab genehmigen kann</h3>
   <p>Daten löschen, Geld ausgeben, Nachrichten senden oder im Namen des Menschen veröffentlichen, Guthaben oder Schlüssel bewegen. Jedes davon braucht ein ausdrückliches Ja, jedes Mal. Geh davon aus, dass der Guide sich von dem täuschen lassen kann, was er liest (Webseiten, Mails, Dateien, die Ausgabe von Programmen). Das Entwurfsziel ist, dass ein getäuschter Guide nur vorschlagen kann: Ein Vorschlag, der auf etwas zurückgeht, das er gelesen hat, wird markiert, braucht immer ein Ja und kann weder Daten noch Geld noch Nachrichten anrühren. <a class="st st-plan" href="de/mission.html#rm-guide-safety">geplant</a></p>

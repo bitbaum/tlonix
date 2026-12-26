@@ -112,6 +112,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Or choose an older entry in the boot menu. The reference laptop keeps fifteen (<code>boot.loader.systemd-boot.configurationLimit = 15</code>), and garbage-collects generations older than fourteen days, weekly.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Generations of the system"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">Generation <span data-gen-now>43</span> is running.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Rebuild</button> <button type="button" class="btn" data-gen="back">Go back</button></p>
+    <figcaption>Try it. Every rebuild adds a generation and switches to it. Going back switches to the one before, and deletes nothing.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Apps" aria-labelledby="apps-title">
@@ -136,6 +142,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="Keys" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">works today</span></span>Keys</h2>
   <p class="lead">Meta opens the launcher, Meta+Space opens Virgil, and Meta+K shows every key as it is on your computer. Plasma's own keys stay as they are, except one: Meta+Shift+S opens the settings, and Print takes a picture of the screen. <kbd>Meta</kbd> is the key with the Windows logo. You can change any key in System Settings, Shortcuts.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Find a key" placeholder="Find a key: type what you want to do" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>No key here does that. Try another word.</p>
   <h3>Virgil, and opening things</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -242,20 +250,22 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="Change loop" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">works today, by hand</span></span>The change loop, as commands</h2>
   <p class="lead">Virgil runs these steps for apps and the time zone and, with a model you chose, for any other change he proposes. These are the steps, and what each runs.</p>
-  <ol>
-    <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
-    <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
+  <ol class="loop-rail" aria-label="The eight steps"><li><a href="#loop-intent">Intent</a></li><li><a href="#loop-plan">Plan</a></li><li><a href="#loop-build">Build</a></li><li><a href="#loop-explain">Explain</a></li><li><a href="#loop-approve">Approve</a></li><li class="touch"><a href="#loop-switch">Switch</a></li><li><a href="#loop-check">Check</a></li><li class="touch"><a href="#loop-undo">Undo</a></li></ol>
+  <ul class="loop-key"><li>The running system is not touched</li><li class="touch">The running system changes</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
+    <li id="loop-plan"><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
 <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Build.</strong> Build the new system without activating it. If evaluation or the build fails, the running system has not been touched. A build proves that the change builds, not that it works. Then compare the two closures, package by package.
+    <li id="loop-build"><strong>Build.</strong> Build the new system without activating it. If evaluation or the build fails, the running system has not been touched. A build proves that the change builds, not that it works. Then compare the two closures, package by package.
 <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
-    <li><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
-    <li><strong>Switch.</strong>
+    <li id="loop-explain"><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
+    <li id="loop-approve"><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <a class="st st-plan" href="mission.html#rm-guide-safety">planned</a>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
+    <li id="loop-switch"><strong>Switch.</strong>
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
       It sets the boot default first and activates second, so if activation fails half-way the system is left partly switched; returning by itself is planned (a health check, and systemd's boot counting, not enabled on the reference laptop).</li>
-    <li><strong>Check.</strong> On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
-    <li><strong>Undo.</strong> One step, while the previous generation exists (the reference laptop keeps two weeks). It returns the system, not your files, app data or anything sent:
+    <li id="loop-check"><strong>Check.</strong> On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
+    <li id="loop-undo"><strong>Undo.</strong> One step, while the previous generation exists (the reference laptop keeps two weeks). It returns the system, not your files, app data or anything sent:
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>What no policy can pre-approve</h3>

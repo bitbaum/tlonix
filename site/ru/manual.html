@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Или выберите более старую запись в меню загрузки. Эталонный ноутбук хранит пятнадцать (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) и раз в неделю удаляет поколения старше четырнадцати дней.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Поколения системы"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">Работает поколение <span data-gen-now>43</span>.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Пересобрать</button> <button type="button" class="btn" data-gen="back">Вернуться назад</button></p>
+    <figcaption>Попробуйте. Каждая пересборка добавляет поколение и переключается на него. Возврат назад переключает на предыдущее и ничего не удаляет.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Приложения" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="Клавиши" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">работает сегодня</span></span>Клавиши</h2>
   <p class="lead">Meta открывает меню запуска, Meta+Space — Virgil, а Meta+K показывает все клавиши такими, какие они на вашем компьютере. Собственные клавиши Plasma остаются как есть, кроме одной: Meta+Shift+S открывает настройки, а Print делает снимок экрана. <kbd>Meta</kbd> — это клавиша с логотипом Windows. Любую клавишу можно поменять в разделе «Комбинации клавиш» настроек системы.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Найти клавишу" placeholder="Найти клавишу: напишите, что вы хотите сделать" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>Здесь нет клавиши для этого. Попробуйте другое слово.</p>
   <h3>Virgil и открытие программ</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="Цикл изменений" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">работает сегодня, вручную</span></span>Цикл изменений в командах</h2>
   <p class="lead">Virgil выполняет эти шаги для приложений и часового пояса, а с выбранной вами моделью — и для любого другого изменения, которое он предлагает. Вот эти шаги и то, что выполняет каждый.</p>
-  <ol>
-    <li><strong>Намерение.</strong> Фраза, голосом или текстом. Ничего не запускается.</li>
-    <li><strong>План.</strong> Правка flake и ничего больше. Изменение — это diff, который может прочитать человек. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Сборка.</strong> Новая система собирается без активации. Если вычисление или сборка не удаётся, работающая система не затронута. Сборка доказывает, что изменение собирается, а не что оно работает. Затем сравните два замыкания, пакет за пакетом. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="Восемь шагов"><li><a href="ru/manual.html#loop-intent">Намерение</a></li><li><a href="ru/manual.html#loop-plan">План</a></li><li><a href="ru/manual.html#loop-build">Сборка</a></li><li><a href="ru/manual.html#loop-explain">Объяснение</a></li><li><a href="ru/manual.html#loop-approve">Одобрение</a></li><li class="touch"><a href="ru/manual.html#loop-switch">Переключение</a></li><li><a href="ru/manual.html#loop-check">Проверка</a></li><li class="touch"><a href="ru/manual.html#loop-undo">Отмена</a></li></ol>
+  <ul class="loop-key"><li>Работающая система не затрагивается</li><li class="touch">Работающая система меняется</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Намерение.</strong> Фраза, голосом или текстом. Ничего не запускается.</li>
+    <li id="loop-plan"><strong>План.</strong> Правка flake и ничего больше. Изменение — это diff, который может прочитать человек. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>Сборка.</strong> Новая система собирается без активации. Если вычисление или сборка не удаётся, работающая система не затронута. Сборка доказывает, что изменение собирается, а не что оно работает. Затем сравните два замыкания, пакет за пакетом. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Объяснение.</strong> Одна-две простые фразы о том, что изменится; diff и разница замыканий — в одном клике.</li>
-    <li><strong>Одобрение.</strong> Virgil: пароль человека, который система запрашивает через <code>run0</code>; root у проводника не бывает никогда. Агент в терминале: <code>sudo</code>, набранное человеком. <a class="st st-plan" href="ru/mission.html#rm-guide-safety">в планах</a>: проводник под собственным идентификатором пользователя, чтобы ни один его процесс не мог ответить на диалог, и политика, которую человек пишет для мелких обратимых изменений.</li>
-    <li><strong>Переключение.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Сначала задаётся загрузка по умолчанию, затем идёт активация, так что, если активация сорвётся на полпути, система останется переключённой частично; автоматический возврат запланирован (проверка работоспособности и подсчёт загрузок systemd, на эталонном ноутбуке не включённый).</li>
-    <li><strong>Проверка.</strong> Затем на эталонном ноутбуке агент проверяет результат так, как это сделал бы человек: смотрит на снимок экрана.</li>
-    <li><strong>Отмена.</strong> Один шаг, пока существует предыдущее поколение (эталонный ноутбук хранит две недели). Он возвращает систему, но не ваши файлы, данные приложений или что-либо отправленное: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>Объяснение.</strong> Одна-две простые фразы о том, что изменится; diff и разница замыканий — в одном клике.</li>
+    <li id="loop-approve"><strong>Одобрение.</strong> Virgil: пароль человека, который система запрашивает через <code>run0</code>; root у проводника не бывает никогда. Агент в терминале: <code>sudo</code>, набранное человеком. <a class="st st-plan" href="ru/mission.html#rm-guide-safety">в планах</a>: проводник под собственным идентификатором пользователя, чтобы ни один его процесс не мог ответить на диалог, и политика, которую человек пишет для мелких обратимых изменений.</li>
+    <li id="loop-switch"><strong>Переключение.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Сначала задаётся загрузка по умолчанию, затем идёт активация, так что, если активация сорвётся на полпути, система останется переключённой частично; автоматический возврат запланирован (проверка работоспособности и подсчёт загрузок systemd, на эталонном ноутбуке не включённый).</li>
+    <li id="loop-check"><strong>Проверка.</strong> Затем на эталонном ноутбуке агент проверяет результат так, как это сделал бы человек: смотрит на снимок экрана.</li>
+    <li id="loop-undo"><strong>Отмена.</strong> Один шаг, пока существует предыдущее поколение (эталонный ноутбук хранит две недели). Он возвращает систему, но не ваши файлы, данные приложений или что-либо отправленное: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>Что никакая политика не может одобрить заранее</h3>
   <p>Удаление данных, трату денег, отправку сообщений или публикацию от имени человека, перемещение средств или ключей. На каждое такое действие нужно явное «да», каждый раз. Исходите из того, что проводника можно обмануть тем, что он читает (веб-страницы, почта, файлы, вывод программ). Цель конструкции такова: обманутый проводник может лишь предлагать; предложение, чей источник — что-то прочитанное им, помечается, всегда требует «да» и не может затронуть данные, деньги или сообщения. <a class="st st-plan" href="ru/mission.html#rm-guide-safety">в планах</a></p>

@@ -1,0 +1,70 @@
+{
+  "id": "manual-try",
+  "at": "2026-12-26T22:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Three things to try in the manual",
+      "body": [
+        "<p>The manual was text and tables only. Three places now show what they say. Under <a href=\"manual.html#install\">Install</a> you can rebuild and go back through generations and see that going back deletes nothing. <a href=\"manual.html#change-loop\">The change loop</a> has its eight steps in a row, and the two that change the running system are marked. Under <a href=\"manual.html#keys\">Keys</a> a box finds a key from what you want to do.</p>",
+        "<p>Each is whole without a script: the generations stand still, the steps are links, the keys are tables.</p>"
+      ]
+    },
+    "de": {
+      "title": "Drei Dinge zum Ausprobieren im Handbuch",
+      "body": [
+        "<p>Das Handbuch bestand nur aus Text und Tabellen. Drei Stellen zeigen jetzt, was sie sagen. Unter <a href=\"manual.html#install\">Installieren</a> kannst du neu bauen und durch die Generationen zurückgehen und siehst, dass Zurückgehen nichts löscht. <a href=\"manual.html#change-loop\">Die Änderungsschleife</a> hat ihre acht Schritte in einer Reihe, und die zwei, die das laufende System ändern, sind markiert. Unter <a href=\"manual.html#keys\">Tasten</a> findet ein Feld eine Taste aus dem, was du tun möchtest.</p>",
+        "<p>Jedes ist auch ohne Skript vollständig: Die Generationen stehen still, die Schritte sind Links, die Tasten sind Tabellen.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tres cosas para probar en el manual",
+      "body": [
+        "<p>El manual era solo texto y tablas. Tres lugares muestran ahora lo que dicen. En <a href=\"manual.html#install\">Instalar</a> puedes reconstruir y volver atrás por las generaciones y ver que volver atrás no borra nada. <a href=\"manual.html#change-loop\">El ciclo de cambio</a> tiene sus ocho pasos en fila, y los dos que cambian el sistema en marcha están marcados. En <a href=\"manual.html#keys\">Teclas</a> un cuadro encuentra una tecla a partir de lo que quieres hacer.</p>",
+        "<p>Cada uno está completo sin script: las generaciones quedan quietas, los pasos son enlaces, las teclas son tablas.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Trois choses à essayer dans le manuel",
+      "body": [
+        "<p>Le manuel n'était que texte et tableaux. Trois endroits montrent maintenant ce qu'ils disent. Sous <a href=\"manual.html#install\">Installer</a>, vous pouvez reconstruire et revenir en arrière à travers les générations, et voir que revenir en arrière ne supprime rien. <a href=\"manual.html#change-loop\">La boucle de modification</a> a ses huit étapes sur une ligne, et les deux qui changent le système en marche sont marquées. Sous <a href=\"manual.html#keys\">Touches</a>, un champ trouve une touche à partir de ce que vous voulez faire.</p>",
+        "<p>Chacun est complet sans script : les générations restent immobiles, les étapes sont des liens, les touches sont des tableaux.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Três coisas para experimentar no manual",
+      "body": [
+        "<p>O manual era só texto e tabelas. Três lugares agora mostram o que dizem. Em <a href=\"manual.html#install\">Instalar</a> você pode reconstruir e voltar pelas gerações e ver que voltar não apaga nada. <a href=\"manual.html#change-loop\">O ciclo de mudança</a> tem seus oito passos em fila, e os dois que mudam o sistema em execução estão marcados. Em <a href=\"manual.html#keys\">Teclas</a> uma caixa encontra uma tecla a partir do que você quer fazer.</p>",
+        "<p>Cada um está completo sem script: as gerações ficam paradas, os passos são links, as teclas são tabelas.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Три вещи, которые можно попробовать в руководстве",
+      "body": [
+        "<p>Руководство состояло только из текста и таблиц. Теперь три места показывают то, о чём говорят. В разделе <a href=\"manual.html#install\">Установка</a> можно пересобирать систему и возвращаться назад по поколениям и видеть, что возврат ничего не удаляет. В <a href=\"manual.html#change-loop\">цикле изменений</a> восемь шагов стоят в ряд, и два шага, которые меняют работающую систему, отмечены. В разделе <a href=\"manual.html#keys\">Клавиши</a> поле находит клавишу по тому, что вы хотите сделать.</p>",
+        "<p>Каждое работает и без скрипта: поколения стоят на месте, шаги — это ссылки, клавиши — это таблицы.</p>"
+      ]
+    },
+    "ja": {
+      "title": "マニュアルで試せる3つのこと",
+      "body": [
+        "<p>マニュアルは文章と表だけでした。3か所が、書いてあることを目で見せるようになりました。<a href=\"manual.html#install\">インストール</a>では、再ビルドして世代をさかのぼり、元に戻しても何も削除されないことを確かめられます。<a href=\"manual.html#change-loop\">変更ループ</a>は8つのステップが1列に並び、動作中のシステムを変える2つに印が付いています。<a href=\"manual.html#keys\">キー</a>では、したいことを入力するとキーが見つかります。</p>",
+        "<p>どれもスクリプトなしで成り立ちます。世代は静止したまま、ステップはリンク、キーは表です。</p>"
+      ]
+    },
+    "zh": {
+      "title": "手册里可以试的三样东西",
+      "body": [
+        "<p>手册原来只有文字和表格。现在有三处把所说的内容展示出来。在<a href=\"manual.html#install\">安装</a>一节，你可以重建并在各个世代之间退回，看到退回不会删除任何东西。<a href=\"manual.html#change-loop\">变更循环</a>把八个步骤排成一行，其中两个会改变正在运行的系统的步骤有标记。在<a href=\"manual.html#keys\">按键</a>一节，一个输入框能按你想做的事找到按键。</p>",
+        "<p>每一处没有脚本也是完整的：世代静止不动，步骤是链接，按键是表格。</p>"
+      ]
+    },
+    "ko": {
+      "title": "설명서에서 직접 해 볼 수 있는 세 가지",
+      "body": [
+        "<p>설명서는 글과 표뿐이었습니다. 이제 세 곳이 말하는 내용을 보여 줍니다. <a href=\"manual.html#install\">설치</a>에서는 다시 빌드하고 세대를 따라 되돌아가 보면서, 되돌아가도 아무것도 삭제되지 않는다는 것을 볼 수 있습니다. <a href=\"manual.html#change-loop\">변경 루프</a>는 여덟 단계가 한 줄로 놓이고, 실행 중인 시스템을 바꾸는 두 단계에 표시가 있습니다. <a href=\"manual.html#keys\">키</a>에서는 하고 싶은 일을 입력하면 키를 찾아 줍니다.</p>",
+        "<p>각각은 스크립트 없이도 온전합니다. 세대는 멈춰 있고, 단계는 링크이며, 키는 표입니다.</p>"
+      ]
+    }
+  }
+}

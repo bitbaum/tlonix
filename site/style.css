@@ -1133,6 +1133,36 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .world.today .wn { color: var(--color-accent-text); }
 
 /* the manual's keys */
+/* The manual's things to try: generations you can add and go back through, the change loop as a rail, a box that finds a key. */
+.gen-fig { margin: var(--space-4) 0 0; padding: var(--space-3); border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
+.prose .gen-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.gen-row li { min-width: 2.6rem; padding: 0.45rem 0.5rem; text-align: center; border: 1px solid var(--color-line-strong); border-radius: 6px; font: 400 0.9rem/1 var(--font-mono); color: var(--color-text-faint); }
+.gen-row li.on { color: var(--color-text); border-color: var(--color-accent); box-shadow: 0 0 0.9em color-mix(in srgb, var(--accent) 35%, transparent); }
+.gen-now { margin: 0.8rem 0 0; font-size: 0.95rem; }
+.gen-act { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.gen-act .btn:disabled { opacity: 0.4; pointer-events: none; }
+.no-js .gen-act { display: none; }
+.gen-fig figcaption { margin-top: 0.8rem; font-size: 0.9rem; color: var(--color-text-muted); }
+.prose .loop-rail { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; counter-reset: loop; }
+.loop-rail li { counter-increment: loop; display: flex; align-items: center; }
+.loop-rail a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font-size: 0.9rem; color: var(--color-text-muted); text-decoration: none; }
+.loop-rail a::after { content: none !important; }
+.loop-rail a::before { content: counter(loop); font: 400 0.75rem/1 var(--font-mono); color: var(--color-text-faint); }
+.loop-rail a:hover { color: var(--color-text); border-color: rgba(var(--fg-rgb), 0.4); }
+.loop-rail .touch a { color: var(--color-text); border-color: var(--color-accent); }
+.prose .loop-key { list-style: none; margin: 0.8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 0.85rem; color: var(--color-text-faint); }
+.loop-key li::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-inline-end: 0.5em; border-radius: 50%; border: 1px solid var(--color-line-strong); }
+.loop-key .touch::before { border-color: var(--color-accent); background: var(--color-accent); }
+.loop-list > li { scroll-margin-top: 6rem; }
+.loop-list > li:target { outline: 1px solid var(--color-accent); outline-offset: 0.6rem; border-radius: 4px; }
+.key-find { margin: var(--space-4) 0 0; }
+.key-find input { width: 100%; max-width: 32rem; min-height: 3rem; padding: 0 1.15rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-text); font: 400 1rem/1.2 var(--font-sans); }
+.key-find input::placeholder { color: var(--color-text-faint); }
+.key-find input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-color: transparent; }
+.key-none { color: var(--color-text-muted); }
+#keys [hidden] { display: none; }
+#keys.finding > p:not(.lead, .key-find, .key-none) { display: none; }
+
 .keys { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-top: var(--space-3); }
 .keys th, .keys td { text-align: start; vertical-align: baseline; padding-block: 0.7rem; padding-inline: 0 1rem; border-top: 1px solid var(--color-line); }
 .keys tbody tr:last-child > * { border-bottom: 1px solid var(--color-line); }

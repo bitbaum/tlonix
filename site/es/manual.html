@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>O elige una entrada más antigua en el menú de arranque. El portátil de referencia conserva quince (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) y elimina cada semana, con el recolector de basura, las generaciones de más de catorce días.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Generaciones del sistema"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">La generación <span data-gen-now>43</span> está en marcha.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Reconstruir</button> <button type="button" class="btn" data-gen="back">Volver atrás</button></p>
+    <figcaption>Pruébalo. Cada reconstrucción añade una generación y cambia a ella. Volver atrás cambia a la anterior y no borra nada.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Aplicaciones" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="Atajos" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funciona hoy</span></span>Atajos de teclado</h2>
   <p class="lead">Meta abre el lanzador, Meta+Space abre a Virgil y Meta+K muestra todas las teclas tal como están en tu computadora. Las teclas de Plasma siguen igual, salvo una: Meta+Shift+S abre las preferencias, e Impr Pant toma una imagen de la pantalla. <kbd>Meta</kbd> es la tecla con el logotipo de Windows. Puedes cambiar cualquier tecla en las Preferencias del sistema, Atajos.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Buscar una tecla" placeholder="Buscar una tecla: escribe lo que quieres hacer" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>Ninguna tecla de aquí hace eso. Prueba con otra palabra.</p>
   <h3>Virgil, y lo que se abre a menudo</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="Ciclo de cambio" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoy, a mano</span></span>El ciclo de cambio, como comandos</h2>
   <p class="lead">Virgil ejecuta estos pasos para las aplicaciones y la zona horaria y, con un modelo que tú elijas, para cualquier otro cambio que proponga. Estos son los pasos y lo que ejecuta cada uno.</p>
-  <ol>
-    <li><strong>Intención.</strong> Una frase, por voz o por texto. No se ejecuta nada.</li>
-    <li><strong>Plan.</strong> Una edición del flake, y nada más. El cambio es un diff que una persona puede leer. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Construir.</strong> Construye el nuevo sistema sin activarlo. Si la evaluación o la construcción fallan, el sistema en ejecución no se ha tocado. Una construcción demuestra que el cambio se construye, no que funcione. Después compara las dos clausuras, paquete por paquete. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="Los ocho pasos"><li><a href="es/manual.html#loop-intent">Intención</a></li><li><a href="es/manual.html#loop-plan">Plan</a></li><li><a href="es/manual.html#loop-build">Construir</a></li><li><a href="es/manual.html#loop-explain">Explicar</a></li><li><a href="es/manual.html#loop-approve">Aprobar</a></li><li class="touch"><a href="es/manual.html#loop-switch">Cambiar</a></li><li><a href="es/manual.html#loop-check">Comprobar</a></li><li class="touch"><a href="es/manual.html#loop-undo">Deshacer</a></li></ol>
+  <ul class="loop-key"><li>El sistema en marcha no se toca</li><li class="touch">El sistema en marcha cambia</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Intención.</strong> Una frase, por voz o por texto. No se ejecuta nada.</li>
+    <li id="loop-plan"><strong>Plan.</strong> Una edición del flake, y nada más. El cambio es un diff que una persona puede leer. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>Construir.</strong> Construye el nuevo sistema sin activarlo. Si la evaluación o la construcción fallan, el sistema en ejecución no se ha tocado. Una construcción demuestra que el cambio se construye, no que funcione. Después compara las dos clausuras, paquete por paquete. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Explicar.</strong> Una o dos frases sencillas sobre lo que va a cambiar; el diff y la diferencia de clausura a un clic.</li>
-    <li><strong>Aprobar.</strong> Virgil: la contraseña de la persona, que el sistema pide a través de <code>run0</code>; él nunca tiene root. Un agente en una terminal: <code>sudo</code>, tecleado por la persona. <a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a>: el guía con su propio id de usuario, para que ningún proceso suyo pueda responder al diálogo, y una política que la persona escribe para cambios pequeños y reversibles.</li>
-    <li><strong>Cambiar.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Primero fija el arranque por defecto y después activa, así que si la activación falla a medias el sistema queda cambiado en parte; volver por sí solo está planeado (una comprobación de salud, y el conteo de arranques de systemd, no activado en el portátil de referencia).</li>
-    <li><strong>Comprobar.</strong> En el portátil de referencia, el agente comprueba después el resultado como lo haría una persona: mira una captura de pantalla.</li>
-    <li><strong>Deshacer.</strong> Un paso, mientras exista la generación anterior (el portátil de referencia conserva dos semanas). Devuelve el sistema, no tus archivos, los datos de las aplicaciones ni nada enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>Explicar.</strong> Una o dos frases sencillas sobre lo que va a cambiar; el diff y la diferencia de clausura a un clic.</li>
+    <li id="loop-approve"><strong>Aprobar.</strong> Virgil: la contraseña de la persona, que el sistema pide a través de <code>run0</code>; él nunca tiene root. Un agente en una terminal: <code>sudo</code>, tecleado por la persona. <a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a>: el guía con su propio id de usuario, para que ningún proceso suyo pueda responder al diálogo, y una política que la persona escribe para cambios pequeños y reversibles.</li>
+    <li id="loop-switch"><strong>Cambiar.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Primero fija el arranque por defecto y después activa, así que si la activación falla a medias el sistema queda cambiado en parte; volver por sí solo está planeado (una comprobación de salud, y el conteo de arranques de systemd, no activado en el portátil de referencia).</li>
+    <li id="loop-check"><strong>Comprobar.</strong> En el portátil de referencia, el agente comprueba después el resultado como lo haría una persona: mira una captura de pantalla.</li>
+    <li id="loop-undo"><strong>Deshacer.</strong> Un paso, mientras exista la generación anterior (el portátil de referencia conserva dos semanas). Devuelve el sistema, no tus archivos, los datos de las aplicaciones ni nada enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>Lo que ninguna política puede aprobar de antemano</h3>
   <p>Borrar datos, gastar dinero, enviar mensajes o publicar en nombre de la persona, mover fondos o claves. Cada cosa necesita un sí explícito, cada vez. Hay que suponer que el guía puede ser engañado por lo que lee (páginas web, correo, archivos, la salida de programas). El objetivo del diseño es que un guía engañado solo pueda proponer: una propuesta que se remonta a algo que leyó queda marcada, siempre necesita un sí y no puede tocar datos, dinero ni mensajes. <a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></p>
