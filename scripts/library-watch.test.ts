@@ -148,7 +148,7 @@ describe("the weekly issue", () => {
   });
 
   it("searches every shelf named for the watch", () => {
-    expect(SHELVES).toHaveLength(13);
+    expect(SHELVES).toHaveLength(14);
     expect(new Set(SHELVES.map((s) => s.id)).size).toBe(SHELVES.length);
     for (const s of SHELVES) expect(s.query.phrases.length).toBeGreaterThan(2);
   });
