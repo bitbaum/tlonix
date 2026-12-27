@@ -11,7 +11,7 @@ This is the roadmap of the mission page (`site/mission.html`), in the form Loki 
 The flake with Home Manager, the desktop AI apps from vendor packages checked by hand, Tlonix Sky with the sun, the weather, the moon's phase, stars, constellations, the Milky Way and molecules, colour schemes switched by the sun, and the documentation.
 
 - [x] Flake, apps, the living sky, the docs
-- [x] Twelve painted Worlds, a different one each day
+- [x] Thirteen painted Worlds, a different one each day
 - [x] The World picker
 
 ## Next
