@@ -27,6 +27,7 @@ const WORLD_MUSIC = {
   foundry: { name: t("the steam works"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   brutalist: { name: t("Rain quarter"), moods: ["Rain", "Night"], genres: ["Ambient", "Electronic"] },
   village: { name: t("Hearth lane"), moods: ["Morning", "Night"], genres: ["Piano", "Classical"] },
+  doorway: { name: t("the lit doorway"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
   cyclical: { name: t("the cyclical night"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"], own: "tlonix-the-cyclical-night" },
 };
 

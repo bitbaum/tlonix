@@ -230,7 +230,7 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">works today</span></span>The flake, file by file</h2>
-  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, twelve Worlds, the Virgil guide and the preview ISO.</p>
+  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, thirteen Worlds, the Virgil guide and the preview ISO.</p>
 <div class="tree"><b>tlonix/</b>
 ├── <b>flake.nix</b>                 <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i>
 ├── <b>flake.lock</b>                <i>every input pinned to a commit and a hash</i>
@@ -238,7 +238,7 @@ home.packages = with pkgs; [
 │   ├── <b>modules/tlonix.nix</b>    <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i>
 │   ├── <b>pkgs/sky/</b>             <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i>
 │   ├── <b>pkgs/look/</b>            <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i>
-│   ├── <b>worlds/</b>               <i>twelve painted Worlds rotating daily</i>
+│   ├── <b>worlds/</b>               <i>thirteen painted Worlds rotating daily</i>
 │   ├── <b>iso/</b>                  <i>preview installer image (Calamares + LUKS2 encryption by default)</i>
 │   └── <b>tests/</b>                <i>automated NixOS VM checks run in CI on every commit</i>
 └── <b>guide/</b>                    <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
@@ -341,7 +341,7 @@ home.packages = with pkgs; [
 
 <section id="sky" data-index="Sky" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">works today</span></span>Inside the living sky</h2>
-  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and twelve Worlds.</p>
+  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and thirteen Worlds.</p>
 <div class="tree"><b>distro/pkgs/sky/package/</b>
 ├── metadata.json            <i>Plasma/Wallpaper, version 0.1</i>
 ├── preview.qml              <i>renders any moment offscreen</i>
@@ -354,7 +354,7 @@ home.packages = with pkgs; [
         ├── astro.js         <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i>
         ├── stars.js         <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i>
         ├── molecules.js     <i>thirteen skeletal formulas, in bond lengths</i>
-        ├── today.js         <i>daily World rotation across the twelve shipped Worlds</i>
+        ├── today.js         <i>daily World rotation across the thirteen shipped Worlds</i>
         ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
         └── config.qml</div>
   <h3>The sun and moon</h3>
