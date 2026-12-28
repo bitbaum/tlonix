@@ -335,6 +335,7 @@ routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, 
 const SQUARES = Array.from({ length: 29 * 29 }, (_, i) => ((i * 7 + (i >> 3) * 5) % 11 < 5 ? `<rect x="${(i % 29) + 2}" y="${Math.floor(i / 29) + 2}" width="1" height="1"/>` : "")).join("");
 const SCAN = { code: "BCDF-2345", picture: `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33H0z"/>${SQUARES}</svg>`).toString("base64")}` };
 const LOKI = { agent: true, key: false, running: false, known: null, name: "" };
+routes["GET /api/calendars"] = () => ({ calendars: [], ...scenario.calendars });
 routes["GET /api/mail"] = () => ({ connected: false, ...scenario.mail });
 routes["POST /api/mail"] = async (req) => {
   const { act, address } = await readJson(req);
@@ -627,6 +628,7 @@ const STATES = [
   { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
   { name: "38e-loki-not-connected", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is not on your Loki account." },
   { name: "38k-mail", app: true, do: [page("Settings"), door("Virgil and models"), mailbox("anna@gmail.com")], wait: 900, sees: ".g-mailbox input[type=password]", has: "makes a password just for Virgil" },
+  { name: "38m-calendar", app: true, set: { calendars: { calendars: [{ id: "1", name: "Anna", place: "Google" }] } }, do: [page("Settings"), door("Virgil and models"), pressWhenThere(`[...document.querySelectorAll('section[aria-label="Your calendar"] .g-fact button')].at(-1)`, `setTimeout(() => document.querySelector('section[aria-label="Your calendar"]').scrollIntoView({ block: "start" }), 200);`)], wait: 900, sees: 'section[aria-label="Your calendar"] input', has: "Secret address in iCal format" },
   { name: "38l-mail-connected", app: true, set: { mail: { connected: true, address: "anna@gmail.com", place: "Gmail" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "anna@gmail.com (Gmail)" },
   { name: "38f-loki-connected", app: true, set: { loki: { key: true, running: true, known: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is on your Loki account (Anna) and ready for work." },
   { name: "38g-loki-code", app: true, set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },

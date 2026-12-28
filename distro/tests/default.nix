@@ -304,6 +304,7 @@ in
           "https://app.fastmail.com" \
           "https://archive-api.open-meteo.com" \
           "https://auth.openai.com" \
+          "https://calendar.google.com" \
           "https://chatgpt.com" \
           "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \

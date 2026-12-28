@@ -191,6 +191,9 @@ is the same as Meta+Alt+Space.
 - **Mail** (`server/mail.mjs`, `server/mail.py`): the person's own mailbox over
   IMAP and SMTP, with a password made for it, kept in the keyring. Opened
   read-only; a mail goes out only after a yes to its whole text.
+- **Calendars** (`server/calendar.mjs`): read through the private link each
+  calendar company gives, kept in the keyring; a new appointment opens filled in
+  on Google's own page.
 - **OrangeCat and Loki**: one sign-in in the person's browser
   (`server/account.mjs`: OAuth with PKCE, the answer comes to 127.0.0.1, the
   refresh token stays in the keyring). What can be done there the products say

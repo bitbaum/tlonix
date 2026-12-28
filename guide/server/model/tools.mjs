@@ -296,6 +296,27 @@ export const TOOLS = [
     },
   },
   {
+    name: "calendar",
+    description: "The person's own calendars (Google and others), when they connected one. do = look: the appointments from a day on (today, if left out), for so many days (7), or those with words in them; also says what day and time it is now. add: opens their Google Calendar with a new appointment filled in, and they press Save there; start and end as 2026-12-31T14:30 in their own time, or a day alone for a whole day. Appointments can not be changed or deleted, and nobody is invited.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        do: { type: "string", enum: ["look", "add"] },
+        from: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+        days: { type: "integer", minimum: 1, maximum: 370 },
+        words: { type: "string" },
+        title: { type: "string" },
+        start: { type: "string" },
+        end: { type: "string" },
+        allDay: { type: "boolean" },
+        place: { type: "string" },
+        notes: { type: "string" },
+      },
+      required: ["do"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "coding_helpers",
     description: "How much of this computer coding helpers may reach (Claude Code and others started with tlonix code, and work sent from Loki): open, protected or locked. do = see: the level now, what each one means and what stays possible all the same, looked up; call it before you say anything about that. set: a stricter level holds at once, a looser one after their yes in the window. For locked, ask which folders work from Loki may use, unless some are named already. It does not change what you yourself may do; say so if they think it does.",
     inputSchema: { type: "object", properties: { do: { type: "string", enum: ["see", "set"] }, level: { type: "string", enum: ["open", "protected", "locked"] }, folders: { type: "array", items: { type: "string" }, maxItems: 20, description: "locked: folders in their home, such as Projects" } }, required: ["do"], additionalProperties: false },
@@ -457,7 +478,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, tlonix, beside, law, helpers, mail }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, tlonix, beside, law, helpers, mail, calendars }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -503,6 +524,9 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       if ((outside?.() || reading?.strange) && !(await confirm({ product: "Tlonix", title: "put this computer on your account at tlonix.com", lines: ["Your browser opens with a code filled in, and you say yes there."] }))) throw new Error("the person did not say yes; nothing was changed");
       return await tlonix.connect();
     }
+    case "calendar":
+      if (outside?.()) throw new Error("the calendar is for the conversation with the person");
+      return await calendars.use(args, reading);
     case "mail":
       // Another program on this computer has no business with their mail.
       if (outside?.()) throw new Error("mail is for the conversation with the person");

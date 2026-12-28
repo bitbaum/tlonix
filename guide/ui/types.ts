@@ -51,6 +51,8 @@ export type HelpersView = { said: string; missing?: boolean; error?: string; lev
 export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };
 /** Their mailbox. MailAbout: what an address needs before it can be connected. */
 export type MailView = { connected: boolean; address?: string; place?: string; shut?: string };
+/** Their calendars, without their links. */
+export type CalendarsView = { calendars: { id: string; name: string; place: string }[]; shut?: string };
 export type MailAbout = { ok: boolean; not?: string; name?: string; page?: string; need?: string; servers?: boolean };
 export type Proposal = {
   id: string;

@@ -449,6 +449,14 @@ Then ask: "anything new?", "what did Anna write?", "answer that I am coming".
 He shows you every mail before it goes and sends nothing without your yes. He
 deletes, moves and marks nothing.
 
+### Your calendar
+
+Settings, "Virgil and models", "Your calendar" takes the private link of a
+calendar. In Google Calendar it is under Settings, your calendar, "Secret
+address in iCal format". Then ask: "what is on tomorrow?", "am I free on
+Friday?", "put the dentist in on Tuesday at two". For a new appointment he
+opens Google Calendar with everything filled in, and you press Save there.
+
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
 

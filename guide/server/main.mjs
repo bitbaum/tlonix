@@ -63,6 +63,7 @@ import { market } from "./model/market.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { TlonixHere } from "./tlonixhere.mjs";
+import { Calendars } from "./calendar.mjs";
 import { Mail, runMail } from "./mail.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
@@ -687,7 +688,12 @@ async function serve() {
     changed: (v) => events.emit("mail", v),
     confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)),
   });
-  const toolCtx = () => ({ mail, helpers, law, beside, loki: lokiHere, tlonix: tlonixHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const calendars = new Calendars({
+    keep: secret("calendars", "calendars"),
+    open: (address) => launch("xdg-open", [address]),
+    changed: (v) => events.emit("calendars", v),
+  });
+  const toolCtx = () => ({ mail, calendars, helpers, law, beside, loki: lokiHere, tlonix: tlonixHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -1474,6 +1480,14 @@ async function serve() {
       const view = await account.signOut();
       await takes.record.forget("product");
       return view;
+    },
+    "GET /api/calendars": () => calendars.view(),
+    "POST /api/calendars": async (req) => {
+      const { act, link, id } = await readJson(req);
+      if (act === "connect") return await calendars.connect(link);
+      if (act === "disconnect") return await calendars.disconnect(String(id));
+      if (act === "page") await launch("xdg-open", ["https://calendar.google.com/calendar/r/settings"]);
+      return {};
     },
     "GET /api/mail": () => mail.view(),
     "POST /api/mail": async (req) => {

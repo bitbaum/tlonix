@@ -4,7 +4,7 @@
 import { Children, useEffect, useState, type ReactNode } from "react";
 import { ago, api } from "./api";
 import { Control, type Change } from "./controls";
-import type { AccountView, LokiView, MailAbout, MailView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
+import type { AccountView, LokiView, CalendarsView, MailAbout, MailView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
 
 export type Asked = { area?: string; setting?: string };
 
@@ -351,6 +351,73 @@ export function Mailbox({ mail, onTrouble }: { mail: MailView | null; onTrouble:
   );
 }
 
+/** Their calendars: a private link each, pasted once. */
+export function CalendarsBox({ view, onTrouble }: { view: CalendarsView | null; onTrouble: Ctx["onTrouble"] }) {
+  const [open, setOpen] = useState(false);
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState("");
+  const close = () => (setOpen(false), setLink(""), setWrong(""));
+  const connect = async () => {
+    setBusy(true);
+    setWrong("");
+    try {
+      await api("/api/calendars", { act: "connect", link });
+      close();
+    } catch (e) {
+      setWrong((e as Error).message);
+    }
+    setBusy(false);
+  };
+  const some = Boolean(view?.calendars.length);
+  return (
+    <section className="g-place g-facts" aria-label="Your calendar">
+      <header>
+        <h2>Your calendar</h2>
+      </header>
+      <p className="g-quiet">Virgil tells you what is on and when you are free. For a new appointment he opens Google Calendar with everything filled in, and you press Save. He cannot change or delete anything. What he looks up goes to the model you chose for him.</p>
+      {view?.calendars.map((c) => (
+        <div className="g-fact" key={c.id}>
+          <span className="g-name">{c.name}</span>
+          <span>{c.place}</span>
+          <button type="button" className="g-ghost small" aria-label={`Disconnect ${c.name}`} onClick={() => void api("/api/calendars", { act: "disconnect", id: c.id }).catch((e) => onTrouble(e.message))}>
+            Disconnect
+          </button>
+        </div>
+      ))}
+      <div className="g-fact">
+        <span className="g-name">{!view ? "Looking…" : some ? "Another one" : "Not connected"}</span>
+        <span>{view?.shut ? "The keyring of this computer is locked, so Virgil cannot tell. Unlock it and open this page again." : "Google, and any other calendar that gives you a private link."}</span>
+        <button type="button" className="g-ghost small" disabled={!view || Boolean(view.shut)} onClick={() => (open ? close() : setOpen(true))}>
+          {open ? "Stop" : "Connect"}
+        </button>
+      </div>
+      {open ? (
+        <form className="g-mailbox" onSubmit={(e) => (e.preventDefault(), void connect())}>
+          <ol className="g-quiet">
+            <li>
+              Open Google Calendar's settings.{" "}
+              <button type="button" className="g-ghost small" onClick={() => void api("/api/calendars", { act: "page" }).catch((e) => onTrouble(e.message))}>
+                Open them
+              </button>
+            </li>
+            <li>On the left, click your calendar's name.</li>
+            <li>Scroll down to “Secret address in iCal format” and copy it.</li>
+          </ol>
+          <label>
+            Paste it here
+            <input type="password" value={link} autoComplete="off" onChange={(e) => (setLink(e.target.value), setWrong(""))} />
+          </label>
+          {wrong ? <p role="alert">{wrong.charAt(0).toUpperCase() + wrong.slice(1)}{/[.!?/]$/.test(wrong) ? "" : "."}</p> : null}
+          <button type="submit" className="g-primary" disabled={busy || !link.trim()}>
+            {busy ? "One moment…" : "Connect"}
+          </button>
+        </form>
+      ) : null}
+    </section>
+  );
+}
+
 /** This computer on their Loki account: looked up when the page opens, and changed right here. */
 export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; onTrouble: Ctx["onTrouble"]; onAsk: Ctx["onAsk"] }) {
   const [sure, setSure] = useState(false);
@@ -379,7 +446,7 @@ export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; on
 }
 
 /** What leaves this computer, one line each; the same list as the network ledger's, in plain words. */
-export function Privacy({ models, speech, account, mail, onPage }: { account: AccountView | null; mail: MailView | null; models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
+export function Privacy({ models, speech, account, mail, calendars, onPage }: { account: AccountView | null; mail: MailView | null; calendars: CalendarsView | null; models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
   const mind = models?.name ?? "none";
   const says =
     mind === "none" ? "Nowhere: no AI model is chosen."
@@ -423,6 +490,7 @@ export function Privacy({ models, speech, account, mail, onPage }: { account: Ac
       <Fact name="Looking things up" say={mind === "none" || mind === "local" || mind === "ollama" ? "Not with the model you chose: it does not search the web." : "When Virgil searches for you, his search words go to the company that thinks for him, or to Wikipedia and the GDELT news archive. This computer opens the pages he reads, without any sign-in of yours."} fix={null} />
       <Fact name="Your OrangeCat account" say={account?.signedIn ? "Virgil asks OrangeCat and Loki when you want something from there. What he reads there goes on to the model that answers you. The sign-in is in this computer's keyring." : "Not connected."} fix={null} />
       <Fact name="Your mail" say={mail?.connected ? "This computer fetches it straight from your mail company. A mail he reads for you goes on to the model that answers you. The password is in this computer's keyring." : "Not connected."} fix={null} />
+      <Fact name="Your calendar" say={calendars?.calendars.length ? "This computer reads it from your calendar company by its private link. What Virgil looks up there goes on to the model that answers you. The link is in this computer's keyring." : "Not connected."} fix={null} />
       <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. Your own files play from your disk. For an artist Virgil opens the music service among your apps, which then sees the name. For other music, or with no such service, he looks up the word at radio-browser.info, and the station plays from its own address." fix={null} />
       <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
       <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />

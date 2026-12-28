@@ -18,7 +18,8 @@
   },
   "dependencies": {
     "@bitbaum/ai-kit": "^1.46.1",
-    "dbus-next": "^0.10.2"
+    "dbus-next": "^0.10.2",
+    "ical.js": "^2.2.1"
   },
   "devDependencies": {
     "@bitbaum/chatkit": "^0.71.0",
