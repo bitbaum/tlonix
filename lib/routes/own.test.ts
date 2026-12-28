@@ -15,8 +15,28 @@ const env = { BETTER_AUTH_SECRET: "s".repeat(40), APP_URL: "https://tlonix.test"
 /** Shaped like nothing real: the secret scan reads every commit. */
 const KEY = "k".repeat(24);
 const STRONG = [
-  { id: "a/best", name: "Best", company: "A", score: 60, open: false, per100: 3, value: false },
-  { id: "b/cheap", name: "Cheap", company: "B", score: 40, open: true, per100: 0.02, value: true },
+  {
+    id: "a/best",
+    name: "Best",
+    company: "A",
+    score: 60,
+    open: false,
+    per100: 3,
+    asked: 4,
+    answered: 20,
+    value: false,
+  },
+  {
+    id: "b/cheap",
+    name: "Cheap",
+    company: "B",
+    score: 40,
+    open: true,
+    per100: 0.02,
+    asked: 0.02,
+    answered: 0.1,
+    value: true,
+  },
 ];
 
 function setup(over: Partial<OwnDeps> = {}) {
@@ -188,6 +208,22 @@ describe("the strong models", () => {
     expect(list[1]).toMatchObject({ open: true, value: true });
     // 3500 words in at 4 dollars a million, 1000 out at 20: 3.4 cents a question.
     expect(list[0]?.per100).toBeCloseTo(3.4);
+  });
+
+  it("are suggested by our own exam once there is one, whatever the public measure says", () => {
+    const list = [
+      model("a/best", "A: Best", 60, 4),
+      model("b/cheap", "B: Cheap", 40, 0.02),
+      model("c/fair", "C: Fair", 38, 0.1),
+    ];
+    const suggested = (marks: Record<string, { right: number; of: number }>) =>
+      strongFrom(list, { at: "2026-12-28", marks }).find((m) => m.value)?.id;
+    expect(suggested({})).toBe("b/cheap");
+    expect(suggested({ "b/cheap": { right: 40, of: 50 }, "c/fair": { right: 47, of: 50 } })).toBe(
+      "c/fair",
+    );
+    // One that nobody examined is not suggested over one that passed.
+    expect(suggested({ "a/best": { right: 50, of: 50 } })).toBe("a/best");
   });
 
   it("are none when the list says nothing", () => {

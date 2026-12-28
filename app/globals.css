@@ -661,6 +661,13 @@ body.tx:has(.tx-account-embed) {
   color: var(--color-text);
   text-decoration: none;
 }
+.tx-stronger {
+  width: 100%;
+  margin-bottom: 0.45rem;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
 .tx-screen-card:hover {
   border-color: var(--color-accent);
 }
@@ -885,6 +892,31 @@ body.tx:has(.tx-account-embed) {
 .tx-option:active,
 .tx-switch:active {
   background: rgba(var(--fg-rgb), 0.04);
+}
+/* A long list that waits until it is asked for. */
+.tx-fold + .tx-fold {
+  border-top: 1px solid var(--color-line);
+}
+.tx-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  color: var(--ink-1);
+  cursor: pointer;
+  list-style: none;
+}
+.tx-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.tx-fold > summary::after {
+  content: "+";
+  color: var(--ink-3);
+  font-size: 1.25rem;
+}
+.tx-fold[open] > summary::after {
+  content: "\2212";
 }
 .tx-option-name {
   grid-column: 1;
