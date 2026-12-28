@@ -1,7 +1,7 @@
 {
-  "version": "0.8.106",
-  "rev": "9e8a29ea576c4b3d6fb7fa9941899d41d1829c36",
-  "hash": "sha256-3ObZFXU7YNXjM9EU0DIEdJwN5yEfKNHJHRUIlXqqDAY=",
+  "version": "0.8.107",
+  "rev": "bc22d447f2e008e34362f9a3f0aacd7ba3d480fb",
+  "hash": "sha256-sFuorYHIQS7xNVfy3hgmV2K78zKqUGxxsjT6YOZPJz0=",
   "sparseCheckout": [
     "desktop/src",
     "home",
@@ -9,6 +9,10 @@
     "src"
   ],
   "packages": {
+    "@bitbaum/ai-kit": {
+      "version": "1.46.1",
+      "hash": "sha512-MADpq4sasV8xNwTaQFwCjv1znC/4yfyq6bQhhMfhQwcjF+FAPfYalMqmSlk2LkFNk60MvhITusPethdSXMWxKg=="
+    },
     "date-fns": {
       "version": "4.4.0",
       "hash": "sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w=="

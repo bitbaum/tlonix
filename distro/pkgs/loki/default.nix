@@ -51,6 +51,7 @@ stdenv.mkDerivation {
     runHook preBuild
     export HOME=$TMPDIR
     ${lib.concatMapStrings unpack [
+      "@bitbaum/ai-kit"
       "date-fns"
       "zod"
       "node-pty"

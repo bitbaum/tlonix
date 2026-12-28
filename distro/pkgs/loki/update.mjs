@@ -43,6 +43,7 @@ try {
   const pty = direct("node-pty");
   const esbuild = direct("esbuild");
   const packages = Object.fromEntries([
+    entry("@bitbaum/ai-kit", direct("@bitbaum/ai-kit")),
     entry("date-fns", direct("date-fns")),
     entry("zod", direct("zod")),
     entry("node-pty", pty),
