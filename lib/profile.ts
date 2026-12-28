@@ -89,6 +89,7 @@ export const WORLD_CHOICES = [
   ["babel", "The Library of Babel"],
   ["cathedral", "Biomechanical cathedral"],
   ["cyclical", "The cyclical night"],
+  ["doorway", "The lit doorway"],
   ["forking", "The garden of forking paths"],
   ["garden", "Molecule garden"],
   ["neurons", "Neuron forest"],

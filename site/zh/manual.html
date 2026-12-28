@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>或者在启动菜单里选一个更早的条目。参考笔记本电脑保留十五个（<code>boot.loader.systemd-boot.configurationLimit = 15</code>），并每周对超过十四天的世代做一次垃圾回收。</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="系统的世代"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">正在运行第 <span data-gen-now>43</span> 代。</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">重建</button> <button type="button" class="btn" data-gen="back">退回</button></p>
+    <figcaption>试一试。每次重建都会增加一个世代并切换到它。退回会切换到前一个世代，不会删除任何东西。</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="应用" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="快捷键" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">现已可用</span></span>快捷键</h2>
   <p class="lead">Meta 打开启动器，Meta+Space 打开 Virgil，Meta+K 按你电脑上的实际情况显示所有快捷键。Plasma 自带的快捷键保持不变，只有一个例外：Meta+Shift+S 打开设置，Print 截取屏幕。<kbd>Meta</kbd> 是带 Windows 徽标的键。任何快捷键都可以在系统设置的“快捷键”中更改。</p>
+  <p class="key-find" hidden><input type="search" aria-label="查找按键" placeholder="查找按键：输入你想做的事" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>这里没有做这件事的按键。换个词试试。</p>
   <h3>Virgil 与打开程序</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -224,8 +232,8 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">现已可用</span></span>逐个文件看 flake</h2>
-  <p class="lead">位于 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> 的公开发行版 flake 提供 NixOS 模块、天空壁纸、十二个世界、向导 Virgil 和预览版 ISO。</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>twelve painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <p class="lead">位于 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> 的公开发行版 flake 提供 NixOS 模块、天空壁纸、十三个世界、向导 Virgil 和预览版 ISO。</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>thirteen painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>使用该模块</h3>
   <p>在你的系统 flake 中导入 <code>tlonix.nixosModules.tlonix</code>（或从预览版 ISO 安装）。系统默认项保持精简：Wayland 上的 Plasma 6、<code>systemd-boot</code>（保留十五个世代）、PipeWire、<code>com.tlonix.sky</code> 和 Virgil。<code>fwupd</code> 和 <code>geoclue2</code> 这类容易收集遥测的守护进程默认关闭；额外的浏览器、编辑器和 AI 智能体是可选的，可以在你自己的 flake 中干净地添加。</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="改动循环" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">现已可用，需手动</span></span>以命令呈现的改动循环</h2>
   <p class="lead">对于应用和时区，以及（使用你选择的模型时）他提出的任何其他改动，Virgil 会执行这些步骤。以下是各个步骤及其运行的命令。</p>
-  <ol>
-    <li><strong>意图。</strong>一句话，语音或文字。什么都不运行。</li>
-    <li><strong>计划。</strong>对 flake 的一处编辑，仅此而已。这一改动是一份人能读懂的差异。<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>构建。</strong>构建新系统但不启用。如果求值或构建失败，正在运行的系统丝毫未动。构建成功只证明改动能构建出来，不代表它能正常工作。然后逐个软件包比较两个闭包。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="八个步骤"><li><a href="zh/manual.html#loop-intent">意图</a></li><li><a href="zh/manual.html#loop-plan">计划</a></li><li><a href="zh/manual.html#loop-build">构建</a></li><li><a href="zh/manual.html#loop-explain">说明</a></li><li><a href="zh/manual.html#loop-approve">批准</a></li><li class="touch"><a href="zh/manual.html#loop-switch">切换</a></li><li><a href="zh/manual.html#loop-check">检查</a></li><li class="touch"><a href="zh/manual.html#loop-undo">撤销</a></li></ol>
+  <ul class="loop-key"><li>正在运行的系统不受影响</li><li class="touch">正在运行的系统发生变化</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>意图。</strong>一句话，语音或文字。什么都不运行。</li>
+    <li id="loop-plan"><strong>计划。</strong>对 flake 的一处编辑，仅此而已。这一改动是一份人能读懂的差异。<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>构建。</strong>构建新系统但不启用。如果求值或构建失败，正在运行的系统丝毫未动。构建成功只证明改动能构建出来，不代表它能正常工作。然后逐个软件包比较两个闭包。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>说明。</strong>用一两句平实的话说明将发生什么变化；差异和闭包差别一键可看。</li>
-    <li><strong>批准。</strong>Virgil：由系统通过 <code>run0</code> 询问本人的密码；他从不持有 root 权限。终端中的智能体：由本人输入 <code>sudo</code>。<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a>：向导以独立的用户 ID 运行，使他的任何进程都无法应答该对话框；并由本人为可撤销的小改动编写策略。</li>
-    <li><strong>切换。</strong><pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>先设置启动默认项，再激活，因此如果激活中途失败，系统会停在部分切换的状态；自动退回尚在计划中（健康检查和 systemd 的启动计数，参考笔记本电脑上未启用）。</li>
-    <li><strong>检查。</strong>在参考笔记本电脑上，智能体随后像人一样检查结果：它查看一张截图。</li>
-    <li><strong>撤销。</strong>只需一步，前提是上一个世代还在（参考笔记本电脑保留两周）。它退回的是系统，不包括你的文件、应用数据或任何已发出的内容：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>说明。</strong>用一两句平实的话说明将发生什么变化；差异和闭包差别一键可看。</li>
+    <li id="loop-approve"><strong>批准。</strong>Virgil：由系统通过 <code>run0</code> 询问本人的密码；他从不持有 root 权限。终端中的智能体：由本人输入 <code>sudo</code>。<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a>：向导以独立的用户 ID 运行，使他的任何进程都无法应答该对话框；并由本人为可撤销的小改动编写策略。</li>
+    <li id="loop-switch"><strong>切换。</strong><pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>先设置启动默认项，再激活，因此如果激活中途失败，系统会停在部分切换的状态；自动退回尚在计划中（健康检查和 systemd 的启动计数，参考笔记本电脑上未启用）。</li>
+    <li id="loop-check"><strong>检查。</strong>在参考笔记本电脑上，智能体随后像人一样检查结果：它查看一张截图。</li>
+    <li id="loop-undo"><strong>撤销。</strong>只需一步，前提是上一个世代还在（参考笔记本电脑保留两周）。它退回的是系统，不包括你的文件、应用数据或任何已发出的内容：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>任何策略都不能预先批准的事</h3>
   <p>删除数据、花钱、以本人名义发送消息或发布内容、转移资金或密钥。每一项每次都需要明确同意。要假定向导可能被它读到的东西（网页、邮件、文件、程序输出）欺骗。设计目标是：被骗的向导只能提议——可追溯到它所读内容的提议会被标记，总是需要同意，并且不能触及数据、金钱或消息。<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></p>
@@ -318,8 +328,8 @@ home.packages = with pkgs; [
 
 <section id="sky" data-index="天空" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">现已可用</span></span>活的天空内部</h2>
-  <p class="lead"><span data-brand></span> Sky 是一个 Plasma 6 壁纸插件 <code>com.tlonix.sky</code>：QML、一个片段着色器、一份星表和十二个世界。</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the twelve shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <p class="lead"><span data-brand></span> Sky 是一个 Plasma 6 壁纸插件 <code>com.tlonix.sky</code>：QML、一个片段着色器、一份星表和十三个世界。</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the thirteen shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
   <h3>太阳和月亮</h3>
   <p>桌面天空使用 Astronomical Almanac 的低精度太阳坐标和 Meeus 第 47 章的月球视差（在 CI 中与 PyEphem 对比，误差在 0.03° 以内），从你的时区或 <code>tlonix.sky.location</code> 读取你的位置。在没有 GPU 加速的机器上，或设为 Calm 或 Still 外观时，着色器只在天空变化时重绘（Still 模式下 CPU 占用低于 1%）。</p>
   <h3>恒星</h3>

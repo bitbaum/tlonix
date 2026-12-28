@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>또는 부팅 메뉴에서 이전 항목을 고릅니다. 기준 노트북은 열다섯 개를 보관하며(<code>boot.loader.systemd-boot.configurationLimit = 15</code>), 14일이 지난 세대는 매주 가비지 컬렉션합니다.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="시스템의 세대"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite"><span data-gen-now>43</span> 세대가 실행 중입니다.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">다시 빌드</button> <button type="button" class="btn" data-gen="back">되돌아가기</button></p>
+    <figcaption>직접 해 보세요. 다시 빌드할 때마다 세대가 하나 추가되고 그 세대로 전환됩니다. 되돌아가면 바로 앞 세대로 전환되며 아무것도 삭제되지 않습니다.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="앱" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="키" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">현재 작동</span></span>키</h2>
   <p class="lead">Meta는 실행기를, Meta+Space는 Virgil을 열고, Meta+K는 이 컴퓨터에 설정된 모든 키를 보여 줍니다. Plasma 자체의 키는 그대로이며 예외는 하나입니다. Meta+Shift+S는 설정을 열고, Print는 화면을 캡처합니다. <kbd>Meta</kbd>는 Windows 로고가 있는 키입니다. 모든 키는 시스템 설정의 단축키에서 바꿀 수 있습니다.</p>
+  <p class="key-find" hidden><input type="search" aria-label="키 찾기" placeholder="키 찾기: 하고 싶은 일을 입력하세요" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>그 일을 하는 키가 여기에 없습니다. 다른 단어로 찾아보세요.</p>
   <h3>Virgil, 그리고 열기</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -224,8 +232,8 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">현재 작동</span></span>파일별 flake</h2>
-  <p class="lead"><a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>의 공개 배포판 flake는 NixOS 모듈, 하늘 배경 화면, 월드 열두 개, 안내자 Virgil, 미리 보기 ISO를 제공합니다.</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>twelve painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <p class="lead"><a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>의 공개 배포판 flake는 NixOS 모듈, 하늘 배경 화면, 월드 열세 개, 안내자 Virgil, 미리 보기 ISO를 제공합니다.</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>thirteen painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>모듈 사용하기</h3>
   <p>시스템 flake에서 <code>tlonix.nixosModules.tlonix</code>를 가져옵니다(또는 미리 보기 ISO로 설치합니다). 시스템 기본값은 최소한으로 둡니다. Wayland 위의 Plasma 6, <code>systemd-boot</code>(세대 열다섯 개 보관), PipeWire, <code>com.tlonix.sky</code>, 그리고 Virgil입니다. <code>fwupd</code>, <code>geoclue2</code>처럼 원격 정보 수집이 일어나기 쉬운 데몬은 기본으로 꺼져 있습니다. 추가 브라우저, 편집기, AI 에이전트는 선택 사항이며 자신의 flake에 깔끔하게 추가합니다.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="변경 루프" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">현재 작동, 수동</span></span>명령으로 본 변경 루프</h2>
   <p class="lead">Virgil은 앱과 시간대에 대해, 그리고 직접 고른 모델이 있으면 그가 제안하는 다른 모든 변경에 대해 이 단계들을 실행합니다. 다음은 그 단계와 각 단계에서 실행되는 것입니다.</p>
-  <ol>
-    <li><strong>의도.</strong> 음성이나 글로 하는 한 문장. 아무것도 실행되지 않습니다.</li>
-    <li><strong>계획.</strong> flake를 편집할 뿐 그 밖에는 아무것도 하지 않습니다. 변경은 사람이 읽을 수 있는 diff입니다. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>빌드.</strong> 새 시스템을 활성화하지 않고 빌드합니다. 평가나 빌드가 실패하면 실행 중인 시스템은 건드리지 않은 상태입니다. 빌드는 변경이 빌드된다는 것을 증명할 뿐, 작동한다는 것을 증명하지는 않습니다. 그런 다음 두 closure를 패키지별로 비교합니다. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="여덟 단계"><li><a href="ko/manual.html#loop-intent">의도</a></li><li><a href="ko/manual.html#loop-plan">계획</a></li><li><a href="ko/manual.html#loop-build">빌드</a></li><li><a href="ko/manual.html#loop-explain">설명</a></li><li><a href="ko/manual.html#loop-approve">승인</a></li><li class="touch"><a href="ko/manual.html#loop-switch">전환</a></li><li><a href="ko/manual.html#loop-check">확인</a></li><li class="touch"><a href="ko/manual.html#loop-undo">되돌리기</a></li></ol>
+  <ul class="loop-key"><li>실행 중인 시스템은 건드리지 않습니다</li><li class="touch">실행 중인 시스템이 바뀝니다</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>의도.</strong> 음성이나 글로 하는 한 문장. 아무것도 실행되지 않습니다.</li>
+    <li id="loop-plan"><strong>계획.</strong> flake를 편집할 뿐 그 밖에는 아무것도 하지 않습니다. 변경은 사람이 읽을 수 있는 diff입니다. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>빌드.</strong> 새 시스템을 활성화하지 않고 빌드합니다. 평가나 빌드가 실패하면 실행 중인 시스템은 건드리지 않은 상태입니다. 빌드는 변경이 빌드된다는 것을 증명할 뿐, 작동한다는 것을 증명하지는 않습니다. 그런 다음 두 closure를 패키지별로 비교합니다. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>설명.</strong> 무엇이 바뀌는지 쉬운 문장 한두 개로 알려 줍니다. diff와 closure 차이는 클릭 한 번이면 볼 수 있습니다.</li>
-    <li><strong>승인.</strong> Virgil: <code>run0</code>을 통해 시스템이 묻는 사용자의 암호를 씁니다. Virgil은 root 권한을 갖지 않습니다. 터미널의 에이전트: 사람이 직접 입력하는 <code>sudo</code>. <a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획 중</a>: 안내자를 자체 사용자 id로 실행해 어떤 프로세스도 대화 상자에 대신 답할 수 없게 하고, 작고 되돌릴 수 있는 변경에는 사람이 작성하는 정책을 둡니다.</li>
-    <li><strong>전환.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> 먼저 부팅 기본값을 설정한 뒤 활성화하므로, 활성화가 중간에 실패하면 시스템이 일부만 전환된 상태로 남습니다. 스스로 되돌아가는 기능은 계획 중입니다(상태 점검과 systemd의 부팅 횟수 세기, 기준 노트북에서는 켜지 않음).</li>
-    <li><strong>확인.</strong> 기준 노트북에서는 그다음 에이전트가 사람처럼 결과를 확인합니다. 스크린샷을 봅니다.</li>
-    <li><strong>되돌리기.</strong> 이전 세대가 남아 있는 동안에는 한 단계면 됩니다(기준 노트북은 2주치를 보관합니다). 시스템은 되돌아가지만 파일, 앱 데이터, 이미 보낸 것은 되돌아가지 않습니다: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>설명.</strong> 무엇이 바뀌는지 쉬운 문장 한두 개로 알려 줍니다. diff와 closure 차이는 클릭 한 번이면 볼 수 있습니다.</li>
+    <li id="loop-approve"><strong>승인.</strong> Virgil: <code>run0</code>을 통해 시스템이 묻는 사용자의 암호를 씁니다. Virgil은 root 권한을 갖지 않습니다. 터미널의 에이전트: 사람이 직접 입력하는 <code>sudo</code>. <a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획 중</a>: 안내자를 자체 사용자 id로 실행해 어떤 프로세스도 대화 상자에 대신 답할 수 없게 하고, 작고 되돌릴 수 있는 변경에는 사람이 작성하는 정책을 둡니다.</li>
+    <li id="loop-switch"><strong>전환.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> 먼저 부팅 기본값을 설정한 뒤 활성화하므로, 활성화가 중간에 실패하면 시스템이 일부만 전환된 상태로 남습니다. 스스로 되돌아가는 기능은 계획 중입니다(상태 점검과 systemd의 부팅 횟수 세기, 기준 노트북에서는 켜지 않음).</li>
+    <li id="loop-check"><strong>확인.</strong> 기준 노트북에서는 그다음 에이전트가 사람처럼 결과를 확인합니다. 스크린샷을 봅니다.</li>
+    <li id="loop-undo"><strong>되돌리기.</strong> 이전 세대가 남아 있는 동안에는 한 단계면 됩니다(기준 노트북은 2주치를 보관합니다). 시스템은 되돌아가지만 파일, 앱 데이터, 이미 보낸 것은 되돌아가지 않습니다: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>어떤 정책으로도 미리 승인할 수 없는 것</h3>
   <p>데이터 삭제, 돈 쓰기, 본인 이름으로 메시지 보내기나 게시하기, 자금이나 키 옮기기. 모두 매번 명시적인 승인이 필요합니다. 안내자가 읽는 것(웹 페이지, 메일, 파일, 프로그램 출력)에 속을 수 있다고 가정합니다. 설계 목표는 속은 안내자도 제안만 할 수 있게 하는 것입니다. 읽은 내용에서 비롯된 제안은 표시되고, 항상 승인이 필요하며, 데이터, 돈, 메시지에는 손댈 수 없습니다. <a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획 중</a></p>
@@ -318,8 +328,8 @@ home.packages = with pkgs; [
 
 <section id="sky" data-index="하늘" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">현재 작동</span></span>살아 있는 하늘의 내부</h2>
-  <p class="lead"><span data-brand></span> Sky는 Plasma 6 배경 화면 플러그인 <code>com.tlonix.sky</code>입니다. QML, 프래그먼트 셰이더 하나, 별 목록, 월드 열두 개로 되어 있습니다.</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the twelve shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <p class="lead"><span data-brand></span> Sky는 Plasma 6 배경 화면 플러그인 <code>com.tlonix.sky</code>입니다. QML, 프래그먼트 셰이더 하나, 별 목록, 월드 열세 개로 되어 있습니다.</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the thirteen shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
   <h3>해와 달</h3>
   <p>데스크톱의 하늘은 Astronomical Almanac의 저정밀 태양 좌표와 Meeus 47장의 달 시차를 사용하며(CI에서 PyEphem과 대조해 0.03° 이내), 위치는 시간대나 <code>tlonix.sky.location</code>에서 읽습니다. GPU 가속이 없는 컴퓨터나 외관을 Calm 또는 Still로 설정한 경우, 셰이더는 하늘이 바뀔 때만 다시 그립니다(Still 모드에서 CPU 1% 미만).</p>
   <h3>별</h3>

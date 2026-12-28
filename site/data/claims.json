@@ -1,5 +1,5 @@
 {
-  "about": "The facts this site once got wrong, in one place. `bip-claims check` (@bitbaum/bip-kit, part of verify as check:claims) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise; scripts/claims.test.ts holds what only this site has (the roadmap page word for word, the versions a page may name, the sentence that counts the labels). Change the fact here and on the page in the same commit. A measured figure (how much processor, how many right, how many seconds) may stand on a page only when it is in `numbers`, with where it was measured and when; the date is the day it was written into the repository.",
+  "about": "The facts this site once got wrong, in one place. `bip-claims check` (@bitbaum/bip-kit, part of verify as check:claims) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise, when a label wears another state than its roadmap item has, when a page names a version that is neither the module's nor the image's, or when the roadmap on the mission page is not this roadmap, item for item and word for word; scripts/claims.test.ts holds what only this site has (the words of a roadmap label, the sentence that counts the labels, the two tables of labels, ROADMAP.md). Change the fact here and on the page in the same commit. A measured figure (how much processor, how many right, how many seconds) may stand on a page only when it is in `numbers`, with where it was measured and when; the date is the day it was written into the repository.",
   "pages": [
     "site/*.html"
   ],
@@ -27,7 +27,7 @@
       }
     },
     "worlds": {
-      "value": 12,
+      "value": 13,
       "counted": {
         "matches": {
           "file": "distro/worlds/registry.json",
@@ -35,7 +35,7 @@
         }
       },
       "stated": [
-        "\\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\\d+) (?:painted |shipped )?Worlds\\b"
+        "(?<!Claim )\\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\\d+) (?:painted |shipped )?Worlds\\b"
       ]
     },
     "languages": {
@@ -60,6 +60,19 @@
           "file": "distro/iso/live.nix",
           "pattern": "(?:^|\\n)\\s*version = \"([^\"]+)\";"
         }
+      }
+    },
+    "versions": {
+      "values": [
+        "0.1",
+        "0.3.0-preview"
+      ],
+      "reason": "The module and the installer image are versioned apart (moduleVersion, imageVersion); a page may name either, and no third.",
+      "stated": [
+        "\\b(?:version|Tlonix|Install) (\\d+\\.\\d+(?:\\.\\d+)?(?:-[a-z]+)?)"
+      ],
+      "notIn": {
+        "site/library.html": "The Library names other people's works and their versions."
       }
     }
   },
@@ -104,6 +117,12 @@
       "date": "2026-12-23"
     }
   ],
+  "roadmapPage": {
+    "file": "site/mission.html",
+    "ids": "rm-[a-z0-9-]+",
+    "title": "^<span>([\\s\\S]*?)</span>",
+    "line": "<li\\b[^>]*><span>(?:(?!</li>)[\\s\\S])*?</span><(?:span|a) class=\"st "
+  },
   "roadmap": {
     "rm-flake-sky-docs": {
       "state": "today",
@@ -111,7 +130,7 @@
     },
     "rm-painted-worlds": {
       "state": "today",
-      "text": "Twelve painted Worlds, a different one each day"
+      "text": "Thirteen painted Worlds, a different one each day"
     },
     "rm-world-picker": {
       "state": "today",

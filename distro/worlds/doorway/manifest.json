@@ -1,0 +1,18 @@
+{
+  "spec": 1,
+  "id": "doorway",
+  "name": "The lit doorway",
+  "description": "A terrace of brick houses with pale stone at every corner, seen from across the road: one white door stands in the light of its porch, a pale van is parked before it, a road cone waits at the kerb, and the trunk of a tree leans in on our side.",
+  "prompt": "From a friend's painting of a street at night: a terrace of ochre brick houses with pale stone blocks around bay and sash windows, some blinds glowing, some rooms dark, one white door brightly lit beside a dark blue one, gate piers with stone balls, a hedge, railings, a pale old camper van parked at the kerb with small lights inside, one orange and white road cone, a white line on the road, and a dark tree trunk leaning across the near side.",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 2,
+  "music": ["nocturnal", "still", "warm"],
+  "composition": {
+    "landscape": { "horizon": 0.26, "fov": 0.42, "safe": [[0.06, 0.12], [0.06, 0.74]] },
+    "portrait": { "horizon": 0.2, "fov": 0.62, "safe": [[0.08, 0.07], [0.08, 0.74]] }
+  },
+  "preview": "preview.jpg",
+  "status": "registered"
+}
