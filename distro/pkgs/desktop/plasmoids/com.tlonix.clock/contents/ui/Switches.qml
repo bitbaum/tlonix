@@ -10,8 +10,13 @@ Column {
     readonly property var here: bar.here
     readonly property var lights: here.light && here.light.there ? here.light.list : []
     readonly property bool sounds: !!here.sound && here.sound.there
+    // (Asked of the computer, never of what is seen: inside something hidden all is hidden, and would stay so.)
+    readonly property bool wifi: !!here.wifi && here.wifi.there
+    readonly property bool bluetooth: !!here.bluetooth && here.bluetooth.there
+    readonly property bool quiets: !!here.told && here.told.there
+    readonly property bool reach: here.reach.length > 0
     spacing: gap
-    visible: sounds || lights.length > 0 || tiles.visibleChildren.length > 0
+    visible: sounds || lights.length > 0 || tiles.any
     Brand { id: brand }
 
     Rectangle { width: parent.width; height: 1; color: brand.line }
@@ -50,13 +55,15 @@ Column {
     }
     Grid {
         id: tiles
+        readonly property bool any: switches.wifi || switches.bluetooth || switches.quiets || switches.reach
+        visible: any
         width: parent.width
         columns: 2
         spacing: brand.px(8)
         readonly property real one: (width - spacing) / 2
-        Tile { width: tiles.one; visible: !!switches.here.wifi && switches.here.wifi.there; name: Words.t("Wi-Fi"); on: visible && switches.here.wifi.on; says: !on ? Words.t("Off") : switches.here.wifi.name || Words.t("On"); onPressed: switches.here.wifi.set(!on) }
-        Tile { width: tiles.one; visible: !!switches.here.bluetooth && switches.here.bluetooth.there; name: "Bluetooth"; on: visible && switches.here.bluetooth.on; says: !on ? Words.t("Off") : switches.here.bluetooth.name || Words.t("On"); onPressed: switches.here.bluetooth.set(!on) }
-        Tile { width: tiles.one; visible: !!switches.here.told && switches.here.told.there; name: Words.t("Quiet"); on: visible && switches.here.told.quiet; says: !on ? Words.t("Off") : switches.here.told.until.getTime() - Date.now() > 172800000 ? Words.t("On") : Words.t("until {time}", { time: Shared.time(switches.here.told.until) }); onPressed: switches.here.told.set(!on) }
-        Tile { width: tiles.one; visible: switches.here.reach.length > 0; name: Words.t("Helpers"); on: visible && switches.here.reach !== "open"; says: switches.here.reach === "open" ? Words.t("Helpers: open") : switches.here.reach === "protected" ? Words.t("Protected") : Words.t("Locked"); onPressed: switches.bar.chooseReach() }
+        Tile { width: tiles.one; visible: switches.wifi; name: Words.t("Wi-Fi"); on: switches.wifi && switches.here.wifi.on; says: !on ? Words.t("Off") : switches.here.wifi.name || Words.t("On"); onPressed: switches.here.wifi.set(!on) }
+        Tile { width: tiles.one; visible: switches.bluetooth; name: "Bluetooth"; on: switches.bluetooth && switches.here.bluetooth.on; says: !on ? Words.t("Off") : switches.here.bluetooth.name || Words.t("On"); onPressed: switches.here.bluetooth.set(!on) }
+        Tile { width: tiles.one; visible: switches.quiets; name: Words.t("Quiet"); on: switches.quiets && switches.here.told.quiet; says: !on ? Words.t("Off") : switches.here.told.until.getTime() - Date.now() > 172800000 ? Words.t("On") : Words.t("until {time}", { time: Shared.time(switches.here.told.until) }); onPressed: switches.here.told.set(!on) }
+        Tile { width: tiles.one; visible: switches.reach; name: Words.t("Helpers"); on: switches.reach && switches.here.reach !== "open"; says: switches.here.reach === "open" ? Words.t("Helpers: open") : switches.here.reach === "protected" ? Words.t("Protected") : Words.t("Locked"); onPressed: switches.bar.chooseReach() }
     }
 }

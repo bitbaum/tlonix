@@ -10,19 +10,19 @@ Item {
     id: waiting
     visible: false
     property bool here: false       // of several trays one does it
-    property int messages: 0
     property bool locked: false
 
     Helpers { id: helpers; asking: waiting.here && waiting.locked; every: 20000; onHeard: waiting.tell() }
-    onMessagesChanged: tell()
     function tell() {
         if (!here || !locked) return;
         kept.setValue("waits", helpers.waits);
         kept.setValue("works", helpers.others);
-        kept.setValue("messages", messages);
+        kept.setValue("messages", unread.item ? unread.item.count : 0);
         kept.setValue("at", Date.now());
         kept.sync();
     }
+    // (Counted only while somebody could see it there.)
+    Loader { id: unread; active: waiting.here && waiting.locked; sourceComponent: Unread { onCountChanged: waiting.tell() } }
     Settings { id: kept; location: StandardPaths.writableLocation(StandardPaths.RuntimeLocation) + "/tlonix-waiting.ini" }
 
     DBus.SignalWatcher {

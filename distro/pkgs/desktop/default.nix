@@ -141,7 +141,7 @@ runCommand "tlonix-desktop-${sky.version}"
         cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
       done
     done
-    cp ${./shared}/Helpers.qml $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Helpers.qml
+    for piece in Helpers Unread; do cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/$piece.qml; done
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py
@@ -151,7 +151,7 @@ runCommand "tlonix-desktop-${sky.version}"
     done
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
-    for piece in Brand Helpers; do cp ${./shared}/$piece.qml $clock/ui/$piece.qml; done
+    for piece in Brand Helpers Unread; do cp ${./shared}/$piece.qml $clock/ui/$piece.qml; done
     words qml $clock/ui
     words qml $clock/ui/shared
     words entries $clock/../metadata.json

@@ -77,6 +77,8 @@
         case $what in
           updates) say -h string:desktop-entry:tlonix-guide -a Virgil -i tlonix-virgil -A look=Look -A tonight=Tonight "Three updates are ready" "They were built and tried. Nothing changes until you say so." ;;
           message) say -a Messages -i mail-message -A inline-reply=Reply "Ada" "Shall we walk along the lake at five?" ;;
+          # (Of a program Plasma knows: only what those say is kept after it was shown.)
+          letter) say -h string:desktop-entry:tlonix-guide -a Virgil "Ada" "Shall we walk along the lake at five?" ;;
           battery) say -a Power -i battery-low -u critical "The battery is low" "About ten minutes are left." ;;
         esac
       '';
@@ -1556,7 +1558,7 @@
           machine.screenshot("lock-screen-next-world")
           # A message comes while it is locked: the desktop counts it, and the locked
           # screen tells the number and not a word of it. It starts no program for that.
-          machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-locked sh /etc/tlonix-test/notice.sh message"}")
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-locked sh /etc/tlonix-test/notice.sh letter"}")
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -E 'Tlonix locked screen: helpers waiting 0, at work 0, messages [1-9]'", timeout=60)
           told = machine.succeed("cat /run/user/1000/tlonix-waiting.ini")
           assert "messages=" in told and "Ada" not in told and "lake" not in told, told

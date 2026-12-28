@@ -106,6 +106,7 @@ Window {
     property int at_: -1
     property int wrong: 0
     property var now: ({})
+    property real soon: -1      // how high the panel was before the next picture
 
     // (Asked of the ground, not of the window itself: what is scrolled out of the panel is not a fault.)
     Item {
@@ -126,12 +127,16 @@ Window {
         bar.room = Qt.rect(0, 0, now.w, now.h - brand.px(48));
         place.source = "";
         fill(now.what);
-        be(now.what);
+        be("bare");
         place.setSource("Panel.qml", { bar: bar, open: ({ nothing: "month", bare: "weather", rings: "alarms" })[now.what] ?? now.what });
         const panel = place.item;
         if (!panel) { console.warn("the panel did not load"); Qt.exit(2); return; }
         panel.width = Qt.binding(() => panel.Layout.preferredWidth);
         panel.height = Qt.binding(() => panel.Layout.preferredHeight);
+        // What the computer says of itself comes after the panel is open, and is measured at once.
+        be(now.what);
+        soon = -1;
+        Qt.callLater(() => { soon = find(panel, i => i.contentY !== undefined).contentHeight; });
         // A city being looked for: several are offered.
         if (now.what === "cities") find(panel, i => i.hits !== undefined).text = "san";
         // And a day further on is chosen: its date and how far it is stand under the month.
@@ -162,6 +167,7 @@ Window {
                     read(child);
                 }
             })(panel);
+            if ((now.what === "nothing" || now.what === "alarms") && Math.abs(soon - page.contentHeight) > 1) said.push("what came late was not measured: " + soon + " and not " + page.contentHeight);
             // On an ordinary laptop, with nothing set, all of it is there without scrolling.
             if (now.what === "nothing" && now.h >= 768 && brand.text === 1 && end > 0) said.push("it has to be scrolled by " + end);
             const done = () => {

@@ -122,7 +122,7 @@ PlasmoidItem {
     }
 
     // For the locked screen: how many of them, and of the helpers, wait.
-    Waiting { here: root.speaks; messages: root.unread }
+    Waiting { here: root.speaks }
 
     fullRepresentation: History {
         source: kept

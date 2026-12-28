@@ -51,8 +51,23 @@ FocusScope {
         visible: panel.under.hslLightness > 0.5
     }
 
+    // What this computer says of itself arrives after the panel is open. Rows are otherwise
+    // measured with the next picture only, and then the window can stay too short for them.
+    readonly property string shape: {
+        const h = bar.here, lights = h.light && h.light.there ? h.light.list.length : 0;
+        return [h.sound && h.sound.there, lights, h.wifi && h.wifi.there, h.bluetooth && h.bluetooth.there, h.told && h.told.there, h.told ? h.told.newest.length : 0,
+                h.helpers ? h.helpers.rows.length : 0, h.reach, alarms.alarms.length, alarms.timers.length, open].join();
+    }
+    onShapeChanged: Qt.callLater(measure)
+    function measure() { inside(column); }
+    function inside(item) {
+        for (const child of item.children) inside(child);
+        if (item.forceLayout) item.forceLayout();
+    }
+
     focus: true
-    function fresh() { month.today(); page.contentY = 0; month.forceActiveFocus(); }
+    // (It opens at its top: the focus on the month may scroll there first.)
+    function fresh() { month.today(); month.forceActiveFocus(); page.contentY = 0; }
     Component.onCompleted: fresh()
     Connections {
         target: panel.bar
