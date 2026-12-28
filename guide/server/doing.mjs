@@ -8,6 +8,7 @@ import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { webApp } from "./apps.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
 import { inWords, lokiWish } from "./lokihere.mjs";
+import { inWords as tlonixInWords, tlonixWish } from "./tlonixhere.mjs";
 import { addedWebApps, removeWebApp } from "./webapps.mjs";
 
 // What our own recordings have. Anything else is for a radio station.
@@ -24,7 +25,7 @@ async function room(env = process.env) {
   return null;
 }
 
-export function makeDoing({ radio, start, dir, findRoom = room, sites = true, loki, remove = (id) => removeWebApp(id, dir) }) {
+export function makeDoing({ radio, start, dir, findRoom = room, sites = true, loki, tlonix, remove = (id) => removeWebApp(id, dir) }) {
   let ours = false; // Klangy was the last to be started
   const openRoom = async (r, words) => {
     if (r.takesWords) radio.stop();
@@ -116,6 +117,8 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, lo
         // What is missing has to be put into the system first: that is a model's to propose.
         return v.missing ? null : { text: v.said, tool: "loki_here" };
       }
+      const mine = tlonix && tlonixWish(text);
+      if (mine) return { text: mine === "connect" ? (await tlonix.connect()).said : tlonixInWords(await tlonix.view()), tool: "tlonix_here" };
       const halt = haltWish(text);
       const piece = halt ? null : makeWish(text);
       const what = halt || piece !== null ? null : playWish(text);

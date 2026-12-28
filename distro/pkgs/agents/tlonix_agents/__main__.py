@@ -23,7 +23,7 @@ def main(argv):
     rest = args.index("--") if "--" in args else len(args)
     # What follows -- is words. Before it, only the options a command knows are options.
     own, words = args[:rest], args[rest + 1 :]
-    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": (), "account": ("--json", "--hourly"), "setup": ("--account",), "ports": ("--json", "--all", "--yes", "-y")}.get(command, ("--json",))
+    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": (), "account": ("--json", "--hourly", "--window"), "setup": ("--account",), "ports": ("--json", "--all", "--yes", "-y")}.get(command, ("--json",))
     flags = {a for a in own if a in takes}
     words = [a for a in own if a not in flags] + words
     as_json, yes = "--json" in flags, bool(flags & {"--yes", "-y"})

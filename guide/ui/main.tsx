@@ -120,6 +120,8 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
     case "loki_here":
       return { label: "Looking at Loki on this computer" };
+    case "tlonix_here":
+      return { label: "Looking at this computer's page at tlonix.com" };
     case "remember":
       return { label: "Remembering", detail: short(input?.words) };
     case "forget":

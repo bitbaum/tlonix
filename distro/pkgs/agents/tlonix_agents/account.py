@@ -18,6 +18,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -214,7 +215,21 @@ def _day(seconds):
 # ── the commands ─────────────────────────────────────────────────────────────
 
 
-def link():
+def show_page(code):
+    """The page with the code in it, in the person's browser: whether one was opened. Behind the
+    "#" it stays in the browser and is in no request. They say yes there, signed in."""
+    to = shutil.which("xdg-open")
+    if not to or not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        return False
+    try:
+        subprocess.Popen([to, f"{AT}/link#{code}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return False
+    return True
+
+
+def link(window=False):
+    """window: started by Virgil. The question is then the one on the page, which says the same."""
     k = kept()
     if k:
         print(virgil.plain(f"This computer is linked already, as \"{k.get('name')}\". (tlonix account unlink)"))
@@ -225,15 +240,20 @@ def link():
     print("Once an hour while you are logged in, it would tell your account exactly this:\n")
     _show(said)
     print("\nand nothing else. Its name there is the one you give it on the website.\n")
-    if not confirm("Link it?", "Nothing was linked, and nothing was sent."):
+    if not window and not confirm("Link it?", "Nothing was linked, and nothing was sent."):
         return 1
     status, out = ask("POST", "/api/computers/link", {})
     code, secret, minutes = out.get("code"), out.get("secret"), out.get("minutes")
     if status != 200 or not re.fullmatch(r"[0-9A-Z]{4}-[0-9A-Z]{4}", str(code)) or not isinstance(secret, str) or not isinstance(minutes, int):
         raise Trouble("tlonix.com gave no code. Try again later.")
-    print("\nOn any device, sign in and open")
-    print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
-    print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)")
+    if show_page(code):
+        print(f"\nYour browser opens with this code filled in:\n\n    {code}\n\nPress the button there. On another device: sign in, open {AT}/link and type it.")
+    elif window:
+        raise Trouble("There is no browser to open here.")
+    else:
+        print("\nOn any device, sign in and open")
+        print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
+    print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)", flush=True)
     end = time.monotonic() + minutes * 60
     while time.monotonic() < end:
         time.sleep(PAUSE)
@@ -341,11 +361,11 @@ def main(own, words):
 
         return remote.steer(words[1:]) if what == "steer" else remote.listen()
     flags = set(own)
-    if len(words) > 1 or flags - {"--json", "--hourly"} or what not in ("link", "status", "report", "unlink"):
+    if len(words) > 1 or flags - {"--json", "--hourly", "--window"} or what not in ("link", "status", "report", "unlink"):
         print("tlonix account [link | status | report | steer | unlink]", file=sys.stderr)
         return 2
     if what == "status":
         return status("--json" in flags)
     if what == "report":
         return say("--hourly" in flags)
-    return {"link": link, "unlink": unlink}[what]()
+    return link("--window" in flags) if what == "link" else unlink()

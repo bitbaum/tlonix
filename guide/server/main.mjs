@@ -61,6 +61,7 @@ import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
+import { TlonixHere } from "./tlonixhere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts, weatherThen } from "./maker.mjs";
@@ -259,7 +260,8 @@ async function serve() {
     changed: (v) => events.emit("loki", { ...v, said: lokiInWords(v) }),
   });
   const helpers = new Helpers({ log, changed: (v) => events.emit("helpers", { ...v, said: helpersInWords(v) }) });
-  const doing = makeDoing({ radio, loki: lokiHere, remove: (id) => takes.removeWeb(id) });
+  const tlonixHere = new TlonixHere({ log });
+  const doing = makeDoing({ radio, loki: lokiHere, tlonix: tlonixHere, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => {
     if (!v.signedIn && !v.shut && !v.asking) void ourApps.forget();
     events.emit("account", v);
@@ -676,7 +678,7 @@ async function serve() {
     },
     show: () => toggle(true, "app"),
   });
-  const toolCtx = () => ({ helpers, law, beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const toolCtx = () => ({ helpers, law, beside, loki: lokiHere, tlonix: tlonixHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {

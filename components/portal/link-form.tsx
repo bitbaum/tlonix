@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { MAX_COMPUTER_NAME } from "@/lib/computers";
 
 const ERRORS: Record<string, string> = {
@@ -11,6 +11,30 @@ const ERRORS: Record<string, string> = {
   too_many_computers: "Twenty computers are linked already. Unlink one first.",
   rate_limited: "That was many tries. Wait ten minutes, then ask the computer for a new code.",
 };
+
+/** Where the code comes from. It is said before one is asked for. */
+export function LinkSteps() {
+  return (
+    <div className="tx-link-steps">
+      <p>
+        <strong>The code comes from the computer you want to link.</strong> It has to run Tlonix.
+      </p>
+      <ol>
+        <li>
+          On that computer, open a terminal and type <code>tlonix account link</code>. Say yes.
+        </li>
+        <li>
+          The code appears right there, like <code>ABCD-1234</code>. It is good for ten minutes.
+        </li>
+        <li>If it says “unknown command”, restart the computer and try again.</li>
+      </ol>
+      <p>
+        On the newest Tlonix, tell Virgil “link this computer to my account” instead: this page
+        opens with the code filled in.
+      </p>
+    </div>
+  );
+}
 
 /** As it is typed: capitals, and the dash after the fourth sign. */
 function shown(value: string): string {
@@ -24,14 +48,25 @@ function shown(value: string): string {
 /**
  * The owner's half of linking: the code the computer shows, and a name for
  * it. The yes is the button; the computer collects its key by itself a few
- * seconds later.
+ * seconds later. The computer opens this page with its code behind the "#",
+ * where no server sees it. Anybody can send such an address, so the code is
+ * then to be compared, not only accepted.
  */
 export function LinkForm() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
+  const [filled, setFilled] = useState(false);
   const [state, setState] = useState<"idle" | "busy">("idle");
   const [linked, setLinked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const given = shown(window.location.hash.slice(1, 20));
+    if (given.length !== 9) return;
+    setCode(given);
+    setFilled(true);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   async function link(event: FormEvent) {
     event.preventDefault();
@@ -75,6 +110,14 @@ export function LinkForm() {
 
   return (
     <form className="tx-card tx-rows" onSubmit={link}>
+      {filled ? (
+        <p className="tx-card-note tx-card-note-first">
+          Your computer filled in its code. Check that it shows the same one, give it a name, and
+          press the button.
+        </p>
+      ) : (
+        <LinkSteps />
+      )}
       <label className="tx-row tx-row-tall">
         <span className="tx-row-label">Code</span>
         <input
@@ -103,9 +146,8 @@ export function LinkForm() {
         />
       </label>
       <p className="tx-card-note" id="link-code-hint">
-        The code is on the computer, after <code>tlonix account link</code>. If the computer does
-        not know that command, update it and start it again first. Type only a code you see on a
-        computer of yours: whoever sends you one wants theirs on your account.
+        Use only a code you see on a computer of yours. Whoever sends you one wants theirs on your
+        account.
       </p>
       {error ? (
         <p className="tx-error" role="alert">

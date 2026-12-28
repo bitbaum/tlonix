@@ -1,0 +1,70 @@
+{
+  "id": "link-without-a-code",
+  "at": "2026-12-28T13:50:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Linking a computer without hunting for a code",
+      "body": [
+        "<p>Tell Virgil “link this computer to my account”. Your browser opens <a href=\"https://tlonix.com/link\">the page</a> with the code filled in, and you press one button.</p>",
+        "<p>The page now says first where the code comes from. Before, it asked for one and explained it in small print.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einen Computer verknüpfen, ohne den Code zu suchen",
+      "body": [
+        "<p>Sagen Sie Virgil «link this computer to my account». Ihr Browser öffnet <a href=\"https://tlonix.com/link\">die Seite</a> mit ausgefülltem Code, und Sie drücken einen Knopf.</p>",
+        "<p>Die Seite sagt jetzt zuerst, woher der Code kommt. Vorher verlangte sie einen und erklärte ihn im Kleingedruckten.</p>"
+      ]
+    },
+    "es": {
+      "title": "Vincular un ordenador sin buscar el código",
+      "body": [
+        "<p>Dígale a Virgil «link this computer to my account». Su navegador abre <a href=\"https://tlonix.com/link\">la página</a> con el código ya puesto, y usted pulsa un botón.</p>",
+        "<p>La página dice ahora primero de dónde sale el código. Antes pedía uno y lo explicaba en letra pequeña.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Relier un ordinateur sans chercher le code",
+      "body": [
+        "<p>Dites à Virgil « link this computer to my account ». Votre navigateur ouvre <a href=\"https://tlonix.com/link\">la page</a> avec le code déjà rempli, et vous appuyez sur un bouton.</p>",
+        "<p>La page dit maintenant d’abord d’où vient le code. Avant, elle en demandait un et l’expliquait en petits caractères.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Vincular um computador sem procurar o código",
+      "body": [
+        "<p>Diga ao Virgil “link this computer to my account”. Seu navegador abre <a href=\"https://tlonix.com/link\">a página</a> com o código já preenchido, e você aperta um botão.</p>",
+        "<p>A página agora diz primeiro de onde vem o código. Antes, pedia um e explicava em letras pequenas.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Привязать компьютер, не разыскивая код",
+      "body": [
+        "<p>Скажите Virgil «link this computer to my account». Браузер откроет <a href=\"https://tlonix.com/link\">страницу</a> с уже введённым кодом, и останется нажать одну кнопку.</p>",
+        "<p>Теперь страница сначала говорит, откуда берётся код. Раньше она просила его и объясняла это мелким шрифтом.</p>"
+      ]
+    },
+    "ja": {
+      "title": "コードを探さずにコンピューターを登録",
+      "body": [
+        "<p>Virgil に「link this computer to my account」と伝えてください。ブラウザーでコード入力済みの<a href=\"https://tlonix.com/link\">ページ</a>が開き、ボタンを一つ押すだけです。</p>",
+        "<p>ページは、コードがどこに出るのかを最初に説明するようになりました。以前はコードを求めておいて、説明は小さな文字でした。</p>"
+      ]
+    },
+    "zh": {
+      "title": "关联电脑，不用再找代码",
+      "body": [
+        "<p>对 Virgil 说“link this computer to my account”。浏览器会打开已填好代码的<a href=\"https://tlonix.com/link\">页面</a>，您只需按一个按钮。</p>",
+        "<p>页面现在先说明代码从哪里来。以前它直接要代码，说明却写在小字里。</p>"
+      ]
+    },
+    "ko": {
+      "title": "코드를 찾지 않고 컴퓨터 연결하기",
+      "body": [
+        "<p>Virgil에게 “link this computer to my account”라고 말하세요. 브라우저에 코드가 채워진 <a href=\"https://tlonix.com/link\">페이지</a>가 열리고, 버튼 하나만 누르면 됩니다.</p>",
+        "<p>이제 페이지가 코드가 어디에서 나오는지 먼저 알려 줍니다. 전에는 코드부터 묻고 설명은 작은 글씨로 적혀 있었습니다.</p>"
+      ]
+    }
+  }
+}

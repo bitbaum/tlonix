@@ -255,6 +255,20 @@ class Account(Case):
         self.assertNotEqual(self.tlonix("account", "link", "--yes").returncode, 0)
         self.assertEqual(self.site.asked, [])
 
+    def test_from_the_window_the_page_opens_with_the_code(self):
+        """Virgil starts it: no terminal, and the yes is the one on the page."""
+        with open(f"{self.bin}/xdg-open", "w") as f:
+            f.write('#!/bin/sh\nprintf %s "$1" > "$HOME/opened"\n')
+        os.chmod(f"{self.bin}/xdg-open", 0o755)
+        self.env["WAYLAND_DISPLAY"] = "wayland-0"
+        r = self.tlonix("account", "link", "--window")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(f"{self.home}/opened") as f:
+            self.assertEqual(f.read(), f"{self.env['TLONIX_ACCOUNT_URL']}/link#{CODE}")
+        self.assertIn('Linked, as "Laptop"', r.stdout)
+        self.assertNotIn(KEY, r.stdout)
+        self.assertNotIn(SECRET, r.stdout)
+
     def test_link_report_unlink(self):
         said = self.link()
         # What it will say is shown before the question, and is what is sent.
