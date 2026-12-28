@@ -45,7 +45,8 @@ def entry(table, english, where):
 def qml(table, words_js, folder, registry=None):
     said = sentences(folder)
     if registry:
-        said |= {w["name"]: "the Worlds" for w in json.loads(Path(registry).read_text())["worlds"]}
+        for w in json.loads(Path(registry).read_text())["worlds"]:
+            said |= {s: "the Worlds" for s in (w["name"], w["tagline"], "\n".join(w["haiku"]))}
     mine = {s: entry(table, s, where) for s, where in said.items()}
     text = words_js.replace("var TABLE = {};", "var TABLE = " + json.dumps(mine, ensure_ascii=False) + ";", 1)
     assert text != words_js or not mine

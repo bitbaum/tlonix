@@ -23,6 +23,19 @@
       "$ref": "#/$defs/id"
     },
     "name": { "description": "What people read.", "$ref": "#/$defs/text" },
+    "tagline": {
+      "description": "One short line that stands under the name.",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 60
+    },
+    "haiku": {
+      "description": "Three lines, shown only to a person who asks for them.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/text" }
+    },
     "description": { "description": "One sentence: what one sees.", "$ref": "#/$defs/text" },
     "prompt": {
       "description": "The words the World was made from.",

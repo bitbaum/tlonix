@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "brutalist",
   "name": "Rain quarter",
+  "tagline": "Concrete learns to be gentle.",
+  "haiku": ["Rain on raw concrete", "Every tower has a twin", "asleep in the pool"],
   "description": "Raw concrete towers with deep balconies and a bridge on stilts, held upside down by a basin of black water; by day the boards and the rain show in the concrete, and at night some windows stay lit into the small hours.",
   "prompt": "a brutalist square under the real sky, a stepped tower of raw board-marked concrete with deep balconies, slabs behind it, a raised walkway, a still basin of black water that mirrors it all, solitary warm windows at night",
   "author": "Tlonix",

@@ -41,6 +41,9 @@ Kirigami.FormLayout {
     // Made on this computer, by Virgil (config/main.xml, OwnWorlds).
     readonly property var made: { try { return JSON.parse(cfg_OwnWorlds || "[]").filter(w => /^my-[a-z0-9-]{1,40}$/.test(w.id) && /^\/[^?#%]+$/.test(w.folder)); } catch (e) { return []; } }
     readonly property var todays: Today.worldOfDay(new Date(), worlds)
+    // The one that is chosen (today's, whichever it is), for its line and its haiku. One made here has neither.
+    readonly property var shown: worlds.find(w => w.id === (cfg_World === "today" ? todays.id : cfg_World)) || null
+
     // What can be chosen: today's (whichever it is), each World, or none.
     readonly property var choices: [{ id: "today", name: Words.t("Today’s World"), picture: todays.id, note: Words.of(todays.name) }]
         .concat(worlds.map(w => ({ id: w.id, name: Words.of(w.name), picture: w.id, note: "" })))
@@ -108,6 +111,24 @@ Kirigami.FormLayout {
                 }
             }
         }
+    }
+    QQC2.Label {
+        objectName: "worldLine"
+        visible: root.shown !== null
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+        wrapMode: Text.Wrap
+        text: root.shown ? Words.of(root.shown.tagline) : ""
+    }
+    QQC2.Label {
+        objectName: "worldHaiku"
+        visible: root.shown !== null
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+        wrapMode: Text.Wrap
+        font.italic: true
+        opacity: 0.75
+        text: root.shown ? Words.of(root.shown.haiku.join("\n")) : ""
     }
     QQC2.Label {
         Layout.fillWidth: true

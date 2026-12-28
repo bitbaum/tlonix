@@ -22,6 +22,7 @@ const WORLD_MUSIC = {
   garden: { name: t("the Molecule garden"), moods: ["Morning", "Deep"], genres: ["Piano", "Ambient"] },
   forking: { name: t("the garden of forking paths"), moods: ["Night", "Deep"], genres: ["Piano", "Classical"] },
   playa: { name: "Uqbar", moods: ["Morning", "Deep"], genres: ["Ambient", "World"] },
+  playground: { name: t("the playground"), moods: ["Deep", "Night"], genres: ["Ambient", "Electronic"] },
   rotorelief: { name: t("the wheel over the sea"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   babel: { name: t("the Library of Babel"), moods: ["Night", "Deep"], genres: ["Early music", "Classical"] },
   foundry: { name: t("the steam works"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },

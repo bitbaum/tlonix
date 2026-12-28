@@ -3,7 +3,7 @@
 onPage((signal) => {
   const stage = $(".wstage");
   if (!stage || typeof TlonixWorlds === "undefined") return;
-  const skyEl = $(".sky", stage), bar = $(".wbar", stage), intro = $(".wintro", stage), tag = $(".wtag", stage), say = $("#wsay");
+  const skyEl = $(".sky", stage), bar = $(".wbar", stage), intro = $(".wintro", stage), tag = $(".wtag", stage), say = $("#wsay"), more = $(".wmore", intro);
   const gallery = $(".wgallery"), buttons = $$(".wcard[data-world]", gallery), ids = buttons.map((b) => b.dataset.world);
   const root = document.documentElement, wide = () => innerWidth >= 900;
 
@@ -15,7 +15,7 @@ onPage((signal) => {
   let today = null;
   // what a screen reader hears for a World: its name, whether it is today's, and its line
   const sayOf = (b, isToday) => {
-    const name = $(".wname", b).textContent, line = $(".wd", b).textContent;
+    const name = $(".wname", b).textContent, line = $(".wline", b).textContent;
     return isToday ? t("{name}, today's World. {line}", { name, line }) : `${name}. ${line}`;
   };
   todaysWorld().then((w) => {
@@ -55,11 +55,14 @@ onPage((signal) => {
     if (st) players[front].state(st);
     players[front].frame(performance.now() / 1000);
     requestAnimationFrame(() => { cv.classList.add("on"); cv.dataset.dir = "0"; });
-    const name = $(".wname", b).textContent, line = $(".wd", b).textContent;
+    const name = $(".wname", b).textContent;
     $(".wbar-name", bar).textContent = name;
     tag.textContent = name;
     $(".wintro-name", intro).textContent = name;
-    $(".wcap-line", intro).textContent = line;
+    $(".wintro-line", intro).textContent = $(".wline", b).textContent;
+    more.open = false;
+    $(".wintro-haiku", intro).replaceChildren(...[...$(".wh", b).childNodes].map((n) => n.cloneNode())); // three lines, broken where the page breaks them
+    $(".wcap-line", intro).textContent = $(".wd", b).textContent;
     $(".wtoday", intro).hidden = key !== today;
     say.textContent = sayOf(b, key === today);
     stage.dataset.world = key;
@@ -68,6 +71,8 @@ onPage((signal) => {
     wake();
   }
   const step = (d) => show(ids[(ids.indexOf(current) + d + ids.length) % ids.length], d);
+
+  more.addEventListener("toggle", () => { placeWords(); wake(); });
 
   // ------------------------------------------------------------------ in from the gallery, and back to it: the address says which
   const chosen = () => { const b = buttons.find((x) => `#w-${x.dataset.world}` === location.hash); return b ? b.dataset.world : null; };
@@ -118,10 +123,10 @@ onPage((signal) => {
     clearTimeout(idleT); clearTimeout(told);
     if (touch) return;
     idleT = setTimeout(() => {
-      if (bar.querySelector(":focus-visible") || !inView()) return wake();
+      if (more.open || bar.querySelector(":focus-visible") || !inView()) return wake(); // whoever opened the haiku is reading
       setIdle(true, stage.classList.contains("told"));
     }, 3000);
-    told = setTimeout(() => stage.classList.add("told"), 6000);
+    told = setTimeout(() => { if (!more.open) stage.classList.add("told"); }, 6000);
   }
   function setBare(on) {
     bare = on;
@@ -155,7 +160,7 @@ onPage((signal) => {
 
   // ------------------------------------------------------------------ the phone: swipe between Worlds, tap for the controls
   let sx = null, sy = 0, s0 = 0;
-  stage.addEventListener("pointerdown", (e) => { if (!e.target.closest(".wbar, a, button, input")) { sx = e.clientX; sy = e.clientY; s0 = performance.now(); } });
+  stage.addEventListener("pointerdown", (e) => { if (!e.target.closest(".wbar, a, button, input") && !e.target.closest(".wmore")) { sx = e.clientX; sy = e.clientY; s0 = performance.now(); } });
   stage.addEventListener("pointerup", (e) => {
     if (sx == null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;

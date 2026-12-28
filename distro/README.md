@@ -824,7 +824,8 @@ kilometres wide, whatever you write.
 Under the sky stands a World: a lake of stars under old firs, a forest whose
 trees are neurons, a cathedral of bone and chrome, a garden of glass
 lattices, a garden of forking paths, a dome on a dry lake bed, a wheel of
-light over the sea, the Library of Babel. Each is one program for the
+light over the sea, the Library of Babel, a playground nobody came back to.
+Each has a name, a line and a haiku. Each is one program for the
 graphics card, lit by the sky above it: its shadows fall away from the Sun
 that is drawn, its water mirrors the Moon at tonight's phase, and when
 Open-Meteo reports rain it is wet.

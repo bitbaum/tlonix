@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "rotorelief",
   "name": "The wheel over the sea",
+  "tagline": "Look long enough and it turns.",
+  "haiku": ["Rings about the Sun", "No two of them share a heart", "The sea holds them all"],
   "description": "A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.",
   "prompt": "A still sea; around the low Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning so slowly that they seem to breathe.",
   "author": "Tlonix",
