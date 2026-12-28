@@ -207,6 +207,25 @@ export class Chosen {
     await this.keys.store("openrouter", key);
     await this.add("openrouter", ids.slice(0, 20));
   }
+  /**
+   * Free models come and go: what is in the list now stands in the menu, and a
+   * pick that is gone falls back to automatic. A key that lies in the keyring
+   * without its models (from another start) gets them too; the pick stays.
+   */
+  async freeNow(list) {
+    const had = this.saved.keys.openrouter;
+    if (!had && !(await this.keys.read("openrouter"))) return;
+    const free = ranked(list.filter((m) => m.input === 0 && m.output === 0)).map((m) => m.id).slice(0, 20);
+    if (!free.length) return;
+    const now = [...free, ...(had ?? []).filter((m) => !isFree(`key:openrouter:${m}`))];
+    if (JSON.stringify(now) === JSON.stringify(had)) return;
+    const { pick } = this.saved;
+    await this.save({ ...this.saved, keys: { ...this.saved.keys, openrouter: now }, pick: isFree(pick) && !now.includes(pick.slice(15)) ? "" : pick });
+  }
+  /** Whether there is a key at OpenRouter, so that its list is asked for at all. */
+  async hasFree() {
+    return Boolean(this.saved.keys.openrouter || (await this.keys.read("openrouter").catch(() => null)));
+  }
   async forgetKey(vendor = this.saved.own?.vendor) {
     if (!vendor) return;
     await this.keys.clear(vendor);

@@ -1,6 +1,6 @@
 // What online models cost and how much they can read at once: OpenRouter's
-// public list, which needs no key and no account. It is asked for only when a
-// person opens the comparison, the same for everyone (nothing about the person
+// public list, which needs no key and no account. It is asked for when a person
+// opens the comparison or uses free models (choice.mjs), the same for everyone (nothing about the person
 // or this computer is in the question), and kept in memory for an hour.
 // The prices are what OpenRouter charges; another company may charge otherwise.
 

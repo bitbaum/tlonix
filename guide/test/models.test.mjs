@@ -252,6 +252,20 @@ test("free models: signed in once, the proven ones first, and none that costs", 
   assert.deepEqual(c.choices(), ["key:openrouter:nvidia/nemotron-3.5-lightning:free", "key:openrouter:z-ai/glm-5.3:free", "key:openrouter:a/new:free"]);
   assert.deepEqual([c.view().pick, c.kept.get("openrouter"), c.view().instead], [c.choices()[0], "sk-or-1", null]);
   await assert.rejects(c.free("k", [m("b/paid", 1)]), /no free model/);
+  // One is gone from the list, another is new; what a person pays for stays.
+  await c.add("openrouter", ["b/paid"]);
+  await c.pick("key:openrouter:a/new:free");
+  await c.freeNow([m("z-ai/glm-5.3:free"), m("c/newer:free")]);
+  assert.deepEqual([c.choices(), c.view().pick], [["key:openrouter:z-ai/glm-5.3:free", "key:openrouter:c/newer:free", "key:openrouter:b/paid"], ""]);
+  // A key that lies in the keyring already needs no second sign-in; without one nothing is asked.
+  const d = await chosen(null);
+  assert.equal(await d.hasFree(), false);
+  await d.freeNow([m("c/newer:free")]);
+  assert.deepEqual(d.choices(), []);
+  d.kept.set("openrouter", "sk-or-2");
+  assert.equal(await d.hasFree(), true);
+  await d.freeNow([m("c/newer:free")]);
+  assert.deepEqual([d.choices(), d.view().pick], [["key:openrouter:c/newer:free"], ""]);
 });
 
 test("a free model that is overloaded hands over to the next, but never after a word was said", async () => {

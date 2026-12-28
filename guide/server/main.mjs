@@ -354,6 +354,14 @@ async function serve() {
     claude,
   }).load();
   void provider.askPlans().then(() => events.emit("models", provider.view()));
+  // Only with a key at OpenRouter: which free models there are today.
+  const freeModels = async () => {
+    if (!(await provider.hasFree())) return;
+    const { models } = await compare.list();
+    if (turnBusy) return; // the next look at the page asks again
+    await provider.freeNow(models);
+    events.emit("models", provider.view());
+  };
   const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
   const speech = await new Speech({
     dir: speechDir,
@@ -757,6 +765,7 @@ async function serve() {
   };
 
   let turnBusy = false;
+  void freeModels().catch((e) => log(`free models: ${e.message}`));
   let unwanted = false; // the answer at work was stopped: it does nothing more
   /** Stops it wherever it is: before a model was even asked there is nothing to
    *  break off yet, so it is told again until the answer is over. */
@@ -1296,6 +1305,7 @@ async function serve() {
           .then((list) => turnBusy || provider.planHas(list))
           .then(() => events.emit("models", provider.view()))
           .catch((e) => log(`the models of the ChatGPT plan: ${e.message}`));
+      void freeModels().catch((e) => log(`free models: ${e.message}`));
       return provider.view();
     },
     // The person's ChatGPT plan. Told as it goes (the event "models"): they are in their browser now.
