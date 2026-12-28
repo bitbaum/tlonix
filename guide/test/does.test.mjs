@@ -154,3 +154,30 @@ test("a new piece is written from a feeling, and nothing else that is made", asy
   assert.equal(await has(false).atOnce("make me something dark"), null);
   assert.equal(ran.length, 0);
 });
+
+test("music, and nothing more said: the World's own, without a window; words go to Klangy", async () => {
+  const { makeDoing } = await import("../server/doing.mjs");
+  const ran = [];
+  const start = (cmd, args) => (ran.push(args), { once: (ev, fn) => ev === "exit" && setImmediate(fn, 0) });
+  const radio = { stop() {}, status: () => ({ playing: false }), play: async () => ({ none: "no station" }) };
+  const make = (world) => makeDoing({ radio, start, findRoom: async () => ({ path: "/x/tlonix-music", takesWords: true }), findWorld: async () => world });
+  const last = () => ran.at(-1).slice(-2).join(" ");
+  const d = make("/x/tlonix-world-music");
+  assert.match((await d.play("")).said, /World's music/);
+  assert.equal(last(), "/x/tlonix-world-music play");
+  for (const [said, does] of [["stop", "pause"], ["resume", "play"], ["next", "next"]]) {
+    await d.halt(said);
+    assert.equal(last(), `/x/tlonix-world-music ${does}`, said);
+  }
+  // The radio has the room to itself.
+  await d.play("jazz");
+  assert.equal(last(), "/x/tlonix-world-music pause");
+  // Klangy plays what was asked for, and then "music" stays with it.
+  await d.play("calm piano");
+  assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--play", "calm piano"]);
+  await d.play("");
+  assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--play", ""]);
+  // An installation without the small player: Klangy, as before.
+  await make(null).play("");
+  assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--play", ""]);
+});

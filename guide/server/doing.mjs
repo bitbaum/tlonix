@@ -2,7 +2,7 @@
 // plain line, whether the words were clear enough to act at once (atOnce) or
 // a model called for it (model/tools.mjs).
 
-import { readFile } from "node:fs/promises";
+import { access, constants, readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { webApp } from "./apps.mjs";
@@ -24,9 +24,31 @@ async function room(env = process.env) {
   return null;
 }
 
-export function makeDoing({ radio, start, dir, findRoom = room, sites = true, loki, remove = (id) => removeWebApp(id, dir) }) {
-  let ours = false; // Klangy was the last to be started
+/** The World's music, which plays without a window (music/shell/world-player.py), or nothing. */
+async function worldMusic(env = process.env) {
+  for (const dir of (env.PATH || "").split(delimiter)) {
+    const path = join(dir, "tlonix-world-music");
+    if (await access(path, constants.X_OK).then(() => true, () => false)) return path;
+  }
+  return null;
+}
+
+export function makeDoing({ radio, start, dir, findRoom = room, findWorld = worldMusic, sites = true, loki, remove = (id) => removeWebApp(id, dir) }) {
+  let ours = false; // the last to be started of our own: Klangy, or the World's music ("world")
+  const hush = async (r) => {
+    if (ours === "world") await launch(await findWorld(), ["pause"], start).catch(() => {});
+    else if (ours && r) await launch(r.path, ["--pause"], start).catch(() => {});
+    ours = false;
+  };
   const openRoom = async (r, words) => {
+    // Nothing in particular was asked for, and Klangy is not what plays: the World's music, and no window.
+    const world = words || ours === true ? null : await findWorld();
+    if (world) {
+      radio.stop();
+      await launch(world, ["play"], start);
+      ours = "world";
+      return { playing: "the World's music", said: "This World's music, for this hour." };
+    }
     if (r.takesWords) radio.stop();
     await launch(r.path, r.takesWords ? ["--play", words] : [], start);
     ours = r.takesWords;
@@ -48,8 +70,7 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, lo
       const r = await findRoom();
       if (r && (!what || (r.takesWords && OURS.test(what)))) return await openRoom(r, what);
       if (!what) return { none: "say what kind of music, for example jazz" };
-      if (ours && r) await launch(r.path, ["--pause"], start).catch(() => {});
-      ours = false;
+      await hush(r);
       const now = await radio.play(what);
       if (now.none) return { none: now.none };
       return now.elsewhere ? { opened: now.elsewhere, said: now.line } : { playing: now.name, said: radio.line };
@@ -70,8 +91,7 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, lo
       }
       const r = await findRoom();
       if (r && (!what || (r.takesWords && OURS.test(what)))) return await openRoom(r, what);
-      if (ours && r) await launch(r.path, ["--pause"], start).catch(() => {});
-      ours = false;
+      await hush(r);
       return null;
     },
     /** A new piece, written on this computer. Klangy shows it, and says so itself if it cannot. */
@@ -86,6 +106,10 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, lo
       return { asked: "Klangy", said: `I asked Klangy to write something new: ${what}. It starts by itself when it is written, usually within a minute.` };
     },
     async halt(action) {
+      if (ours === "world") {
+        await launch(await findWorld(), [action === "next" ? "next" : action === "resume" ? "play" : "pause"], start);
+        return { said: action === "next" ? "The next piece." : action === "resume" ? "Playing again." : "Paused." };
+      }
       if (ours) {
         const r = await findRoom();
         if (action === "next") return { none: "Klangy chooses what comes next" };
