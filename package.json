@@ -49,8 +49,8 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@bitbaum/bip-kit": "^0.17.0",
-    "@bitbaum/soundkit": "^0.25.0",
+    "@bitbaum/bip-kit": "^0.18.0",
+    "@bitbaum/soundkit": "^0.31.0",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
