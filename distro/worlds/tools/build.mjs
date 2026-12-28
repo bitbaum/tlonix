@@ -76,6 +76,9 @@ export async function readWorld(dir) {
   try { m = JSON.parse(await read(join(dir, "manifest.json"))); } catch (e) { errs.push(`manifest.json: ${e.message}`); return { errors: errs }; }
   if (m.id !== id || !/^[a-z][a-z0-9-]{1,31}$/.test(m.id || "")) errs.push(`manifest.id must equal the directory name and match [a-z][a-z0-9-]{1,31}`);
   for (const k of ["name", "description", "prompt"]) if (typeof m[k] !== "string" || !m[k].trim()) errs.push(`manifest.${k} is missing`);
+  if (m.tagline != null && (typeof m.tagline !== "string" || !m.tagline.trim() || m.tagline.length > 60)) errs.push("manifest.tagline must be one short line, at most 60 characters");
+  if (m.haiku != null && (!Array.isArray(m.haiku) || m.haiku.length !== 3 || m.haiku.some((l) => typeof l !== "string" || !l.trim()))) errs.push("manifest.haiku must be three lines");
+  if (m.status === "registered" && !(m.tagline && m.haiku)) errs.push("a registered World has a tagline and a haiku");
   if (!Array.isArray(m.music) || m.music.length < 2 || m.music.length > 3 || m.music.some((x) => !MOODS.includes(x))) errs.push(`manifest.music must list two or three of: ${MOODS.join(", ")}`);
   for (const o of ["landscape", "portrait"]) {
     const c = m.composition?.[o];
@@ -196,7 +199,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const reg = worlds.filter((w) => w.manifest.status === "registered" && !w.errors.length);
   const REGISTRY = {
     spec: 1,
-    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
+    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, tagline: m.tagline, haiku: m.haiku, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
   };
   const json = JSON.stringify(REGISTRY, null, 2) + "\n";
   if (!flag("--no-registry")) {

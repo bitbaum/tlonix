@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "playa",
   "name": "Uqbar",
+  "tagline": "It exists because someone described it.",
+  "haiku": ["Flat to the world’s edge", "one dome and its slow shadow", "tell the time of day"],
   "description": "A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.",
   "prompt": "a geodesic dome alone on a dry lake bed at dusk, its shadow drawn on the dust, one fire inside",
   "author": "Tlonix",

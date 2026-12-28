@@ -48,49 +48,49 @@ bool near(vec2 q, vec3 lo, vec3 hi, float onto) {
 }
 
 // Two seats under one beam. One still hangs level and leans with the wind; of the other one chain is left.
-vec4 swing(vec2 q, float onto, float px) {
-    vec4 b = vec4(0.0); vec3 o = swingAt();
-    if (!near(q, o + vec3(-2.3, 0.0, -1.0), o + vec3(2.3, 2.7, 1.0), onto)) return b;
-    vec3 L = o + vec3(-1.75, 2.45, 0.12), R = o + vec3(1.75, 2.45, -0.12);
-    for (int i = 0; i < 2; i++) {
-        vec3 top = i == 0 ? L : R; float s = i == 0 ? -1.0 : 1.0;
-        bar(q, top, vec3(top.x + s * 0.22, 0.0, top.z + 0.85), 0.036, 1.0, onto, px, b);
-        bar(q, top, vec3(top.x + s * 0.22, 0.0, top.z - 0.85), 0.036, 1.0, onto, px, b);
-        bar(q, vec3(top.x + s * 0.13, 1.0, top.z + 0.5), vec3(top.x + s * 0.13, 1.0, top.z - 0.5), 0.024, 1.0, onto, px, b);
+// Every pipe has a number, so the graphics card learns to draw a pipe once, not eighty times.
+void swingPipe(int i, vec3 o, out vec3 a, out vec3 b, out float r, out float paint) {
+    vec3 L = o + vec3(-1.75, 2.45, 0.12), R = o + vec3(1.75, 2.45, -0.12); r = 0.036; paint = 1.0;
+    if (i < 6) {
+        float s = i < 3 ? -1.0 : 1.0; vec3 top = i < 3 ? L : R; int k = i < 3 ? i : i - 3;
+        a = k < 2 ? top : top + vec3(s * 0.13, -1.45, 0.5); b = k < 2 ? vec3(top.x + s * 0.22, 0.0, top.z + (k == 0 ? 0.85 : -0.85)) : top + vec3(s * 0.13, -1.45, -0.5);
+        if (k == 2) r = 0.024;
+        return;
     }
-    bar(q, L + vec3(-0.1, 0.0, 0.0), R + vec3(0.1, 0.0, 0.0), 0.042, 1.0, onto, px, b);
+    if (i == 6) { a = L - vec3(0.1, 0.0, 0.0); b = R + vec3(0.1, 0.0, 0.0); r = 0.042; return; }
     float lean = 0.05 * sin(uTime * 6.2831853 / 24.0) * (0.35 + length(uWind)) + 0.1 * uWind.x;
-    vec3 hang = 1.9 * vec3(sin(lean) * 0.4, -cos(lean), sin(lean) + 0.03);
-    vec3 a = mix(L, R, 0.2), c = mix(L, R, 0.36);
-    bar(q, a, a + hang, 0.014, 3.0, onto, px, b); bar(q, c, c + hang, 0.014, 3.0, onto, px, b);
-    bar(q, a + hang + vec3(-0.05, 0.0, 0.0), c + hang + vec3(0.05, 0.0, 0.0), 0.03, 4.0, onto, px, b);
-    vec3 e = mix(L, R, 0.66), f = mix(L, R, 0.82);
-    bar(q, e, e + vec3(0.02, -1.85, 0.0), 0.014, 3.0, onto, px, b);                              // the seat hangs by this one
-    bar(q, e + vec3(0.02, -1.85, 0.0), e + vec3(0.17, -2.3, 0.05), 0.03, 4.0, onto, px, b);
-    bar(q, f, f + vec3(0.0, -0.62, 0.0), 0.014, 3.0, onto, px, b);
-    return b;
+    vec3 hang = 1.9 * vec3(sin(lean) * 0.4, -cos(lean), sin(lean) + 0.03), broken = vec3(0.02, -1.85, 0.0);
+    bool seat = i == 9 || i == 11; r = seat ? 0.03 : 0.014; paint = seat ? 4.0 : 3.0;
+    a = mix(L, R, i == 7 || i == 9 ? 0.2 : i == 8 ? 0.36 : i == 12 ? 0.82 : 0.66);
+    if (i < 9) b = a + hang;
+    else if (i == 9) { b = mix(L, R, 0.36) + hang + vec3(0.05, 0.0, 0.0); a += hang - vec3(0.05, 0.0, 0.0); }
+    else if (i == 10) b = a + broken;                                                                          // the seat hangs by this one
+    else if (i == 11) { a += broken; b = a + vec3(0.15, -0.45, 0.05); }
+    else b = a - vec3(0.0, 0.62, 0.0);
 }
 // The rocket: eight ribs bent to a point, rings to climb by, four fins to stand on.
-
-
 // how high each ring stands (x) and how wide it is (y)
 vec2 hull(int j) { return j < 1 ? vec2(0.55, 0.62) : j < 2 ? vec2(1.2, 0.82) : j < 3 ? vec2(2.2, 0.86) : j < 4 ? vec2(3.1, 0.72) : j < 5 ? vec2(3.9, 0.44) : vec2(4.75, 0.03); }
-vec4 rocket(vec2 q, float onto, float px) {
-    vec4 b = vec4(0.0); vec3 o = rocketAt();
-    if (!near(q, o + vec3(-1.6, 0.0, -1.1), o + vec3(1.6, 5.4, 1.1), onto)) return b;
-    for (int i = 0; i < 8; i++) {
-        float a = (float(i) + 0.3) * 0.7853982; vec2 at = vec2(cos(a), sin(a));
-        for (int j = 0; j < 5; j++) { vec2 h0 = hull(j), h1 = hull(j + 1); bar(q, o + vec3(at * h0.y, h0.x).xzy, o + vec3(at * h1.y, h1.x).xzy, 0.024, j > 2 ? 2.0 : 5.0, onto, px, b); }
-        if (i % 2 == 0) {
-            bar(q, o + vec3(at * 0.84, 1.75).xzy, o + vec3(at * 1.4, 0.35).xzy, 0.028, 2.0, onto, px, b);
-            bar(q, o + vec3(at * 1.4, 0.35).xzy, o + vec3(at * 1.4, 0.0).xzy, 0.028, 2.0, onto, px, b);
-            bar(q, o + vec3(at * 1.4, 0.35).xzy, o + vec3(at * 0.62, 0.55).xzy, 0.024, 2.0, onto, px, b);
-        }
+void rocketPipe(int i, vec3 o, out vec3 a, out vec3 b, out float r, out float paint) {
+    r = 0.024; paint = 2.0;
+    if (i == 52) { a = o + vec3(0.0, 4.7, 0.0); b = o + vec3(0.02, 5.25, 0.0); return; }
+    bool rib = i < 40; int n = rib ? i / 5 : (i - 40) / 3 * 2, k = rib ? i - n * 5 : i - 40 - n / 2 * 3;
+    float w = (float(n) + 0.3) * 0.7853982; vec2 h0, h1;
+    if (rib) { h0 = hull(k); h1 = hull(k + 1); paint = k > 2 ? 2.0 : 5.0; }
+    else { h0 = k == 0 ? vec2(1.75, 0.84) : vec2(0.35, 1.4); h1 = k == 0 ? vec2(0.35, 1.4) : k == 1 ? vec2(0.0, 1.4) : vec2(0.55, 0.62); }
+    a = o + vec3(cos(w) * h0.y, h0.x, sin(w) * h0.y); b = o + vec3(cos(w) * h1.y, h1.x, sin(w) * h1.y);
+}
+vec4 frame(int which, vec2 q, float onto, float px) {
+    vec4 best = vec4(0.0); vec3 o = which == 0 ? swingAt() : rocketAt(), box = which == 0 ? vec3(2.3, 2.7, 1.0) : vec3(1.6, 5.4, 1.1);
+    if (!near(q, o - vec3(box.x, 0.0, box.z), o + box, onto)) return best;
+    for (int i = 0; i < 53; i++) {
+        if (which == 0 && i > 12) break;
+        vec3 a, b; float r, paint;
+        if (which == 0) swingPipe(i, o, a, b, r, paint); else rocketPipe(i, o, a, b, r, paint);
+        bar(q, a, b, r, paint, onto, px, best);
     }
-    for (int j = 0; j < 5; j++) ring(q, o + vec3(0.0, hull(j).x, 0.0), hull(j).y, 0.024, j > 2 ? 2.0 : 5.0, onto, px, b);
-    ring(q, o + vec3(0.0, 1.7, 0.0), 0.85, 0.02, 5.0, onto, px, b);
-    bar(q, o + vec3(0.0, 4.7, 0.0), o + vec3(0.02, 5.25, 0.0), 0.02, 2.0, onto, px, b);
-    return b;
+    if (which == 1) for (int j = 0; j < 6; j++) { vec2 h = j < 5 ? hull(j) : vec2(1.7, 0.85); ring(q, o + vec3(0.0, h.x, 0.0), h.y, 0.024, j > 2 && j < 5 ? 2.0 : 5.0, onto, px, best); }
+    return best;
 }
 vec3 painted(vec4 b) {
     vec3 c = b.z < 1.5 ? vec3(0.13, 0.29, 0.33) : b.z < 2.5 ? vec3(0.5, 0.1, 0.055) : b.z < 3.5 ? vec3(0.1, 0.085, 0.075) : b.z < 4.5 ? vec3(0.27, 0.19, 0.115) : vec3(0.52, 0.52, 0.46);
@@ -102,7 +102,7 @@ vec4 metal(vec4 b, vec3 rd, float z) {
     vec3 n = normalize(vec3(b.y * 0.8, 0.35 + 0.3 * abs(b.y), -sqrt(max(1.0 - b.y * b.y, 0.05))));
     vec3 alb = mix(painted(b), SNOW, uSnowCover * 0.55 * smoothstep(0.1, 0.8, b.y * sign(b.z - 0.5)));
     vec3 c = shade(alb, n, 1.0, 0.9) + uKeyColor * specular(n, -rd, uKeyDir, 0.5 - 0.1 * uWet) * 0.2;
-    return vec4(aerial(c, rd, z, AIR), b.x);
+    return vec4(aerial(c * (1.0 - 0.55 * uNight), rd, z, AIR), b.x);                                           // by night they stand against the light
 }
 
 // ---- the wheel ---------------------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ vec4 wheel(vec3 rd, float px1) {
         o = wOver(vec4(shade(y, cn, 1.0, 0.85), ka), o);
     }
     if (o.a <= 0.0) return vec4(0.0);
-    return vec4(aerial(o.rgb, rd, ZW, AIR), o.a);
+    return vec4(aerial(o.rgb * (1.0 - 0.75 * uNight), rd, ZW * (1.0 - 0.6 * uNight), AIR), o.a);
 }
 
 // ---- the flats ---------------------------------------------------------------------------------------------
@@ -176,7 +176,7 @@ vec2 leaves(vec2 q, float dens, float size, float px) {
     vec2 o = vec2(0.0);
     for (int k = 0; k < 2; k++) {
         vec2 g = (k == 0 ? vec2(0.83 * q.x - 0.56 * q.y, 0.56 * q.x + 0.83 * q.y) : vec2(0.45 * q.x + 0.89 * q.y, 0.45 * q.y - 0.89 * q.x)) / size + float(k) * 17.3, id = floor(g), h = hash22(id + float(k) * 31.0), r = (fract(g) - 0.24 - 0.52 * h) * size;
-        float e = length(r * vec2(1.45, 0.85)) - size * (0.2 + 0.2 * h.x), a = cov(e, max(px, size * 0.05)) * step(hash12(id * 1.3 + 7.0), dens);
+        float e = length(r * vec2(1.45, 0.85)) - size * (0.2 + 0.2 * h.x), a = cov(e, max(px, size * 0.05)) * step(hash12(id * 1.3 + 7.0), dens) * step(0.03, dens);
         if (a > o.x) o = vec2(a, h.y);
     }
     return mix(o, vec2(dens * 0.62, 0.5), smoothstep(0.35, 1.1, px / size));                                     // far off they are only a veil
@@ -188,7 +188,8 @@ vec4 birch(vec3 rd, float x, float z, float H, float seed, int boughs, float px1
     float bend = 0.035 * H * sin(q.y / H * 2.6 + seed * 3.0), tw = max(0.0115 * H * (1.0 - 0.9 * q.y / H), 0.004), u = (q.x - bend + 0.035 * H * sin(seed * 3.0)) / tw;
     float trunk = cov((abs(u) - 1.0) * tw, px) * step(q.y, H), twig = 0.0, dens = 0.0;
     // a bough climbs close to the trunk, bends over, and lets its twigs hang
-    for (int i = 0; i < boughs; i++) {
+    for (int i = 0; i < 12; i++) {
+        if (i >= boughs) break;
         vec3 h = hash31(seed * 7.0 + float(i) * 3.7); float t = clamp((float(i) + h.x) / float(boughs), 0.0, 1.0), y0 = H * (0.24 + 0.7 * t);
         float sd = (i % 2 == 0 ? 1.0 : -1.0) * (h.y < 0.22 ? -1.0 : 1.0), len = H * (0.3 - 0.22 * t) * (0.45 + 0.75 * h.z), up = 0.7 + 0.75 * h.x;
         vec2 a = vec2(0.035 * H * (sin(y0 / H * 2.6 + seed * 3.0) - sin(seed * 3.0)), y0), m = a + len * vec2(sd * 0.36, 0.5 * up), e = m + len * vec2(sd * 0.36, 0.2 * up - 0.12), f = e + len * vec2(sd * 0.16, -0.38);
@@ -214,18 +215,6 @@ vec4 birch(vec3 rd, float x, float z, float H, float seed, int boughs, float px1
     c = mix(c, lc, clamp(lf.x / max(a, 1e-3), 0.0, 1.0) * (1.0 - 0.6 * trunk * step(0.5, fract(q.y * 1.3 + seed))));
     return vec4(aerial(c, rd, z, AIR), a);
 }
-// a wood that has walked in: one birch to a cell, none quite where the last one was
-vec4 wood(vec3 rd, float z, float cell, float H, float seed, int boughs, float gap0, float gap1, float px1) {
-    float x = rd.x / rd.z * z, c = floor(x / cell); vec4 acc = vec4(0.0);
-    for (int k = -1; k <= 1; k++) {
-        float id = c + float(k), h = hash11(id * 1.7 + seed), cx = (id + 0.2 + 0.6 * hash11(id + seed * 2.0)) * cell, s = cx / z;
-        if (s > gap0 && s < gap1) continue;
-        acc = wOver(acc, birch(rd, cx, z, H * (0.6 + 0.55 * h), h * 9.0 + seed, boughs, px1));
-        if (acc.a > 0.99) break;
-    }
-    return acc;
-}
-
 // ---- grass --------------------------------------------------------------------------------------------------
 // how thick it stands at a place on the square: along the edges, and wherever the asphalt has split
 float overgrown(vec2 p) {
@@ -270,7 +259,7 @@ vec3 ground(vec3 rd, float t, float px1) {
     float pool = smoothstep(0.5, 0.62, fbm(p.xz * vec2(0.33, 0.5) + 6.0, 4)) * (1.0 - smoothstep(0.1, 0.4, g)), wet = uWet * (1.0 - lie);
     alb *= 1.0 - 0.45 * wet; alb = mix(alb, SNOW, lie * 0.95);
     vec4 s = vec4(0.0); float soft = max(px, 0.03);
-    if (uKeyDir.y > 0.02) { s = swing(p.xz, 1.0, soft); s.x = max(s.x, rocket(p.xz, 1.0, soft).x); }
+    if (uKeyDir.y > 0.02) for (int i = 0; i < 2; i++) s.x = max(s.x, frame(i, p.xz, 1.0, soft).x);
     float key = 1.0 - 0.85 * s.x * smoothstep(0.02, 0.12, uKeyDir.y);
     // the trees behind us and beside us break the light up
     key *= 0.55 + 0.45 * smoothstep(0.3, 0.6, fbm(p.xz * 0.35 + uKeyDir.xz * 2.0, 3));
@@ -280,27 +269,39 @@ vec3 ground(vec3 rd, float t, float px1) {
     return aerial(col, rd, t, AIR);
 }
 
+// What stands in rank i, near to far: x its distance, y what it is (0 grass, 1 a frame of pipes, 2 a birch),
+// z how tall, w which one. The last six are the wood that has walked in, three birches to a rank.
+vec4 rank(int i) {
+    if (i < 4) return i == 0 ? vec4(5.0, 0.0, 0.42, 0.0) : i == 1 ? vec4(7.2, 0.0, 0.4, 0.0) : i == 2 ? vec4(swingAt().z, 1.0, 0.0, 0.0) : vec4(9.0, 0.0, 0.4, 0.0);
+    if (i < 8) return i == 4 ? vec4(rocketAt().z, 1.0, 0.0, 1.0) : i == 5 ? vec4(13.4, 0.0, 0.55, 0.0) : i == 6 ? vec4(15.0, 2.0, 9.5, 2.3) : vec4(18.0, 0.0, 0.7, 0.0);
+    if (i < 10) return i == 8 ? vec4(21.0, 2.0, 12.5, 5.1) : vec4(26.0, 0.0, 0.9, 0.0);
+    return i < 13 ? vec4(36.0, 2.0, 13.0, 11.0) : vec4(60.0, 2.0, 9.0, 23.0);
+}
 vec4 world(vec2 uv) {
     vec3 rd = camRay(uv); vec2 q = rd.xy / rd.z; float px = pixelCone(1.0), zg = rd.y < -1e-4 ? -EYE / q.y : 1e6;
-    vec4 acc = vec4(0.0); float K = wide();
-    // near to far: whatever stands in front hides the work behind it
-    if (zg > 4.1) acc = blades(rd, 5.0, 0.42, px);
-    if (zg > 6.3) acc = wOver(acc, blades(rd, 7.2, 0.4, px));
-    if (zg > 8.1) { vec3 o = swingAt(); acc = wOver(acc, metal(swing(q, 0.0, px), rd, o.z)); acc = wOver(acc, blades(rd, 9.0, 0.4, px)); }
-    if (zg > 11.4) acc = wOver(acc, metal(rocket(q, 0.0, px), rd, rocketAt().z));
-    if (zg > 12.5 && acc.a < 0.99) acc = wOver(acc, blades(rd, 13.4, 0.55, px));
-    if (zg > 14.0 && acc.a < 0.99) acc = wOver(acc, birch(rd, mix(-3.9, -9.2, K), 15.0, 9.5, 2.3, 12, px));
-    if (zg > 17.0 && acc.a < 0.99) acc = wOver(acc, blades(rd, 18.0, 0.7, px));
-    if (zg > 20.0 && acc.a < 0.99) acc = wOver(acc, birch(rd, mix(5.2, 13.2, K), 21.0, 12.5, 5.1, 12, px));
-    if (zg > 25.0 && acc.a < 0.99) acc = wOver(acc, blades(rd, 26.0, 0.9, px));
-    if (zg > 34.0 && acc.a < 0.99) acc = wOver(acc, wood(rd, 36.0, 5.5, 13.0, 11.0, 9, -0.24, 0.27, px));
-    if (zg > 58.0 && acc.a < 0.99) acc = wOver(acc, wood(rd, 60.0, 4.5, 9.0, 23.0, 7, -9.0, -9.0, px));
+    vec4 acc = vec4(0.0); float K = wide(), before = 0.0;                                                   // before: what stands nearer than the mist
+    for (int i = 0; i < 16; i++) {
+        vec4 r = rank(i), one = vec4(0.0);
+        if (acc.a > 0.99 || zg < r.x - 1.0) break;                                                             // whatever stands in front hides the work behind it
+        if (r.y < 0.5) one = blades(rd, r.x, r.z, px);
+        else if (r.y < 1.5) one = metal(frame(int(r.w), q, 0.0, px), rd, r.x);
+        else {
+            float x = i == 6 ? mix(-3.9, -9.2, K) : mix(5.2, 13.2, K), H = r.z, seed = r.w;
+            if (i > 9) {                                                                                       // one birch to a cell, none quite where the last one was
+                float cell = i < 13 ? 5.5 : 4.5, id = floor(q.x * r.x / cell) + float(i < 13 ? i - 11 : i - 14), h = hash11(id * 1.7 + r.w);
+                x = (id + 0.2 + 0.6 * hash11(id + r.w * 2.0)) * cell; H *= 0.6 + 0.55 * h; seed = h * 9.0 + r.w;
+                if (i < 13 && x / r.x > -0.24 && x / r.x < 0.27) continue;                                      // the wheel is seen between them
+            }
+            one = birch(rd, x, r.x, H, seed, i > 12 ? 7 : i > 9 ? 9 : 12, px);
+        }
+        acc = wOver(acc, one);
+        if (i < 9) before = acc.a;
+    }
     if (acc.a < 0.99 && zg > ZW) {
         acc = wOver(acc, wheel(rd, px));
-        vec3 air = fogColor(rd) * 1.9 + vec3(0.013, 0.018, 0.024);
-        if (uNight > 0.01) acc = wOver(acc, vec4(air, uNight * 0.7 * exp(-max(q.y, 0.0) * 4.2) * (0.75 + 0.4 * fbm(q * vec2(2.2, 6.0) + 3.0, 3))));
-        if (acc.a < 0.99) acc = wOver(acc, flats(rd, 150.0, 62.0, 151.0, 27.5, 3.0, px));
-        if (acc.a < 0.99) acc = wOver(acc, flats(rd, 210.0, -152.0, -76.0, 27.5, 8.0, px));
+        vec3 air = fogColor(rd) * 2.3 + vec3(0.024, 0.034, 0.046);
+        if (uNight > 0.01) acc = wOver(acc, vec4(air, uNight * 0.7 * exp(-max(q.y, 0.0) * 3.4) * (0.75 + 0.4 * fbm(q * vec2(2.2, 6.0) + 3.0, 3))));
+        bool right = q.x > 0.0; if (acc.a < 0.99) acc = wOver(acc, flats(rd, right ? 150.0 : 210.0, right ? 62.0 : -152.0, right ? 151.0 : -76.0, 27.5, right ? 3.0 : 8.0, px));
         if (acc.a < 0.99) acc = wOver(acc, wFarLand(rd, EYE, 420.0, 24.0, vec3(0.06, 0.075, 0.04), AIR));
     }
     if (acc.a < 0.99 && rd.y < 0.0) acc = wOver(acc, vec4(ground(rd, zg / rd.z, px), 1.0));
@@ -308,6 +309,6 @@ vec4 world(vec2 uv) {
     float low = (0.3 + 0.7 * uNight) * smoothstep(12.0, -2.0, uSunElev), far = min(zg, 80.0), drift = fbm(vec2(q.x * 4.0 + uTime * 0.0012, q.y * 13.0), 4);
     float m = low * smoothstep(11.0, 60.0, far) * exp(-max(q.y + 0.03 - 0.12 * drift, 0.0) * 26.0) * (0.35 + 0.65 * smoothstep(0.2, 0.75, drift));
     vec3 pale = fogColor(rd) * (1.0 + 0.7 * uNight) + vec3(0.007, 0.0095, 0.0125) * uNight + uKeyColor * 0.05;
-    acc = wOver(vec4(pale, clamp(m, 0.0, 0.7)), acc);
+    acc = wOver(vec4(pale, clamp(m, 0.0, 0.7) * (1.0 - 0.85 * before)), acc);
     return finish(acc.rgb, acc.a, uv);
 }

@@ -94,6 +94,7 @@ export const WORLD_CHOICES = [
   ["garden", "Molecule garden"],
   ["neurons", "Neuron forest"],
   ["playa", "Uqbar"],
+  ["playground", "The playground"],
   ["rotorelief", "The wheel over the sea"],
 ] as const;
 const WORLD_IDS = new Set<string>(WORLD_CHOICES.map(([id]) => id));

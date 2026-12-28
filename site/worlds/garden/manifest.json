@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "garden",
   "name": "Molecule garden",
+  "tagline": "Small things, grown large.",
+  "haiku": ["On a stem of glass", "one blossom keeps a small light", "and tells nobody"],
   "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light; none ever holds the Moon.",
   "prompt": "a garden of crystalline stems whose blossoms are lattices of glass",
   "author": "Tlonix",

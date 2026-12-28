@@ -64,8 +64,12 @@ at something that is not planned.
   the author, the licence, words for the music, and a composition for wide and
   for tall screens
   ([an example](../../site/worlds/cyclical/manifest.json)).
+- **Name, line, haiku.** `name` is what people call the World. `tagline` is one
+  sentence under it, at most 60 characters. `haiku` is three lines, shown only
+  when somebody asks for it. A registered World has all three, and
+  `build.mjs --check` fails without them.
 - **Today.** The schema also allows `parent`, `lineage` and `credits`. They are
-  optional, so older manifests stay valid. No World uses them yet
+  optional, so older manifests stay valid. The lit doorway names its painter
   ([`manifest.schema.json`](manifest.schema.json)).
 - **Roadmap.** Programs read the parent and the credits, keep them in the
   registry and show them

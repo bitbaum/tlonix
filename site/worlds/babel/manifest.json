@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "babel",
   "name": "The Library of Babel",
+  "tagline": "Every book, except the one you want.",
+  "haiku": ["All that can be said", "is already on a shelf", "Nobody has looked"],
   "description": "A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.",
   "prompt": "The Library, seen from its highest gallery: a hexagonal well without a floor, arch upon arch of books going down into gold mist, a lamp breathing in every bay, a stair wound round each corner, one bridge without a railing across the void, and above the rim the real sky.",
   "author": "Tlonix",

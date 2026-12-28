@@ -2,7 +2,9 @@
   "spec": 1,
   "id": "playground",
   "name": "The playground",
-  "description": "A children's playground in a town that was left in one afternoon: a swing with one seat still level, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
+  "tagline": "The world you were born in no longer exists.",
+  "haiku": ["One seat still level", "The wind comes to try it out", "and moves on again"],
+  "description": "A children's playground in a town by Chernobyl that was left in one afternoon: a swing with one good seat, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
   "prompt": "A children's playground in Chernobyl. The world you were born in no longer exists.",
   "author": "Tlonix",
   "licence": "MIT",
@@ -44,5 +46,5 @@
     }
   },
   "preview": "preview.jpg",
-  "status": "draft"
+  "status": "registered"
 }

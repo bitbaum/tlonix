@@ -24,6 +24,7 @@ import messages as M  # noqa: E402
 SITE = Path(__file__).resolve().parents[2] / "site"
 I18N = SITE / "i18n"
 PH = re.compile(r"</?\d+/?>")
+SAME = I18N / "same-as-english.txt"
 
 
 def pages():
@@ -88,6 +89,14 @@ def locales():
     return json.loads((I18N / "locales.json").read_text())
 
 
+def still_english(msgs, tr):
+    """Sentences a language file repeats from the English instead of translating. The titles of works in the library
+    (their number first) and commands stay as they are; the rest of today's is in i18n/same-as-english.txt."""
+    prose = lambda s: len(re.findall(r"\b[a-z]{2,}\b", re.sub(r"<[^>]*>", "", s))) >= 7
+    work = re.compile(r"<0>[A-Z]\d\d</0> <1>|gh |nix")
+    return sorted(k for k in msgs.keys() & tr.keys() if msgs[k] == tr[k] and prose(msgs[k]) and not work.match(msgs[k]))
+
+
 def check():
     msgs, _, stray = english()
     problems = [f"loose words outside any unit (wrap them in an element): {s}" for s in stray]
@@ -111,6 +120,9 @@ def check():
             problems.append(f"{p.name}: its links to other languages are stale: run --build")
     if not (SITE / "sitemap.xml").exists() or (SITE / "sitemap.xml").read_text() != sitemap(locs):
         problems.append("sitemap.xml is not what the pages and the languages make: run --build")
+    known = {l.split(":")[0] for l in SAME.read_text().splitlines() if l and not l.startswith("#")}
+    if known - msgs.keys():
+        problems.append(f"i18n/same-as-english.txt names a sentence that is gone: {sorted(known - msgs.keys())[0]}")
     for loc in locs[1:]:
         f = I18N / f"{loc['code']}.json"
         if not f.exists():
@@ -123,6 +135,9 @@ def check():
             problems.append(f"{loc['code']}: {len(missing)} messages untranslated, e.g. {msgs[missing[0]][:60]!r}")
         if extra:
             problems.append(f"{loc['code']}: {len(extra)} translations of English that no longer exists, e.g. {extra[0]}")
+        for k in still_english(msgs, tr):
+            if k not in known:
+                problems.append(f"{loc['code']}: {k} is still English: {msgs[k][:60]!r}")
         for k in msgs.keys() & tr.keys():
             if sorted(PH.findall(msgs[k])) != sorted(PH.findall(tr[k])):
                 problems.append(f"{loc['code']}: {k} does not keep the placeholders of {msgs[k][:60]!r}")

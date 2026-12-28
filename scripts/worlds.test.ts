@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 const codes = (JSON.parse(read("site/i18n/locales.json")) as { code: string }[]).map((l) => l.code);
 
 describe("the page of Worlds", () => {
-  it.each(codes)("has a picture, a name and a line for every World (%s)", (code) => {
+  it.each(codes)("has a picture, a name, a line and a haiku for every World (%s)", (code) => {
     const root = code === "en" ? "" : `${code}/`;
     const page = read(`site/${root}worlds.html`);
     const names = new Function(
@@ -15,13 +15,16 @@ describe("the page of Worlds", () => {
     )((s: string) => s) as Record<string, string>;
     const cards = [
       ...page.matchAll(
-        /<a class="wcard" href="([^"]+)" data-world="(\w+)"><img src="([^"]+)".*?<b class="wname">([^<]+)<\/b><span class="wd">([^<]+)</g,
+        /<a class="wcard" href="([^"]+)" data-world="(\w+)"><img src="([^"]+)".*?<b class="wname">([^<]+)<\/b><span class="wline">([^<]+)<\/span><span class="wd" hidden>([^<]+)<\/span><span class="wh" hidden>([^<]+(?:<br>[^<]+){2})</g,
       ),
     ];
     expect(cards.map((c) => c[2]).sort()).toEqual(Object.keys(names).sort());
-    for (const [, href, id, image] of cards) {
+    for (const [, href, id, image, , line, , haiku] of cards) {
       expect(href).toBe(`${root}worlds.html#w-${id}`);
       expect(existsSync(`site/${image}`)).toBe(true);
+      if (code !== "en") continue;
+      const world = JSON.parse(read(`site/worlds/${id}/manifest.json`));
+      expect([line, haiku!.split("<br>")]).toEqual([world.tagline, world.haiku]);
     }
   });
 });

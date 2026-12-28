@@ -28,7 +28,8 @@ for folder in folders:
     for sentence, file in words.sentences(folder).items():
         said.setdefault(sentence, f"{folder.name}/{file}")
 for world in json.loads((distro / "worlds/registry.json").read_text())["worlds"]:
-    said.setdefault(world["name"], "worlds/registry.json")
+    for sentence in (world["name"], world["tagline"], "\n".join(world["haiku"])):
+        said.setdefault(sentence, "worlds/registry.json")
 scheme = json.loads((distro / "keys/scheme.json").read_text())
 for key in [*scheme["actions"].values(), *scheme["kept"]]:
     for field in ("group", "does", "name", "comment"):
