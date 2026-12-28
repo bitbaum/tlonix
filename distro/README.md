@@ -419,6 +419,10 @@ work there pauses; `tlonix safety` says so while it waits.
 - It is not started before somebody signs in. It counts as background, so the
   desktop goes first, and a new version is used from the next login, because
   a restart ends the sessions that work in it.
+- It also looks for browsers without a window that a finished job left running,
+  used by nothing for an hour. Loki's Inbox names them, and they close after a
+  yes there. How they were started stays on the computer. In Protected and
+  Locked the agent sees no program outside its box, so it finds none.
 - The key is in `~/.config/loki/fleet-runner-token`, readable by that person
   alone. It is not in the configuration, on no command line and in no log.
 - When Loki starts Claude Code in a folder, it marks that folder as trusted
@@ -1025,7 +1029,7 @@ in:
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | `tlonix-loki`, and Virgil once this computer is connected | `tlonix.loki.url` | When you sign in or ask for the status; when Virgil's window starts, and when you open "Virgil and models" | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
-| Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
+| Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs use the most memory (by name), which AI tools and other tools for the work are there and whether they are signed in, how many hidden browsers a finished job left running and what they use, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
