@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@bitbaum/bip-kit": "^0.18.0",
-    "@bitbaum/soundkit": "^0.31.0",
+    "@bitbaum/soundkit": "^0.32.0",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
