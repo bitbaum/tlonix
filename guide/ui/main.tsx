@@ -6,7 +6,7 @@
 
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { deriveTitle, filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import type { AnotherAnswer, ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
@@ -21,7 +21,7 @@ import { AppRow, Apps } from "./apps";
 import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
 import { DraftPicture, SketchCards, used as spentWords, WhatItTakes } from "./making";
-import { modelName, Models as ModelsPage, USAGE } from "./models";
+import { modelName, ModelMenu, Models as ModelsPage, USAGE } from "./models";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
@@ -29,7 +29,7 @@ import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
-import { Pages, Rail, RailButton, type Page } from "./rail";
+import { Pages, Rail, RailButton, type Page, Me } from "./rail";
 import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[]; page?: string };
@@ -173,9 +173,14 @@ function stepFor(name: string, input: any): ThinkingStep {
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", local: "a model on this computer", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
-const CHAT_LABELS = { ...DEFAULT_CHAT_APP_LABELS, noChats: "Nothing yet. What you say to Virgil is kept here, on this computer." };
-const THREAD_LABELS = { ...DEFAULT_THREAD_LABELS, thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" };
+const CHAT_LABELS = { ...DEFAULT_CHAT_APP_LABELS, today: "Chats", yesterday: "Chats", earlier: "Chats", noChats: "Nothing yet. What you say to Virgil is kept here, on this computer." };
+const THREAD_LABELS = { ...DEFAULT_THREAD_LABELS, thinking: "Working", thought: "Worked", thoughtFor: "Worked for {time}" };
 const NOBODY: ReadonlySet<string> = new Set();
+const WAVE = (
+  <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+    <path d="M3.500 8.500v3M7.200 5.500v9M10.900 3.500v13M14.600 6.500v7M17.500 9v2" />
+  </svg>
+);
 // What a person can ask for, in their words. The first row needs no model.
 const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Change how it looks and feels", say: ["bigger text", "darker", "a different World", "make it feel like autumn"], model: false },
@@ -1116,11 +1121,14 @@ function App() {
       value={query}
       onValueChange={setQuery}
       onSend={onSend}
-      placeholder={panel === "settings" ? "Find a setting, or ask…" : page ? "Ask about this page, or anything…" : "Say what you want…"}
+      placeholder={panel === "settings" ? "Find a setting, or ask" : page ? "Ask about this page, or anything" : "Ask Virgil"}
       ariaLabel="Say what you want"
       sending={sending && live !== null}
       onStop={stop}
       queue
+      // As in ChatGPT: while the box is empty its round button listens, and what is said is sent.
+      emptyAction={speech ? { label: "Speak to Virgil", icon: WAVE, onPress: () => (setTapped(true), setPressed((n) => n + 1)) } : undefined}
+      stagedPosition="above"
       density="compact"
       layout="inline"
       autoFocus
@@ -1151,7 +1159,8 @@ function App() {
   );
   const history = (slot?: ReactNode) => (
     <ChatHistory
-      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: deriveTitle(running.asked || "") ?? "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
+         // One list under one heading, as in ChatGPT, the newest first: the days are not told apart.
+      conversations={(running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: deriveTitle(running.asked || "") ?? "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list).map((c, i) => ({ ...c, updatedAt: new Date(Date.now() - i).toISOString() }))}
       state={chats.state}
       activeId={page ? null : chatId.current}
       busyIds={running ? new Set([running.chat]) : NOBODY}
@@ -1171,7 +1180,26 @@ function App() {
       slot={slot}
     />
   );
-  const truth = model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong";
+  const useUpdate = (o: Offer) => {
+    api("/api/update/apply", {}).catch(() => {});
+    sessionStorage.setItem(`offer:${o.id}`, "1");
+    setOffers((all) => [...all]);
+    setNote("Using the update now. Apps you have open keep running.");
+  };
+  // In the side bar it is in sight also in the middle of a chat, until it is used.
+  const update = offers.find((o) => o.action === "update" && !sessionStorage.getItem(`offer:${o.id}`));
+  // A place of the side bar, or of the menu at its foot.
+  const goTo = (p: Page) => {
+      setAside(false);
+      if (p === "settings") {
+        setOver(false);
+        return openSettings(null);
+      }
+      setShownSetting(null);
+      setPanel(p);
+      setOver(false);
+    };
+  const truth = model.name === "none" ? "Settings only: no AI model yet" : "Virgil can make mistakes. Check important info.";
   const without: Page[] = world ? [] : ["worlds"];
   // The way here, each step a way back: Settings › Look › Worlds.
   const behind = page && panel && panel in BEHIND ? areas.find((a) => a.pages.includes(panel as AreaPage)) : undefined;
@@ -1357,22 +1385,9 @@ function App() {
         {railShown ? (
           <>
             {wide ? null : <button type="button" className="g-rail-back" aria-label="Close the side bar" onClick={() => setOver(false)} />}
-            <Rail mark={mark} onFold={foldRail}>
+            <Rail me={<>{update ? <button type="button" className="g-update" title={update.text} onClick={() => useUpdate(update)}>Update ready<span>Use it now</span></button> : null}<Me name={account?.name ?? ""} line={model.name === "none" ? "No model yet" : models?.own ? "Your own key" : models?.pick.startsWith("chatgpt:") ? "ChatGPT plan" : models?.claudePlan ? "Claude plan" : "Settings, models, help"} onPick={goTo} /></>} onFold={foldRail}>
               {history(
-                <Pages
-                  now={panel && panel !== "settings" && ["desktop", "keys", "speech", "memory", "setup"].includes(panel) ? "settings" : panel}
-                  without={without}
-                  onPick={(p) => {
-                    setAside(false);
-                    if (p === "settings") {
-                      setOver(false);
-                      return openSettings(null);
-                    }
-                    setShownSetting(null);
-                    setPanel(p);
-                    setOver(false);
-                  }}
-                />,
+                <Pages now={panel} without={without} onPick={goTo} />,
               )}
             </Rail>
           </>
@@ -1380,10 +1395,8 @@ function App() {
         <div className="g-main">
         <div className="g-bar">
           {app ? railShown ? null : <RailButton open={false} onClick={foldRail} /> : mark}
-          {app ? null : chat ? <span className="g-title">Virgil</span> : composer}
-          {chat && models ? (
-            <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
-          ) : null}
+          {app || chat ? null : composer}
+          {chat && models ? <ModelMenu models={models} thinking={thinking} none={model.name === "none"} onPick={(id) => useModels("/api/models/pick", { id })} onMore={openModels} /> : null}
           {chat && models?.pick.startsWith("chatgpt:") ? (
             <a className="g-link g-on-plan" href={USAGE} target="_blank" rel="noreferrer" title="Manage usage in ChatGPT">
               Using ChatGPT plan
@@ -1443,11 +1456,7 @@ function App() {
               </div>
             ) : (
               <div className="g-welcome">
-                <svg className="g-welcome-mark" viewBox="0 0 100 100" aria-hidden="true">
-                  <path fillRule="evenodd" d={MARK} />
-                  <path className="g-star" d={STAR} />
-                </svg>
-                <p>What would you like?</p>
+                <p>What can I help with?</p>
               </div>
             )}
               </div>
@@ -1589,8 +1598,8 @@ function App() {
               )
             ) : null}
 
-            {/* The first question a new computer asks: where are you coming from? */}
-            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !standing)) ? (
+            {/* How the desktop is laid out. On a new computer the first thing under the box offers it. */}
+            {deskStyle && panel === "desktop" ? (
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
@@ -1721,12 +1730,7 @@ function App() {
                   <button
                     type="button"
                     className="g-ghost small"
-                    onClick={() => {
-                      api("/api/update/apply", {}).catch(() => {});
-                      sessionStorage.setItem(`offer:${offer.id}`, "1");
-                      setOffers((o) => [...o]);
-                      setNote("Using the update now. Apps you have open keep running.");
-                    }}
+                    onClick={() => useUpdate(offer)}
                   >
                     Use it now
                   </button>
@@ -1775,13 +1779,18 @@ function App() {
             {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !standing && !speaking) ? (
               <p className="g-try">
                 <span>Try</span>
+                {app && fresh && deskStyle ? (
+                  <button type="button" className="g-say" onClick={() => setPanel("desktop")}>
+                    make it like the computer I am used to
+                  </button>
+                ) : null}
                 {EXAMPLES.map((t) => (
                   <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
                     {t}
                   </button>
                 ))}
                 <button type="button" className="g-say more" onClick={() => setPanel("help")}>
-                  what else?
+                  {app ? "What can you do?" : "what else?"}
                 </button>
               </p>
             ) : null}

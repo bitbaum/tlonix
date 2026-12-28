@@ -221,8 +221,30 @@ call; that is designed there, not here.
 
 ## 9. The window
 
-The requirement is "nothing between wanting and having", so the window is
-measured by what is NOT there.
+**It looks and works like ChatGPT, on purpose.** The owner, 28 December 2026:
+"I want you to literally copy ChatGPT's design. Everything about it … Don't
+reinvent the wheel. It's been invented." So the first question about anything
+in this window is what ChatGPT does there, and the answer is copied. An idea
+of our own needs his yes first. Measured that day on chatgpt.com (day) and in
+OpenAI's Linux program (night), and held by a test in `test/agent.test.mjs`:
+
+| Part | Measure |
+|---|---|
+| Side bar | 260 px; rows of 36 px, 10 px round, pictures of 20 px, letters 14/20 px; new chat, search, places, then the chats under one heading; at the foot who you are, with settings, models, changes and help behind it |
+| Column | 48rem in the middle; the head 52 px, with the model at the left and its menu under it |
+| Empty | one question, 24/28 px, over the box; things to say under it as pills |
+| The box | 52 px high, 28 px round; plus, words, microphone, and one round button of 36 px: it speaks while the box is empty, and sends when it is not |
+| What was said | the person's words in a bubble at the right, at most 70 % wide, 22 px round; his on the page itself, 16/28 px; under them small pictures without words |
+| Night | page `#212121`, side bar `#181818`, box and menus `#303030`, white letters |
+| Day | page and side bar `#fcfcfc`, box white, letters `#0d0d0d`; it follows the desktop |
+
+Not taken: OpenAI's name, logo and drawn pictures. What ChatGPT has no answer
+for (a change to keep, a build that waits for a yes, a slider) is drawn as one
+of its cards. Pages of the window (Settings, Models) are our own and use the
+same parts.
+
+Otherwise the requirement is "nothing between wanting and having", so the
+window is measured by what is NOT there.
 
 | # | Requirement | Number | Measured by |
 |---|---|---|---|
@@ -315,9 +337,9 @@ finds names with typos; this also reads which way a phrase wants a setting to
 move, in five languages, and gives the score that decides whether a model is
 asked at all. Forty assertions depend on that score. It is not a search box.
 
-**One brand, checked.** The window's colours and `distro/pkgs/desktop/shared/
-Brand.qml` (the locked screen and the login) are compared with the website's
-in `test/agent.test.mjs`; the three cannot drift apart again.
+**One brand, checked.** `distro/pkgs/desktop/shared/Brand.qml` (the locked
+screen and the login) is compared with the website's colours in
+`test/agent.test.mjs`. Virgil's window is not: it keeps to ChatGPT's.
 
 **The brief** (the house design process, step 1):
 
@@ -325,12 +347,11 @@ in `test/agent.test.mjs`; the three cannot drift apart again.
   something else, who wants a thing changed or explained and may not know a
   single technical word.
 - The one feeling: calm.
-- Direction: house. Tlonix's night ground, its mark, one gold accent, a
-  serif for what is said to the person.
+- Direction: ChatGPT's (above). Until 28 December 2026 it was "house", with a
+  gold accent and a serif, and the owner found it ugly.
 - The hero: the line; and when there is a decision, its sentence.
 - Left out: file paths and build output (one tap away, never in the way),
-  the name of the model, boxes inside the box, a gold button that is not
-  the decision.
+  boxes inside the box.
 
 **Words.** A person never has to know what a build, a configuration or a
 generation is. The window says "Getting it ready", "Ready. Nothing has

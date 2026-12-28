@@ -6,6 +6,7 @@ import { type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
 import { api } from "./api";
 import { size, Speech } from "./speech";
 import { WhatWasUsed } from "./making";
+import { Icon, Menu } from "./rail";
 import type { Models as Choice, Priced, SpeechView, ThinkModel, ThinkView } from "./types";
 
 const CLAUDE: Record<string, { name: string; note: string }> = {
@@ -27,6 +28,46 @@ export function modelName(id: string, thinking?: ThinkView | null) {
   const m = /(?:^|\/)claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{6,})?$/.exec(id);
   if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
   return id.split("/").at(-1)!;
+}
+
+/** At the top left, as in ChatGPT: who answers, and the others one press away. */
+export function ModelMenu({ models, thinking, none, onPick, onMore }: { models: Choice; thinking?: ThinkView | null; none: boolean; onPick: (id: string) => void; onMore: () => void }) {
+  const now = models.own ? "own" : models.pick;
+  const name = models.own ? modelName(models.own.model) : now ? modelName(now, thinking) : models.served ? modelName(models.served, thinking) : "";
+  const all = [
+    ...(models.given.length ? [{ id: "", name: "Automatic", note: "What this computer was set up with" }] : []),
+    ...models.choices.map((id) => ({ id, name: modelName(id, thinking), note: id.startsWith("local:") ? "On this computer, free" : id.startsWith("chatgpt:") ? "Your ChatGPT plan" : models.claudePlan ? "Your Claude plan" : "Through your Claude Code" })),
+    ...(models.kept ? [{ id: "own", name: modelName(models.kept.model), note: "Your key pays for each answer" }] : []),
+  ];
+  return (
+    <Menu
+      className="g-model"
+      label={`Which model answers: ${name || "none yet"}`}
+      button={
+        <b>
+          {none ? "Choose a model" : <>Virgil {name ? <span>{name}</span> : null}</>}
+        </b>
+      }
+    >
+      {(close) => (
+        <>
+          {all.map((m) => (
+            <button key={m.id || "auto"} type="button" role="menuitemradio" aria-checked={now === m.id} onClick={() => (close(), now === m.id ? undefined : onPick(m.id))}>
+              <span>
+                {m.name}
+                <small>{m.note}</small>
+              </span>
+              {now === m.id ? <Icon d="M5 12.500l4.500 4.500L19 7.500" /> : null}
+            </button>
+          ))}
+          {all.length ? <hr /> : null}
+          <button type="button" role="menuitem" onClick={() => (close(), onMore())}>
+            <span>{all.length ? "All models and plans" : "Choose what Virgil thinks with"}</span>
+          </button>
+        </>
+      )}
+    </Menu>
+  );
 }
 
 const money = (n: number) => (n === 0 ? "$0" : n < 0.1 ? `$${Number(n.toFixed(3))}` : `$${n.toFixed(2).replace(/\.00$/, "")}`);

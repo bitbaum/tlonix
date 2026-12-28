@@ -79,6 +79,11 @@ const CARD = {
   ],
   mood: null,
 };
+// The five pictures of the website's page about him (site/img/guide), as a phone would show them.
+const SITE = { width: 680, height: 1000 };
+const MOOD = (id, name, say, items, level = 1) => ({ sentence: `${name}: ${say}`, mood: { id, name, say, level }, items: items.map(([i, n, from, to]) => ({ id: i, name: n, from, to, value: to, keep: true, source: "window" })) });
+const AUTUMN = (warm, level) => MOOD("autumn", "Autumn", "moon gold accent, The garden of forking paths, warm evening light", [["world", "World", "The village street", "The garden of forking paths"], ["nightLight", "Night light", "off", "on"], ["nightLightWarmth", "Night light warmth", "4500 K", warm]], level);
+const COSY = MOOD("cosy-evening", "Cosy evening", "dark, moon gold accent, very warm evening light, dimmer, slower motion", [["theme", "Light or dark", "light", "dark"], ["nightLightWarmth", "Night light warmth", "4500 K", "3000 K"], ["brightness", "Screen brightness", "70 %", "50 %"], ["animationSpeed", "How fast things move", "normal", "slower"]]);
 const PLAYING = { playing: true, name: "101 Smooth Jazz", country: "The United States Of America", tags: ["jazz"], query: "jazz" };
 const ANSWERS = {
   slow: {
@@ -470,7 +475,17 @@ const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `
 const clickNamed = (words) => pressWhenThere(named("button", words));
 const clickStart = (words) => pressWhenThere(`[...document.querySelectorAll("button")].find((b) => b.textContent.startsWith(${lit(words)}))`);
 const IN = { account: { signedIn: true, name: "Anna" } };
-const page = (name) => pressWhenThere(named(".g-pages button", name));
+// Worlds and Apps stand in the side bar; the rest is in the menu at its foot.
+const page = (name) => async (c) => {
+  if (!["Worlds", "Apps"].includes(name)) await click(".g-me > button")(c);
+  await sleep(200);
+  await pressWhenThere(named(".g-pages button, .g-me [role=menuitem]", name))(c);
+};
+const models = async (c) => {
+  await click(".g-model > button")(c);
+  await sleep(200);
+  await click(".g-model [role=menuitem]")(c);
+};
 const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${lit(name)})`);
 const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
 const pause = (ms) => () => sleep(ms);
@@ -519,6 +534,16 @@ const STATES = [
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.
   { name: "20-app-empty", app: true },
+  { name: "20d-app-empty-by-day", app: true, day: true, has: "What can I help with?" },
+  { name: "site-01-welcome", app: SITE, has: "What can I help with?" },
+  { name: "site-02-typing-autumn", app: SITE, do: [type("make it feel like autumn")], has: "Autumn" },
+  { name: "site-03-autumn-card", app: SITE, set: { card: AUTUMN("3400 K") }, has: "a bit less" },
+  { name: "site-04-autumn-less", app: SITE, set: { card: AUTUMN("3950 K", 0.75) }, has: "(a bit less)" },
+  { name: "site-05-cosy", app: SITE, set: { card: COSY }, has: "Cosy evening" },
+  { name: "21d-app-talking-by-day", app: true, day: true, do: [type("why is it slow?"), enter], wait: 1500 },
+  { name: "21m-app-model-menu", app: true, do: [click(".g-model > button")], has: "All models and plans", sees: ".g-model [role=menuitem]" },
+  { name: "21s-app-menu-at-the-foot", app: true, do: [click(".g-me > button")], has: "Changes", sees: ".g-me [role=menuitem]" },
+  { name: "21u-app-update-ready", app: true, set: { offers: [{ id: "update:x", action: "update", text: "An update is ready: Claude Code 2.1.360 and 3 more." }] }, do: [type("why is it slow?"), enter], wait: 1500, has: "Use it now", sees: ".g-update" },
   { name: "21-app-talking", app: true, do: [type("why is it slow?"), enter], wait: 1500 },
   { name: "22-app-to-approve", app: true, do: [type("get my printer working"), enter], wait: 1500 },
   { name: "23-app-changed", app: true, set: { card: CARD } },
@@ -532,16 +557,16 @@ const STATES = [
   { name: "31a-app-worlds", app: true, do: [page("Worlds")], wait: 900, has: "A new World each day" },
   { name: "31b-app-page-and-back", app: true, do: [type("why is it slow?"), enter, pause(1500), page("Help"), clickNamed("Back to the chat")], wait: 500, has: "Memory is nearly full", hasNot: "Fix something" },
   { name: "24a-app-narrow-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button")], has: "New chat" },
-  { name: "32-app-models", app: true, do: [click(".g-model")], wait: 900, has: "On this computer" },
+  { name: "32-app-models", app: true, do: [models], wait: 900, has: "On this computer" },
   { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
   { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
-  { name: "32g-app-models-plan", app: true, set: { models: { ...MODELS, claudePlan: "max", chatgpt: PLAN() } }, do: [click(".g-model")], has: "Continue with ChatGPT", sees: ".g-app button" },
-  { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [click(".g-model")], has: "You're using your ChatGPT plan" },
-  { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [click(".g-model")], has: "Use the plan", then: ".g-models-more" },
-  { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [click(".g-model")], has: "In use" },
-  { name: "32d-app-models-key", app: true, do: [click(".g-model"), pressNamed("Add a key")], has: "Get a key from" },
-  { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [click(".g-model"), pressNamed("Change")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
-  { name: "32f-app-models-compare", app: true, set: { models: WITH_KEY }, do: [click(".g-model"), pressNamed("Compare online models by price")], wait: 900, has: "$0.04 in, $0.16 out", then: ".g-compare" },
+  { name: "32g-app-models-plan", app: true, set: { models: { ...MODELS, claudePlan: "max", chatgpt: PLAN() } }, do: [models], has: "Continue with ChatGPT", sees: ".g-app button" },
+  { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [models], has: "You're using your ChatGPT plan" },
+  { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [models], has: "Use the plan", then: ".g-models-more" },
+  { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [models], has: "In use" },
+  { name: "32d-app-models-key", app: true, do: [models, pressNamed("Add a key")], has: "Get a key from" },
+  { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Change")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
+  { name: "32f-app-models-compare", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Compare online models by price")], wait: 900, has: "$0.04 in, $0.16 out", then: ".g-compare" },
   { name: "34-quick-models", do: [type("models"), enter] },
   { name: "34a-quick-models-old-computer", set: { model: "none", models: NOTHING, speech: FULL, pc: OLD }, do: [type("models"), enter], has: "Too little" },
   { name: "35-app-choices-and-a-build", app: true, do: [type("get me messengers"), enter], wait: 1500, has: "WhatsApp Web" },
@@ -623,7 +648,7 @@ const STATES = [
   { name: "41f-nothing-yet", app: true, set: { memory: { on: false, items: [] } }, do: [type("What do you know about me?"), enter], wait: 700, has: "Nothing yet." },
   { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
   { name: "40j-named-by-the-wish", app: true, set: { holdLive: 6000 }, do: [type("Hey Virgil, can you please tell me how long a pendulum takes?"), enter, pause(700)], wait: 700, sees: ".ck-history", has: "Tell me how long a pendulum takes" },
-  { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
+  { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Chats", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   // The windows of Loki and OrangeCat.
   { name: "44a-loki-signed-out", own: "loki", has: "Sign in with OrangeCat" },
@@ -703,6 +728,8 @@ try {
     // What the window program does when it shows the window, and a desktop behind it.
     await c.js(`sessionStorage.clear(); localStorage.clear(); document.documentElement.style.setProperty("--g-max", "${MAX - 48}px"); document.documentElement.style.background = "linear-gradient(160deg, #1d2433, #3a2c3f 55%, #7a5a4a)"; window.__guide && window.__guide.shown()`);
     if (app) await c.js(`window.__guide.mode("app")`);
+    // Night, as Tlonix comes; the states named "day" as a light desktop shows it.
+    await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: st.day ? "light" : "dark" }] });
     await sleep(500);
     for (const step of st.do || []) {
       await step(c);

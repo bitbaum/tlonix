@@ -1,7 +1,8 @@
-// The side bar of Virgil's app window: a new chat, the pages, the chats
-// before this one. The list is chatkit's (ChatHistory); the pages stand in
-// its slot, between the search and the chats.
-import type { ReactNode } from "react";
+// The side bar of Virgil's app window, laid out as ChatGPT's: a new chat, the
+// search, a few places, the chats before this one, and at the foot a row that
+// opens the rest (settings, models, changes, help). The list is chatkit's
+// (ChatHistory); the places stand in its slot, above the chats.
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 export type Page = "settings" | "worlds" | "apps" | "models" | "recent" | "help";
 
@@ -32,10 +33,55 @@ export function RailButton({ open, onClick }: { open: boolean; onClick: () => vo
   );
 }
 
+/** A button and what it opens. Esc, a press beside it or a choice closes it; the arrows go through it. */
+export function Menu({ className, label, button, children }: { className: string; label: string; button: ReactNode; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const items = () => [...(root.current?.querySelectorAll<HTMLElement>("[role^='menuitem']") ?? [])];
+  const close = () => {
+    setOpen(false);
+    root.current?.querySelector("button")?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    items()[0]?.focus();
+    const beside = (e: Event) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", beside);
+    return () => document.removeEventListener("pointerdown", beside);
+  }, [open]);
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!open) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation(); // the window itself stays
+      return close();
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = items();
+    all[(all.indexOf(document.activeElement as HTMLElement) + step + all.length) % all.length]?.focus();
+  };
+  return (
+    <div className={`g-menu ${className}`} ref={root} onKeyDown={onKeyDown}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
+        {button}
+      </button>
+      {open ? (
+        <div role="menu" aria-label={label}>
+          {children(close)}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const UNDER_ME: Page[] = ["settings", "models", "recent", "help"];
+
 export function Pages({ now, without, onPick }: { now: string | null; without: Page[]; onPick: (p: Page) => void }) {
   return (
     <nav className="g-pages" aria-label="Pages">
-      {PAGES.filter((p) => !without.includes(p.id)).map((p) => (
+      {PAGES.filter((p) => !UNDER_ME.includes(p.id) && !without.includes(p.id)).map((p) => (
         <button key={p.id} type="button" aria-current={now === p.id ? "page" : undefined} onClick={() => onPick(p.id)}>
           <Icon d={p.icon} />
           {p.name}
@@ -45,15 +91,43 @@ export function Pages({ now, without, onPick }: { now: string | null; without: P
   );
 }
 
-export function Rail({ mark, onFold, children }: { mark: ReactNode; onFold: () => void; children: ReactNode }) {
+/** The row at the foot: who is here, and behind it what is not needed every day. */
+export function Me({ name, line, onPick }: { name: string; line: string; onPick: (p: Page) => void }) {
+  return (
+    <Menu
+      className="g-me"
+      label="Settings and more"
+      button={
+        <>
+          <i aria-hidden="true">{(name || "V").slice(0, 1).toUpperCase()}</i>
+          <span>
+            {name || "This computer"}
+            <small>{line}</small>
+          </span>
+        </>
+      }
+    >
+      {(close) =>
+        PAGES.filter((p) => UNDER_ME.includes(p.id)).map((p) => (
+          <button key={p.id} type="button" role="menuitem" onClick={() => (close(), onPick(p.id))}>
+            <Icon d={p.icon} />
+            <span>{p.name}</span>
+          </button>
+        ))
+      }
+    </Menu>
+  );
+}
+
+export function Rail({ me, onFold, children }: { me: ReactNode; onFold: () => void; children: ReactNode }) {
   return (
     <aside className="g-rail" aria-label="Chats and pages">
       <header>
-        {mark}
         <span className="g-title">Virgil</span>
         <RailButton open onClick={onFold} />
       </header>
       {children}
+      {me}
     </aside>
   );
 }

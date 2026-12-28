@@ -1,0 +1,79 @@
+{
+  "id": "virgil-window-like-the-chats-you-know",
+  "at": "2026-12-28T13:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil's window works like the chats you know",
+      "body": [
+        "<p>Virgil's window is new. The side bar holds your chats, with settings, models and help behind the row at its foot. At the top left you choose the model. The box has a plus for pictures and files, a microphone, and one round button: press it and speak, and what you said is sent.</p>",
+        "<p>It follows your desktop, dark or light. The layout is the one ChatGPT made familiar, so there is nothing to learn.</p>",
+        "<p>When an update waits, a button in the side bar says so, also in the middle of a chat.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgils Fenster funktioniert wie die Chats, die Sie kennen",
+      "body": [
+        "<p>Virgils Fenster ist neu. In der Seitenleiste stehen Ihre Chats, und hinter der Zeile ganz unten Einstellungen, Modelle und Hilfe. Oben links wählen Sie das Modell. Das Feld hat ein Plus für Bilder und Dateien, ein Mikrofon und einen runden Knopf: drücken und sprechen, und das Gesagte ist gesendet.</p>",
+        "<p>Es richtet sich nach Ihrem Desktop, dunkel oder hell. Der Aufbau ist der, den man von ChatGPT kennt; zu lernen gibt es nichts.</p>",
+        "<p>Wartet ein Update, sagt es ein Knopf in der Seitenleiste, auch mitten in einem Chat.</p>"
+      ]
+    },
+    "es": {
+      "title": "La ventana de Virgil funciona como los chats que ya conoces",
+      "body": [
+        "<p>La ventana de Virgil es nueva. En la barra lateral están tus chats y, tras la fila de abajo, los ajustes, los modelos y la ayuda. Arriba a la izquierda eliges el modelo. El campo tiene un signo más para imágenes y archivos, un micrófono y un botón redondo: púlsalo y habla, y lo que has dicho se envía.</p>",
+        "<p>Sigue a tu escritorio, oscuro o claro. La disposición es la que ChatGPT hizo familiar, así que no hay nada que aprender.</p>",
+        "<p>Cuando hay una actualización esperando, lo dice un botón en la barra lateral, también en medio de un chat.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La fenêtre de Virgil fonctionne comme les chats que vous connaissez",
+      "body": [
+        "<p>La fenêtre de Virgil est nouvelle. La barre latérale contient vos conversations et, derrière la ligne du bas, les réglages, les modèles et l'aide. En haut à gauche, vous choisissez le modèle. Le champ a un plus pour les images et les fichiers, un micro et un bouton rond : appuyez, parlez, et ce que vous avez dit est envoyé.</p>",
+        "<p>Elle suit votre bureau, sombre ou clair. La disposition est celle que ChatGPT a rendue familière : il n'y a rien à apprendre.</p>",
+        "<p>Quand une mise à jour attend, un bouton de la barre latérale le dit, même au milieu d'une conversation.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A janela do Virgil funciona como os chats que você já conhece",
+      "body": [
+        "<p>A janela do Virgil é nova. Na barra lateral ficam os seus chats e, atrás da linha de baixo, as configurações, os modelos e a ajuda. No alto à esquerda você escolhe o modelo. O campo tem um sinal de mais para imagens e arquivos, um microfone e um botão redondo: aperte e fale, e o que você disse é enviado.</p>",
+        "<p>Ela acompanha a sua área de trabalho, escura ou clara. A disposição é a que o ChatGPT tornou familiar, então não há nada a aprender.</p>",
+        "<p>Quando há uma atualização esperando, um botão na barra lateral avisa, mesmo no meio de um chat.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Окно Virgil работает как знакомые вам чаты",
+      "body": [
+        "<p>Окно Virgil новое. В боковой панели ваши чаты, а за строкой внизу настройки, модели и справка. Слева вверху вы выбираете модель. В поле есть плюс для картинок и файлов, микрофон и круглая кнопка: нажмите и говорите, и сказанное отправится.</p>",
+        "<p>Оно следует за вашим рабочим столом, тёмным или светлым. Расположение то, к которому приучил ChatGPT, так что учиться нечему.</p>",
+        "<p>Когда ждёт обновление, об этом говорит кнопка в боковой панели, даже посреди чата.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilのウィンドウは、おなじみのチャットと同じように使えます",
+      "body": [
+        "<p>Virgilのウィンドウが新しくなりました。サイドバーにはチャットが並び、いちばん下の行から設定、モデル、ヘルプを開けます。左上でモデルを選びます。入力欄には画像やファイルを加えるプラス、マイク、丸いボタンが一つあります。押して話すと、話したことがそのまま送られます。</p>",
+        "<p>デスクトップに合わせて暗くも明るくもなります。配置はChatGPTでおなじみのものなので、覚えることはありません。</p>",
+        "<p>アップデートが待っているときは、チャットの途中でも、サイドバーのボタンが知らせます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 的窗口用起来就像你熟悉的聊天",
+      "body": [
+        "<p>Virgil 的窗口焕然一新。侧边栏里是你的聊天，最下面一行后面是设置、模型和帮助。左上角选择模型。输入框里有添加图片和文件的加号、麦克风，还有一个圆形按钮：按下说话，说完就发送。</p>",
+        "<p>它跟随你的桌面，或深或浅。布局就是 ChatGPT 让人熟悉的那种，没有什么需要学的。</p>",
+        "<p>有更新在等待时，侧边栏里会有一个按钮告诉你，聊天进行到一半时也一样。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil의 창은 이미 아는 채팅처럼 작동합니다",
+      "body": [
+        "<p>Virgil의 창이 새로워졌습니다. 사이드바에는 채팅이 있고, 맨 아래 줄 뒤에 설정, 모델, 도움말이 있습니다. 왼쪽 위에서 모델을 고릅니다. 입력란에는 그림과 파일을 더하는 더하기, 마이크, 둥근 버튼이 하나 있습니다. 누르고 말하면 말한 내용이 전송됩니다.</p>",
+        "<p>데스크톱을 따라 어둡거나 밝아집니다. 배치는 ChatGPT로 익숙해진 그대로라 새로 배울 것이 없습니다.</p>",
+        "<p>업데이트가 기다리고 있으면 채팅 중에도 사이드바의 버튼이 알려 줍니다.</p>"
+      ]
+    }
+  }
+}
