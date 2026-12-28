@@ -386,7 +386,7 @@ deleted when you sign out. When Virgil does not run, the website opens.
 
 ## On your Loki account
 
-With `tlonix.loki.enable = true;` a person says to Virgil "connect this computer
+With `tlonix.loki.enable = true;` (a new computer has it from the start, and nothing of it runs before this) a person says to Virgil "connect this computer
 to my Loki", or presses Connect in Settings, "Virgil and models". He runs the
 command below, shows its code in his window and opens Loki; he never sees the
 key. Whether the computer is connected he looks up each time. Without Virgil,
@@ -1007,7 +1007,7 @@ Your account, after `tlonix account link` (nothing before it, and no account is 
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| `tlonix account link` | `https://tlonix.com/api/computers/link` | When you type it and say yes; then every 3 seconds until you typed the code, for at most ten minutes | Nothing about you or the computer: it asks for a code, and whether the code was answered | Ctrl+C |
+| `tlonix account link` | `https://tlonix.com/api/computers/link` | When you type it and say yes, or tell Virgil to; your browser opens with the code. Then every 3 seconds until you typed the code, for at most ten minutes | Nothing about you or the computer: it asks for a code, and whether the code was answered | Ctrl+C |
 | The hourly report (`tlonix-account-report.timer`, in your own session) | `https://tlonix.com/api/computers/report` | Once an hour while you are logged in, and when you type `tlonix account report` | The version of Tlonix, how its updates are going (one word), and since when that version is in use. No name of the computer or of you, no list of programs. | `tlonix account unlink`, or Unlink on your page |
 | `tlonix account steer on` (`tlonix-account-listen.service`, in your own session) | `https://tlonix.com/api/computers/listen` | From then on while you are logged in: a question held open for 25 seconds, and the next. Nothing connects to the computer. | Which of the six things you allowed, and what came of what you asked, in one word | `tlonix account steer off` |
 | `tlonix setup save` and `restore` without a file | `https://tlonix.com/api/computers/setup` | When you type it; `save` after it showed the setup and you said yes | The setup, encrypted on this computer with your phrase | Give it a FILE instead |
@@ -1024,7 +1024,7 @@ Firmware, after a yes (`tlonix.firmware.enable`, off by default):
 | --- | --- | --- | --- | --- |
 | fwupd | `https://cdn.fwupd.org` (the list) and `https://fwupd.org` (the files): the Linux Vendor Firmware Service | When you type `fwupdmgr refresh` or `fwupdmgr update`; never by itself | Which list or file. After an update it asks whether to send a report of how it went to `fwupd.org`; answer no and nothing is sent. | `tlonix.firmware.enable = false`, or `"firmware": false` in `tlonix.json` |
 
-On your Loki account (`tlonix.loki.enable`, off by default), after you signed
+On your Loki account (`tlonix.loki.enable`: on in a new computer's `flake.nix`, off elsewhere), after you signed
 in:
 
 | Who | Calls | When | Sends | Off switch |

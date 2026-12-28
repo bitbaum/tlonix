@@ -39,7 +39,7 @@ export type Claim =
   | { state: "waiting" }
   /** No such link: never made, expired, or collected already. */
   | { state: "gone" }
-  | { state: "linked"; id: string; name: string };
+  | { state: "linked"; id: string; name: string; loki: boolean };
 
 /**
  * What is kept about linked computers. Every method that acts for a person
@@ -53,6 +53,7 @@ export interface ComputerStore {
     codeHash: string,
     userId: string,
     name: string,
+    loki: boolean,
     now: Date,
   ): Promise<"approved" | "unknown" | "full">;
   /** The computer asks whether it was answered; if so it becomes a computer with the key given. */
@@ -90,7 +91,7 @@ export function postgresComputerStore(db: () => Database = getDb): ComputerStore
       await db().insert(computerLinks).values({ codeHash, secretHash, expiresAt });
     },
 
-    async approveLink(codeHash, userId, name, now) {
+    async approveLink(codeHash, userId, name, loki, now) {
       const [have] = await db()
         .select({ n: count() })
         .from(computers)
@@ -99,7 +100,7 @@ export function postgresComputerStore(db: () => Database = getDb): ComputerStore
       // One statement decides: a code can be answered once, by one person.
       const answered = await db()
         .update(computerLinks)
-        .set({ userId, name })
+        .set({ userId, name, loki })
         .where(and(eq(computerLinks.codeHash, codeHash), isNull(computerLinks.userId)))
         .returning({ expiresAt: computerLinks.expiresAt });
       const link = answered[0];
@@ -127,7 +128,7 @@ export function postgresComputerStore(db: () => Database = getDb): ComputerStore
         if (!link.userId || !link.name) return { state: "waiting" };
         await tx.insert(computers).values({ id, userId: link.userId, name: link.name, tokenHash });
         await tx.delete(computerLinks).where(eq(computerLinks.secretHash, secretHash));
-        return { state: "linked", id, name: link.name };
+        return { state: "linked", id, name: link.name, loki: link.loki };
       });
     },
 

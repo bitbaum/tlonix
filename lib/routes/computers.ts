@@ -1,15 +1,18 @@
+import { readPairingCode } from "@bitbaum/accountkit/pairing";
+import {
+  isPairingSecret,
+  newPairingCode,
+  newPairingSecret,
+  pairingHash,
+} from "@bitbaum/accountkit/pairing/server";
 import type { ComputerStore } from "@/lib/computer-store";
 import {
   LINK_MINUTES,
   MAX_SETUP_BYTES,
   bearerKey,
   decodeSetup,
-  fingerprint,
-  newCode,
   newComputerKey,
   newId,
-  newSecret,
-  normaliseCode,
   normaliseComputerName,
   normaliseReport,
 } from "@/lib/computers";
@@ -27,7 +30,7 @@ import { HOLD_MS, normaliseListening, normaliseWish } from "@/lib/wishes";
  *
  *   The computer, with nothing but what it was given:
  *   POST   /api/computers/link          -> {code, secret, minutes, where}
- *   POST   /api/computers/link/claim    {secret} -> {state: "waiting"} | {state: "linked", key, name}
+ *   POST   /api/computers/link/claim    {secret} -> {state: "waiting"} | {state: "linked", key, name, loki}
  *
  *   The computer, with its key (Authorization: Bearer tlx_...):
  *   POST   /api/computers/report        {version, update, updatedAt}
@@ -40,12 +43,16 @@ import { HOLD_MS, normaliseListening, normaliseWish } from "@/lib/wishes";
  *
  *   The owner, signed in, from this site's pages:
  *   GET    /api/account/computers       -> {computers, setups}
- *   POST   /api/account/computers       {action: "link", code, name}
+ *   POST   /api/account/computers       {action: "link", code, name, loki}
  *                                       {action: "rename", id, name}
  *                                       {action: "remove", id}
  *                                       {action: "forget-setups"}
  *                                       {action: "ask", id, what, value} -> {wish}
  *                                       {action: "asked", wish} -> {answer}
+ *
+ * `loki`: the owner switched "Let Loki's agents work here" on. The computer is
+ * only told so; it then asks Loki, and Loki asks the owner. This site holds no
+ * key for that and cannot say yes to it.
  *
  * With the portal off each answers 404. Each takes what it depends on as an
  * argument, so its test needs no database. Nothing here logs a code, a key,
@@ -97,13 +104,13 @@ export async function handleLinkStart(request: Request, deps: ComputerDeps): Pro
   const all = deps.limits.linkStartGlobal.check("link");
   if (!all.allowed) return tooMany(all);
 
-  const code = newCode();
-  const secret = newSecret();
+  const code = newPairingCode();
+  const secret = newPairingSecret();
   const now = deps.now();
   try {
     await deps.store.startLink(
-      fingerprint(code),
-      fingerprint(secret),
+      pairingHash(code),
+      pairingHash(secret),
       new Date(now.getTime() + LINK_MINUTES * 60_000),
       now,
     );
@@ -118,16 +125,16 @@ export async function handleLinkClaim(request: Request, deps: ComputerDeps): Pro
   if (!deps.open) return notFound();
   const body = (await readJson(request, 1024)) as { secret?: unknown } | null;
   const secret = body?.secret;
-  if (typeof secret !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(secret))
-    return invalid("invalid_secret");
-  const waiting = fingerprint(secret);
+  if (!isPairingSecret(secret)) return invalid("invalid_secret");
+  const waiting = pairingHash(secret);
   const limited = deps.limits.linkClaim.check(`claim:${waiting}`);
   if (!limited.allowed) return tooMany(limited);
 
   const key = newComputerKey();
   try {
-    const claim = await deps.store.claimLink(waiting, newId(), fingerprint(key), deps.now());
-    if (claim.state === "linked") return json({ state: "linked", key, name: claim.name });
+    const claim = await deps.store.claimLink(waiting, newId(), pairingHash(key), deps.now());
+    if (claim.state === "linked")
+      return json({ state: "linked", key, name: claim.name, loki: claim.loki });
     return json({ state: claim.state }, claim.state === "gone" ? 410 : 200);
   } catch (error) {
     return failed("collecting a key", error);
@@ -143,7 +150,7 @@ async function computer(
   const key = bearerKey(request);
   if (!key) return { response: keyRequired() };
   try {
-    const found = await deps.store.byKey(fingerprint(key));
+    const found = await deps.store.byKey(pairingHash(key));
     return found ?? { response: keyRequired() };
   } catch (error) {
     return { response: failed("reading a key", error) };
@@ -277,11 +284,17 @@ export async function handleMineChange(request: Request, deps: ComputerDeps): Pr
         // Counted before the code is looked at: ten tries in ten minutes, right or wrong.
         const tries = deps.limits.linkApprove.check(`approve:${person.id}`);
         if (!tries.allowed) return tooMany(tries);
-        const code = normaliseCode(body.code);
+        const code = readPairingCode(body.code);
         const name = normaliseComputerName(body.name);
         if (!code) return invalid("invalid_code");
         if (!name) return invalid("invalid_name");
-        const answer = await deps.store.approveLink(fingerprint(code), person.id, name, deps.now());
+        const answer = await deps.store.approveLink(
+          pairingHash(code),
+          person.id,
+          name,
+          body.loki === true,
+          deps.now(),
+        );
         if (answer === "full") return json({ error: "too_many_computers" }, 409);
         if (answer === "unknown") return json({ error: "unknown_code" }, 404);
         return json({ ok: true, name });

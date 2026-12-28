@@ -45,15 +45,17 @@ describe("linked computers in Postgres", () => {
     await person("u2");
     await store.startLink("code", "secret", SOON, NOW);
     expect(await store.claimLink("secret", "c1", "key", NOW)).toEqual({ state: "waiting" });
-    expect(await store.approveLink("no-such-code", "u1", "Laptop", NOW)).toBe("unknown");
-    expect(await store.approveLink("code", "u1", "Laptop", NOW)).toBe("approved");
+    expect(await store.approveLink("no-such-code", "u1", "Laptop", false, NOW)).toBe("unknown");
+    expect(await store.approveLink("code", "u1", "Laptop", true, NOW)).toBe("approved");
     // Somebody else with the same code comes too late.
-    expect(await store.approveLink("code", "u2", "Theirs", NOW)).toBe("unknown");
+    expect(await store.approveLink("code", "u2", "Theirs", false, NOW)).toBe("unknown");
 
     expect(await store.claimLink("secret", "c1", "key", NOW)).toEqual({
       state: "linked",
       id: "c1",
       name: "Laptop",
+      // The person's switch, told to the computer once.
+      loki: true,
     });
     expect(await store.claimLink("secret", "c2", "key2", NOW)).toEqual({ state: "gone" });
     expect(await store.byKey("key")).toEqual({ id: "c1", userId: "u1" });
@@ -64,7 +66,7 @@ describe("linked computers in Postgres", () => {
   it("a code nobody answered in time is gone, and the next start sweeps it", async () => {
     await person("u1");
     await store.startLink("old", "old-secret", SOON, NOW);
-    expect(await store.approveLink("old", "u1", "Late", LATER)).toBe("unknown");
+    expect(await store.approveLink("old", "u1", "Late", false, LATER)).toBe("unknown");
     await store.startLink("stale", "stale-secret", SOON, NOW);
     expect(await store.claimLink("stale-secret", "c1", "key", LATER)).toEqual({ state: "gone" });
     await store.startLink("left", "left-secret", SOON, NOW);
@@ -76,7 +78,7 @@ describe("linked computers in Postgres", () => {
     await person("u1");
     await person("u2");
     await store.startLink("code", "secret", SOON, NOW);
-    await store.approveLink("code", "u1", "Laptop", NOW);
+    await store.approveLink("code", "u1", "Laptop", false, NOW);
     await store.claimLink("secret", "c1", "key", NOW);
     expect((await store.list("u1"))[0]).toMatchObject({
       name: "Laptop",
@@ -127,12 +129,12 @@ describe("linked computers in Postgres", () => {
     await person("u2");
     for (const id of ["u1", "u2"]) {
       await store.startLink(`code-${id}`, `secret-${id}`, SOON, NOW);
-      await store.approveLink(`code-${id}`, id, "Laptop", NOW);
+      await store.approveLink(`code-${id}`, id, "Laptop", false, NOW);
       await store.claimLink(`secret-${id}`, `c-${id}`, `key-${id}`, NOW);
       await store.saveSetup(id, `s-${id}`, "age-scrypt-v1", Buffer.from([1]));
       // And one link answered but not yet collected.
       await store.startLink(`open-${id}`, `open-secret-${id}`, SOON, NOW);
-      await store.approveLink(`open-${id}`, id, "Desk", NOW);
+      await store.approveLink(`open-${id}`, id, "Desk", false, NOW);
     }
     await getDb().execute(sql`delete from users where id = 'u1'`);
     expect(await store.byKey("key-u1")).toBeNull();
@@ -151,7 +153,7 @@ describe("wishes in Postgres", () => {
     for (const n of ["1", "2"]) {
       await person(`u${n}`);
       await store.startLink(`code${n}`, `secret${n}`, SOON, NOW);
-      await store.approveLink(`code${n}`, `u${n}`, "Laptop", NOW);
+      await store.approveLink(`code${n}`, `u${n}`, "Laptop", false, NOW);
       await store.claimLink(`secret${n}`, `c${n}`, `key${n}`, NOW);
     }
     const lock = { id: "w1", what: "lock", value: "" } as const;

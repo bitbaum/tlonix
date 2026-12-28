@@ -1,0 +1,1 @@
+ALTER TABLE "computer_links" ADD COLUMN "loki" boolean DEFAULT false NOT NULL;

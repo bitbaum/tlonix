@@ -72,6 +72,11 @@ export const APP_SCREENS = [
     ready: "document.querySelector('.tx-computer-edit')",
   },
   { path: "/link", as: "person" },
+  {
+    path: "/link?loki=1#BCDF-2345:laptop",
+    state: "the code filled in by the computer",
+    as: "person",
+  },
   { path: "/ai", as: "person" },
   { path: "/manage", as: "person", office: true },
   { path: "/manage/inbox", as: "person", office: true },

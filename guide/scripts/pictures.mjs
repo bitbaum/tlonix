@@ -330,7 +330,11 @@ ANSWERS.basel = {
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
 routes["GET /api/trying"] = () => ({ trying: scenario.trying ?? [] });
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
+// A drawing in the shape `tlonix account link` gives (the real one is tried in distro/tests/account.py).
+const SQUARES = Array.from({ length: 29 * 29 }, (_, i) => ((i * 7 + (i >> 3) * 5) % 11 < 5 ? `<rect x="${(i % 29) + 2}" y="${Math.floor(i / 29) + 2}" width="1" height="1"/>` : "")).join("");
+const SCAN = { code: "BCDF-2345", picture: `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33H0z"/>${SQUARES}</svg>`).toString("base64")}` };
 const LOKI = { agent: true, key: false, running: false, known: null, name: "" };
+routes["GET /api/tlonix"] = () => ({ linked: false, name: "", ...scenario.tlonix });
 routes["GET /api/loki"] = () => {
   const v = { ...LOKI, ...scenario.loki };
   return { ...v, said: lokiInWords(v) };
@@ -609,6 +613,8 @@ const STATES = [
   { name: "38e-loki-not-connected", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is not on your Loki account." },
   { name: "38f-loki-connected", app: true, set: { loki: { key: true, running: true, known: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is on your Loki account (Anna) and ready for work." },
   { name: "38g-loki-code", app: true, set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
+  { name: "38i-link-picture", app: true, set: { tlonix: SCAN }, wait: 600, sees: ".g-proposal .g-scan", has: "BCDF-2345" },
+  { name: "38j-link-picture-small", set: { tlonix: SCAN }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
   { name: "38h-loki-code-small", set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
   { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },

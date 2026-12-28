@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { ComputerLine } from "@/lib/computer-words";
-import { MAX_COMPUTER_NAME } from "@/lib/computers";
+import { MAX_COMPUTER_NAME } from "@/lib/computer-name";
+import { LinkSteps } from "./link-form";
 import { SteerComputer } from "./steer-computer";
 
 const FAILED = "That did not go through. Nothing was changed; try again.";
@@ -47,11 +48,10 @@ export function MyComputers({ initial, setups }: { initial: ComputerLine[]; setu
   return (
     <>
       {computers.length === 0 ? (
-        <p className="tx-card-note tx-card-note-first">
-          No computer is linked. On a Tlonix computer, open a terminal and type{" "}
-          <code>tlonix account link</code>. It shows a code; you type the code here. If it does not
-          know <code>account</code>, update the computer and start it again first.
-        </p>
+        <>
+          <p className="tx-card-note tx-card-note-first">No computer is linked yet.</p>
+          <LinkSteps />
+        </>
       ) : (
         <ul className="tx-computers">
           {computers.map((computer) => (
@@ -151,7 +151,7 @@ export function MyComputers({ initial, setups }: { initial: ComputerLine[]; setu
       ) : null}
       <div className="tx-card-actions">
         <a className="tx-btn primary" href="/link">
-          Link a computer
+          {computers.length === 0 ? "I have a code" : "Link a computer"}
         </a>
       </div>
       {kept > 0 ? (

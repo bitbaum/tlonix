@@ -13,11 +13,13 @@ them, and, if you allow it, ask what you want of the computer) and cannot sign i
 and is never an argument of a program or part of a message.
 """
 
+import base64
 import datetime
 import http.client
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -214,7 +216,50 @@ def _day(seconds):
 # ── the commands ─────────────────────────────────────────────────────────────
 
 
-def link():
+def address(code):
+    """The page with the code and a name to start from. Behind the "#" both stay in the browser and
+    are in no request. (It offers Loki's switch only where Loki's part is on the computer.)"""
+    has = "?loki=1" if shutil.which("tlonix-loki") else ""
+    return f"{AT}/link{has}#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"
+
+
+def picture(to, kind):
+    """The address as a picture a phone can scan, drawn here; "" without the program for it."""
+    try:
+        r = subprocess.run(["qrencode", "-t", kind, "-m", "2", "-o", "-"], input=to, capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return r.stdout if r.returncode == 0 else ""
+
+
+def show_page(code):
+    """That page in the person's browser: whether one was opened. They say yes there, signed in."""
+    to = shutil.which("xdg-open")
+    if not to or not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        return False
+    try:
+        subprocess.Popen([to, address(code)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return False
+    return True
+
+
+def _loki():
+    """They switched Loki on as they said yes. tlonix.com cannot say yes to Loki for them: Loki opens
+    and asks by itself, and keeps a key of its own."""
+    cli = shutil.which("tlonix-loki")
+    if not cli:
+        print("Loki's part is not on this computer yet. Ask Virgil: connect this computer to my Loki.")
+        return
+    print("\nNow Loki asks the same in your browser, for its agents to work here.", flush=True)
+    try:
+        subprocess.run([cli, "sign-in", "--window"], stdin=subprocess.DEVNULL, check=False)
+    except OSError as e:
+        print(f"Loki was not reached ({e.strerror}). Ask Virgil: connect this computer to my Loki.")
+
+
+def link(window=False):
+    """window: started by Virgil. The question is then the one on the page, which says the same."""
     k = kept()
     if k:
         print(virgil.plain(f"This computer is linked already, as \"{k.get('name')}\". (tlonix account unlink)"))
@@ -225,15 +270,26 @@ def link():
     print("Once an hour while you are logged in, it would tell your account exactly this:\n")
     _show(said)
     print("\nand nothing else. Its name there is the one you give it on the website.\n")
-    if not confirm("Link it?", "Nothing was linked, and nothing was sent."):
+    if not window and not confirm("Link it?", "Nothing was linked, and nothing was sent."):
         return 1
     status, out = ask("POST", "/api/computers/link", {})
     code, secret, minutes = out.get("code"), out.get("secret"), out.get("minutes")
     if status != 200 or not re.fullmatch(r"[0-9A-Z]{4}-[0-9A-Z]{4}", str(code)) or not isinstance(secret, str) or not isinstance(minutes, int):
         raise Trouble("tlonix.com gave no code. Try again later.")
-    print("\nOn any device, sign in and open")
-    print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
-    print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)")
+    if show_page(code):
+        print(f"\nYour browser opens with this code filled in:\n\n    {code}\n\nSay yes there. On another device: sign in, open {AT}/link and type it.")
+    elif window:
+        raise Trouble("There is no browser to open here.")
+    else:
+        print("\nOn any device, sign in and open")
+        print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
+    if window:
+        svg = picture(address(code), "SVG")
+        if svg:
+            print("Picture: data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode())
+    elif drawn := picture(address(code), "UTF8"):
+        print(f"Or scan this with your phone and say yes there:\n\n{drawn}")
+    print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)", flush=True)
     end = time.monotonic() + minutes * 60
     while time.monotonic() < end:
         time.sleep(PAUSE)
@@ -264,6 +320,8 @@ def link():
             raise
         except Trouble as e:
             print(f"{e} It tries again within the hour.")
+        if out.get("loki") is True:
+            _loki()
         return 0
     raise Trouble("Nobody typed the code in time, so nothing was linked. (tlonix account link gives a new one)")
 
@@ -341,11 +399,11 @@ def main(own, words):
 
         return remote.steer(words[1:]) if what == "steer" else remote.listen()
     flags = set(own)
-    if len(words) > 1 or flags - {"--json", "--hourly"} or what not in ("link", "status", "report", "unlink"):
+    if len(words) > 1 or flags - {"--json", "--hourly", "--window"} or what not in ("link", "status", "report", "unlink"):
         print("tlonix account [link | status | report | steer | unlink]", file=sys.stderr)
         return 2
     if what == "status":
         return status("--json" in flags)
     if what == "report":
         return say("--hourly" in flags)
-    return {"link": link, "unlink": unlink}[what]()
+    return link("--window" in flags) if what == "link" else unlink()

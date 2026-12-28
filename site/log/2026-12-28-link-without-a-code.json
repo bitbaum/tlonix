@@ -1,0 +1,79 @@
+{
+  "id": "link-without-a-code",
+  "at": "2026-12-28T14:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Linking a computer without hunting for a code",
+      "body": [
+        "<p>Tell Virgil “link this computer”. Your browser opens <a href=\"https://tlonix.com/link\">the page</a> with the code filled in, and you press one button. Or point your phone at the picture Virgil shows, and say yes on the phone.</p>",
+        "<p>A switch lets Loki’s agents work on that computer. It is off, and Loki asks for its own yes. New computers come with Loki’s part installed and asleep.</p>",
+        "<p>The page now says first where the code comes from. Before, it asked for one and explained it in small print.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einen Computer verknüpfen, ohne den Code zu suchen",
+      "body": [
+        "<p>Sagen Sie Virgil «link this computer». Ihr Browser öffnet <a href=\"https://tlonix.com/link\">die Seite</a> mit ausgefülltem Code, und Sie drücken einen Knopf. Oder richten Sie das Telefon auf das Bild, das Virgil zeigt, und sagen Sie dort Ja.</p>",
+        "<p>Ein Schalter lässt Lokis Agenten auf diesem Computer arbeiten. Er ist aus, und Loki fragt selbst noch einmal. Neue Computer bringen Lokis Teil mit, schlafend.</p>",
+        "<p>Die Seite sagt jetzt zuerst, woher der Code kommt. Vorher verlangte sie einen und erklärte ihn im Kleingedruckten.</p>"
+      ]
+    },
+    "es": {
+      "title": "Vincular un ordenador sin buscar el código",
+      "body": [
+        "<p>Dígale a Virgil «link this computer». Su navegador abre <a href=\"https://tlonix.com/link\">la página</a> con el código ya puesto, y usted pulsa un botón. O apunte con el teléfono a la imagen que muestra Virgil y diga que sí en el teléfono.</p>",
+        "<p>Un interruptor permite que los agentes de Loki trabajen en ese ordenador. Está apagado, y Loki pide su propio sí. Los ordenadores nuevos traen la parte de Loki instalada y dormida.</p>",
+        "<p>La página dice ahora primero de dónde sale el código. Antes pedía uno y lo explicaba en letra pequeña.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Relier un ordinateur sans chercher le code",
+      "body": [
+        "<p>Dites à Virgil « link this computer ». Votre navigateur ouvre <a href=\"https://tlonix.com/link\">la page</a> avec le code déjà rempli, et vous appuyez sur un bouton. Ou visez avec votre téléphone l’image que montre Virgil, et dites oui sur le téléphone.</p>",
+        "<p>Un interrupteur permet aux agents de Loki de travailler sur cet ordinateur. Il est éteint, et Loki demande son propre oui. Les nouveaux ordinateurs ont la partie de Loki installée, en sommeil.</p>",
+        "<p>La page dit maintenant d’abord d’où vient le code. Avant, elle en demandait un et l’expliquait en petits caractères.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Vincular um computador sem procurar o código",
+      "body": [
+        "<p>Diga ao Virgil “link this computer”. Seu navegador abre <a href=\"https://tlonix.com/link\">a página</a> com o código já preenchido, e você aperta um botão. Ou aponte o celular para a imagem que Virgil mostra e diga sim no celular.</p>",
+        "<p>Um botão permite que os agentes do Loki trabalhem nesse computador. Ele vem desligado, e o Loki pede o próprio sim. Computadores novos já trazem a parte do Loki instalada e adormecida.</p>",
+        "<p>A página agora diz primeiro de onde vem o código. Antes, pedia um e explicava em letras pequenas.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Привязать компьютер, не разыскивая код",
+      "body": [
+        "<p>Скажите Virgil «link this computer». Браузер откроет <a href=\"https://tlonix.com/link\">страницу</a> с уже введённым кодом, и останется нажать одну кнопку. Или наведите телефон на картинку, которую показывает Virgil, и подтвердите на телефоне.</p>",
+        "<p>Переключатель разрешает агентам Loki работать на этом компьютере. Он выключен, и Loki спрашивает отдельно. На новых компьютерах часть Loki уже установлена, но спит.</p>",
+        "<p>Теперь страница сначала говорит, откуда берётся код. Раньше она просила его и объясняла это мелким шрифтом.</p>"
+      ]
+    },
+    "ja": {
+      "title": "コードを探さずにコンピューターを登録",
+      "body": [
+        "<p>Virgil に「link this computer」と伝えてください。ブラウザーでコード入力済みの<a href=\"https://tlonix.com/link\">ページ</a>が開き、ボタンを一つ押すだけです。または、Virgil が表示する画像にスマートフォンを向け、そちらで「はい」を押してください。</p>",
+        "<p>スイッチを入れると、Loki のエージェントがそのコンピューターで作業できます。最初はオフで、Loki からも別に確認があります。新しいコンピューターには Loki の部分が休止状態で入っています。</p>",
+        "<p>ページは、コードがどこに出るのかを最初に説明するようになりました。以前はコードを求めておいて、説明は小さな文字でした。</p>"
+      ]
+    },
+    "zh": {
+      "title": "关联电脑，不用再找代码",
+      "body": [
+        "<p>对 Virgil 说“link this computer”。浏览器会打开已填好代码的<a href=\"https://tlonix.com/link\">页面</a>，您只需按一个按钮。也可以用手机对准 Virgil 显示的图片，在手机上确认。</p>",
+        "<p>有一个开关可让 Loki 的代理在那台电脑上工作。默认关闭，Loki 还会单独征求您的同意。新电脑已装好 Loki 的部分，处于休眠状态。</p>",
+        "<p>页面现在先说明代码从哪里来。以前它直接要代码，说明却写在小字里。</p>"
+      ]
+    },
+    "ko": {
+      "title": "코드를 찾지 않고 컴퓨터 연결하기",
+      "body": [
+        "<p>Virgil에게 “link this computer”라고 말하세요. 브라우저에 코드가 채워진 <a href=\"https://tlonix.com/link\">페이지</a>가 열리고, 버튼 하나만 누르면 됩니다. 또는 Virgil이 보여 주는 그림에 휴대폰을 대고 휴대폰에서 예를 누르세요.</p>",
+        "<p>스위치를 켜면 Loki의 에이전트가 그 컴퓨터에서 일할 수 있습니다. 처음에는 꺼져 있고, Loki도 따로 동의를 구합니다. 새 컴퓨터에는 Loki 부분이 잠든 상태로 설치되어 있습니다.</p>",
+        "<p>이제 페이지가 코드가 어디에서 나오는지 먼저 알려 줍니다. 전에는 코드부터 묻고 설명은 작은 글씨로 적혀 있었습니다.</p>"
+      ]
+    }
+  }
+}

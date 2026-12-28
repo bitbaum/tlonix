@@ -43,6 +43,13 @@
       "when": 1798119053888,
       "tag": "0005_steer",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798466864735,
+      "tag": "0006_link_loki",
+      "breakpoints": true
     }
   ]
 }

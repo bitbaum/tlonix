@@ -82,7 +82,7 @@ test("joining: the code stands in the window, and the computer notices the yes b
   assert.match(inWords(await s.loki.view()), /not on your Loki account/);
   const v = await s.loki.connect();
   assert.match(v.said, /BCDF-2345/);
-  assert.deepEqual(s.opened, [`${s.url}/compute?add=code`]);
+  assert.deepEqual(s.opened, [`${s.url}/compute?add=code#BCDF-2345`]);
   await until(() => s.told.at(-1)?.known === true);
   assert.equal(s.told.at(-1).code, undefined, "the code is gone when it is done");
   assert.equal((await stat(s.key)).mode & 0o777, 0o600);

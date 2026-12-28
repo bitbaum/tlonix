@@ -245,6 +245,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "sketch_worlds",
     "system_status",
     "terminal",
+    "tlonix_here",
     "try_app",
     "undo",
     "use_product",
