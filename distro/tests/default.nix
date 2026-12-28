@@ -284,7 +284,7 @@ in
 
         # Virgil, the guide: his own service on 127.0.0.1, a local model on
         # 127.0.0.1 (Ollama, when it is on), and a provider's servers only with
-        # your own key. His window may talk to nothing but his own service.
+        # your own key or plan. His window may talk to nothing but his own service.
         grep -rhoE "https?://[^\"[:space:]<>\`'$]+" $guide/server $guide/shared $guide/shell $guide/catalogue.json \
           | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > guide-hosts
         cat guide-hosts
@@ -300,6 +300,8 @@ in
           "https://api.open-meteo.com" \
           "https://api.openai.com" \
           "https://archive-api.open-meteo.com" \
+          "https://auth.openai.com" \
+          "https://chatgpt.com" \
           "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \
           "https://loki.orangecat.ch" \
