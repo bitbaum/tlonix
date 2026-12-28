@@ -43,7 +43,6 @@ stdenv.mkDerivation {
   ];
   buildInputs = [
     qt6.qtbase
-    qt6.qtmultimedia # its plugins turn a recording into sound
     qt6.qtwayland
     qt6.qtwebengine
   ];
@@ -76,7 +75,19 @@ stdenv.mkDerivation {
     # the World's music, without a window
     makeWrapper ${python}/bin/python3 $out/bin/tlonix-world-music \
       --add-flags "-I $out/share/tlonix-music/world-player.py" \
+      --prefix QT_PLUGIN_PATH : ${qt6.qtmultimedia}/${qt6.qtbase.qtPluginPrefix} \
       --set-default TLONIX_MUSIC_UI ${ui}
+  '';
+
+  # With nothing from the desktop around it, it can still turn a recording into
+  # sound: it comes as far as looking for the session bus, which is not here.
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    env -i HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR $out/bin/tlonix-world-music > said 2>&1 || true
+    cat said
+    grep -q "no session bus" said
+    runHook postInstallCheck
   '';
 
   meta = {
