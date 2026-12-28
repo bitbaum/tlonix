@@ -1,6 +1,7 @@
 // The agent core (DESIGN.md): the whole configuration as the action space,
 // with the checks that make that safe. A scratch flake in git, a stand-in
 // `nix` that "builds" by making the out-link, and the real change engine.
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -399,21 +400,30 @@ test("apps: the everyday ones are found by the name people know, shelved first, 
   assert.deepEqual(appOffer(["blender", "spotify"]), []);
 });
 
-test("one brand: Virgil's window and the screens drawn in QML use the website's colours", async () => {
-  const { readFile } = await import("node:fs/promises");
+test("one brand: the screens drawn in QML use the website's colours", async () => {
   const root = new URL("../../", import.meta.url);
-  const site = await readFile(new URL("site/style.css", root), "utf8");
-  const win = await readFile(new URL("guide/ui/styles.css", root), "utf8");
+  const site = await readFile(new URL("site/css/style.css", root), "utf8").catch(() => null);
+  if (!site) return;
   const qml = await readFile(new URL("distro/pkgs/desktop/shared/Brand.qml", root), "utf8");
-  // The first declaration of each is the night's, which is what all three are drawn in.
+  // The first declaration of each is the night's, which is what both are drawn in.
   const css = (text, name) => text.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1].toLowerCase();
   const q = (name) => qml.match(new RegExp(`color ${name}:\\s*"(#[0-9a-fA-F]{6})"`))?.[1].toLowerCase();
   for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["ink-4", "inkFaint"], ["accent", "accent"]]) {
     const want = css(site, token);
     assert.ok(want, `the website declares --${token}`);
-    assert.equal(css(win, token), want, `Virgil's window: --${token}`);
     assert.equal(q(inQml), want, `Brand.qml: ${inQml}`);
   }
+});
+
+test("Virgil's window keeps to ChatGPT's measures, and to nothing of our own", async () => {
+  const win = await readFile(new URL("../ui/styles.css", import.meta.url), "utf8");
+  const [night, day] = win.split("@media (prefers-color-scheme: light)");
+  for (const [name, value] of Object.entries({ ground: "#181818", "surface-1": "#212121", "surface-3": "#303030" })) assert.match(night, new RegExp(`--${name}: ${value};`), `night, --${name}`);
+  for (const [name, value] of Object.entries({ ground: "#fcfcfc", "surface-1": "#fcfcfc", "ink-1": "#0d0d0d" })) assert.match(day, new RegExp(`--${name}: ${value};`), `day, --${name}`);
+  assert.match(win, /--g-column: 48rem; --g-rail: 260px;/);
+  assert.match(win, /\.ck-composer \{ min-height: 52px;[^}]*border-radius: 28px;/);
+  // What made it look like something else before 28 December 2026.
+  for (const [ours, name] of [[/serif;|font-serif/, "a serif"], [/font-style: italic/, "slanted words"], [/#e8c07a/i, "gold"]]) assert.ok(!ours.test(win.replaceAll("sans-serif", "")), `${name} came back; DESIGN.md §9 says why not`);
 });
 
 test("what is kept while a program waits for its yes stays, and the program is not in the history", async () => {

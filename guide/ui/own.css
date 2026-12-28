@@ -1,7 +1,7 @@
 /* The windows of Loki and OrangeCat: Virgil's tokens (styles.css), laid out as
    an app of its own. Narrow, the side bar becomes a bar at the foot. */
 html, body, #root { height: 100%; background: var(--color-window); }
-#root h1 { margin: 0 0 1.4rem; font: italic 400 2.1rem/1.15 var(--font-serif); color: var(--color-text); }
+#root h1 { margin: 0 0 1.4rem; font: 600 1.75rem/1.25 var(--font-sans); color: var(--color-text); }
 #root h2 { margin: 1.6rem 0 0.5rem; font-size: 0.85rem; font-weight: 500; color: var(--color-text-faint); }
 .o-window { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); height: 100%; }
 .o-window nav { display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem 0.7rem; background: var(--ground); border-right: 1px solid var(--color-line); }
