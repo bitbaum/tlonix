@@ -228,6 +228,39 @@ async function run(origin, browser) {
     expect("a link in an answer opens in the page", Boolean(arrived), href);
   }
 
+  // ---- the questions fit the page: the Library's own, and the Frontier's papers
+  await size(390, 844, true);
+  for (const [page, wanted] of [
+    ["/library.html", '"Girard"'],
+    [
+      "/frontier.html",
+      'document.querySelector(".fr-entry h3, .fr-entry h2").textContent.trim().slice(0, 30)',
+    ],
+  ]) {
+    await go(page);
+    const offered = await until(
+      `the questions on ${page}`,
+      `(() => {
+        if (typeof window.tlonixAskPanel !== "function") return false;
+        if (page.startsWith("/frontier") && !document.querySelector(".fr-entry")) return false;
+        if (!document.querySelector(".ask-panel")) window.tlonixAskPanel();
+        const chat = document.querySelector(".ask-panel iframe")?.contentDocument?.body;
+        return Boolean(chat?.innerText.includes(${wanted}));
+      })()`.replace("page.startsWith", `${JSON.stringify(page)}.startsWith`),
+      15_000,
+    ).catch(() => false);
+    expect(`the guide offers questions about ${page}`, Boolean(offered));
+  }
+  await evaluate(
+    `[...document.querySelector(".ask-panel iframe").contentDocument.querySelectorAll("button")].find((b) => b.textContent.includes("Explain “")).click()`,
+  );
+  const about = await until(
+    "the paper that was picked",
+    `document.querySelector(".ask-panel iframe").contentDocument.querySelector(".tx-ask-paper-t")?.textContent`,
+    8_000,
+  ).catch(() => "");
+  expect("a paper picked from the questions is the one asked about", Boolean(about), about);
+
   // ---- alone, by day, on a phone
   await size(390, 844, true);
   await go("/ask/embed?theme=day");

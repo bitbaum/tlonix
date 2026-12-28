@@ -71,13 +71,19 @@ const LANDMARK = new Set(["SECTION", "ARTICLE", "DETAILS", "DT", "LI", "H2", "H3
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 
-/** An element's words, with a space where one element ends and the next begins ("8" "Threat model"). */
-function textOf(node) {
+/**
+ * An element's words, with a space where one element ends and the next begins ("8" "Threat model").
+ * In a heading a button counts: a Library entry's title is the button that opens it.
+ */
+function textOf(node, inHeading = false) {
   if (!node) return "";
   const parts = [];
   const visit = (n) => {
     if (n.nodeType === 3) parts.push(n.textContent);
-    else if (n.nodeType === 1 && !DROP.has(n.tagName.toUpperCase())) {
+    else if (n.nodeType === 1) {
+      const tag = n.tagName.toUpperCase();
+      if (DROP.has(tag) && !(inHeading && tag === "BUTTON")) return;
+      if (n.classList.contains("lib-id")) return; // a shelf mark, not a word
       for (const child of n.childNodes) visit(child);
       parts.push(" ");
     }
@@ -155,7 +161,7 @@ export function pageChunks(html, page) {
       // A heading opens a passage; its words lead it, so a question that uses
       // them finds it.
       if (!(id && LANDMARK.has(tag) && !sectionOwnsIt)) endChunk();
-      heading = textOf(node);
+      heading = textOf(node, true);
       lines.push(heading);
       return;
     }

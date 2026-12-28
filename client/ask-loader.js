@@ -188,7 +188,12 @@
       tokens: tokens(),
       name: guideName(),
       route: location.pathname,
+      papers: papers(),
     });
+  }
+  // The first papers on the visitor's screen, on the page that lists them (site/js/frontier.js).
+  function papers() {
+    return typeof window.tlonixAskPapers === "function" ? window.tlonixAskPapers() : [];
   }
 
   // On a small screen the panel is all of it, and it must end where the
@@ -251,6 +256,7 @@
       document.documentElement.classList.add("ask-open");
     }
     fit();
+    if (ready) paint(); // the papers on the screen may be others by now
     question = typeof question === "string" ? question.trim() : "";
     if (!ready) pending = question || pending;
     else if (question) post({ type: "ask", question: question });

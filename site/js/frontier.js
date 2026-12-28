@@ -124,6 +124,13 @@ onPage((signal) => {
     return li;
   };
 
+  // The papers in front of the visitor, from the one they are at: what the Ask panel offers to explain.
+  window.tlonixAskPapers = () => [...list.querySelectorAll(".fr-entry")]
+    .filter((art) => art.getBoundingClientRect().bottom > innerHeight * 0.3).slice(0, 3)
+    .map((art) => data.papers.find((p) => p.id === $1(".fr-ask", art)?.dataset.ask)).filter(Boolean)
+    .map((p) => ({ id: p.id, title: p.title }));
+  signal.addEventListener("abort", () => { delete window.tlonixAskPapers; });
+
   function render() {
     if (!data) return;
     const hits = query.q ? finder.search(query.q) : null;

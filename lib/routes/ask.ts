@@ -34,7 +34,7 @@ import {
   type AskMode,
   type Citations,
 } from "@/lib/ask/protocol";
-import { passagesForRoute, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
+import { passagesFor, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
 import { paperOnFrontier } from "@/lib/routes/frontier";
@@ -178,19 +178,10 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   // Finding the passages is free, so it happens before any allowance is
   // checked: whatever stops the model, the visitor still gets the pages.
-  let hits = deps.search(retrievalQuery(question, history), 5);
-  if (aboutPaper) hits = hits.slice(0, 3);
-  else if (hits.length === 0 && route) {
-    hits = passagesForRoute(route, 3);
-  } else if (hits.length > 0 && hits.length < 3 && route) {
-    const seenIds = new Set(hits.map((h) => h.id));
-    for (const extra of passagesForRoute(route, 2)) {
-      if (!seenIds.has(extra.id) && hits.length < 5) {
-        hits.push(extra);
-        seenIds.add(extra.id);
-      }
-    }
-  }
+  const asked = retrievalQuery(question, history);
+  let hits = aboutPaper
+    ? deps.search(asked, 5).slice(0, 3)
+    : passagesFor(asked, route, deps.search);
   if (!aboutPaper && hits.length === 0 && attachments && attachments.length > 0) {
     hits = deps.search("install hardware desktop virgil nixos", 3);
   }
