@@ -31,7 +31,7 @@ class Arriving:
     """One recording on its way: written to `part` by one thread, read by any number while it grows."""
 
     def __init__(self, url, path):
-        self.url, self.path, self.part = url, path, path + ".part"
+        self.url, self.path, self.part = url, path, f"{path}.{os.getpid()}.part"  # two programs share the folder
         self.size = None  # known once the site has answered
         self.have = 0
         self.failed = False
@@ -81,13 +81,22 @@ class Arriving:
             return self.have >= n
 
 
+def loading(part):
+    """Whether the program that wrote this half of a recording (its number is in the name) still runs."""
+    pid = part.split(".")[-2]
+    return pid.isdigit() and int(pid) != os.getpid() and os.path.exists(f"/proc/{pid}")
+
+
 class Music:
     def __init__(self, ui, store, site=SITE):
         self.ui, self.store, self.site = os.path.realpath(ui), store, site
         os.makedirs(store, exist_ok=True)
         for f in os.listdir(store):
-            if f.endswith(".part"):  # left by a program that was ended in the middle
-                os.unlink(os.path.join(store, f))
+            if f.endswith(".part") and not loading(f):  # left by a program that was ended in the middle
+                try:
+                    os.unlink(os.path.join(store, f))
+                except FileNotFoundError:
+                    pass  # the other program was quicker
         with open(os.path.join(ui, "data", "music.json"), encoding="utf-8") as f:
             self.ids = {t["id"] for t in json.load(f)["tracks"]}
         self.arriving = {}
@@ -222,7 +231,11 @@ def handler(music):
 
 def serve(ui, store, port, site=SITE):
     """Starts the server in the background; returns its real port."""
-    make = handler(Music(ui, store, site))
+    return listen(Music(ui, store, site), port)
+
+
+def listen(music, port):
+    make = handler(music)
     try:
         s = ThreadingHTTPServer(("127.0.0.1", port), make)
     except OSError:  # somebody has the port: any other will do (kept sets are remembered per port)
