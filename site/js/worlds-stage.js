@@ -62,7 +62,8 @@ onPage((signal) => {
     $(".wintro-line", intro).textContent = $(".wline", b).textContent;
     more.open = false;
     $(".wintro-haiku", intro).replaceChildren(...[...$(".wh", b).childNodes].map((n) => n.cloneNode())); // three lines, broken where the page breaks them
-    $(".wcap-line", intro).textContent = $(".wd", b).textContent;
+    $(".wsee", intro).textContent = $(".wd", b).textContent; // for whoever hears the page instead of seeing it
+    nobody(8);
     $(".wtoday", intro).hidden = key !== today;
     say.textContent = sayOf(b, key === today);
     stage.dataset.world = key;
@@ -70,6 +71,37 @@ onPage((signal) => {
     placeWords();
     wake();
   }
+  // ------------------------------------------------------------------ who passes by: a fox, a cat, birds, a plane (worlds/lib/visitors.js)
+  // The first comes within half a minute, the next ones minutes apart. ?visit=fox asks for one by name.
+  const paper = $(".wvisit", stage), asked = new URLSearchParams(location.search).get("visit");
+  let visitT = 0, crossing = 0;
+  function nobody(soonest = 60) { // whoever is here leaves; the next one comes in its own time
+    cancelAnimationFrame(crossing); clearTimeout(visitT); paper.hidden = true;
+    if (!reduceMotion && !signal.aborted) visitT = setTimeout(come, (asked ? 1.5 : soonest * (1 + 1.6 * Math.random())) * 1000);
+  }
+  async function come() {
+    const key = current, V = await TlonixWorlds.visitors, world = await TlonixWorlds.entry(key);
+    if (signal.aborted || key !== current) return;
+    const w = stage.clientWidth, h = stage.clientHeight, c = world?.composition?.[h > w ? "portrait" : "landscape"];
+    const light = () => ({ sunElev: st?.sunAlt ?? 0, calm: !["rain", "snow", "fog"].includes(st?.weather) });
+    const who = world?.visitors?.find((v) => v.kind === asked) ?? V.whoComes(world?.visitors, light(), Math.random);
+    if (!who || !c || !inView() || document.hidden) return nobody();
+    const view = { w, h, fov: c.fov, horizon: c.horizon }, v = V.visit(who, view, Math.random), dpr = Math.min(2, devicePixelRatio || 1), ctx = paper.getContext("2d");
+    paper.width = v.w * dpr; paper.height = v.h * dpr; paper.style.width = `${v.w}px`; paper.style.height = `${v.h}px`; paper.dataset.who = v.kind;
+    let from = 0;
+    const move = (now) => {
+      from ||= now;
+      const t = (now - from) / 1000;
+      if (t > v.seconds) return nobody();
+      const at = V.placeOf(v, t, view);
+      paper.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); V.drawVisit(ctx, v, t, light()); paper.hidden = false;
+      crossing = requestAnimationFrame(move);
+    };
+    crossing = requestAnimationFrame(move);
+  }
+  signal.addEventListener("abort", () => { clearTimeout(visitT); cancelAnimationFrame(crossing); });
+
   const step = (d) => show(ids[(ids.indexOf(current) + d + ids.length) % ids.length], d);
 
   more.addEventListener("toggle", () => { placeWords(); wake(); });
@@ -190,7 +222,7 @@ onPage((signal) => {
   addEventListener("hashchange", route, { signal });
   route();
   let rz;
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { players.forEach((p) => p.resize()); players[front].frame(performance.now() / 1000); placeWords(); }, 200); }, { signal });
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (current && !paper.hidden) nobody(); players.forEach((p) => p.resize()); players[front].frame(performance.now() / 1000); placeWords(); }, 200); }, { signal });
 
   if (reduceMotion) return;
   let on = true, raf = 0, last = 0;

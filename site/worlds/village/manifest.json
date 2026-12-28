@@ -10,6 +10,7 @@
   "licence": "MIT",
   "tier": 1,
   "calmFps": 4,
+  "visitors": [{"kind": "cat", "z": 7.6, "eye": 1.7, "lamp": 0.8, "back": "right"}, {"kind": "plane"}, {"kind": "birds"}],
   "bake": "frame",
   "composition": {
     "landscape": {

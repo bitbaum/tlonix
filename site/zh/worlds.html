@@ -67,7 +67,7 @@
     <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>这里的每个世界都是我们写的一个小程序，由你的浏览器绘制、由真实的天空照亮；每天换一个新的。在装有 Tlonix 的电脑上，你可以拥有自己的世界：给 <span data-guide-name>Virgil</span> 几句话或几张图片，他就用它们做出一个世界，要多真实或多奇异都可以。这项功能<span class="st st-today">现已可用</span>，需要能力较强的在线模型。开口说话就能改动我们的世界还在<a class="st st-plan" href="zh/mission.html#rm-world-change">计划中</a>。</p><p>同样的工作方式已经能改动计算机本身，针对 <span data-guide-name>Virgil</span> 认识的设置、心情和应用：你说出来，<span data-guide-name>Virgil</span> 提议对描述的改动，你保留或撤销。</p></div></details>
     <ul class="wcards" aria-label="全部世界">
       <li id="w-lake"><a class="wcard" href="zh/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">星之湖</b><span class="wline">天空，两次。</span><span class="wd" hidden>老冷杉下的静水，一星不差地盛着真实的天空；对岸有一扇亮着的窗。</span><span class="wh" hidden>静水映老杉<br>一颗星落下，水底<br>一颗星迎上</span></a></li>
-      <li id="w-playground"><a class="wcard" href="zh/worlds.html#w-playground" data-world="playground"><img src="worlds/playground/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">游乐场</b><span class="wline">你出生的那个世界，已不复存在。</span><span class="wd" hidden>切尔诺贝利附近一座小城的儿童游乐场，人们在一个下午离开了它：秋千还剩一个好座位，一架钢管搭成的攀爬火箭，从沥青里长出来的白桦，后面是一座摩天轮。没有一盏灯亮着；天黑之后，只有星星。</span><span class="wh" hidden>秋千仍平正<br>风来轻轻坐一坐<br>又往前去了</span></a></li>
+      <li id="w-playground"><a class="wcard" href="zh/worlds.html#w-playground" data-world="playground"><img src="worlds/playground/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">游乐场</b><span class="wline">你出生的那个世界，已不复存在。</span><span class="wd" hidden>切尔诺贝利附近一座小城的儿童游乐场，人们在一个下午离开了它：秋千还剩一个好座位，一架钢管搭成的攀爬火箭，从沥青里长出来的白桦，后面是一座摩天轮。没有一盏灯亮着；天黑之后，只有星星。</span><span class="wh" hidden>没有人呼唤<br>白桦走进了院子<br>静静站着</span></a></li>
       <li id="w-cathedral"><a class="wcard" href="zh/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">生物机械大教堂</b><span class="wline">曾有庞然之物在此祈祷。</span><span class="wd" hidden>椎骨状肋拱构成的中殿，向真实的天空敞开，地面是一片静止的黑水；天黑后点一盏灯。</span><span class="wh" hidden>无心的肋骨<br>撑起了整个长夜<br>黑水在倾听</span></a></li>
       <li id="w-playa"><a class="wcard" href="zh/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">乌克巴尔</b><span class="wline">它存在，因为有人描述过它。</span><span class="wd" hidden>干涸的湖床平展到天际，上面立着一座网格穹顶。它的影子落在尘土上；日落后，里面燃起一团火。</span><span class="wh" hidden>平原到天边<br>一座圆顶与慢影<br>说着是几点</span></a></li>
       <li id="w-neurons"><a class="wcard" href="zh/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">神经元森林</b><span class="wline">一片在思考的森林。</span><span class="wd" hidden>本身就是神经元的树，在缓慢地思考。天黑后你能看到一个念头传过。</span><span class="wh" hidden>暮色，念头起<br>枝到枝穿过黑暗<br>归来成了双</span></a></li>
@@ -88,11 +88,13 @@
 <section class="wstage" aria-label="一个世界">
   <div class="sky" data-sky="stage" aria-hidden="true"></div>
   <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <canvas class="wvisit" aria-hidden="true" hidden></canvas>
   <div class="wintro">
     <p class="wtoday" hidden>今日世界</p>
     <h2 class="wintro-name"></h2>
     <p class="wintro-line"></p>
-    <details class="wmore"><summary>一首俳句，以及你看到的</summary><p class="wintro-haiku"></p><p class="wcap-line"></p></details>
+    <details class="wmore"><summary>俳句</summary><p class="wintro-haiku"></p></details>
+    <p class="sr wsee"></p>
   </div>
   <p class="wtag" aria-hidden="true"></p>
   <p class="sr" id="wsay" aria-live="polite"></p>

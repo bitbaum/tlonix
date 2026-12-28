@@ -588,6 +588,7 @@ in
         node worlds/tools/build.mjs --check | tee built
         if grep -v '^ok ' built | grep -q .; then exit 1; fi
         cmp worlds/qml/SkyState.js $plugin/contents/ui/SkyState.js
+        cmp worlds/qml/passersby.js $plugin/contents/ui/passersby.js
 
         # 2. one light model, two engines
         node worlds/tools/qml-parity.mjs | tee parity
