@@ -20,8 +20,9 @@ import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
+import { readFile } from "./files";
 import { DraftPicture, SketchCards, used as spentWords, WhatItTakes } from "./making";
-import { modelName, ModelMenu, Models as ModelsPage, USAGE } from "./models";
+import { freeOnline, modelName, ModelMenu, Models as ModelsPage, USAGE } from "./models";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
@@ -52,7 +53,7 @@ const RENDERERS: RichRenderers = {
 };
 // Pictures, screenshots and text files, as chatkit reads and shrinks them; the
 // service passes them to whichever model answers.
-const ATTACH = { maxFiles: 4, maxImageEdge: 1568 };
+const ATTACH = { maxFiles: 4, maxImageEdge: 1568, readFile };
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
 /** Made here, from a sentence (server/maker.mjs). */
@@ -1385,7 +1386,7 @@ function App() {
         {railShown ? (
           <>
             {wide ? null : <button type="button" className="g-rail-back" aria-label="Close the side bar" onClick={() => setOver(false)} />}
-            <Rail me={<>{update ? <button type="button" className="g-update" title={update.text} onClick={() => useUpdate(update)}>Update ready<span>Use it now</span></button> : null}<Me name={account?.name ?? ""} line={model.name === "none" ? "No model yet" : models?.own ? "Your own key" : models?.pick.startsWith("chatgpt:") ? "ChatGPT plan" : models?.claudePlan ? "Claude plan" : "Settings, models, help"} onPick={goTo} /></>} onFold={foldRail}>
+            <Rail me={<>{update ? <button type="button" className="g-update" title={update.text} onClick={() => useUpdate(update)}>Update ready<span>Use it now</span></button> : null}<Me name={account?.name ?? ""} line={model.name === "none" ? "No model yet" : models && freeOnline(models.pick) ? "Free model" : models?.own ? "Your own key" : models?.pick.startsWith("chatgpt:") ? "ChatGPT plan" : models?.claudePlan ? "Claude plan" : "Settings, models, help"} onPick={goTo} /></>} onFold={foldRail}>
               {history(
                 <Pages now={panel} without={without} onPick={goTo} />,
               )}
@@ -1559,7 +1560,7 @@ function App() {
             {pagesNamed ? null : foundPages}
 
             {typing && !hits.length && !moodHits.length && !appHits.length ? (
-              model.name === "none" ? null : (
+              model.name === "none" || app ? null : (
                 <p className="g-quiet g-hint">Enter, and Virgil works it out.</p>
               )
             ) : null}
@@ -1925,12 +1926,11 @@ function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => 
 function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: ChatMessageData, id: string) => void): AnotherAnswer {
   type Kept = ChatMessageData & { model?: string; used?: Use; drew?: boolean };
   const by = (m: Kept) => (m.model ? modelName(m.model, thinking) : "");
-  const now = models.own ? "own" : models.pick;
+  const now = models.pick;
   // "claude:haiku" is what answered as "claude-haiku-4-5".
   const wrote = (m: Kept, id: string) => id.startsWith("claude:") && (m.model ?? models.served ?? "").includes(`claude-${id.slice(7)}-`);
   const all = [
     ...models.choices.map((id) => ({ id, label: modelName(id, thinking) + (id.startsWith("local:") ? ", on this computer" : ""), name: modelName(id, thinking) })),
-    ...(models.kept ? [{ id: "own", label: modelName(models.kept.model), name: modelName(models.kept.model) }] : []),
   ];
   // On a plan only what is much is said: a World.
   const said = (m: Kept) => [by(m), m.used && (m.drew || (!m.used.plan && (m.used.usd ?? 0) >= 0.01)) ? spentWords(m.used) : ""].filter(Boolean).join(" · ");

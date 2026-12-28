@@ -1,0 +1,79 @@
+{
+  "id": "any-model-in-one-menu",
+  "at": "2026-12-28T14:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Any model you like, in one menu",
+      "body": [
+        "<p>At the top left of Virgil's window you now choose from every model you have: free ones, those of a plan you already pay for, and those your keys open. There is room for a key of every company at once.</p>",
+        "<p>Free models need no key to copy: press “Continue with OpenRouter” under Models and say yes in your browser. They have a limit for each day and are sometimes overloaded; then the next free one answers, and its name stands under the answer. The company that runs a free model may keep what you say.</p>",
+        "<p>PDFs can go with a question. They are read on your computer.</p>"
+      ]
+    },
+    "de": {
+      "title": "Jedes Modell, in einem Menü",
+      "body": [
+        "<p>Oben links in Virgils Fenster wählen Sie jetzt aus allen Modellen, die Sie haben: kostenlose, solche aus einem Abo, das Sie schon bezahlen, und die, die Ihre Keys öffnen. Es ist Platz für einen Key von jedem Unternehmen gleichzeitig.</p>",
+        "<p>Für kostenlose Modelle muss kein Key kopiert werden: Drücken Sie unter Models «Continue with OpenRouter» und sagen Sie im Browser Ja. Sie haben eine Grenze pro Tag und sind manchmal überlastet; dann antwortet das nächste kostenlose, und sein Name steht unter der Antwort. Das Unternehmen, das ein kostenloses Modell betreibt, darf unter Umständen behalten, was Sie sagen.</p>",
+        "<p>PDFs können mit einer Frage mitgehen. Gelesen werden sie auf Ihrem Computer.</p>"
+      ]
+    },
+    "es": {
+      "title": "Cualquier modelo, en un solo menú",
+      "body": [
+        "<p>Arriba a la izquierda en la ventana de Virgil eliges ahora entre todos los modelos que tienes: los gratuitos, los de un plan que ya pagas y los que abren tus claves. Hay sitio para una clave de cada empresa a la vez.</p>",
+        "<p>Los modelos gratuitos no necesitan copiar ninguna clave: pulsa «Continue with OpenRouter» en Models y di que sí en tu navegador. Tienen un límite diario y a veces están saturados; entonces responde el siguiente gratuito, y su nombre aparece bajo la respuesta. La empresa que ofrece un modelo gratuito puede guardar lo que dices.</p>",
+        "<p>Los PDF pueden acompañar a una pregunta. Se leen en tu computadora.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le modèle que vous voulez, dans un seul menu",
+      "body": [
+        "<p>En haut à gauche de la fenêtre de Virgil, vous choisissez maintenant parmi tous vos modèles : les gratuits, ceux d'un abonnement que vous payez déjà et ceux qu'ouvrent vos clés. Il y a de la place pour une clé de chaque entreprise à la fois.</p>",
+        "<p>Les modèles gratuits ne demandent aucune clé à copier : appuyez sur « Continue with OpenRouter » sous Models et dites oui dans votre navigateur. Ils ont une limite par jour et sont parfois surchargés ; alors le gratuit suivant répond, et son nom figure sous la réponse. L'entreprise qui fait tourner un modèle gratuit peut garder ce que vous dites.</p>",
+        "<p>Un PDF peut accompagner une question. Il est lu sur votre ordinateur.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O modelo que você quiser, em um só menu",
+      "body": [
+        "<p>No alto à esquerda da janela do Virgil você agora escolhe entre todos os modelos que tem: os gratuitos, os de um plano que você já paga e os que as suas chaves abrem. Há lugar para uma chave de cada empresa ao mesmo tempo.</p>",
+        "<p>Os modelos gratuitos não exigem copiar chave: aperte “Continue with OpenRouter” em Models e diga sim no navegador. Eles têm um limite por dia e às vezes ficam sobrecarregados; então o próximo gratuito responde, e o nome dele aparece abaixo da resposta. A empresa que oferece um modelo gratuito pode guardar o que você diz.</p>",
+        "<p>PDFs podem acompanhar uma pergunta. Eles são lidos no seu computador.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Любая модель, в одном меню",
+      "body": [
+        "<p>Слева вверху в окне Virgil теперь можно выбрать из всех ваших моделей: бесплатных, из подписки, которую вы уже оплачиваете, и тех, что открывают ваши ключи. Есть место для ключа каждой компании одновременно.</p>",
+        "<p>Для бесплатных моделей ключ копировать не нужно: нажмите «Continue with OpenRouter» в разделе Models и скажите «да» в браузере. У них есть дневной предел, и иногда они перегружены; тогда отвечает следующая бесплатная, и её название стоит под ответом. Компания, у которой работает бесплатная модель, может сохранять то, что вы говорите.</p>",
+        "<p>К вопросу можно приложить PDF. Он читается на вашем компьютере.</p>"
+      ]
+    },
+    "ja": {
+      "title": "好きなモデルを、一つのメニューで",
+      "body": [
+        "<p>Virgilのウィンドウの左上で、使えるすべてのモデルから選べるようになりました。無料のもの、すでに支払っているプランのもの、自分のキーで使えるものです。各社のキーを同時に入れておけます。</p>",
+        "<p>無料のモデルにキーのコピーは要りません。Modelsで「Continue with OpenRouter」を押し、ブラウザーで「はい」と答えます。一日の上限があり、混み合うこともあります。そのときは次の無料モデルが答え、その名前が回答の下に出ます。無料モデルを動かす会社は、あなたの発言を保存することがあります。</p>",
+        "<p>質問にPDFを添えられます。読み取りはあなたのコンピューターで行われます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "任意模型，尽在一个菜单",
+      "body": [
+        "<p>现在可以在 Virgil 窗口左上角，从你拥有的所有模型中选择：免费的、你已付费套餐里的，以及你的密钥能用的。每家公司的密钥都可以同时保存。</p>",
+        "<p>免费模型不需要复制密钥：在 Models 里按“Continue with OpenRouter”，然后在浏览器里同意。它们每天有限额，有时会过载；这时由下一个免费模型回答，它的名字会显示在回答下方。运行免费模型的公司可能会保留你说的话。</p>",
+        "<p>提问时可以附上 PDF。它在你的电脑上读取。</p>"
+      ]
+    },
+    "ko": {
+      "title": "원하는 모델을 한 메뉴에서",
+      "body": [
+        "<p>이제 Virgil 창의 왼쪽 위에서 가진 모든 모델 가운데 고를 수 있습니다. 무료 모델, 이미 돈을 내고 있는 요금제의 모델, 자신의 키로 쓰는 모델입니다. 회사마다 키를 하나씩 동시에 넣어 둘 수 있습니다.</p>",
+        "<p>무료 모델은 키를 복사할 필요가 없습니다. Models에서 “Continue with OpenRouter”를 누르고 브라우저에서 동의하면 됩니다. 하루 한도가 있고 때로는 붐빕니다. 그러면 다음 무료 모델이 답하고, 그 이름이 답변 아래에 나옵니다. 무료 모델을 운영하는 회사는 당신이 말한 것을 보관할 수 있습니다.</p>",
+        "<p>질문에 PDF를 붙일 수 있습니다. 읽기는 당신의 컴퓨터에서 이루어집니다.</p>"
+      ]
+    }
+  }
+}

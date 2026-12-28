@@ -1,7 +1,7 @@
 // Models: everything that thinks and hears for Virgil, on one page. Each row
 // says what it costs, where the words go and which one is in use; what is not
 // known is not said. Nothing is fetched and no list is asked for before a tap.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
 import { api } from "./api";
 import { size, Speech } from "./speech";
@@ -25,47 +25,67 @@ export function modelName(id: string, thinking?: ThinkView | null) {
   const local = id.startsWith("local:") && thinking?.models.find((m) => m.id === id.slice(6));
   if (local) return local.name;
   // "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab.
-  const m = /(?:^|\/)claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{6,})?$/.exec(id);
+  const m = /(?:^|[/:])claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{6,})?$/.exec(id);
   if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
-  return id.split("/").at(-1)!;
+  // "key:openrouter:z-ai/glm-5.3:free" is GLM 5.3; that it is free is said beside it.
+  const bare = id.replace(/^key:[a-z]+:/, "").replace(/:free$/, "").split("/").at(-1)!;
+  if (!id.startsWith("key:") && !id.endsWith(":free")) return bare;
+  return bare.split("-").filter((w) => !/^a\d+b$/.test(w)).map((w) => (/^\d+b$/.test(w) ? w.toUpperCase() : /^[a-z]{1,3}$/.test(w) && !["pro", "max", "it"].includes(w) ? w.toUpperCase() : w === "it" ? "" : `${w[0]?.toUpperCase() ?? ""}${w.slice(1)}`)).filter(Boolean).join(" ");
 }
 
-/** At the top left, as in ChatGPT: who answers, and the others one press away. */
+export const freeOnline = (id: string) => /^key:openrouter:.*(:free|openrouter\/free)$/.test(id);
+/** Where a choice comes from, in the words of the menu and of the page. */
+function source(id: string, models: Choice): string {
+  if (freeOnline(id)) return "Free, online";
+  if (id.startsWith("local:")) return "On this computer, free";
+  if (id.startsWith("chatgpt:")) return "Your ChatGPT plan";
+  if (id.startsWith("claude:")) return models.claudePlan ? "Your Claude plan" : "Your Claude Code";
+  const vendor = /^key:([a-z]+):/.exec(id)?.[1];
+  return `Your ${models.vendors.find((v) => v.id === vendor)?.label ?? vendor} key`;
+}
+const ORDER = ["Free, online", "On this computer, free", "Your ChatGPT plan", "Your Claude plan", "Your Claude Code"];
+/** Every model there is to choose, by where it comes from: what costs nothing extra first, the keys that pay last. */
+export function bySource(models: Choice): [string, string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const id of models.choices) groups.set(source(id, models), [...(groups.get(source(id, models)) ?? []), id]);
+  return [...groups].sort(([a], [b]) => (ORDER.indexOf(a) + 1 || 9) - (ORDER.indexOf(b) + 1 || 9));
+}
+
+/** At the top left, as in ChatGPT: who answers, and all the others one press away. */
 export function ModelMenu({ models, thinking, none, onPick, onMore }: { models: Choice; thinking?: ThinkView | null; none: boolean; onPick: (id: string) => void; onMore: () => void }) {
-  const now = models.own ? "own" : models.pick;
-  const name = models.own ? modelName(models.own.model) : now ? modelName(now, thinking) : models.served ? modelName(models.served, thinking) : "";
-  const all = [
-    ...(models.given.length ? [{ id: "", name: "Automatic", note: "What this computer was set up with" }] : []),
-    ...models.choices.map((id) => ({ id, name: modelName(id, thinking), note: id.startsWith("local:") ? "On this computer, free" : id.startsWith("chatgpt:") ? "Your ChatGPT plan" : models.claudePlan ? "Your Claude plan" : "Through your Claude Code" })),
-    ...(models.kept ? [{ id: "own", name: modelName(models.kept.model), note: "Your key pays for each answer" }] : []),
-  ];
+  const now = models.pick;
+  const name = now ? modelName(now, thinking) : models.served ? modelName(models.served, thinking) : "";
+  const groups = bySource(models);
+  const row = (id: string, says: string, note?: string) => (
+    <button key={id || "auto"} type="button" role="menuitemradio" aria-checked={now === id} onClick={() => (close.current?.(), now === id ? undefined : onPick(id))}>
+      <span>
+        {says}
+        {note ? <small>{note}</small> : null}
+      </span>
+      {now === id ? <Icon d="M5 12.500l4.500 4.500L19 7.500" /> : null}
+    </button>
+  );
+  const close = useRef<(() => void) | null>(null);
   return (
-    <Menu
-      className="g-model"
-      label={`Which model answers: ${name || "none yet"}`}
-      button={
-        <b>
-          {none ? "Choose a model" : <>Virgil {name ? <span>{name}</span> : null}</>}
-        </b>
-      }
-    >
-      {(close) => (
-        <>
-          {all.map((m) => (
-            <button key={m.id || "auto"} type="button" role="menuitemradio" aria-checked={now === m.id} onClick={() => (close(), now === m.id ? undefined : onPick(m.id))}>
-              <span>
-                {m.name}
-                <small>{m.note}</small>
-              </span>
-              {now === m.id ? <Icon d="M5 12.500l4.500 4.500L19 7.500" /> : null}
+    <Menu className="g-model" label={`Which model answers: ${name || "none yet"}`} button={<b>{none ? "Choose a model" : <>Virgil {name ? <span>{name}</span> : null}</>}</b>}>
+      {(shut) => {
+        close.current = shut;
+        return (
+          <>
+            {models.given.length ? row("", "Automatic", "What this computer was set up with") : null}
+            {groups.map(([from, ids]) => (
+              <div key={from} role="group" aria-label={from}>
+                <p>{from}</p>
+                {ids.map((id) => row(id, modelName(id, thinking)))}
+              </div>
+            ))}
+            {groups.length || models.given.length ? <hr /> : null}
+            <button type="button" role="menuitem" onClick={() => (shut(), onMore())}>
+              <span>{groups.length ? "All models and plans" : "Choose what Virgil thinks with"}</span>
             </button>
-          ))}
-          {all.length ? <hr /> : null}
-          <button type="button" role="menuitem" onClick={() => (close(), onMore())}>
-            <span>{all.length ? "All models and plans" : "Choose what Virgil thinks with"}</span>
-          </button>
-        </>
-      )}
+          </>
+        );
+      }}
     </Menu>
   );
 }
@@ -99,10 +119,12 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const own = models.kept && models.vendors.find((v) => v.id === models.kept!.vendor);
-  const now = models.own ? "own" : models.pick;
+  const now = models.pick;
   // Which one it is, said first; "automatic" says who answered last.
   const using = models.own ? `${modelName(models.own.model)}, through ${own ? own.label : models.own.vendor}` : models.pick ? modelName(models.pick, thinking) : models.name === "none" ? "" : models.served ? modelName(models.served, thinking) : "";
   const claude = models.choices.filter((c) => c.startsWith("claude:"));
+  const free = models.choices.filter(freeOnline);
+  const paid = (models.keys ?? []).map((k) => ({ ...k, models: k.models.filter((m) => !freeOnline(`key:${k.vendor}:${m}`)) })).filter((k) => k.models.length);
   const pick = (id: string) => onModels("/api/models/pick", { id });
   const priced = useMemo(() => new Map((list ?? []).map((m) => [m.id, m])), [list]);
   // Prices are OpenRouter's own, so only beside its models, and only once the list is here.
@@ -151,6 +173,35 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
         <Local key={m.id} m={m} view={thinking} inUse={now === `local:${m.id}`} use={use(`local:${m.id}`, m.name)} send={(path, body) => api<ThinkView>(`/api/thinking/${path}`, body).then(onThinking, (e) => onTrouble(e.message))} />
       ))}
 
+      <h3>Free, online</h3>
+      <p className="g-quiet">
+        Large models that cost nothing, through OpenRouter. They have a limit for each day, and may be overloaded: then the next one answers, and its name stands under the answer. The company that runs a free model may keep what you say and learn from it.
+      </p>
+      {free.length ? (
+        <>
+          {free.map((id) => (
+            <div className="g-app" key={id}>
+              <div>
+                <b>{modelName(id)}</b>
+              </div>
+              <div className="g-app-do">{use(id, modelName(id))}</div>
+            </div>
+          ))}
+        </>
+      ) : (
+        <div className="g-app">
+          <div>
+            <b>Your OpenRouter account</b>
+            <span>One sign-in in your browser, with a free account there. There is no key to copy.</span>
+          </div>
+          <div className="g-app-do">
+            <button type="button" className="g-ghost small" onClick={() => (onStay(), onModels("/api/free/in", {}))}>
+              Continue with OpenRouter
+            </button>
+          </div>
+        </div>
+      )}
+
       <h3>With a plan you already pay for</h3>
       <p className="g-quiet">Nothing extra to pay for an answer: it counts towards the plan. If you have one, this is the cheapest way to a large model.</p>
       {models.chatgpt ? <ChatGptPlan view={models.chatgpt} use={use} send={(path) => onModels(`/api/plan/${path}`, {})} onStay={onStay} /> : null}
@@ -171,8 +222,8 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
         </>
       ) : null}
 
-      <h3>Online, with your own key</h3>
-      <p className="g-quiet">You pay the company you choose, for what you use. What you say to Virgil is sent to it.</p>
+      <h3>Online, with your own keys</h3>
+      <p className="g-quiet">You pay each company for what you use of it, and what you say is sent to it. As many keys as you like: all their models stand in the menu at the top left.</p>
       {models.instead ? (
         <p className="g-models-more">
           <span className="g-quiet">Your {models.instead.startsWith("claude:") ? "Claude" : "ChatGPT"} plan can do this with nothing extra to pay.</span>{" "}
@@ -181,24 +232,38 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
           </button>
         </p>
       ) : null}
+      {paid.map((k) => {
+        const label = models.vendors.find((v) => v.id === k.vendor)?.label ?? k.vendor;
+        return (
+          <div key={k.vendor} role="group" aria-label={label}>
+            {k.models.map((m, i) => (
+              <div className="g-app" key={m}>
+                <div>
+                  <b>{modelName(`key:${k.vendor}:${m}`)}</b>
+                  <span>{`Through ${label}. The key is in this computer's keyring.`}</span>
+                </div>
+                <div className="g-app-do">
+                  {i === 0 ? (
+                    <button type="button" className="g-link" aria-label={`Remove the ${label} key`} onClick={() => onModels("/api/models/forget", { vendor: k.vendor })}>
+                      Remove key
+                    </button>
+                  ) : null}
+                  {use(`key:${k.vendor}:${m}`, modelName(`key:${k.vendor}:${m}`))}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
       <div className="g-app">
         <div>
-          <b>{own ? modelName(models.kept!.model) : "No key yet"}</b>
-          <span>{own ? `Through ${own.label}. The key is in this computer's keyring.` : "Takes no space, and works on any computer that is online."}</span>
+          <b>{paid.length ? "Another key, or another model" : "No key yet"}</b>
+          <span>OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI and others.</span>
         </div>
         <div className="g-app-do">
-          {own ? (
-            <>
-              <button type="button" className="g-link" aria-expanded={keying} onClick={() => (keying ? setKeying(false) : key())}>
-                {keying ? "Close" : "Change"}
-              </button>
-              {use("own", "your own key")}
-            </>
-          ) : (
-            <button type="button" className="g-ghost small" aria-expanded={keying} onClick={() => (keying ? setKeying(false) : key())}>
-              {keying ? "Close" : "Add a key"}
-            </button>
-          )}
+          <button type="button" className="g-ghost small" aria-expanded={keying} onClick={() => (keying ? setKeying(false) : key())}>
+            {keying ? "Close" : "Add a key"}
+          </button>
         </div>
       </div>
       {keying ? (

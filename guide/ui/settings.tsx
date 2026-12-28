@@ -303,6 +303,7 @@ export function Privacy({ models, speech, account, onPage }: { account: AccountV
     // The system's own local model has a stand-in when an online one was set up too.
     : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "It stays on this computer, unless its model fails: then to the online one it was set up with." : "It stays on this computer.")
     : models?.own ? `To ${models.vendors.find((v) => v.id === models.own!.vendor)?.label ?? models.own.vendor}, with your key.`
+    : mind === "chatgpt" ? "To OpenAI, on your ChatGPT plan."
     : mind.startsWith("claude") ? "To Anthropic, through your Claude."
     : "To the online model this computer was set up with.";
   const hears = !speech?.now ? "Nowhere: nothing to hear with is chosen." : speech.now === "online" ? "To the company you chose for speech." : speech.now === "given" ? "Where this computer's setup says." : mind === "none" || mind === "local" || mind === "ollama" ? "It stays on this computer." : "The recording stays on this computer; the words go where what you write goes.";

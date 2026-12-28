@@ -180,7 +180,7 @@ test("signing in uses the plan at once; with a key, the plan that could do it is
   assert.equal(c.view().instead, "claude:opus");
   await c.planIn([{ id: "gpt-6.2-sol", name: "GPT-6.2 Sol" }]);
   assert.deepEqual([c.view().pick, c.name, c.view().instead], ["chatgpt:gpt-6.2-sol", "chatgpt", null]);
-  await c.pick("own");
+  await c.pick("key:anthropic:m");
   assert.equal(c.view().instead, "chatgpt:gpt-6.2-sol");
   await c.pick("chatgpt:gpt-6.2-sol");
   assert.equal((await make(null)).view().pick, "chatgpt:gpt-6.2-sol", "it outlives a restart");

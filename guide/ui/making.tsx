@@ -83,7 +83,7 @@ export function useSpent() {
 export function WhatItTakes({ models, onModels, onPick }: { models: Models | null; onModels: () => void; onPick: (id: string) => void }) {
   const spent = useSpent();
   if (!models || !spent) return null;
-  const by = models.own?.model ?? (models.pick || models.served || "");
+  const by = models.pick || models.served || "";
   const who = by ? modelName(by) : "The model you chose";
   return (
     <p className="g-quiet">

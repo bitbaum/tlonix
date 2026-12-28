@@ -17,6 +17,16 @@ import { openAiContent, openAiLook } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
 import { openAiUse, plus } from "./used.mjs";
 
+/** A company's refusal in plain words. `status` lets another free model take over (falls.mjs). */
+export function refusal(status, why = "") {
+  const plain =
+    status === 429 ? "this model is overloaded, or its share for today is used up. Choose another one at the top left"
+    : status === 402 ? "there is no money left on this key. Put some on it, or choose another model at the top left"
+    : status === 401 ? "this key is no longer accepted. Give a new one under Models"
+    : status === 404 ? "this model is not offered any more. Choose another one at the top left"
+    : null;
+  return Object.assign(new Error(plain ?? `the provider answered ${status}: ${String(why).slice(0, 200)}`), { status });
+}
 const BLIND = "(You cannot see pictures. Go on without them, and tell the person in one sentence that you could not look at what you drew, and that another model under Models can.)";
 export const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/i;
 
@@ -176,9 +186,9 @@ export class OpenAiCompat {
             messages.push({ role: "user", content: BLIND });
             continue;
           }
-          throw new Error(`the provider answered ${r.status}: ${why.slice(0, 200)}`);
+          throw refusal(r.status, why);
         }
-        if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+        if (!r.ok) throw refusal(r.status, await r.text());
         const res = await openAiMessage(r, (t) => {
           firstToken ??= Date.now() - at;
           said += t;
@@ -224,7 +234,7 @@ export class OpenAiCompat {
       return { ok: true, model: served, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true, used };
-      return { ok: false, error: e.message, used };
+      return { ok: false, error: e.message, status: e.status, used };
     } finally {
       this.ctl = null;
     }

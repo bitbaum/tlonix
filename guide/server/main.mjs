@@ -56,6 +56,7 @@ import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
+import { openRouterKey } from "./signin.mjs";
 import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
@@ -354,6 +355,14 @@ async function serve() {
     claude,
   }).load();
   void provider.askPlans().then(() => events.emit("models", provider.view()));
+  // Only with a key at OpenRouter: which free models there are today.
+  const freeModels = async () => {
+    if (!(await provider.hasFree())) return;
+    const { models } = await compare.list();
+    if (turnBusy) return; // the next look at the page asks again
+    await provider.freeNow(models);
+    events.emit("models", provider.view());
+  };
   const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
   const speech = await new Speech({
     dir: speechDir,
@@ -757,6 +766,7 @@ async function serve() {
   };
 
   let turnBusy = false;
+  void freeModels().catch((e) => log(`free models: ${e.message}`));
   let unwanted = false; // the answer at work was stopped: it does nothing more
   /** Stops it wherever it is: before a model was even asked there is nothing to
    *  break off yet, so it is told again until the answer is over. */
@@ -1300,6 +1310,7 @@ async function serve() {
           .then((list) => turnBusy || provider.planHas(list))
           .then(() => events.emit("models", provider.view()))
           .catch((e) => log(`the models of the ChatGPT plan: ${e.message}`));
+      void freeModels().catch((e) => log(`free models: ${e.message}`));
       return provider.view();
     },
     // The person's ChatGPT plan. Told as it goes (the event "models"): they are in their browser now.
@@ -1335,8 +1346,22 @@ async function serve() {
       await provider.own(await readJson(req));
       return provider.view();
     },
-    "POST /api/models/forget": async () => {
-      await provider.forgetKey();
+    "POST /api/models/forget": async (req) => {
+      if (turnBusy) throw new Error("still answering the last one");
+      const { vendor } = await readJson(req);
+      await provider.forgetKey(vendor ? String(vendor) : undefined);
+      return provider.view();
+    },
+    // Free models online: one yes at OpenRouter in the browser, and no key to copy.
+    "POST /api/free/in": async () => {
+      const { models } = await compare.list();
+      openRouterKey({ open: (url) => launch("xdg-open", [url]) })
+        .then((key) => provider.free(key, models))
+        .then(() => events.emit("models", provider.view()))
+        .catch((e) => {
+          log(`OpenRouter sign-in: ${e.message}`);
+          events.emit("account-trouble", { message: `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.` });
+        });
       return provider.view();
     },
     // A model on this computer: fetched, then used at once; told as it goes.

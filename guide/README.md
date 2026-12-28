@@ -66,6 +66,9 @@ is the same as Meta+Alt+Space.
   KDE's System Settings, and Virgil's line on every page. An answer asked for
   there comes above the line, the page stays; the values the page shows go with the question, the
   names of networks and devices do not (`server/where.mjs`).
+- **Files** go with a question: pictures, text files and PDFs. A PDF is read in
+  the window (`ui/files.ts`, `@bitbaum/chatkit/pdf`): its words, or pictures of
+  its pages when it holds none. The file itself goes nowhere.
 - **Models** is a page of the window (its side bar, the model's name at the top
   of the app window, or "models", typed or said): what thinks and what hears, on this
   computer, with a plan they already pay for, or online with their own key. Each
@@ -78,6 +81,13 @@ is the same as Meta+Alt+Space.
   `server/model/plan.mjs` asks, `server/signin.mjs` is shared with OrangeCat).
   Claude: their own, unchanged Claude Code, if the configuration names it;
   Virgil offers no Claude sign-in of his own, for Anthropic does not allow that.
+  **Free models online** need no copied key: "Continue with OpenRouter" and a
+  yes in the browser (`openRouterKey` in `server/signin.mjs`). Those our own
+  products were seen to work with come first; when one is overloaded before it
+  said a word, the next free one answers (`server/model/falls.mjs`), and its
+  name stands under the answer. There is room for a key of every company at
+  once, and every model stands in one menu at the top left, by where it comes
+  from (`bySource` in `ui/models.tsx`).
   `server/think.mjs` fetches Ollama and a model from `models.json` without a
   password and runs them as the person, on `127.0.0.1`; only models measured
   with `scripts/measure-model.mjs` are in that list. `server/compare.mjs` asks
