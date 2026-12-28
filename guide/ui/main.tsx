@@ -1659,7 +1659,7 @@ function App() {
             ) : null}
             {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
             {panel === "memory" && memory ? <MemoryPage view={memory} onView={setMemory} onTrouble={setNote} /> : null}
-            {panel === "models" && models && thinking ? <ModelsPage models={models} thinking={thinking} speech={speech} onModels={useModels} onThinking={setThinking} onSpeech={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
+            {panel === "models" && models && thinking ? <ModelsPage models={models} thinking={thinking} speech={speech} onModels={useModels} onView={setModels} onThinking={setThinking} onSpeech={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
 
             {panel === "help" ? (
               <dl className="g-help">

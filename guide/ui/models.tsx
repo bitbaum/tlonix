@@ -39,6 +39,7 @@ export type ModelsProps = {
   thinking: ThinkView;
   speech: SpeechView | null;
   onModels: (path: string, body: unknown) => void;
+  onView: (m: Choice) => void;
   onThinking: (v: ThinkView) => void;
   onSpeech: (v: SpeechView) => void;
   onTrouble: (text: string) => void;
@@ -46,13 +47,14 @@ export type ModelsProps = {
   onStay: () => void;
 };
 
-export function Models({ models, thinking, speech, onModels, onThinking, onSpeech, onTrouble, onStay }: ModelsProps) {
+export function Models({ models, thinking, speech, onModels, onView, onThinking, onSpeech, onTrouble, onStay }: ModelsProps) {
   const [keying, setKeying] = useState(false);
   const [list, setList] = useState<Priced[] | null>(null);
   const [comparing, setComparing] = useState(false);
   useEffect(() => {
-    onModels("/api/models", undefined);
-    // Asked once, when the page opens: which plans there are now.
+    // Asked once, when the page opens: which plans there are now. Nobody pressed
+    // for it, so when it fails, what the window is saying stays.
+    api<Choice>("/api/models").then(onView, () => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const own = models.kept && models.vendors.find((v) => v.id === models.kept!.vendor);

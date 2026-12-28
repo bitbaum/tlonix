@@ -98,6 +98,8 @@ const MODELS = {
 };
 const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
 const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
+const PLAN = (o = {}) => ({ signedIn: false, name: "", asking: false, models: [], ...o });
+const ON_PLAN = PLAN({ signedIn: true, name: "Anna", models: [{ id: "gpt-6.2-sol", name: "GPT-6.2 Sol" }, { id: "gpt-6-luna", name: "GPT-6 Luna" }] });
 // The models for this computer, through the real rules (server/think.mjs).
 const thinking = async (pc, { here = [], ...more } = {}) => {
   const t = new Thinking({ dir: "/nonexistent", engine: new Engine({ paths: "x", dir: "/nonexistent", parts: 1 }) });
@@ -287,6 +289,7 @@ ANSWERS.rich = {
     "Four times as long swings half as fast.",
   ].join("\n\n"),
 };
+routes["GET /api/models"] = () => scenario.models ?? MODELS;
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
@@ -532,6 +535,9 @@ const STATES = [
   { name: "32-app-models", app: true, do: [click(".g-model")], wait: 900, has: "On this computer" },
   { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
   { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
+  { name: "32g-app-models-plan", app: true, set: { models: { ...MODELS, claudePlan: "max", chatgpt: PLAN() } }, do: [click(".g-model")], has: "Continue with ChatGPT", sees: ".g-app button" },
+  { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [click(".g-model")], has: "You're using your ChatGPT plan" },
+  { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [click(".g-model")], has: "Use the plan", then: ".g-models-more" },
   { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [click(".g-model")], has: "In use" },
   { name: "32d-app-models-key", app: true, do: [click(".g-model"), pressNamed("Add a key")], has: "Get a key from" },
   { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [click(".g-model"), pressNamed("Change")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
