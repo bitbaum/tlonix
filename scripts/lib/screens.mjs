@@ -36,6 +36,12 @@ export const APP_SCREENS = [
     act: press("button", "Enter a key"),
     ready: "document.querySelector('#ck-model-key')?.checkVisibility()",
   },
+  {
+    path: "/ai?connected=no",
+    state: "OpenRouter did not connect",
+    as: "guest",
+    ready: "document.querySelector('.tx-card-note[role=alert]')",
+  },
   { path: "/machine", as: "guest" },
   { path: `/signup/confirm?token=${TOKEN}`, as: "guest" },
   { path: `/signup/unsubscribe?token=${TOKEN}`, as: "guest" },

@@ -68,7 +68,8 @@ the computer. We cannot run a command on it, read its files or see its screen.
 
 While you are signed in your browser holds one cookie, which says who you are
 to this site; it is set when you sign in and removed when you sign out. A
-signed-out visitor gets no cookie. We do not record your IP address or
+signed-out visitor gets no cookie, except one holding a key of their own if
+they give us one. We do not record your IP address or
 which browser you use, and we keep no history of what you read.
 
 The people who run Tlonix see how many accounts and sign-ups there are, how
@@ -94,6 +95,13 @@ nothing that identifies you is sent with it. If you use the microphone, the
 recording goes to a speech model to be turned into text and is not kept. The
 conversation lives in your browser tab and is gone when you close it. So
 please do not type anything private into the box.
+
+If you connect OpenRouter or enter a key of your own, the key is encrypted
+into a cookie of your browser that no script can read. It stays there for 90
+days, or until you disconnect. Our server opens it only to ask your
+question, and keeps no copy. Your question then goes to the company you
+chose, on your own account there; through OpenRouter, only to hosts that say
+they do not train on it.
 
 ## What the server notes
 

@@ -17,6 +17,7 @@ import {
   ground,
   groundPaper,
   hasWork,
+  ownSilentAnswer,
   paperGoneAnswer,
   paperPrompt,
   restingAnswer,
@@ -35,6 +36,7 @@ import {
   type AskMode,
   type Citations,
 } from "@/lib/ask/protocol";
+import { readOwnKey } from "@/lib/ask/own-key";
 import { passagesFor, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
@@ -65,6 +67,17 @@ export const MAX_ANSWER_TOKENS = 700;
  */
 export const MAX_LONG_ANSWER_TOKENS = 1_800;
 
+/** On the visitor's own bill, and thinking counts: enough for both, and an end to it. */
+export const MAX_OWN_ANSWER_TOKENS = 4_000;
+/**
+ * Through OpenRouter a question goes only to hosts that do not train on it,
+ * whoever made the model, and the model thinks briefly: a visitor waits.
+ */
+const OPENROUTER_BODY = {
+  provider: { data_collection: "deny" },
+  reasoning: { effort: "low" },
+} as const;
+
 const TextAttachmentSchema = z.object({
   kind: z.literal("text"),
   name: z.string().min(1).max(160),
@@ -94,6 +107,8 @@ const Body = z.object({
   route: z.string().max(200).optional(),
   model: z.string().trim().max(160).optional(),
   byok: ByokSchema.optional(),
+  /** A model on the visitor's own bill, by the key their browser keeps sealed (lib/ask/own-key.ts). */
+  own: z.string().trim().min(1).max(160).optional(),
   attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
   /** A paper's id on the Frontier list: the question is about that paper. */
   paper: z.string().min(1).max(300).optional(),
@@ -172,7 +187,10 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   const parsed = Body.safeParse(await readJson(request, 6_000_000));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
-  const { question, route, model: preferredModel, byok, attachments } = parsed.data;
+  const { question, route, model: preferredModel, own, attachments } = parsed.data;
+  const kept = own ? readOwnKey(request, deps.env) : null;
+  if (own && !kept) return json({ error: "no_key" }, 401);
+  const byok = own && kept ? { ...kept, model: own } : parsed.data.byok;
   // A question about a paper is answered from the paper: the page the visitor is on adds nothing.
   const aboutPaper = parsed.data.paper !== undefined;
   const paper = aboutPaper ? deps.paper(parsed.data.paper ?? "") : null;
@@ -224,6 +242,13 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   async function run(emit: (event: AskEvent) => void, signal: AbortSignal): Promise<void> {
     const rest = () => {
+      if (usingByok) {
+        emit({ type: "meta", mode: "resting", citations: {} });
+        emit({ type: "text", text: ownSilentAnswer(byok?.model ?? "") });
+        emit({ type: "done", mode: "resting" });
+        console.info("[ask] a visitor's own model did not answer");
+        return;
+      }
       emit({ type: "meta", mode: "resting", citations: {} });
       emit({ type: "text", text: restingAnswer(hits) });
       emit({ type: "done", mode: "resting" });
@@ -265,12 +290,18 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         env: callEnv,
         app: AI_APP,
         feature: "ask",
-        maxTokens: long ? MAX_LONG_ANSWER_TOKENS : MAX_ANSWER_TOKENS,
+        ...(byok?.vendor === "openrouter" ? { extraBody: OPENROUTER_BODY } : {}),
+        maxTokens: usingByok
+          ? MAX_OWN_ANSWER_TOKENS
+          : long
+            ? MAX_LONG_ANSWER_TOKENS
+            : MAX_ANSWER_TOKENS,
         // The reader waits for the first word while a reasoning model thinks about a whole paper or book.
         ...(long ? { reasoning: "light" as const } : {}),
         temperature: 0.2,
-        timeoutMs: 30_000,
-        firstTokenMs: 8_000,
+        // A strong model may think before its first word, and there is no next one to go to.
+        timeoutMs: usingByok ? 90_000 : 30_000,
+        firstTokenMs: usingByok ? 45_000 : 8_000,
         signal,
       })) {
         if (delta.type === "text") {

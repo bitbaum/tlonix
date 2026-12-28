@@ -2,6 +2,7 @@ import { ChainExhaustedError, type Link, type completeStream } from "@bitbaum/ai
 import { readEventStream } from "@bitbaum/ai-kit/sse";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AskEvent } from "@/lib/ask/protocol";
+import { ownKeyCookie } from "@/lib/ask/own-key";
 import { createRetriever, type Passage } from "@/lib/ask/retrieve";
 import { createLimits } from "@/lib/limits";
 import { MAX_ANSWER_TOKENS, MAX_LONG_ANSWER_TOKENS, handleAsk, type AskDeps } from "./ask";
@@ -315,6 +316,34 @@ describe("POST /api/ask", () => {
     }>;
     expect(parts[0]?.text).toContain("flake.nix");
     expect(parts[1]?.image_url?.url).toBe("data:image/png;base64,iVBORw0KGgo=");
+  });
+
+  it("asks the visitor's own model with the key their browser keeps, and no other one", async () => {
+    const env = { BETTER_AUTH_SECRET: "s".repeat(40) };
+    const cookie =
+      ownKeyCookie({ vendor: "openrouter", key: "sk-or-own" }, env).split(";")[0] ?? "";
+    const { deps, seen } = setup({ env });
+    const own = { question: QUESTION, own: "deepseek/some-model" };
+    await events(await handleAsk(ask(own, { headers: { cookie } }), deps));
+    expect(seen[0]?.chain.map((l) => l.model)).toEqual(["deepseek/some-model"]);
+    expect(Object.values(seen[0]?.env ?? {})).toContain("sk-or-own");
+    expect(seen[0]?.extraBody).toMatchObject({ provider: { data_collection: "deny" } });
+
+    expect((await handleAsk(ask(own), deps)).status).toBe(401);
+    expect(seen).toHaveLength(1);
+
+    const silent = setup({
+      env,
+      stream: (() => ({
+        [Symbol.asyncIterator]() {
+          return this;
+        },
+        next: () => Promise.reject(new ChainExhaustedError([])),
+      })) as unknown as Stream,
+    });
+    const said = await events(await handleAsk(ask(own, { headers: { cookie } }), silent.deps));
+    expect(JSON.stringify(said)).toContain("did not answer");
+    expect(JSON.stringify(said)).not.toContain("is resting");
   });
 
   it("uses the visitor's own BYOK config in an isolated chain and rejects invalid vendors", async () => {

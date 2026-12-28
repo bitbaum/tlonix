@@ -175,8 +175,9 @@ sessions with no IP address and no user agent), `profiles` (the avatar
 letter, the languages), `library_saved` (work id, when), `computers` (a name,
 what the computer last said, a hash of its key) and `computer_links` (a code
 being answered, as a hash, for ten minutes). There are no
-analytics and no tracking. A signed-out visitor is sent no cookie; a signed-in
-one carries one session cookie.
+analytics and no tracking. A signed-out visitor is sent no cookie, except
+one sealing their own model key if they give one; a signed-in one carries one
+session cookie.
 
 `machine_backups` holds a person's setups, the five newest. The computer
 encrypts each one with a phrase that never leaves it (`tlonix setup save`), and
