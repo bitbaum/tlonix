@@ -46,6 +46,8 @@ export interface Limits {
   askDaily: Limiter;
   /** Model answers a day, for everybody together: the cap on cost. */
   askGlobal: Limiter;
+  /** Connecting, checking or changing a key of one's own. */
+  ownKey: Limiter;
   transcribeBurst: Limiter;
   transcribeDaily: Limiter;
   transcribeGlobal: Limiter;
@@ -84,6 +86,7 @@ export function createLimits(env: Env = process.env): Limits {
       limit: envLimit("ASK_DAILY_LIMIT", ASK_DAILY_LIMIT, env),
       windowMs: DAY,
     }),
+    ownKey: slidingWindow({ limit: 40, windowMs: 10 * MINUTE }),
     transcribeBurst: slidingWindow({ limit: 6, windowMs: MINUTE }),
     transcribeDaily: slidingWindow({ limit: 40, windowMs: DAY }),
     transcribeGlobal: fixedWindow({ limit: 300, windowMs: DAY }),

@@ -15,7 +15,16 @@ import {
   type RenderLink,
 } from "@bitbaum/chatkit/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { TLONIX_VENDORS, checkByokKey, shortModel, useAskModel } from "@/components/ask-model";
+import {
+  TLONIX_VENDORS,
+  asChoice,
+  checkByokKey,
+  chooseOwn,
+  connectOpenRouter,
+  forgetOwn,
+  shortModel,
+  useAskModel,
+} from "@/components/ask-model";
 import {
   HOST_SOURCE,
   HOST_TOKENS,
@@ -84,6 +93,11 @@ const FAILURES = {
   },
   interrupted: { message: "The answer broke off before it was finished.", retry: true },
   failed: { message: "The answer did not arrive. The pages it reads from are open.", retry: true },
+  noKey: {
+    message:
+      "This browser no longer holds the key to your own model. Connect it again under Models.",
+    retry: false,
+  },
   offline: { message: "No connection to the site just now.", retry: true },
 } satisfies Record<string, Failure>;
 
@@ -196,11 +210,16 @@ export function AskPanel({
           ...(hostRoute ? { route: hostRoute } : {}),
           ...(about ? { paper: about.id } : {}),
           ...(attachments.length > 0 ? { attachments } : {}),
-          ...(prefs.byok ? { byok: prefs.byok } : prefs.freePick ? { model: prefs.freePick } : {}),
+          ...(prefs.own
+            ? { own: prefs.own.model }
+            : prefs.freePick
+              ? { model: prefs.freePick }
+              : {}),
         }),
         signal: control.signal,
       });
       if (res.status === 429) failure = FAILURES.rate;
+      else if (res.status === 401) failure = FAILURES.noKey;
       else if (!res.ok || !res.body) failure = FAILURES.failed;
       else {
         await readEventStream<AskEvent>(res.body, (event) => {
@@ -464,7 +483,7 @@ export function AskPanel({
             </span>
             <span className="tx-ask-actions">
               <ModelChip
-                model={modelPrefs.byok?.model}
+                model={modelPrefs.own?.model}
                 picked={modelPrefs.freePick}
                 served={modelPrefs.lastServed ?? modelPrefs.freeModels[0] ?? null}
                 label="Auto"
@@ -599,13 +618,11 @@ export function AskPanel({
         open={modelSheetOpen}
         onClose={() => setModelSheetOpen(false)}
         vendors={TLONIX_VENDORS}
-        current={modelPrefs.byok}
+        current={asChoice(modelPrefs.own)}
         check={checkByokKey}
-        onSave={(choice) => {
-          modelPrefs.setByok(choice);
-          setModelSheetOpen(false);
-        }}
-        onClear={() => modelPrefs.setByok(null)}
+        onSave={(choice) => void chooseOwn(choice).then((ok) => ok && setModelSheetOpen(false))}
+        onClear={forgetOwn}
+        plan={{ onOpen: connectOpenRouter }}
         freeModels={modelPrefs.freeModels}
         freePick={modelPrefs.freePick}
         onFreePick={(picked) => {
@@ -616,10 +633,18 @@ export function AskPanel({
         format={shortModel}
         labels={{
           title: `Model powering ${name}`,
-          lead: "Free models answer for everyone automatically, or connect your own key for any frontier model.",
-          safetyTitle: "Your key stays in your browser",
+          lead: "A free one, or a stronger one on your own bill.",
+          planTitle: "The strong ones, with one sign-in",
+          planBody:
+            "Claude, GPT, Gemini, Grok, DeepSeek, Kimi and more. You say yes at OpenRouter, set a limit there, and pay only for what you ask. A hundred questions cost from a few cents to a few dollars.",
+          planAction: "Continue with OpenRouter",
+          strongest: "suggested",
+          compare: "All models, with their prices",
+          ownTitle: "Or a key of your own",
+          remove: "Disconnect",
+          safetyTitle: "Where your key goes",
           safetyBody:
-            "Stored only in this browser's local storage and forwarded per request — Tlonix never saves or logs your API key.",
+            "Into a cookie of this browser, encrypted, which no script can read. Our server opens it to ask your question and keeps no copy.",
         }}
       />
     </>

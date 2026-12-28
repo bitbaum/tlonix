@@ -240,6 +240,11 @@ export function restingAnswer(hits: readonly Hit[], name: string = SITE.guide): 
     : `${lead}\n\nStart with [the manual](${MANUAL}).`;
 }
 
+/** The visitor's own model said nothing: no other one is asked behind their back. */
+export function ownSilentAnswer(model: string): string {
+  return `**${model.replace(/[^\w./:-]/g, "") || "Your own model"} did not answer.** Most often the credit or the limit you set is used up, that model is busy, or nobody who runs it promises not to train on your question. Nothing was sent to another one. [Choose another model, or go back to the free ones](/ai).`;
+}
+
 /** Nothing on the site matches the question: no model is asked to guess. */
 export function unknownAnswer(): string {
   return `I don't know: this site's pages don't cover that. I can explain what ${SITE.name} is, how it keeps every version of the system and rolls back, what the guide does, and what works today as against what is planned. [The manual](${MANUAL}) is the fullest page.`;
