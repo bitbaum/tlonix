@@ -1,0 +1,79 @@
+{
+  "id": "settings-in-one-list",
+  "at": "2026-12-28T12:42:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Settings you can find your way in",
+      "body": [
+        "<p>Account, AI, your computers, what you saved and security now stand in one list of settings. On a phone the list comes first, then one section at a time.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> says who answers now, and what you could connect. What it says fits what you have: nothing connected, OpenRouter, or a key of your own.</p>",
+        "<p>Buttons that led nowhere are gone, among them “Add OrangeCat” and the list of ways that were “not connected yet”. Where a computer cannot keep a passkey, the page says so. New: sign out everywhere else.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einstellungen, in denen man sich zurechtfindet",
+      "body": [
+        "<p>Konto, KI, Ihre Computer, Gespeichertes und Sicherheit stehen jetzt in einer Liste von Einstellungen. Auf dem Telefon kommt zuerst die Liste, dann ein Bereich nach dem anderen.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> sagt, wer gerade antwortet und was Sie verbinden könnten. Der Text passt zu dem, was Sie haben: nichts verbunden, OpenRouter oder einen eigenen Schlüssel.</p>",
+        "<p>Knöpfe, die ins Leere führten, sind weg, darunter «Add OrangeCat» und die Liste der «noch nicht verbundenen» Anmeldewege. Kann ein Computer keinen Passkey aufbewahren, sagt es die Seite. Neu: überall sonst abmelden.</p>"
+      ]
+    },
+    "es": {
+      "title": "Ajustes en los que uno se orienta",
+      "body": [
+        "<p>Cuenta, IA, tus ordenadores, lo guardado y la seguridad están ahora en una sola lista de ajustes. En el teléfono aparece primero la lista y después una sección cada vez.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> dice quién responde ahora y qué podrías conectar. El texto se ajusta a lo que tienes: nada conectado, OpenRouter o una clave propia.</p>",
+        "<p>Los botones que no llevaban a nada han desaparecido, entre ellos «Add OrangeCat» y la lista de accesos «aún no conectados». Si un ordenador no puede guardar una passkey, la página lo dice. Nuevo: cerrar sesión en todos los demás dispositivos.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Des réglages où l’on s’y retrouve",
+      "body": [
+        "<p>Compte, IA, vos ordinateurs, ce que vous avez gardé et la sécurité forment maintenant une seule liste de réglages. Sur un téléphone, la liste vient d’abord, puis une section à la fois.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> dit qui répond en ce moment et ce que vous pourriez connecter. Le texte correspond à ce que vous avez : rien de connecté, OpenRouter ou votre propre clé.</p>",
+        "<p>Les boutons qui ne menaient nulle part ont disparu, dont « Add OrangeCat » et la liste des moyens « pas encore connectés ». Si un ordinateur ne peut pas garder de clé d’accès, la page le dit. Nouveau : se déconnecter partout ailleurs.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Configurações em que dá para se achar",
+      "body": [
+        "<p>Conta, IA, seus computadores, o que você salvou e segurança agora ficam em uma só lista de configurações. No celular, a lista vem primeiro e depois uma seção por vez.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> diz quem responde agora e o que você poderia conectar. O texto combina com o que você tem: nada conectado, OpenRouter ou uma chave sua.</p>",
+        "<p>Os botões que não levavam a nada sumiram, entre eles “Add OrangeCat” e a lista de formas “ainda não conectadas”. Se um computador não consegue guardar uma chave de acesso, a página avisa. Novo: sair em todos os outros aparelhos.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Настройки, в которых легко разобраться",
+      "body": [
+        "<p>Аккаунт, ИИ, ваши компьютеры, сохранённое и безопасность теперь собраны в одном списке настроек. На телефоне сначала идёт список, затем по одному разделу.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> показывает, кто отвечает сейчас и что можно подключить. Текст соответствует тому, что у вас есть: ничего не подключено, OpenRouter или собственный ключ.</p>",
+        "<p>Кнопок, которые никуда не вели, больше нет, в том числе «Add OrangeCat» и списка «ещё не подключённых» способов входа. Если компьютер не может хранить ключ доступа, страница об этом говорит. Новое: выйти на всех остальных устройствах.</p>"
+      ]
+    },
+    "ja": {
+      "title": "迷わない設定画面",
+      "body": [
+        "<p>アカウント、AI、お使いのコンピューター、保存した作品、セキュリティが、一つの設定の一覧にまとまりました。スマートフォンでは、まず一覧が出て、次に項目を一つずつ開きます。</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a>では、いま誰が答えているか、何を接続できるかがわかります。表示される文は、何も接続していない、OpenRouter、自分のキーという状態に合わせて変わります。</p>",
+        "<p>どこにもつながらなかったボタンをなくしました。「Add OrangeCat」や「未接続」のサインイン方法の一覧などです。パスキーを保存できないコンピューターでは、そのことをお知らせします。ほかのすべての端末からサインアウトする機能も加わりました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "一目了然的设置",
+      "body": [
+        "<p>账户、AI、您的电脑、收藏和安全现在都在同一个设置列表里。在手机上，先看到列表，再逐项打开。</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a> 会说明现在由谁回答，以及您可以连接什么。文字与您的状态相符：尚未连接、已连接 OpenRouter，或使用自己的密钥。</p>",
+        "<p>没有作用的按钮都已移除，包括“Add OrangeCat”和“尚未连接”的登录方式列表。如果电脑无法保存通行密钥，页面会直接说明。新增：在其他所有设备上退出登录。</p>"
+      ]
+    },
+    "ko": {
+      "title": "길을 잃지 않는 설정",
+      "body": [
+        "<p>계정, AI, 내 컴퓨터, 저장한 작품, 보안이 이제 하나의 설정 목록에 모여 있습니다. 휴대전화에서는 목록이 먼저 나오고, 그다음 항목을 하나씩 엽니다.</p>",
+        "<p><a href=\"https://tlonix.com/ai\">AI</a>에서는 지금 누가 답하는지, 무엇을 연결할 수 있는지 알 수 있습니다. 문구는 아무것도 연결하지 않은 상태, OpenRouter, 내 키 등 지금 상태에 맞게 나옵니다.</p>",
+        "<p>아무 데로도 이어지지 않던 버튼을 없앴습니다. “Add OrangeCat”과 “아직 연결되지 않은” 로그인 방법 목록도 그중 하나입니다. 패스키를 저장할 수 없는 컴퓨터에서는 페이지가 그렇게 알려 줍니다. 새 기능: 다른 모든 기기에서 로그아웃하기.</p>"
+      ]
+    }
+  }
+}

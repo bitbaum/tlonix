@@ -21,7 +21,7 @@ export default async function LinkPage() {
 
   return (
     <AccountShell
-      current="you"
+      current="computers"
       signedIn
       portal
       title="Link a computer"

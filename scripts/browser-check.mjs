@@ -302,15 +302,15 @@ async function run(origin, browser) {
     // row under the title. Nothing scrolls sideways, and every choice is big
     // enough for a finger.
     for (const [path, title] of [
-      ["/ai", "Models"],
-      ["/machine", "Machine"],
+      ["/ai", "AI"],
+      ["/machine", "Set up a computer"],
     ]) {
       await go(path);
       await until(`${path} heading`, 'Boolean(document.querySelector(".tx-app-title"))');
       await sleep(300);
       const screen = await evaluate(`(() => {
-        const tabs = document.querySelector(".tx-app-tabs");
-        const touch = [...document.querySelectorAll(".tx-app-tab, .tx-option, .tx-switch, .tx-btn, .tx-links a")];
+        const tabs = document.querySelector(".tx-set-nav");
+        const touch = [...document.querySelectorAll(".tx-set-link, .tx-option, .tx-switch, .tx-btn, .tx-links a")];
         return {
           vw: window.innerWidth,
           vh: window.innerHeight,
@@ -319,7 +319,7 @@ async function run(origin, browser) {
           tabsFixed: tabs ? getComputedStyle(tabs).position === "fixed" : true,
           header: Boolean(document.querySelector(".top .brand")?.checkVisibility() && document.querySelector(".menu-btn")?.checkVisibility()),
           footer: Boolean(document.querySelector("footer a")),
-          current: document.querySelector('.tx-app-tab[aria-current="page"]')?.textContent?.trim() || "",
+          current: document.querySelector('.tx-set-link[aria-current="page"]')?.textContent?.trim() || "",
           small: touch.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent.trim().slice(0, 30)),
           text: document.body.innerText,
         };
@@ -478,23 +478,23 @@ async function run(origin, browser) {
   }
 
   // ---- the same screens on a computer: the site's own header, and the
-  // screens as tabs in the page.
+  // sections in a list beside the page.
   await size(1280, 800, false);
   for (const [path, title] of [
-    ["/ai", "Models"],
-    ["/machine", "Machine"],
+    ["/ai", "AI"],
+    ["/machine", "Set up a computer"],
   ]) {
     await go(path);
     await until(`${path} heading, wide`, 'Boolean(document.querySelector(".tx-app-title"))');
     await sleep(300);
     const wide = await evaluate(`({
-      tabs: getComputedStyle(document.querySelector(".tx-app-tabs")).position,
+      tabs: getComputedStyle(document.querySelector(".tx-set-nav")).position,
       site: Boolean(document.querySelector(".top .nav-g")?.checkVisibility()),
       sw: document.documentElement.scrollWidth,
     })`);
     expect(
-      `${path} on a computer has its screens as tabs in the page`,
-      wide.tabs === "static",
+      `${path} on a computer has its sections in a list beside the page`,
+      wide.tabs === "sticky",
       wide.tabs,
     );
     expect(`${path} on a computer shows the site's links`, wide.site, String(wide.site));

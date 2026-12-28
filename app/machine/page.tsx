@@ -7,7 +7,7 @@ import { postgresPortalStore } from "@/lib/portal-store";
 import type { MachinePrefs } from "@/lib/profile";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: `Machine · ${SITE.name}` };
+export const metadata: Metadata = { title: `Set up a computer · ${SITE.name}` };
 export const dynamic = "force-dynamic";
 
 /**
@@ -29,7 +29,7 @@ export default async function MachinePage() {
       current="machine"
       signedIn={Boolean(session)}
       portal={portal}
-      title="Machine"
+      title="Set up a computer"
       lede="Choose, and copy the lines into your configuration. Every line is an option Tlonix has."
     >
       <MachineMaker initial={initial} signedIn={Boolean(session)} />

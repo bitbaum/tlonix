@@ -1,5 +1,6 @@
 "use client";
 
+import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Group } from "@/components/portal/shell";
 import {
@@ -8,10 +9,12 @@ import {
   TERMINALS,
   normaliseMachinePrefs,
   renderFlakeSnippet,
+  renderProviderSnippet,
   type MachinePrefs,
   type SkyLook,
 } from "@/lib/profile";
 
+const example = BYOK_VENDORS[0];
 const KEY = "tlonix-machine-v1";
 const CHANGED = "tlonix:machine-change";
 
@@ -178,7 +181,7 @@ export function MachineMaker({
               {
                 "Nothing said to Virgil leaves the computer. The model is downloaded once; other models are on "
               }
-              <a href="/ai">Models</a>.
+              <a href="/ai">AI</a>.
             </span>
           </span>
           <input
@@ -188,6 +191,20 @@ export function MachineMaker({
           />
         </label>
       </Group>
+
+      {example ? (
+        <Group title="Another AI for the computer">
+          <details className="tx-fold">
+            <summary>By its address, for people who configure by hand</summary>
+            <p className="tx-card-note">
+              Any provider that speaks the usual protocol. For {example.label}:
+            </p>
+            <pre className="tx-lines" data-testid="provider-lines">
+              <code>{renderProviderSnippet(example.baseUrl, "the model's name")}</code>
+            </pre>
+          </details>
+        </Group>
+      ) : null}
 
       <Group title="Your lines">
         <pre className="tx-lines" data-testid="machine-lines" ref={lines}>
