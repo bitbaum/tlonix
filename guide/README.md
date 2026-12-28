@@ -188,6 +188,9 @@ is the same as Meta+Alt+Space.
   World of one evening stands in that hour for good: its sun, moon and stars, and the weather there was, asked of
   Open-Meteo by day and place (0.1 degree) unless the person told it or the
   weather from the internet is switched off.
+- **Mail** (`server/mail.mjs`, `server/mail.py`): the person's own mailbox over
+  IMAP and SMTP, with a password made for it, kept in the keyring. Opened
+  read-only; a mail goes out only after a yes to its whole text.
 - **OrangeCat and Loki**: one sign-in in the person's browser
   (`server/account.mjs`: OAuth with PKCE, the answer comes to 127.0.0.1, the
   refresh token stays in the keyring). What can be done there the products say

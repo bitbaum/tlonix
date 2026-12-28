@@ -49,6 +49,9 @@ export type TlonixView = { linked: boolean; name: string; code?: string; picture
 export type LokiView = { agent: boolean; key: boolean; running: boolean; known: boolean | null; name: string; said: string; code?: string; page?: string; trouble?: string };
 export type HelpersView = { said: string; missing?: boolean; error?: string; level?: string; folders?: string[]; levels?: { id: string; name: string; means: string[]; stillPossible: string[] }[]; weak?: string[]; notes?: string[]; running?: number };
 export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };
+/** Their mailbox. MailAbout: what an address needs before it can be connected. */
+export type MailView = { connected: boolean; address?: string; place?: string; shut?: string };
+export type MailAbout = { ok: boolean; not?: string; name?: string; page?: string; need?: string; servers?: boolean };
 export type Proposal = {
   id: string;
   kind: "install" | "timezone" | "language" | "chargeLimit" | "printing" | "terminal" | "localModel" | "edit" | "undo";

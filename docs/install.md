@@ -440,6 +440,15 @@ sees your projects and websites in Loki. What he reads there goes on to the
 model that answers you. Anything that reaches others waits for your yes. You
 can sign out there, or remove this computer in OrangeCat's settings.
 
+### Your mail
+
+Settings, "Virgil and models", "Your mail" connects your mailbox. Gmail,
+iCloud and Fastmail make a password just for Virgil; for most others you type
+the two servers your mail company names. Outlook and Hotmail do not work yet.
+Then ask: "anything new?", "what did Anna write?", "answer that I am coming".
+He shows you every mail before it goes and sends nothing without your yes. He
+deletes, moves and marks nothing.
+
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
 

@@ -4,7 +4,7 @@
 import { Children, useEffect, useState, type ReactNode } from "react";
 import { ago, api } from "./api";
 import { Control, type Change } from "./controls";
-import type { AccountView, LokiView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
+import type { AccountView, LokiView, MailAbout, MailView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
 
 export type Asked = { area?: string; setting?: string };
 
@@ -267,6 +267,90 @@ export function Account({ account, onTrouble }: { account: AccountView | null; o
   );
 }
 
+/** Their mailbox: an address, a password made for this, and it is tried at once. */
+export function Mailbox({ mail, onTrouble }: { mail: MailView | null; onTrouble: Ctx["onTrouble"] }) {
+  const [open, setOpen] = useState(false);
+  const [address, setAddress] = useState("");
+  const [about, setAbout] = useState<MailAbout | null>(null);
+  const [password, setPassword] = useState("");
+  const [servers, setServers] = useState({ imap: "", smtp: "" });
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState("");
+  const close = () => (setOpen(false), setAbout(null), setPassword(""), setWrong(""));
+  const next = async () => {
+    setBusy(true);
+    setWrong("");
+    try {
+      if (!about?.ok) {
+        const a = await api<MailAbout>("/api/mail", { act: "about", address });
+        if (a.ok) setAbout(a);
+        else setWrong(a.not ?? "That is no mail address.");
+      } else {
+        await api("/api/mail", { act: "connect", address, password, ...servers });
+        close();
+      }
+    } catch (e) {
+      setWrong((e as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <section className="g-place g-facts" aria-label="Your mail">
+      <header>
+        <h2>Your mail</h2>
+      </header>
+      <p className="g-quiet">Virgil finds and reads your mail when you ask, and writes answers. He sends nothing before you say yes to it, and he never deletes anything. Your mail goes through no server of ours; what he reads goes to the model you chose for him.</p>
+      <div className="g-fact">
+        <span className="g-name">{!mail ? "Looking…" : mail.connected ? "Connected" : "Not connected"}</span>
+        <span>{mail?.connected ? `${mail.address} (${mail.place})` : mail?.shut ? "The keyring of this computer is locked, so Virgil cannot tell. Unlock it and open this page again." : "Gmail, iCloud, Fastmail and most others. Not Outlook yet."}</span>
+        <button type="button" className="g-ghost small" disabled={!mail || Boolean(mail.shut)} onClick={() => (mail?.connected ? void api("/api/mail", { act: "disconnect" }).catch((e) => onTrouble(e.message)) : open ? close() : setOpen(true))}>
+          {mail?.connected ? "Disconnect" : open ? "Stop" : "Connect"}
+        </button>
+      </div>
+      {open && !mail?.connected ? (
+        <form className="g-mailbox" onSubmit={(e) => (e.preventDefault(), void next())}>
+          <label>
+            Your mail address
+            <input type="email" value={address} autoFocus autoComplete="off" onChange={(e) => (setAddress(e.target.value), setAbout(null), setWrong(""))} />
+          </label>
+          {about?.ok ? (
+            <>
+              {about.page ? (
+                <p className="g-quiet">
+                  {about.name} makes a password just for Virgil. Your usual one stays with you. {about.need}{" "}
+                  <button type="button" className="g-ghost small" onClick={() => void api("/api/mail", { act: "page", address }).catch((e) => onTrouble(e.message))}>
+                    Make one at {about.name}
+                  </button>
+                </p>
+              ) : (
+                <>
+                  <p className="g-quiet">Your mail company names these two on its help pages.</p>
+                  <label>
+                    Server for reading (IMAP)
+                    <input value={servers.imap} placeholder="imap.example.org" autoComplete="off" spellCheck={false} onChange={(e) => setServers({ ...servers, imap: e.target.value })} />
+                  </label>
+                  <label>
+                    Server for sending (SMTP)
+                    <input value={servers.smtp} placeholder="smtp.example.org" autoComplete="off" spellCheck={false} onChange={(e) => setServers({ ...servers, smtp: e.target.value })} />
+                  </label>
+                </>
+              )}
+              <label>
+                {about.page ? "That password" : "Password"}
+                <input type="password" value={password} autoComplete="off" onChange={(e) => (setPassword(e.target.value), setWrong(""))} />
+              </label>
+            </>
+          ) : null}
+          {wrong ? <p role="alert">{wrong.charAt(0).toUpperCase() + wrong.slice(1)}{/[.!?]$/.test(wrong) ? "" : "."}</p> : null}
+          <button type="submit" className="g-primary" disabled={busy || !address.trim() || (about?.ok === true && !password)}>
+            {busy ? "One moment…" : about?.ok ? "Connect" : "Next"}
+          </button>
+        </form>
+      ) : null}
+    </section>
+  );
+}
+
 /** This computer on their Loki account: looked up when the page opens, and changed right here. */
 export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; onTrouble: Ctx["onTrouble"]; onAsk: Ctx["onAsk"] }) {
   const [sure, setSure] = useState(false);
@@ -295,7 +379,7 @@ export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; on
 }
 
 /** What leaves this computer, one line each; the same list as the network ledger's, in plain words. */
-export function Privacy({ models, speech, account, onPage }: { account: AccountView | null; models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
+export function Privacy({ models, speech, account, mail, onPage }: { account: AccountView | null; mail: MailView | null; models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
   const mind = models?.name ?? "none";
   const says =
     mind === "none" ? "Nowhere: no AI model is chosen."
@@ -338,6 +422,7 @@ export function Privacy({ models, speech, account, onPage }: { account: AccountV
       <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
       <Fact name="Looking things up" say={mind === "none" || mind === "local" || mind === "ollama" ? "Not with the model you chose: it does not search the web." : "When Virgil searches for you, his search words go to the company that thinks for him, or to Wikipedia and the GDELT news archive. This computer opens the pages he reads, without any sign-in of yours."} fix={null} />
       <Fact name="Your OrangeCat account" say={account?.signedIn ? "Virgil asks OrangeCat and Loki when you want something from there. What he reads there goes on to the model that answers you. The sign-in is in this computer's keyring." : "Not connected."} fix={null} />
+      <Fact name="Your mail" say={mail?.connected ? "This computer fetches it straight from your mail company. A mail he reads for you goes on to the model that answers you. The password is in this computer's keyring." : "Not connected."} fix={null} />
       <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. Your own files play from your disk. For an artist Virgil opens the music service among your apps, which then sees the name. For other music, or with no such service, he looks up the word at radio-browser.info, and the station plays from its own address." fix={null} />
       <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
       <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />
