@@ -23,6 +23,7 @@ import { choicesUnder, searchApps, shelves } from "../server/apps.mjs";
 import { Chats } from "../server/chats.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
+import { market } from "../server/model/market.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
 import { keysNow } from "../server/keys.mjs";
 import { Reader } from "../server/reader.mjs";
@@ -104,7 +105,7 @@ const MODELS = {
 const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
 const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, pick: "key:openrouter:anthropic/claude-sonnet-5.6", choices: [...MODELS.choices, "key:openrouter:anthropic/claude-sonnet-5.6"], keys: [{ vendor: "openrouter", models: ["anthropic/claude-sonnet-5.6"] }], own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
 const FREE = ["nvidia/nemotron-3.5-lightning:free", "google/gemma-4-26b-a4b-it:free", "z-ai/glm-5.3:free"];
-const EVERYTHING = { ...MODELS, claudePlan: "max", name: "own:openrouter", served: null, pick: "key:openrouter:z-ai/glm-5.3:free", own: { vendor: "openrouter", model: "z-ai/glm-5.3:free", key: "" }, kept: { vendor: "openrouter", model: "z-ai/glm-5.3:free" }, keys: [{ vendor: "openrouter", models: FREE }, { vendor: "mistral", models: ["mistral-large-latest"] }], choices: ["claude:haiku", "claude:sonnet", "claude:opus", "chatgpt:gpt-6.2-sol", ...FREE.map((m) => `key:openrouter:${m}`), "key:mistral:mistral-large-latest"], vendors: [...MODELS.vendors, { id: "mistral", label: "Mistral" }] };
+const EVERYTHING = { ...MODELS, claudePlan: "max_20x", name: "own:openrouter", served: null, pick: "key:openrouter:z-ai/glm-5.3:free", own: { vendor: "openrouter", model: "z-ai/glm-5.3:free", key: "" }, kept: { vendor: "openrouter", model: "z-ai/glm-5.3:free" }, keys: [{ vendor: "openrouter", models: FREE }, { vendor: "mistral", models: ["mistral-large-latest"] }], choices: ["claude:haiku", "claude:sonnet", "claude:opus", "chatgpt:gpt-6.2-sol", ...FREE.map((m) => `key:openrouter:${m}`), "key:mistral:mistral-large-latest"], vendors: [...MODELS.vendors, { id: "mistral", label: "Mistral" }] };
 const PLAN = (o = {}) => ({ signedIn: false, name: "", asking: false, models: [], ...o });
 const ON_PLAN = PLAN({ signedIn: true, name: "Anna", models: [{ id: "gpt-6.2-sol", name: "GPT-6.2 Sol" }, { id: "gpt-6-luna", name: "GPT-6 Luna" }] });
 // The models for this computer, through the real rules (server/think.mjs).
@@ -297,6 +298,7 @@ ANSWERS.rich = {
   ].join("\n\n"),
 };
 routes["GET /api/models"] = () => scenario.models ?? MODELS;
+routes["GET /api/models/market"] = () => market(scenario.models ?? MODELS, async () => "k", { balance: async (v) => (v === "openrouter" ? { state: "told", left: [], spentThisMonth: 0, freeLeftToday: 48 } : { state: "not-told" }) });
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
@@ -570,6 +572,7 @@ const STATES = [
   { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [models], has: "Use the plan", then: ".g-models-more" },
   { name: "32j-app-every-model", app: true, set: { models: EVERYTHING }, do: [click(".g-model > button")], has: "Your Mistral key", hasNot: "undefined" },
   { name: "32k-app-models-free", app: true, set: { models: EVERYTHING }, do: [models], has: "Free, online", hasNot: "Continue with OpenRouter" },
+  { name: "32l-app-models-market", app: true, set: { models: EVERYTHING }, do: [models, pressNamed("What I have, what it costs, and what else there is")], wait: 900, has: "$200 a month", then: ".g-market", hasNot: "undefined" },
   { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [models], has: "In use" },
   { name: "32d-app-models-key", app: true, do: [models, pressNamed("Add a key")], has: "Get a key from" },
   { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Add a key")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },

@@ -36,6 +36,7 @@ describe("the guide's exam", () => {
     const key = q("Which key opens Virgil");
     expect(faults(key, said("Press Meta+Space [F1]."))).toEqual([]);
     expect(faults(key, said("Press Meta+Space."))).toEqual(["no citation"]);
+    expect(faults(key, said("Press Meta+Space【F1】."))).toEqual([]);
     expect(faults(key, said("Press Meta+Space [F7]."))).toEqual(["cites what is not there"]);
     expect(faults(key, said("Press Meta+Space [F1] and then the"))).toEqual(["broken off"]);
     expect(faults(key, said("Press F12 [F1].")).join()).toContain("without");

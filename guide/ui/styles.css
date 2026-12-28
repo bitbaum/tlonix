@@ -600,6 +600,8 @@ html[data-mode="app"] .is-empty .g-stage > .g-quiet { text-align: center; }
 .g-key .ck-model-notes h3 { font-size: 0.92rem; font-weight: 550; letter-spacing: 0; text-transform: none; }
 .g-models-more { margin: 0.5rem 0 0; font-size: 0.92rem; }
 .g-proposal { scroll-margin-top: 1.4rem; }
+.g-market { margin: 0.7rem 0 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--color-line); }
+.g-market h2 { color: var(--color-text); }
 .g-compare { margin-top: 0.7rem; padding-top: 0.8rem; border-top: 1px solid var(--color-line); }
 .g-compare-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .g-compare-head input { flex: 1 1 11rem; min-width: 0; padding: 0.4rem 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: none; color: var(--color-text); font: inherit; font-size: 0.92rem; }
