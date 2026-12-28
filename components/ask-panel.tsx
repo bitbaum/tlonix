@@ -29,34 +29,21 @@ import {
   type Citations,
 } from "@/lib/ask/protocol";
 import { suggestTlonixScreens } from "@/lib/ask/screens";
+import {
+  DEFAULT_STARTERS,
+  OFFERED_PAPERS,
+  PAPER_STARTERS,
+  PAGE_STARTERS,
+  pageKey,
+  paperStarter,
+} from "@/lib/ask/starters";
 import { SITE } from "@/lib/site";
-
-/**
- * The guide's chat. Every part a visitor touches is @bitbaum/chatkit: the
- * screen, the thread, the composer (with microphone and file/image attachments),
- * the model chip and the model sheet.
- *
- * The conversation lives in this component and nowhere else: closing the tab
- * forgets it, and the server never keeps questions, attachments, or keys.
- */
-const DEFAULT_STARTERS = [
-  "What is Tlonix, in plain words?",
-  "How does it run on weak or old laptops?",
-  "What works today, and what is only planned?",
-  "What does Virgil do on my computer?",
-] as const;
 
 /** A paper on the Frontier page the visitor asks about (site/js/frontier.js hands it over). */
 interface AskPaper {
   id: string;
   title: string;
 }
-const PAPER_STARTERS = [
-  "What is this paper about, in plain words?",
-  "What did the authors find, and how sure can we be?",
-  "What is new here, compared with what came before?",
-  "What are its limits and open questions?",
-] as const;
 function cleanPaper(value: unknown): AskPaper | null {
   const paper = value as { id?: unknown; title?: unknown } | null;
   if (!paper || typeof paper.id !== "string" || typeof paper.title !== "string") return null;
@@ -65,116 +52,13 @@ function cleanPaper(value: unknown): AskPaper | null {
   return id && title ? { id, title } : null;
 }
 
-const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[] }> = {
-  "technology.html": {
-    label: "Technology",
-    starters: [
-      "How does Tlonix run on weak or old laptops?",
-      "What actually ships in Tlonix 0.3.0-preview?",
-      "How does Tlonix compare with macOS and NixOS?",
-      "What happens when an update breaks something?",
-    ],
-  },
-  "library.html": {
-    label: "Library",
-    starters: [
-      "What is Tlonix's answer to AI safetyism?",
-      "Which works in the Library are best to start with?",
-      "How do the Library's ideas connect to Tlonix?",
-      "What is the Orbis?",
-    ],
-  },
-  "install.html": {
-    label: "Install",
-    starters: [
-      "I'm switching from Windows for the first time — walk me through it.",
-      "Can an older laptop with 4 GB RAM run Tlonix?",
-      "How do I install Tlonix on top of NixOS?",
-      "How do I turn off Secure Boot to boot from USB?",
-    ],
-  },
-  "apps.html": {
-    label: "Apps",
-    starters: [
-      "How do I run or replace Photoshop on Tlonix?",
-      "How do I switch between Kitty + Zellij and Ghostty?",
-      "Do Steam games and Office work on Tlonix?",
-      "What private messengers run cleanly on Tlonix?",
-    ],
-  },
-  "sovereignty.html": {
-    label: "Freedom tech",
-    starters: [
-      "Where are my files and secrets kept if my laptop is lost?",
-      "How does Tlonix stay model-agnostic?",
-      "How do Tlonix, Loki, OrangeCat, and Substrata connect?",
-      "How do SimpleX, Tor, and IPFS work on Linux?",
-    ],
-  },
-  "music.html": {
-    label: "Music",
-    starters: [
-      "What can I do in Klangy?",
-      "How do I mix two pieces that fit?",
-      "Can Klangy make new music?",
-      "Is all the music free to share?",
-    ],
-  },
-  "worlds.html": {
-    label: "Worlds",
-    starters: [
-      "How do Full, Calm, and Still looks work?",
-      "How do Worlds change each day?",
-      "How can I teleport to another World?",
-      "Does the sky send my exact location?",
-    ],
-  },
-  "sky.html": {
-    label: "The sky",
-    starters: [
-      "How is the live sky computed?",
-      "What data leaves my computer for weather?",
-      "How do I install just the sky wallpaper?",
-      "How do Full, Calm, and Still looks save CPU?",
-    ],
-  },
-  "guide.html": {
-    label: "Virgil",
-    starters: [
-      "Which AI models and providers can Virgil use?",
-      "How does Virgil's Keep and Undo approval work?",
-      "Can Virgil run completely offline with Ollama?",
-      "What settings can Virgil change today?",
-    ],
-  },
-  "whitepaper.html": {
-    label: "White paper",
-    starters: [
-      "What are the real limits of rollback?",
-      "How does the change loop protect my system?",
-      "What works today versus what is planned?",
-      "How is trust verified outside the vendor?",
-    ],
-  },
-  "manual.html": {
-    label: "Manual",
-    starters: [
-      "How do I roll back a bad system update?",
-      "What network calls does Tlonix make on its own?",
-      "How do I switch between Full and Light profiles?",
-      "How does the flake layout work?",
-    ],
-  },
-};
-
-function pageKey(route: string | null): string {
-  if (!route) return "";
-  return (
-    route
-      .replace(/^\/(ru|de|fr|es|pt-BR|ja|zh|ko|ar)(?:\/|$)/, "/")
-      .replace(/^\/+/, "")
-      .split(/[?#]/)[0] || "index.html"
-  );
+/** The papers on the visitor's screen, as the Frontier page names them (site/js/frontier.js). */
+function cleanPapers(value: unknown): AskPaper[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, OFFERED_PAPERS)
+    .map(cleanPaper)
+    .filter((paper) => paper !== null);
 }
 
 /** A colour or a number list, as the site's stylesheet writes them. Nothing else is applied. */
@@ -235,18 +119,27 @@ function toAskAttachments(list: readonly Attachment[] | undefined): AskAttachmen
   return out;
 }
 
+/**
+ * The guide's chat. Every part a visitor touches is @bitbaum/chatkit: the
+ * screen, the thread, the composer (with microphone and file/image attachments),
+ * the model chip and the model sheet.
+ *
+ * The conversation lives in this component and nowhere else: closing the tab
+ * forgets it, and the server never keeps questions, attachments, or keys.
+ */
 export function AskPanel({
   initialName,
   initialQuestion,
+  initialRoute,
 }: {
   initialName?: string;
   initialQuestion?: string;
+  /** The page the visitor is on: known to the server, so its questions are the first ones drawn. */
+  initialRoute?: string;
 }) {
   const [name, setName] = useState(() => cleanName(initialName) || SITE.guide);
-  const [hostRoute, setHostRoute] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return new URLSearchParams(window.location.search).get("route");
-  });
+  const [hostRoute, setHostRoute] = useState<string | null>(initialRoute ?? null);
+  const [offered, setOffered] = useState<AskPaper[]>([]);
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [paper, setPaper] = useState<AskPaper | null>(null);
   const paperRef = useRef<AskPaper | null>(null);
@@ -434,6 +327,7 @@ export function AskPanel({
         question?: unknown;
         route?: unknown;
         paper?: unknown;
+        papers?: unknown;
       } | null;
       if (!data || data.source !== HOST_SOURCE) return;
       if (data.type === "theme") {
@@ -449,6 +343,7 @@ export function AskPanel({
         setName(called || SITE.guide);
         if (typeof data.route === "string") {
           setHostRoute(data.route);
+          setOffered(cleanPapers(data.papers));
           // The visitor went on to another page: the paper stays behind on the Frontier.
           if (pageKey(data.route) !== "frontier.html") about(null);
         }
@@ -532,9 +427,18 @@ export function AskPanel({
 
   const sending = live !== null;
   const pageCtx = paper
-    ? { label: "this paper", starters: PAPER_STARTERS }
-    : ROUTE_CONTEXT[pageKey(hostRoute)];
-  const starters = pageCtx?.starters ?? DEFAULT_STARTERS;
+    ? { label: "Paper", about: "this paper", starters: PAPER_STARTERS }
+    : PAGE_STARTERS[pageKey(hostRoute)];
+  // On the Frontier the visitor is offered the papers in front of them.
+  const papersAsked = new Map(
+    paper ? [] : offered.map((one) => [paperStarter(one.title), one] as const),
+  );
+  const starters = [...papersAsked.keys(), ...(pageCtx?.starters ?? DEFAULT_STARTERS)].slice(0, 4);
+  const pick = (prompt: string) => {
+    const one = papersAsked.get(prompt);
+    if (one) about(one);
+    ask(one ? PAPER_STARTERS[0] : prompt);
+  };
   const lastAssistant =
     !sending && messages.length > 0 && messages[messages.length - 1]?.role === "assistant"
       ? messages[messages.length - 1]
@@ -554,9 +458,7 @@ export function AskPanel({
             <span className="tx-ask-brand">
               <span className="tx-ask-dot" aria-hidden="true" />
               <span className="tx-ask-name">{name}</span>
-              {pageCtx ? (
-                <span className="tx-ask-ctx">{paper ? "Paper" : pageCtx.label}</span>
-              ) : null}
+              {pageCtx ? <span className="tx-ask-ctx">{pageCtx.label}</span> : null}
             </span>
             <span className="tx-ask-actions">
               <ModelChip
@@ -611,7 +513,7 @@ export function AskPanel({
             ) : null}
             <Composer
               onSend={(text, attachments) => ask(text, attachments)}
-              placeholder={pageCtx ? `Ask about ${pageCtx.label}…` : `Ask about ${SITE.name}…`}
+              placeholder={pageCtx ? `Ask about ${pageCtx.about}…` : `Ask about ${SITE.name}…`}
               ariaLabel={`Your question for ${name}`}
               sending={sending}
               onStop={stop}
@@ -658,11 +560,11 @@ export function AskPanel({
                 paper
                   ? `Ask ${name} about \u201c${paper.title}\u201d instead of reading it.`
                   : pageCtx
-                    ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
+                    ? `Ask ${name} about ${pageCtx.about}, or anything about ${SITE.name}.`
                     : `${name} explains ${SITE.name}, grounded in these pages.`
               }
               starters={starters}
-              onPick={(prompt) => ask(prompt)}
+              onPick={pick}
             />
           }
         >
