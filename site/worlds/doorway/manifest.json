@@ -6,6 +6,7 @@
   "prompt": "From a friend's painting of a street at night: a terrace of ochre brick houses with pale stone blocks around bay and sash windows, some blinds glowing, some rooms dark, one white door brightly lit beside a dark blue one, gate piers with stone balls, a hedge, railings, a pale old camper van parked at the kerb with small lights inside, one orange and white road cone, a white line on the road, and a dark tree trunk leaning across the near side.",
   "author": "Tlonix",
   "licence": "MIT",
+  "credits": [{ "name": "Anja Dräger", "for": "the painting it began from" }],
   "tier": 1,
   "calmFps": 2,
   "music": ["nocturnal", "still", "warm"],

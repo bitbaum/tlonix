@@ -327,6 +327,9 @@ def main():
     app = QCoreApplication(sys.argv[:1])
     app.setApplicationName("tlonix-world-music")
     QLoggingCategory.setFilterRules("qt.multimedia.*=false")  # a description of every recording, into the journal
+    if not QMediaPlayer().isAvailable():  # without it every piece would stand still at its first second
+        print("[world music] Qt's sound plugins are not here", file=sys.stderr)
+        return 1
     bus = QDBusConnection.sessionBus()
     if not bus.isConnected():
         print("[world music] no session bus: the desktop could not pause it", file=sys.stderr)
