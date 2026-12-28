@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain JavaScript, shared with the desktop
 import * as V from "../distro/worlds/lib/visitors.js";
 
 // Who passes by a World: distro/worlds/lib/visitors.js, drawn on the site and on the desktop.

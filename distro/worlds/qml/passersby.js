@@ -31,7 +31,7 @@ function whoComes(list, light, rnd) {
 
 // One visit from beginning to end: how long it lasts and how large a canvas it needs.
 function visit(who, view, rnd) {
-  const v = { kind: who.kind, dir: rnd() < 0.5 ? 1 : -1, seed: rnd(), lamp: who.lamp || 0 };
+  const v = { kind: who.kind, dir: rnd() < 0.5 ? 1 : -1, seed: rnd(), lamp: who.lamp || 0, seconds: 0, w: 0, h: 0, feet: 0 };
   if (BEASTS[who.kind]) {
     const b = BEASTS[who.kind], perMetre = view.h / (2 * view.fov) / who.z, half = view.w / 2 / perMetre + b.tall * 2.6;
     v.unit = b.tall * perMetre; v.half = half; v.perMetre = perMetre;
