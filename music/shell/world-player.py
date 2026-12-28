@@ -91,7 +91,7 @@ class Player(QObject):
         kept = read(state, {})
         self.heard = [i for i in kept.get("heard", []) if i in self.tracks]
         self.id, self.at = (kept.get("id") if kept.get("id") in self.tracks else None), int(kept.get("at") or 0)
-        self.port, self.offline, self.begun, self.wanted, self.told = None, 0, False, False, {}
+        self.port, self.offline, self.begun, self.wanted, self.told = None, 0, False, False, None
         self.out = QAudioOutput(self)
         self.sound = QMediaPlayer(self)
         self.sound.setAudioOutput(self.out)
@@ -217,21 +217,21 @@ class Player(QObject):
         by = [n for n in (t.get("composer"), t.get("performer")) if n]
         said = {
             "mpris:trackid": QDBusObjectPath("/com/tlonix/world/" + re.sub(r"[^A-Za-z0-9_]", "_", self.id)),
-            "xesam:title": t["title"], "xesam:artist": list(dict.fromkeys(by)), "tlonix:id": self.id,
+            "xesam:title": t["title"], "xesam:artist": names(dict.fromkeys(by)), "tlonix:id": self.id,
         }
         if (t.get("licence") or {}).get("id"):
-            said["xesam:comment"] = [t["licence"]["id"]]
+            said["xesam:comment"] = names([t["licence"]["id"]])
         length = self.sound.duration() if self.sound.duration() > 0 else int(t.get("seconds", 0)) * 1000
         return {**said, "mpris:length": long(length * 1000)}
 
     def tell(self):
         now = {"PlaybackStatus": "Playing" if self.playing() else "Paused", "Metadata": self.about(), "CanGoPrevious": True}
-        seen = json.dumps(now, default=str)
+        seen = (now["PlaybackStatus"], self.id, self.sound.duration())
         if seen == self.told:
             return
         self.told = seen
         m = QDBusMessage.createSignal(PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged")
-        m.setArguments([PLAYER, now, QDBusArgument([], QMetaType.Type.QStringList.value)])
+        m.setArguments([PLAYER, now, names([])])
         QDBusConnection.sessionBus().send(m)
 
     def moved(self):
@@ -243,6 +243,11 @@ class Player(QObject):
 def long(n):
     """MPRIS counts in 64 bits, whatever the number."""
     return QDBusArgument(int(n), QMetaType.Type.LongLong.value)
+
+
+def names(them):
+    """A list of words as MPRIS wants it ("as"); a plain list goes out as a list of anything, and the bar shows no name."""
+    return QDBusArgument(list(them), QMetaType.Type.QStringList.value)
 
 
 @pyqtClassInfo("D-Bus Interface", ROOT)

@@ -805,6 +805,8 @@
           machine.sleep(4)
           machine.screenshot("playing-started")
           first = world_music("Metadata")
+          # Who made it is told in the form the bar reads.
+          assert '"xesam:artist" as ' in first, first
           machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/")
           machine.fail("pgrep -u alice -f '[m]usic-shell.py'")
           machine.succeed("${asAlice "tlonix-world-music toggle"}")
