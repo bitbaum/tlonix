@@ -36,9 +36,22 @@ FocusScope {
     Layout.preferredWidth: wide
     Layout.minimumWidth: wide
     Layout.maximumWidth: wide
-    Layout.preferredHeight: Math.min(column.implicitHeight + 2 * column.y, high)
-    Layout.minimumHeight: Layout.preferredHeight
-    Layout.maximumHeight: Layout.preferredHeight
+    readonly property real tall: Math.min(column.implicitHeight + 2 * column.y, high)
+    property real least: tall
+    Layout.preferredHeight: tall
+    Layout.minimumHeight: least
+    Layout.maximumHeight: tall
+    // The window follows, but where rows arrive while it is still being put on the screen, the
+    // answer to an earlier wish can come last and undo the later one. So it is looked at
+    // afterwards, and asked for again. (A new least height is what Plasma acts on.)
+    readonly property bool short: height > 0 && height + 1.5 < tall
+    Timer {
+        interval: 120
+        repeat: true
+        running: panel.bar.expanded && panel.short
+        onTriggered: { panel.least = 0; panel.least = Qt.binding(() => panel.tall); }
+    }
+    onHeightChanged: page.returnToBounds()
 
     // Everything here is light on dark; under a light style it brings its own
     // ground. (Asked of the panel: what is inside it hears of the style late.)
@@ -71,7 +84,10 @@ FocusScope {
     Component.onCompleted: fresh()
     Connections {
         target: panel.bar
-        function onExpandedChanged() { if (panel.bar.expanded) panel.fresh(); }
+        function onExpandedChanged() {
+            if (panel.bar.expanded) panel.fresh();
+            else if (panel.short) console.warn("Tlonix clock: its window stayed at " + panel.height + " of " + panel.tall);
+        }
     }
     // What has the keyboard is in sight.
     readonly property Item held: Window.activeFocusItem

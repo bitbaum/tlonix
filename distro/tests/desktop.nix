@@ -889,6 +889,8 @@
           machine.wait_until_succeeds(awake + "false", timeout=20)
           machine.send_key("esc")
           machine.sleep(2)
+          # All of it was in the window, also what came after it opened.
+          machine.fail("journalctl -b --no-pager | grep 'Tlonix clock: its window stayed at'")
 
       with subtest("two clocks are one: what is set in one is set in the other, by hand or by a script"):
           machine.succeed("${asAlice "sh /etc/tlonix-test/two-clocks.sh"}")
@@ -1270,7 +1272,7 @@
           machine.sleep(6)
           machine.screenshot("a-made-world-its-drafts")
           sketched = machine.succeed("${asAlice "tlonix-guide mcp < ${threeSketches}"}")
-          assert sketched.count('"type":"image"') == 3 and "Only its blue" in sketched, sketched[:2000]
+          assert sketched.count('"type":"image"') == 3 and "Only its blue" in sketched, re.sub(r'"data":"[^"]*"', '"data":"(a picture)"', sketched)[:3000]
           machine.sleep(3)
           machine.screenshot("a-made-world-sketches")
           machine.succeed("${asAlice "tlonix-guide toggle"}")
