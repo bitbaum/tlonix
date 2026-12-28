@@ -1,6 +1,6 @@
 // The playground. A square in a town that was left in one afternoon: a swing, a climbing rocket made of
 // pipes, birches that came up through the asphalt, and far behind them a Ferris wheel. Nobody lights a
-// lamp here. The frames are true lines in space, set down by perspective, and the same lines throw the
+// lamp here, and the wood has come in from every side. The frames are true lines in space, set down by perspective, and the same lines throw the
 // shadows; everything else is a flat plane at its own distance.
 #include <noise>
 #include <sdf>
@@ -8,7 +8,7 @@
 #include <post>
 #include <land>
 
-const float EYE = 1.55, AIR = 0.0021, ZW = 95.0;
+const float EYE = 1.55, AIR = 0.0021, ZW = 64.0;
 const vec3 RUST = vec3(0.2, 0.082, 0.035), SNOW = vec3(0.8, 0.83, 0.88);
 
 float cov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
@@ -16,7 +16,7 @@ float wide() { return smoothstep(0.75, 1.3, uAspect); }
 // a tall frame stands the swing before the rocket and the wheel over both
 vec3 swingAt() { return mix(vec3(-0.75, 0.0, 9.6), vec3(-3.5, 0.0, 10.2), wide()); }
 vec3 rocketAt() { return mix(vec3(2.1, 0.0, 15.5), vec3(4.3, 0.0, 12.6), wide()); }
-float wheelX() { return mix(-8.0, 4.0, wide()); }
+float wheelX() { return mix(-4.6, 0.9, wide()); }
 
 // No lamp for thirty kilometres: what lights the night here is the sky itself, and the eye opens to it.
 vec3 shade(vec3 alb, vec3 n, float sh, float ao) { return alb * (skyLight(n) * (1.1 + 3.4 * uNight) * ao + uKeyColor * max(dot(n, uKeyDir), 0.0) * sh); }
@@ -136,8 +136,8 @@ vec4 wheel(vec3 rd, float px1) {
         float posts = max(abs(abs(c.x) - 0.72) - 0.05, abs(c.y + 0.75) - 0.6), rail = sdBox(c + vec2(0.0, 1.32), vec2(1.0, 0.07));
         float ka = max(max(cov(tub, px), cov(roof, px)), max(cov(posts, px), cov(rail, px)));
         if (ka <= 0.0) continue;
-        vec3 y = mix(vec3(0.62, 0.39, 0.055), vec3(0.45, 0.31, 0.12), hash11(i + 9.0));
-        y = mix(y, RUST, 0.75 * smoothstep(0.45, 0.7, fbm(c * 1.6 + i * 5.0, 3)));
+        vec3 y = mix(vec3(0.8, 0.5, 0.035), vec3(0.62, 0.4, 0.07), hash11(i + 9.0));
+        y = mix(y, RUST, 0.7 * smoothstep(0.5, 0.72, fbm(c * 1.6 + i * 5.0, 3)));
         y = mix(y, SNOW, uSnowCover * 0.9 * cov(-roof - 0.14, px) * step(-0.12, c.y));
         vec3 cn = normalize(vec3(c.x * 0.8, 0.2 - 0.3 * step(c.y, -1.3), -0.8));
         o = wOver(vec4(shade(y, cn, 1.0, 0.85), ka), o);
@@ -153,12 +153,12 @@ vec4 flats(vec3 rd, float z, float x0, float x1, float high, float seed, float p
     if (a <= 0.0 || p.y < 0.0) return vec4(0.0);
     vec2 g = vec2((p.x - x0) / 3.2, p.y / 2.9), id = floor(g), f = fract(g) - 0.5; f *= vec2(3.2, 2.9);
     float h = hash12(id + seed), bay = mod(id.x, 4.0);
-    vec3 alb = vec3(0.42, 0.41, 0.38) * (0.86 + 0.2 * hash12(id * 1.7 + seed)) * (0.8 + 0.35 * fbm(p * vec2(0.4, 0.09) + seed, 4));
-    alb *= 1.0 - 0.35 * smoothstep(0.5, 0.8, fbm(vec2(p.x * 1.4, p.y * 0.12) + seed, 4));                      // where the rain has run
+    vec3 alb = vec3(0.33, 0.33, 0.3) * (0.86 + 0.2 * hash12(id * 1.7 + seed)) * (0.8 + 0.35 * fbm(p * vec2(0.4, 0.09) + seed, 4));
+    alb *= 1.0 - 0.6 * smoothstep(0.42, 0.75, fbm(vec2(p.x * 1.4, p.y * 0.12) + seed, 4));                      // where the rain has run
     alb *= 1.0 - 0.3 * max(cov(1.45 - abs(f.y) - 0.05, px), cov(1.6 - abs(f.x) - 0.05, px));
     float win = cov(sdBox(f - vec2(0.0, 0.1), vec2(bay > 2.5 ? 1.2 : 0.85, 0.75)), px);
-    vec3 pane = vec3(0.016) + skyColor(normalize(vec3(rd.x, abs(rd.y) + 0.12, -rd.z))) * (h < 0.45 ? 0.16 : 0.02) * (1.0 - 0.85 * uNight);
-    float frame = max(cov(abs(f.x - 0.2) - 0.05, px), cov(abs(abs(f.y - 0.1) - 0.72) - 0.05, px)) * step(0.35, h);
+    vec3 pane = vec3(0.009) + skyColor(normalize(vec3(rd.x, abs(rd.y) + 0.12, -rd.z))) * (h > 0.8 ? 0.13 : 0.008) * (1.0 - 0.85 * uNight);
+    float frame = max(cov(abs(f.x - 0.2) - 0.05, px), cov(abs(abs(f.y - 0.1) - 0.72) - 0.05, px)) * step(0.55, h);
     vec3 c = shade(alb, vec3(0.0, 0.0, -1.0), 1.0, 0.9);
     c = mix(c, mix(pane, shade(vec3(0.4 - 0.32 * uNight), vec3(0.0, 0.0, -1.0), 1.0, 0.6), frame), win);
     if (bay > 2.5) {                                                                                            // a balcony, with its shadow above it
@@ -215,6 +215,31 @@ vec4 birch(vec3 rd, float x, float z, float H, float seed, int boughs, float px1
     c = mix(c, lc, clamp(lf.x / max(a, 1e-3), 0.0, 1.0) * (1.0 - 0.6 * trunk * step(0.5, fract(q.y * 1.3 + seed))));
     return vec4(aerial(c, rd, z, AIR), a);
 }
+// ---- the wood -----------------------------------------------------------------------------------------------
+// Forty years of it: crowns grown into one another, pale stems below, darkness between them.
+vec4 thicket(vec3 rd, float z, float tall, float seed, float px1) {
+    vec2 q = rd.xy / rd.z * z + vec2(0.0, EYE); float px = px1 * z, w = tall * 0.6;
+    if (z < ZW) tall *= mix(0.16, 1.0, smoothstep(0.14, 0.42, abs(q.x / z - wheelX() / ZW)));                      // the wheel is seen between them
+    if (q.y > tall * 1.3 || q.y < -0.5) return vec4(0.0);
+    vec4 acc = vec4(0.0); float rough = 0.55 * (fbm(q * 3.1 / w + seed, 4) - 0.5) + 0.4 * (vnoise(q * 11.0 / w + seed) - 0.5) + 0.3 * (vnoise(q * 27.0 / w) - 0.5) * smoothstep(0.12, 0.03, px / w);
+    float lump = fbm(q * 5.0 / w + seed * 3.0, 4);
+    for (int k = 1; k >= -1; k--) {
+        float id = floor(q.x / w) + float(k); vec2 h = hash21(id * 1.93 + seed); float H = tall * (0.55 + 0.7 * h.x), cx = (id + 0.25 + 0.5 * h.y) * w;
+        vec2 e = (q - vec2(cx, H * 0.56)) / vec2(w * (0.62 + 0.3 * h.y), H * 0.46); float d = (length(e) - 1.0 + rough) * w * 0.5, a = cov(d, max(px, 0.05 * w));
+        if (a <= 0.0) continue;
+        vec3 n = normalize(vec3(e.x, e.y + 0.35, -0.7)), alb = mix(vec3(0.05, 0.075, 0.02), vec3(0.2, 0.15, 0.035), smoothstep(0.55, 1.0, h.y + 0.5 * (lump - 0.5)));
+        alb = mix(alb, SNOW * 0.8, uSnowCover * 0.6 * smoothstep(0.45, 0.7, lump));
+        vec3 c = shade(alb, n, 0.8, 0.25 + 0.75 * smoothstep(-0.9, 0.7, e.y)) * (0.35 + 1.3 * lump);
+        acc = wOver(vec4(c, a), acc);
+    }
+    // under the crowns it is dark, and the stems stand in it
+    float low = cov(q.y - tall * (0.34 + 0.25 * fbm(vec2(q.x * 1.7 / w + seed, 2.0), 3)), px * 2.0);
+    float s = q.x * 2.6 / w * 1.6, sid = floor(s), sx = fract(s) - 0.25 - 0.5 * hash11(sid + seed), stem = cov(abs(sx) * w / 4.16 - 0.011 * tall * (0.5 + hash11(sid * 3.1)), px) * step(0.35, hash11(sid * 1.7 + seed));
+    vec3 deep = shade(vec3(0.028, 0.03, 0.016), vec3(0.0, 0.3, -1.0), 0.0, 0.6), pale = shade(vec3(0.4, 0.39, 0.35) * (0.45 + 0.6 * vnoise(vec2(sid, q.y * 5.0))), vec3(0.0, 0.0, -1.0), 0.35, 0.55);
+    acc = wOver(acc, vec4(mix(deep, pale, stem), low));
+    if (acc.a <= 0.0) return vec4(0.0);
+    return vec4(aerial(acc.rgb, rd, z, AIR * 1.3), acc.a);
+}
 // ---- grass --------------------------------------------------------------------------------------------------
 // how thick it stands at a place on the square: along the edges, and wherever the asphalt has split
 float overgrown(vec2 p) {
@@ -246,7 +271,8 @@ vec4 blades(vec3 rd, float z, float tall, float px1) {
 vec3 ground(vec3 rd, float t, float px1) {
     vec3 p = vec3(0.0, EYE, 0.0) + rd * t; float px = px1 * t / max(-rd.y, 0.03), g = overgrown(p.xz), sharp = smoothstep(0.12, 0.015, px);
     float patches = fbm(p.xz * 0.45 + 7.0, 4), grit = vnoise(p.xz * 22.0) * sharp;
-    vec3 alb = vec3(0.2, 0.19, 0.175) * (0.7 + 0.55 * patches + 0.16 * grit);
+    vec3 alb = vec3(0.145, 0.14, 0.13) * (0.65 + 0.65 * patches + 0.18 * grit);
+    float moss = smoothstep(0.47, 0.66, fbm(p.xz * 0.9 + 60.0, 5) + 0.1 * grit); alb = mix(alb, vec3(0.06, 0.082, 0.02) * (0.7 + 0.7 * grit), moss * 0.8);
     vec3 c1 = cells(p.xz * 0.62 + 0.35 * vec2(fbm(p.xz * 1.3, 3), fbm(p.xz * 1.3 + 9.0, 3)));                      // the cracks run where the plates meet
     float crack = smoothstep(0.075, 0.02, c1.y - c1.x) * (0.4 + 0.6 * vnoise(p.xz * 2.0));
     alb = mix(alb, vec3(0.05, 0.055, 0.025), crack * 0.85);
@@ -269,41 +295,42 @@ vec3 ground(vec3 rd, float t, float px1) {
     return aerial(col, rd, t, AIR);
 }
 
-// What stands in rank i, near to far: x its distance, y what it is (0 grass, 1 a frame of pipes, 2 a birch),
-// z how tall, w which one. The last six are the wood that has walked in, three birches to a rank.
+// What stands in rank i, near to far: x its distance, y what it is (0 grass, 1 a frame of pipes, 2 a birch, 3 the wood,
+// 4 the wheel, 5 a block of flats), z how tall, w which one. A rank of far birches has three of them.
 vec4 rank(int i) {
     if (i < 4) return i == 0 ? vec4(5.0, 0.0, 0.42, 0.0) : i == 1 ? vec4(7.2, 0.0, 0.4, 0.0) : i == 2 ? vec4(swingAt().z, 1.0, 0.0, 0.0) : vec4(9.0, 0.0, 0.4, 0.0);
-    if (i < 8) return i == 4 ? vec4(rocketAt().z, 1.0, 0.0, 1.0) : i == 5 ? vec4(13.4, 0.0, 0.55, 0.0) : i == 6 ? vec4(15.0, 2.0, 9.5, 2.3) : vec4(18.0, 0.0, 0.7, 0.0);
-    if (i < 10) return i == 8 ? vec4(21.0, 2.0, 12.5, 5.1) : vec4(26.0, 0.0, 0.9, 0.0);
-    return i < 13 ? vec4(36.0, 2.0, 13.0, 11.0) : vec4(60.0, 2.0, 9.0, 23.0);
+    if (i < 8) return i == 4 ? vec4(rocketAt().z, 1.0, 0.0, 1.0) : i == 5 ? vec4(rocketAt().z + 0.15, 2.0, 7.4, 8.3) : i == 6 ? vec4(13.4, 0.0, 0.55, 0.0) : vec4(15.0, 2.0, 9.5, 2.3);
+    if (i < 12) return i == 8 ? vec4(18.0, 0.0, 0.7, 0.0) : i == 9 ? vec4(21.0, 2.0, 12.5, 5.1) : i == 10 ? vec4(25.0, 3.0, 2.6, 4.0) : vec4(26.0, 0.0, 0.9, 0.0);
+    if (i < 15) return vec4(36.0, 2.0, 13.0, 11.0);
+    if (i < 18) return i == 15 ? vec4(48.0, 3.0, 9.5, 17.0) : i == 16 ? vec4(ZW, 4.0, 0.0, 0.0) : vec4(78.0, 3.0, 9.0, 29.0);
+    return i == 18 ? vec4(110.0, 3.0, 15.0, 41.0) : i == 19 ? vec4(125.0, 5.0, 0.0, 1.0) : vec4(140.0, 5.0, 0.0, 0.0);
 }
 vec4 world(vec2 uv) {
     vec3 rd = camRay(uv); vec2 q = rd.xy / rd.z; float px = pixelCone(1.0), zg = rd.y < -1e-4 ? -EYE / q.y : 1e6;
     vec4 acc = vec4(0.0); float K = wide(), before = 0.0;                                                   // before: what stands nearer than the mist
-    for (int i = 0; i < 16; i++) {
+    vec3 air = fogColor(rd) * 2.3 + vec3(0.024, 0.034, 0.046);
+    for (int i = 0; i < 21; i++) {
         vec4 r = rank(i), one = vec4(0.0);
         if (acc.a > 0.99 || zg < r.x - 1.0) break;                                                             // whatever stands in front hides the work behind it
         if (r.y < 0.5) one = blades(rd, r.x, r.z, px);
         else if (r.y < 1.5) one = metal(frame(int(r.w), q, 0.0, px), rd, r.x);
-        else {
-            float x = i == 6 ? mix(-3.9, -9.2, K) : mix(5.2, 13.2, K), H = r.z, seed = r.w;
-            if (i > 9) {                                                                                       // one birch to a cell, none quite where the last one was
-                float cell = i < 13 ? 5.5 : 4.5, id = floor(q.x * r.x / cell) + float(i < 13 ? i - 11 : i - 14), h = hash11(id * 1.7 + r.w);
-                x = (id + 0.2 + 0.6 * hash11(id + r.w * 2.0)) * cell; H *= 0.6 + 0.55 * h; seed = h * 9.0 + r.w;
-                if (i < 13 && x / r.x > -0.24 && x / r.x < 0.27) continue;                                      // the wheel is seen between them
+        else if (r.y < 2.5) {
+            float x = i == 5 ? rocketAt().x + 0.25 : i == 7 ? mix(-3.9, -9.2, K) : mix(5.2, 13.2, K), H = r.z, seed = r.w;
+            if (i > 11) {                                                                                      // one birch to a cell, none quite where the last one was
+                float id = floor(q.x * r.x / 5.5) + float(i - 13), h = hash11(id * 1.7 + r.w);
+                x = (id + 0.2 + 0.6 * hash11(id + r.w * 2.0)) * 5.5; H *= 0.6 + 0.55 * h; seed = h * 9.0 + r.w;
+                if (abs(x / r.x - wheelX() / ZW) < 0.22) continue;                                               // the wheel is seen between them
             }
-            one = birch(rd, x, r.x, H, seed, i > 12 ? 7 : i > 9 ? 9 : 12, px);
+            one = birch(rd, x, r.x, H, seed, i > 11 ? 9 : 12, px);
         }
+        else if (r.y < 3.5) one = thicket(rd, r.x, r.z, r.w, px);
+        else if (r.y < 4.5) one = wheel(rd, px);
+        else { bool right = r.w > 0.5; one = flats(rd, r.x, right ? 48.0 : -88.0, right ? 137.0 : -56.0, right ? 27.5 : 46.4, right ? 3.0 : 8.0, px); }
         acc = wOver(acc, one);
-        if (i < 9) before = acc.a;
+        if (i < 12) before = acc.a;
+        if (i == 16 && uNight > 0.01) acc = wOver(acc, vec4(air, uNight * 0.7 * exp(-max(q.y, 0.0) * 3.4) * (0.75 + 0.4 * fbm(q * vec2(2.2, 6.0) + 3.0, 3))));
     }
-    if (acc.a < 0.99 && zg > ZW) {
-        acc = wOver(acc, wheel(rd, px));
-        vec3 air = fogColor(rd) * 2.3 + vec3(0.024, 0.034, 0.046);
-        if (uNight > 0.01) acc = wOver(acc, vec4(air, uNight * 0.7 * exp(-max(q.y, 0.0) * 3.4) * (0.75 + 0.4 * fbm(q * vec2(2.2, 6.0) + 3.0, 3))));
-        bool right = q.x > 0.0; if (acc.a < 0.99) acc = wOver(acc, flats(rd, right ? 150.0 : 210.0, right ? 62.0 : -152.0, right ? 151.0 : -76.0, 27.5, right ? 3.0 : 8.0, px));
-        if (acc.a < 0.99) acc = wOver(acc, wFarLand(rd, EYE, 420.0, 24.0, vec3(0.06, 0.075, 0.04), AIR));
-    }
+    if (acc.a < 0.99 && zg > 200.0) acc = wOver(acc, wFarLand(rd, EYE, 420.0, 24.0, vec3(0.06, 0.075, 0.04), AIR));
     if (acc.a < 0.99 && rd.y < 0.0) acc = wOver(acc, vec4(ground(rd, zg / rd.z, px), 1.0));
     // after dark, and toward morning, mist lies between the trees and holds what light there is
     float low = (0.3 + 0.7 * uNight) * smoothstep(12.0, -2.0, uSunElev), far = min(zg, 80.0), drift = fbm(vec2(q.x * 4.0 + uTime * 0.0012, q.y * 13.0), 4);

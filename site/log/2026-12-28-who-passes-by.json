@@ -1,0 +1,79 @@
+{
+  "id": "who-passes-by",
+  "at": "2026-12-28T16:54:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Life at the playground",
+      "body": [
+        "<p>The playground is redrawn: the wood has grown in from every side, the Ferris wheel stands close with its yellow cabins, a birch has come up through the rocket, and the windows of the flats are black.</p>",
+        "<p>Now and then somebody passes by: a fox at the playground, a cat at The lit doorway and in Hearth lane, elsewhere a plane or a few birds. The fox and the cat stop and look at you.</p>",
+        "<p>Under a World’s name there is now only its line and its haiku. The sentence that explained the picture is gone from the screen; screen readers still read it. The playground has a new haiku.</p>"
+      ]
+    },
+    "de": {
+      "title": "Leben auf dem Spielplatz",
+      "body": [
+        "<p>Der Spielplatz ist neu gezeichnet: Der Wald ist von allen Seiten hereingewachsen, das Riesenrad steht nah mit seinen gelben Kabinen, eine Birke ist durch die Rakete gewachsen, und die Fenster der Wohnblocks sind schwarz.</p>",
+        "<p>Ab und zu kommt jemand vorbei: ein Fuchs auf dem Spielplatz, eine Katze in zwei Straßen, anderswo ein Flugzeug oder ein paar Vögel. Fuchs und Katze bleiben stehen und schauen dich an.</p>",
+        "<p>Unter dem Namen einer Welt stehen jetzt nur noch ihre Zeile und ihr Haiku. Der Satz, der das Bild erklärte, ist vom Bildschirm verschwunden; Vorleseprogramme lesen ihn weiterhin. Der Spielplatz hat ein neues Haiku.</p>"
+      ]
+    },
+    "fr": {
+      "title": "De la vie sur l’aire de jeux",
+      "body": [
+        "<p>L’aire de jeux est redessinée : la forêt est entrée de tous côtés, la grande roue se dresse tout près avec ses cabines jaunes, un bouleau a poussé à travers la fusée, et les fenêtres des immeubles sont noires.</p>",
+        "<p>De temps en temps, quelqu’un passe : un renard sur l’aire de jeux, un chat dans deux rues, ailleurs un avion ou quelques oiseaux. Le renard et le chat s’arrêtent et vous regardent.</p>",
+        "<p>Sous le nom d’un Monde, il ne reste que sa phrase et son haïku. La phrase qui expliquait l’image a quitté l’écran ; les lecteurs d’écran la lisent toujours. L’aire de jeux a un nouveau haïku.</p>"
+      ]
+    },
+    "es": {
+      "title": "Vida en el parque infantil",
+      "body": [
+        "<p>El parque infantil está dibujado de nuevo: el bosque ha entrado por todos lados, la noria se alza cerca con sus cabinas amarillas, un abedul ha crecido a través del cohete y las ventanas de los bloques están negras.</p>",
+        "<p>De vez en cuando pasa alguien: un zorro en el parque infantil, un gato en dos calles, en otros Mundos un avión o unos pájaros. El zorro y el gato se paran y te miran.</p>",
+        "<p>Bajo el nombre de un Mundo quedan solo su frase y su haiku. La frase que explicaba la imagen ya no está en pantalla; los lectores de pantalla la siguen leyendo. El parque infantil tiene un haiku nuevo.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Vida no parquinho",
+      "body": [
+        "<p>O parquinho foi redesenhado: a mata entrou por todos os lados, a roda-gigante está perto com suas cabines amarelas, uma bétula cresceu através do foguete e as janelas dos prédios estão pretas.</p>",
+        "<p>De vez em quando alguém passa: uma raposa no parquinho, um gato em duas ruas, em outros Mundos um avião ou alguns pássaros. A raposa e o gato param e olham para você.</p>",
+        "<p>Sob o nome de um Mundo ficam agora só a frase e o haicai. A frase que explicava a imagem saiu da tela; os leitores de tela ainda a leem. O parquinho tem um novo haicai.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Жизнь на детской площадке",
+      "body": [
+        "<p>Детская площадка нарисована заново: лес подступил со всех сторон, колесо обозрения стоит близко со своими жёлтыми кабинками, сквозь ракету проросла берёза, а окна домов черны.</p>",
+        "<p>Иногда кто-то проходит мимо: лиса на детской площадке, кошка на двух улицах, в других Мирах — самолёт или несколько птиц. Лиса и кошка останавливаются и смотрят на вас.</p>",
+        "<p>Под названием Мира теперь только его строка и хайку. Предложение, которое объясняло картину, убрано с экрана; программы чтения с экрана по-прежнему его читают. У детской площадки новое хайку.</p>"
+      ]
+    },
+    "ja": {
+      "title": "遊び場に生きものがいます",
+      "body": [
+        "<p>「遊び場」を描き直しました。森が四方から迫り、黄色いゴンドラの観覧車が近くに立ち、白樺がロケットを突き抜けて伸び、団地の窓は真っ暗です。</p>",
+        "<p>ときどき誰かが通ります。遊び場にはキツネ、二つの通りには猫、ほかのワールドには飛行機や鳥たち。キツネと猫は立ち止まってこちらを見ます。</p>",
+        "<p>ワールドの名前の下は、一行のことばと俳句だけになりました。絵を説明する文は画面から消えましたが、スクリーンリーダーは今も読み上げます。遊び場の俳句は新しくなりました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "游乐场里有了生命",
+      "body": [
+        "<p>“游乐场”重新画过：树林从四面长了进来，带黄色座舱的摩天轮就在近处，一棵白桦穿过火箭长了出来，居民楼的窗户一片漆黑。</p>",
+        "<p>偶尔会有谁经过：游乐场里有狐狸，两条街上有猫，别的世界里有飞机或几只鸟。狐狸和猫会停下来看你。</p>",
+        "<p>世界的名字下面现在只有一句话和一首俳句。解释画面的句子不再显示在屏幕上，屏幕阅读器仍会读出它。游乐场有了一首新俳句。</p>"
+      ]
+    },
+    "ko": {
+      "title": "놀이터에 깃든 생명",
+      "body": [
+        "<p>놀이터를 새로 그렸습니다. 숲이 사방에서 들어왔고, 노란 객차가 달린 대관람차가 가까이 서 있으며, 자작나무가 로켓을 뚫고 자랐고, 아파트 창문은 새까맣습니다.</p>",
+        "<p>가끔 누군가 지나갑니다. 놀이터에는 여우, 두 거리에는 고양이, 다른 월드에는 비행기나 새 몇 마리. 여우와 고양이는 멈춰 서서 당신을 바라봅니다.</p>",
+        "<p>월드 이름 아래에는 이제 한 줄의 문구와 하이쿠만 있습니다. 그림을 설명하던 문장은 화면에서 사라졌지만 화면 낭독기는 여전히 읽어 줍니다. 놀이터의 하이쿠가 새로워졌습니다.</p>"
+      ]
+    }
+  }
+}

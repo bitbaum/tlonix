@@ -20,6 +20,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -72,6 +80,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": {
         "size": "frame"
       },
@@ -126,6 +142,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -178,6 +202,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 12,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -230,6 +262,21 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "cat",
+          "z": 10.5,
+          "eye": 1.6,
+          "lamp": 0.7,
+          "back": "left"
+        },
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -262,7 +309,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "5f02ca331ea964a56c082fbd1e5d90c7998e05bc592f8f982ca67edc755ad8e5"
+      "hash": "b1394e7621150f8c3f8bc2bc34697c51215474058b1c525d51f820d901e6dd8c"
     },
     {
       "id": "forking",
@@ -282,6 +329,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -334,6 +389,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": {
         "size": "frame"
       },
@@ -388,6 +451,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -440,6 +511,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -492,6 +571,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 12,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": {
         "size": [
           2048,
@@ -550,6 +637,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -589,9 +684,9 @@ export const REGISTRY = {
       "name": "The playground",
       "tagline": "The world you were born in no longer exists.",
       "haiku": [
-        "One seat still level",
-        "The wind comes to try it out",
-        "and moves on again"
+        "Nobody called them",
+        "in from play. The birches came",
+        "and stood in the yard"
       ],
       "description": "A children's playground in a town by Chernobyl that was left in one afternoon: a swing with one good seat, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
       "prompt": "A children's playground in Chernobyl. The world you were born in no longer exists.",
@@ -602,6 +697,16 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "fox",
+          "z": 9.5,
+          "eye": 1.55
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -634,7 +739,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "c9b5d207858501675fafc98776bbda8a07f9ab2814a2108e00e1e1925e38da7d"
+      "hash": "07ad20596e366de4f797baa3e79028e32cd52409fbbca38a6cafbdffec83b367"
     },
     {
       "id": "rotorelief",
@@ -654,6 +759,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -706,6 +819,21 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "cat",
+          "z": 7.6,
+          "eye": 1.7,
+          "lamp": 0.8,
+          "back": "right"
+        },
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": {
         "size": "frame"
       },
@@ -740,7 +868,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "634dad1b314d96b91b045a174f4d9499ed3caf9c962a3e1c60930e8bfc32c5b5"
+      "hash": "439c1fd0433bcf4c0a1adec2f146ffb81c477e88a9c4c9d395f80e4b3d33805b"
     }
   ]
 };

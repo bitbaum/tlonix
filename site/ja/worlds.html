@@ -67,7 +67,7 @@
     <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>ここにあるワールドは、それぞれ私たちが書いた小さなプログラムで、ブラウザーが描き、本物の空が照らします。毎日新しいものが現れます。Tlonixのコンピューターでは、自分のワールドを持てます。<span data-guide-name>Virgil</span>にいくつかの言葉か何枚かの画像を渡すと、それをもとに、望むだけ現実的な、あるいは不思議なワールドを作ります。これは<span class="st st-today">現在動作</span>しており、高性能なオンラインのモデルが必要です。私たちのワールドを言葉で変えることは<a class="st st-plan" href="ja/mission.html#rm-world-change">計画中</a>です。</p><p>同じやり方で、<span data-guide-name>Virgil</span>が知っている設定、雰囲気、アプリについては、すでにコンピューター自体を変えられます。言葉で伝えると、<span data-guide-name>Virgil</span>が記述への変更を提案し、残すか取り消すかはあなたが決めます。</p></div></details>
     <ul class="wcards" aria-label="すべてのワールド">
       <li id="w-lake"><a class="wcard" href="ja/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">星の湖</b><span class="wline">空、ふたつ。</span><span class="wd" hidden>古いモミの木の下、本物の空を星の一つひとつまで映す静かな水面。対岸には明かりのともる窓が一つ。</span><span class="wh" hidden>湖に<br>落ちる星へと<br>昇る星</span></a></li>
-      <li id="w-playground"><a class="wcard" href="ja/worlds.html#w-playground" data-world="playground"><img src="worlds/playground/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">遊び場</b><span class="wline">あなたが生まれた世界は、もうない。</span><span class="wd" hidden>ある午後に人々が去った、チョルノービリ近くの町の遊び場。座れる席がひとつ残るぶらんこ、パイプでできたロケットの遊具、アスファルトを割って伸びた白樺、その向こうに観覧車。灯りはひとつもなく、暗くなれば星だけです。</span><span class="wh" hidden>ぶらんこに<br>風が座って<br>また去りぬ</span></a></li>
+      <li id="w-playground"><a class="wcard" href="ja/worlds.html#w-playground" data-world="playground"><img src="worlds/playground/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">遊び場</b><span class="wline">あなたが生まれた世界は、もうない。</span><span class="wd" hidden>ある午後に人々が去った、チョルノービリ近くの町の遊び場。座れる席がひとつ残るぶらんこ、パイプでできたロケットの遊具、アスファルトを割って伸びた白樺、その向こうに観覧車。灯りはひとつもなく、暗くなれば星だけです。</span><span class="wh" hidden>呼ぶ声もなく<br>白樺が来て庭に立つ<br>日暮れまで</span></a></li>
       <li id="w-cathedral"><a class="wcard" href="ja/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">バイオメカニカルな大聖堂</b><span class="wline">巨大な何かが、ここで祈った。</span><span class="wd" hidden>椎骨のような肋材が並ぶ身廊は本物の空へ開き、床は静かな黒い水。日が暮れるとランプが一つ。</span><span class="wh" hidden>心なき<br>肋が支える<br>夜の闇</span></a></li>
       <li id="w-playa"><a class="wcard" href="ja/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">Uqbar</b><span class="wline">誰かが書いたから、存在する。</span><span class="wd" hidden>地平線まで平らに広がる干上がった湖底に、ジオデシックドームが一つ。影が砂の上に落ち、日が沈むと中に火がともります。</span><span class="wh" hidden>果ての原<br>円屋根の影<br>時を告ぐ</span></a></li>
       <li id="w-neurons"><a class="wcard" href="ja/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">ニューロンの森</b><span class="wline">考える森。</span><span class="wd" hidden>ゆっくりと考える、ニューロンの木々。日が暮れると、思考が伝わっていくのが見えます。</span><span class="wh" hidden>宵の枝<br>ひとつの思い<br>ふたつになる</span></a></li>
@@ -88,11 +88,13 @@
 <section class="wstage" aria-label="ワールド">
   <div class="sky" data-sky="stage" aria-hidden="true"></div>
   <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <canvas class="wvisit" aria-hidden="true" hidden></canvas>
   <div class="wintro">
     <p class="wtoday" hidden>今日のワールド</p>
     <h2 class="wintro-name"></h2>
     <p class="wintro-line"></p>
-    <details class="wmore"><summary>俳句と、見えるもの</summary><p class="wintro-haiku"></p><p class="wcap-line"></p></details>
+    <details class="wmore"><summary>俳句</summary><p class="wintro-haiku"></p></details>
+    <p class="sr wsee"></p>
   </div>
   <p class="wtag" aria-hidden="true"></p>
   <p class="sr" id="wsay" aria-live="polite"></p>

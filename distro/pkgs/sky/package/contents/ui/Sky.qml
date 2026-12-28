@@ -938,9 +938,11 @@ Item {
         anchors.fill: parent
         sunElev: sky.sun.elev
         calm: sky.rain === 0 && sky.snow === 0 && sky.fog === 0
-        // Only in Full: a plane or a flock is drawn sixty times a second while it crosses.
+        // Only in Full: whoever passes is drawn many times a second while they cross, the World behind is not.
         animate: sky.moving && sky.worldLive
         force: sky.forceVisitor
+        list: sky.entry ? sky.entry.visitors : undefined
+        fov: sky.comp.fov; horizon: sky.comp.horizon
     }
 
     // ── the emblem: the Tlonix rotorelief, small, faint, turning slowly ──
