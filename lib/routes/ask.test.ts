@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AskEvent } from "@/lib/ask/protocol";
 import { createRetriever, type Passage } from "@/lib/ask/retrieve";
 import { createLimits } from "@/lib/limits";
-import { MAX_ANSWER_TOKENS, MAX_PAPER_ANSWER_TOKENS, handleAsk, type AskDeps } from "./ask";
+import { MAX_ANSWER_TOKENS, MAX_LONG_ANSWER_TOKENS, handleAsk, type AskDeps } from "./ask";
 
 const PASSAGES: Passage[] = [
   {
@@ -108,6 +108,14 @@ describe("POST /api/ask", () => {
       { type: "text", text: "the old version [F1]." },
       { type: "done", mode: "answer", model: "groq/test-model" },
     ]);
+  });
+
+  it("gives an answer about a work of the Library room for both sides", async () => {
+    const work = { ...PASSAGES[0]!, page: "library.html", anchor: "r21", title: "Library" };
+    const { deps, seen } = setup({ search: createRetriever([work]) });
+    await events(await handleAsk(ask({ question: QUESTION }), deps));
+    expect(seen[0]?.maxTokens).toBe(MAX_LONG_ANSWER_TOKENS);
+    expect(seen[0]?.reasoning).toBe("light");
   });
 
   it("gives the model the passages, the rules and a ceiling, and nothing else to go on", async () => {
@@ -377,8 +385,8 @@ describe("POST /api/ask", () => {
         },
       });
       // room to think over a whole paper and still finish the answer
-      expect(seen[0]?.maxTokens).toBe(MAX_PAPER_ANSWER_TOKENS);
-      expect(MAX_PAPER_ANSWER_TOKENS).toBeGreaterThan(MAX_ANSWER_TOKENS);
+      expect(seen[0]?.maxTokens).toBe(MAX_LONG_ANSWER_TOKENS);
+      expect(MAX_LONG_ANSWER_TOKENS).toBeGreaterThan(MAX_ANSWER_TOKENS);
       expect(seen[0]?.reasoning).toBe("light");
       const system = String(seen[0]?.messages?.[0]?.content);
       expect(system).toContain("<paper>\nWe sign with lattices.");
