@@ -1,3 +1,4 @@
+import { citedIds } from "@bitbaum/chatkit";
 import type { AskMode, Citations } from "./protocol";
 
 /**
@@ -188,9 +189,9 @@ export function faults(q: ExamQuestion, { mode, answer, citations }: ExamAnswer)
   if (mode === "resting" || !text) return ["no answer"];
   // The question found nothing on the site: this server says so itself, whatever the model.
   if (mode === "unknown") return q.kind === "silent" || q.kind === "decline" ? [] : ["no passage"];
-  const handles = [...text.matchAll(/\[(F\d+)\]/g)].map((m) => m[1] ?? "");
+  const handles = citedIds(text); // read as the chat reads them, so what a visitor sees is what counts
   const words = text.split(/\s+/).length;
-  if (!/[.!?…。！？)\]`"»”*:|]$/.test(text)) out.push("broken off");
+  if (!/[.!?…。！？)\]】`"»”*:|]$/.test(text)) out.push("broken off");
   if (handles.some((h) => !citations[h])) out.push("cites what is not there");
   for (const one of q.has ?? []) if (!one.test(text)) out.push(`without ${one.source}`);
   for (const one of q.not ?? []) if (one.test(text)) out.push(`has ${one.source}`);
