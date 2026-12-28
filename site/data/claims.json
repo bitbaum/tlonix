@@ -27,7 +27,7 @@
       }
     },
     "worlds": {
-      "value": 13,
+      "value": 14,
       "counted": {
         "matches": {
           "file": "distro/worlds/registry.json",
@@ -130,7 +130,7 @@
     },
     "rm-painted-worlds": {
       "state": "today",
-      "text": "Thirteen painted Worlds, a different one each day"
+      "text": "Fourteen painted Worlds, a different one each day"
     },
     "rm-world-picker": {
       "state": "today",

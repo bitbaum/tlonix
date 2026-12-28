@@ -5,6 +5,12 @@ export const REGISTRY = {
     {
       "id": "babel",
       "name": "The Library of Babel",
+      "tagline": "Every book, except the one you want.",
+      "haiku": [
+        "All that can be said",
+        "is already on a shelf",
+        "Nobody has looked"
+      ],
       "description": "A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.",
       "prompt": "The Library, seen from its highest gallery: a hexagonal well without a floor, arch upon arch of books going down into gold mist, a lamp breathing in every bay, a stair wound round each corner, one bridge without a railing across the void, and above the rim the real sky.",
       "music": [
@@ -46,11 +52,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "22cc9ee83e2bc382dd994a2d483793d1c8ab9f0c46d7f17f3e295ceabb9e6f89"
+      "hash": "f52cdd16a26a61f13184e0a272280ecdce8d36a4d750e42cb14788fa05cf1cd8"
     },
     {
       "id": "brutalist",
       "name": "Rain quarter",
+      "tagline": "Concrete learns to be gentle.",
+      "haiku": [
+        "Rain on raw concrete",
+        "Every tower has a twin",
+        "asleep in the pool"
+      ],
       "description": "Raw concrete towers with deep balconies and a bridge on stilts, held upside down by a basin of black water; by day the boards and the rain show in the concrete, and at night some windows stay lit into the small hours.",
       "prompt": "a brutalist square under the real sky, a stepped tower of raw board-marked concrete with deep balconies, slabs behind it, a raised walkway, a still basin of black water that mirrors it all, solitary warm windows at night",
       "music": [
@@ -94,11 +106,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "d2cfa82db827ddef0b1b74f2d6d2107d0962b84f4367f2459aa081bccda1ea47"
+      "hash": "6bbec957d59a956f1f2543b02f0a686fde4f11f433105409ff74d02013d62844"
     },
     {
       "id": "cathedral",
       "name": "Biomechanical cathedral",
+      "tagline": "Something enormous prayed here.",
+      "haiku": [
+        "Ribs without a heart",
+        "hold up the whole of the night",
+        "Black water listens"
+      ],
       "description": "The ribbed carcass of a nave, standing in still black water under the real sky: bone worn to ivory on its backs, dark and polished within. One lamp after dark.",
       "prompt": "a cathedral grown from bone and chrome, its ribs open to the sky",
       "music": [
@@ -140,11 +158,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "62098740f55829205cd62c29ee6bbbe0e7e0d5b6dd20d5b7eac2ab84079d8841"
+      "hash": "0cf693e627afa86445575ec8922b5d56783b73f944966a7a5ef437407e7d3d14"
     },
     {
       "id": "cyclical",
       "name": "The cyclical night",
+      "tagline": "You have been here before.",
+      "haiku": [
+        "The wheel comes around",
+        "The candle is lit again",
+        "by the same small flame"
+      ],
       "description": "A night that comes round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.",
       "prompt": "A night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, a carved wooden horse in a red hat before a warm lit window, a hexagon of cracked gold leaf on scratched grey and black blocks splashed with red, and below them a slow sea of amber cloud under a drifting field of stars.",
       "music": [
@@ -186,11 +210,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "0018c605d75c115d2f3298010b806cc1adffb163ec03c87db97ae93b021272b9"
+      "hash": "76660cc8fc31523b0f2304cd9841df0896b0ac6a3bc4a260f7b40e6c561d0439"
     },
     {
       "id": "doorway",
       "name": "The lit doorway",
+      "tagline": "Somebody is still up.",
+      "haiku": [
+        "Cold van, frosted glass",
+        "across the road one white door",
+        "keeps its light for you"
+      ],
       "description": "A terrace of brick houses with pale stone at every corner, seen from across the road: one white door stands in the light of its porch, a pale van is parked before it, a road cone waits at the kerb, and the trunk of a tree leans in on our side.",
       "prompt": "From a friend's painting of a street at night: a terrace of ochre brick houses with pale stone blocks around bay and sash windows, some blinds glowing, some rooms dark, one white door brightly lit beside a dark blue one, gate piers with stone balls, a hedge, railings, a pale old camper van parked at the kerb with small lights inside, one orange and white road cone, a white line on the road, and a dark tree trunk leaning across the near side.",
       "music": [
@@ -232,11 +262,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "6e8d818bdb2b7ceca0b250313874707895a916ea440b5b1df670c3f43953f628"
+      "hash": "5f02ca331ea964a56c082fbd1e5d90c7998e05bc592f8f982ca67edc755ad8e5"
     },
     {
       "id": "forking",
       "name": "The garden of forking paths",
+      "tagline": "Take both.",
+      "haiku": [
+        "At the fork I stopped",
+        "Somewhere I am still walking",
+        "down the other path"
+      ],
       "description": "One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.",
       "prompt": "a garden where the path forks and forks toward the horizon, under tall trees, lit by lanterns at dusk",
       "music": [
@@ -278,11 +314,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "595e9199543238e586b3b9fca7830d8d1063df550339486cd108f4003e98c739"
+      "hash": "c4a0de4920060095f836e080d59ed8eae3685f8c28a60e8ecf2c52f152102a69"
     },
     {
       "id": "foundry",
       "name": "The steam works",
+      "tagline": "The night shift never ended.",
+      "haiku": [
+        "Nobody clocks out",
+        "The chimneys go on making",
+        "clouds for the morning"
+      ],
       "description": "A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.",
       "prompt": "an old brick works under the real sky, bottle kilns, a hall with a saw-tooth roof and tall arched windows, three chimneys breathing steam, pipes on trestles, rails and puddles in the yard, furnace light and one tungsten lamp after dark",
       "music": [
@@ -326,11 +368,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "3142d8818cc9ed936a1471d0c525176673bd90e50a382253de39055d97ed1814"
+      "hash": "28f7fbc2305d7b8686568b045b76914937c80f587334e61fe08eb8fc5bc147ac"
     },
     {
       "id": "garden",
       "name": "Molecule garden",
+      "tagline": "Small things, grown large.",
+      "haiku": [
+        "On a stem of glass",
+        "one blossom keeps a small light",
+        "and tells nobody"
+      ],
       "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light; none ever holds the Moon.",
       "prompt": "a garden of crystalline stems whose blossoms are lattices of glass",
       "music": [
@@ -372,11 +420,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "dd14f04ea99e18d1d9f5facddb7fd6a9ea2df00b936e0427c17752901e05424b"
+      "hash": "c9ab3d30ae8882165917397fef2eab30d981d55fb9f35c5955711a79a71cb842"
     },
     {
       "id": "lake",
       "name": "Lake of stars",
+      "tagline": "The sky, twice.",
+      "haiku": [
+        "Still water, old firs",
+        "a star falls and from below",
+        "one rises to it"
+      ],
       "description": "Still water that holds the real sky, star for star, under old firs. One fir stands alone on a rock in the open water; on the far shore, one lit window.",
       "prompt": "a lake of stars under old firs",
       "music": [
@@ -418,11 +472,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "c7d150e1d5e85b7ebcafdd5dbbfb5600f677c87aa83cb390b0ff8420483e16ad"
+      "hash": "46c7b0c6c80266cfb20e1c2ff62540bdc7517674c0eaf35d4a6412be459c6ea5"
     },
     {
       "id": "neurons",
       "name": "Neuron forest",
+      "tagline": "A forest, thinking.",
+      "haiku": [
+        "Dusk. A thought sets out",
+        "branch to branch across the dark",
+        "and comes back as two"
+      ],
       "description": "Trees that are neurons, thinking slowly. After dark you can watch a thought travel.",
       "prompt": "a forest whose trees are neurons, thinking slowly under the stars",
       "music": [
@@ -470,11 +530,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "58d73e7238e7b425f43c91d00a5c17c6102013ef440fef74d669ea9b6e248659"
+      "hash": "4e29de5589d787cca86cac683804c6ee705245c6425b6eb604e120257829bc11"
     },
     {
       "id": "playa",
       "name": "Uqbar",
+      "tagline": "It exists because someone described it.",
+      "haiku": [
+        "Flat to the world’s edge",
+        "one dome and its slow shadow",
+        "tell the time of day"
+      ],
       "description": "A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.",
       "prompt": "a geodesic dome alone on a dry lake bed at dusk, its shadow drawn on the dust, one fire inside",
       "music": [
@@ -516,11 +582,69 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "7ffc3f4c21abb589aea7ea445aea43867b6f66901f05a4cb0c6355ae13c4505d"
+      "hash": "0abb99b136c31a28d665eef8ac486a85b695817bee66edb9d7425990b2b87d27"
+    },
+    {
+      "id": "playground",
+      "name": "The playground",
+      "tagline": "The world you were born in no longer exists.",
+      "haiku": [
+        "One seat still level",
+        "The wind comes to try it out",
+        "and moves on again"
+      ],
+      "description": "A children's playground in a town by Chernobyl that was left in one afternoon: a swing with one good seat, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
+      "prompt": "A children's playground in Chernobyl. The world you were born in no longer exists.",
+      "music": [
+        "still",
+        "nocturnal",
+        "vast"
+      ],
+      "tier": 1,
+      "calmFps": 2,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.3,
+          "fov": 0.42,
+          "safe": [
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.06,
+              0.8
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.3,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.07
+            ],
+            [
+              0.08,
+              0.82
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "c9b5d207858501675fafc98776bbda8a07f9ab2814a2108e00e1e1925e38da7d"
     },
     {
       "id": "rotorelief",
       "name": "The wheel over the sea",
+      "tagline": "Look long enough and it turns.",
+      "haiku": [
+        "Rings about the Sun",
+        "No two of them share a heart",
+        "The sea holds them all"
+      ],
       "description": "A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.",
       "prompt": "A still sea; around the low Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning so slowly that they seem to breathe.",
       "music": [
@@ -562,11 +686,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "575461bd2d887106250c761b6e5cce162ad0e83800a5f5987c45cb4ec557671f"
+      "hash": "177ee49b1f7de8f9501cc98f9aa67a7f13a56860da66a5b0545e4592cbfa3618"
     },
     {
       "id": "village",
       "name": "Hearth lane",
+      "tagline": "Everyone is home.",
+      "haiku": [
+        "Smoke from each chimney",
+        "Somebody stirs a supper",
+        "behind yellow glass"
+      ],
       "description": "A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.",
       "prompt": "a village street under the real sky, half-timbered plaster cottages in warm colours, tiled gable roofs, a church spire at the end of the lane, cobblestones, green hills behind, hearth windows and door lanterns lit after dusk",
       "music": [
@@ -610,7 +740,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "02a4bdb7532b954614c54f3f7678e33d9d821b598ff099501b577370bed72a03"
+      "hash": "634dad1b314d96b91b045a174f4d9499ed3caf9c962a3e1c60930e8bfc32c5b5"
     }
   ]
 };

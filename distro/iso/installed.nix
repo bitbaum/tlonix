@@ -16,6 +16,7 @@
   # ── flake.nix (the template) ────────────────────────────────────────────
   tlonix.enable = true;
   tlonix.guide.systemSettings = ./tlonix.json;
+  tlonix.loki.enable = true;
 
   # ── configuration.nix (the installer's job) ─────────────────────────────
   boot.loader.systemd-boot.enable = true;

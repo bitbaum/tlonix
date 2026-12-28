@@ -1,46 +1,24 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { PAIRING_MS } from "@bitbaum/accountkit/pairing";
+import { MAX_COMPUTER_NAME } from "@/lib/computer-name";
 
 /**
- * Linked computers: what a code, a key, a name and a report may be, checked
- * in one place for the routes, the store and the pages.
+ * Linked computers: what a key, a name and a report may be, checked in one
+ * place for the routes, the store and the pages. What a code is, and how it is
+ * kept, is @bitbaum/accountkit/pairing's, the same as in Loki.
  */
 
-/** Letters and digits that cannot be mistaken for each other when read off a screen. */
-const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-const CODE_LENGTH = 8;
 /** How long a computer waits for its owner, and a code is good for. */
-export const LINK_MINUTES = 10;
+export const LINK_MINUTES = PAIRING_MS / 60_000;
 export const MAX_COMPUTERS = 20;
-export const MAX_COMPUTER_NAME = 40;
 /** Setups kept for one person; a newer one pushes the oldest out. */
 export const MAX_SETUPS = 5;
 /** A setup is a small file of choices; this is many times its size. */
 export const MAX_SETUP_BYTES = 256 * 1024;
 
-/** A code as the computer shows it: "K7M2-9QXP". Eight of 32 signs, so a guess is one in a million million. */
-export function newCode(): string {
-  let code = "";
-  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
-  return `${code.slice(0, 4)}-${code.slice(4)}`;
-}
-
-/** A code as somebody typed it (small letters, spaces, no dash), or null if it cannot be one. */
-export function normaliseCode(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 40) return null;
-  const signs = value.toUpperCase().replace(/[\s-]/g, "");
-  if (signs.length !== CODE_LENGTH) return null;
-  for (const sign of signs) if (!CODE_ALPHABET.includes(sign)) return null;
-  return `${signs.slice(0, 4)}-${signs.slice(4)}`;
-}
-
-/** What the computer holds while it waits, and afterwards its key: long, random, shown once. */
-export const newSecret = (): string => randomBytes(32).toString("base64url");
+/** The computer's key: long, random, given once. */
 export const newComputerKey = (): string => `tlx_${randomBytes(32).toString("base64url")}`;
 export const newId = (): string => randomBytes(12).toString("base64url");
-
-/** Codes and keys are looked up by this and never stored themselves. */
-export const fingerprint = (secret: string): string =>
-  createHash("sha256").update(secret).digest("hex");
 
 /** The key from "Authorization: Bearer tlx_...", or null. */
 export function bearerKey(request: Request): string | null {

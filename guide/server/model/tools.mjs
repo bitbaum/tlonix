@@ -5,6 +5,7 @@
 // person approves. No tool approves, switches or runs a command a model wrote.
 
 import { inWords } from "../lokihere.mjs";
+import { inWords as tlonixInWords } from "../tlonixhere.mjs";
 import { inWords as helpersInWords, MISSING as NO_HELPERS } from "../helpers.mjs";
 import { installedApps } from "../open.mjs";
 import { match, normalise } from "../../shared/match.mjs";
@@ -283,6 +284,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { action: { type: "string", enum: ["status", "connect", "disconnect"] } }, required: ["action"], additionalProperties: false },
   },
   {
+    name: "tlonix_here",
+    description: "This computer on the person's own page at tlonix.com (their Tlonix account, not Loki), where they see their computers from anywhere. action = status: whether it is, looked up now. connect: opens that page in their browser with the code filled in; they press the button there. Never tell them to type a command for this.",
+    inputSchema: { type: "object", properties: { action: { type: "string", enum: ["status", "connect"] } }, required: ["action"], additionalProperties: false },
+  },
+  {
     name: "system_status",
     description: "The machine now: running generation, NixOS version, failed services, disk, memory, battery, and this boot's errors. Call it before answering anything about how the machine is doing or why something fails.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -429,7 +435,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside, law, helpers }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, tlonix, beside, law, helpers }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -466,6 +472,14 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       }
       const v = args.action === "connect" ? await loki.connect() : args.action === "disconnect" ? await loki.disconnect() : await loki.view();
       return { ...v, said: v.said ?? inWords(v), ...(v.missing ? { note: "Propose it with propose_config_edit: tlonix.loki.enable = true; and say that connecting comes after the next start of the computer." } : {}) };
+    }
+    case "tlonix_here": {
+      if (args.action !== "connect") {
+        const v = await tlonix.view();
+        return { ...v, said: tlonixInWords(v) };
+      }
+      if ((outside?.() || reading?.strange) && !(await confirm({ product: "Tlonix", title: "put this computer on your account at tlonix.com", lines: ["Your browser opens with a code filled in, and you say yes there."] }))) throw new Error("the person did not say yes; nothing was changed");
+      return await tlonix.connect();
     }
     case "use_product":
       return await products.use(String(args.name ?? ""), args.input ?? {}, reading);

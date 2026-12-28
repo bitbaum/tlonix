@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "village",
   "name": "Hearth lane",
+  "tagline": "Everyone is home.",
+  "haiku": ["Smoke from each chimney", "Somebody stirs a supper", "behind yellow glass"],
   "description": "A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.",
   "prompt": "a village street under the real sky, half-timbered plaster cottages in warm colours, tiled gable roofs, a church spire at the end of the lane, cobblestones, green hills behind, hearth windows and door lanterns lit after dusk",
   "author": "Tlonix",

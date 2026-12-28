@@ -30,9 +30,31 @@ let
         # As the template says. The file is not there until Virgil writes it.
         tlonix.enable = true;
         tlonix.guide.systemSettings = ../template/tlonix.json;
+        tlonix.loki.enable = true;
       }
     ];
   };
+  # Two files say again what the template switches on: this one (above) and the
+  # stick's (../iso/installed.nix). What one of them lacks is not in the store,
+  # and the machine then tries to build it with no network, for pages.
+  optionsIn =
+    file:
+    lib.concatMap (
+      line:
+      let
+        found = builtins.match " *(tlonix\\.([a-zA-Z.]+\\.)?enable|tlonix\\.guide\\.systemSettings) = .*" line;
+      in
+      lib.optional (found != null) (lib.head found)
+    ) (lib.splitString "\n" (builtins.readFile file));
+  same = lib.all (
+    file:
+    let
+      missing = lib.subtractLists (optionsIn file) (optionsIn ../template/flake.nix);
+    in
+    lib.assertMsg (
+      missing == [ ]
+    ) "${baseNameOf file} lacks what the template switches on: ${toString missing}"
+  ) [ ./becomes.nix ../iso/installed.nix ];
   id = packages.sky.pluginId;
   # As from a terminal on alice's desktop.
   asAlice =
@@ -40,6 +62,7 @@ let
     "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
   overrides = "--override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}";
 in
+assert same;
 {
   name = "tlonix-becomes";
 

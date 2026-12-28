@@ -123,7 +123,7 @@
 .wcard:hover img, .wcard:focus-visible img { box-shadow: 0 0 0 1.5px var(--color-accent); filter: brightness(1.12); }
 .wcard:focus-visible { outline: none; }
 .wcard .wname { display: block; margin-top: 0.8rem; font: italic 400 1.35rem/1.2 var(--font-serif); }
-.wcard .wd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 0.3rem; font-size: var(--step--1); line-height: 1.5; color: var(--color-text-muted); }
+.wcard .wline { display: block; margin-top: 0.3rem; font-size: var(--step--1); line-height: 1.5; color: var(--color-text-muted); text-wrap: balance; }
 .wcard-today { position: absolute; top: 0.7rem; inset-inline-start: 0.7rem; padding: 0.35rem 0.7rem; border-radius: var(--radius-pill); background: rgba(var(--ground-rgb), 0.78); font: 400 var(--step--2)/1.2 var(--font-mono); color: var(--color-accent-text); }
 .wcard-today[hidden] { display: none; }
 .wmake { margin-top: 2.5rem; }
@@ -164,6 +164,11 @@ html:not(.in-world) .wstage { display: none; }
   -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
 }
 .wintro-name { margin: 0; font: italic 400 var(--step-2)/1.1 var(--font-serif); }
+.wintro-line { margin: 0.45rem 0 0; color: var(--color-accent-text); text-wrap: balance; }
+.wmore { margin-top: 0.5rem; }
+.wmore summary { display: inline-block; padding: 0.4rem 0; min-height: 44px; line-height: calc(44px - 0.8rem); cursor: pointer; font-size: var(--step--1); color: var(--color-text-muted); }
+.wmore summary:hover { color: var(--color-text); }
+.wintro-haiku { margin: 0.2rem 0 0.9rem; font: italic 400 var(--step-0)/1.6 var(--font-serif); }
 .wcap-line { margin-top: 0.5rem; color: var(--color-text-muted); font-size: var(--step--1); line-height: 1.55; text-wrap: pretty; }
 .wtoday { margin: 0 0 0.5rem; font: 400 var(--step--2)/1.4 var(--font-mono); color: var(--color-accent-text); }
 .wtoday[hidden] { display: none; }

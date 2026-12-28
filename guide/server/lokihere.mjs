@@ -117,7 +117,7 @@ export class LokiHere {
 /** The state in one or two sentences, the same in the chat and in Settings. */
 export function inWords(v) {
   const as = v.name ? ` (${v.name})` : "";
-  if (v.code) return `Loki is open. Type this code there and say yes: ${v.code}. I notice by myself when it is done.`;
+  if (v.code) return `Loki is open and asks whether to add this computer. It shows this code: ${v.code}. Say yes there (if it asks for the code, type it). I notice by myself when it is done.`;
   if (v.trouble) return v.trouble;
   if (!v.key) return "This computer is not on your Loki account.";
   if (v.known === false) return "This computer was on your Loki account, but Loki no longer accepts it. Connect it again.";

@@ -75,7 +75,7 @@ class Site(http.server.ThreadingHTTPServer):
     def __init__(self):
         self.asked, self.setups, self.patience = [], [], 2
         self.wishes, self.answers = [], []
-        self.known, self.gone, self.moves, self.odd = False, False, False, False
+        self.known, self.gone, self.moves, self.odd, self.loki = False, False, False, False, False
         super().__init__(("127.0.0.1", 0), Page)
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -111,7 +111,7 @@ class Page(http.server.BaseHTTPRequestHandler):
             if s.patience > 0:
                 return self.answer({"state": "waiting"})
             s.known = True
-            return self.answer({"state": "linked", "key": KEY, "name": "Laptop\x1b[2J"})
+            return self.answer({"state": "linked", "key": KEY, "name": "Laptop\x1b[2J", "loki": s.loki})
         if s.odd:  # (somebody else's 401, from between here and there)
             return self.answer({"message": "log in"}, 401)
         if not s.known or self.headers.get("authorization") != f"Bearer {KEY}":
@@ -254,6 +254,40 @@ class Account(Case):
         self.assertEqual(self.tlonix("account", "link", given="y\n").returncode, 1)
         self.assertNotEqual(self.tlonix("account", "link", "--yes").returncode, 0)
         self.assertEqual(self.site.asked, [])
+
+    def test_from_the_window_the_page_opens_with_the_code(self):
+        """Virgil starts it: no terminal, and the yes is the one on the page."""
+        with open(f"{self.bin}/xdg-open", "w") as f:
+            f.write('#!/bin/sh\nprintf %s "$1" > "$HOME/opened"\n')
+        os.chmod(f"{self.bin}/xdg-open", 0o755)
+        self.env["WAYLAND_DISPLAY"] = "wayland-0"
+        r = self.tlonix("account", "link", "--window")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(f"{self.home}/opened") as f:
+            self.assertEqual(f.read(), f"{self.env['TLONIX_ACCOUNT_URL']}/link#{CODE}:{os.uname().nodename[:40]}")
+        self.assertIn('Linked, as "Laptop"', r.stdout)
+        self.assertNotIn(KEY, r.stdout)
+        self.assertNotIn(SECRET, r.stdout)
+        # What a phone scans: a drawing of that address, for the window.
+        [drawn] = re.findall(r"^Picture: data:image/svg\+xml;base64,([\w+/=]+)$", r.stdout, re.M)
+        self.assertIn(b"<svg", base64.b64decode(drawn))
+
+    def test_loki_too_only_when_they_switched_it_on(self):
+        """The page offers it where Loki's part is, and Loki then asks by itself."""
+        for name, say in (("xdg-open", 'printf %s "$1" > "$HOME/opened"'), ("tlonix-loki", 'printf "%s " "$@" > "$HOME/loki-asked"')):
+            with open(f"{self.bin}/{name}", "w") as f:
+                f.write(f"#!/bin/sh\n{say}\n")
+            os.chmod(f"{self.bin}/{name}", 0o755)
+        self.env["WAYLAND_DISPLAY"] = "wayland-0"
+        self.assertEqual(self.tlonix("account", "link", "--window").returncode, 0)
+        with open(f"{self.home}/opened") as f:
+            self.assertIn("/link?loki=1#", f.read())
+        self.assertFalse(os.path.exists(f"{self.home}/loki-asked"))
+        self.tlonix("account", "unlink")
+        self.site.loki, self.site.patience = True, 1
+        self.assertEqual(self.tlonix("account", "link", "--window").returncode, 0)
+        with open(f"{self.home}/loki-asked") as f:
+            self.assertEqual(f.read(), "sign-in --window ")
 
     def test_link_report_unlink(self):
         said = self.link()

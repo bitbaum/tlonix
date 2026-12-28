@@ -14,10 +14,18 @@ export const dynamic = "force-dynamic";
  * will tell the account is said here in full, before the yes, and it is the
  * same list lib/computers.ts enforces.
  */
-export default async function LinkPage() {
+export default async function LinkPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ loki?: string | string[] }>;
+}) {
   if (!portalOpen()) notFound();
   const session = await getSession();
-  if (!session) redirect("/sign-in?next=%2Flink");
+  if (!session) {
+    // The code stands behind the "#", which the browser takes along (components/portal/keep-link.tsx).
+    const back = (await searchParams).loki === "1" ? "/link?loki=1" : "/link";
+    redirect(`/sign-in?next=${encodeURIComponent(back)}`);
+  }
 
   return (
     <AccountShell

@@ -208,7 +208,7 @@ async function look(browser, place, screen, kind) {
     const [status, landed] = await tab.evaluate(
       "[performance.getEntriesByType('navigation')[0]?.responseStatus, location.pathname]",
     );
-    if (status !== (screen.status ?? 200) || landed !== screen.path.split("?")[0]) {
+    if (status !== (screen.status ?? 200) || landed !== screen.path.split(/[?#]/)[0]) {
       return [{ size: kind, what: `answers ${status} at ${landed}` }];
     }
     await tab.evaluate("document.fonts.ready.then(() => true)");

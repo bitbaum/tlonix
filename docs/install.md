@@ -316,9 +316,11 @@ All of these are optional, and each has a commented line in `flake.nix`.
   machine (Ollama with `tlonix.ai.local.model`), for Virgil's wishes in your
   own words. It is off by default. Switching it on downloads the model,
   about a gigabyte, once.
-- `tlonix.loki.enable = true;` lets you put this computer on your
-  [Loki](https://loki.orangecat.ch) account: run `tlonix-loki sign-in` once
-  and type the code it shows in Loki. Work you send to this computer then runs
+- `tlonix.loki.enable = true;` is there from the start on a new computer, and
+  asleep: nothing of it runs and nothing is sent until you put the computer on
+  your [Loki](https://loki.orangecat.ch) account. For that, tell Virgil
+  "connect this computer to my Loki" and say yes in Loki. Remove the line and
+  Loki's part, up to 200 MB, goes. Work you send to this computer then runs
   here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the

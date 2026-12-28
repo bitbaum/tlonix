@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "foundry",
   "name": "The steam works",
+  "tagline": "The night shift never ended.",
+  "haiku": ["Nobody clocks out", "The chimneys go on making", "clouds for the morning"],
   "description": "A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.",
   "prompt": "an old brick works under the real sky, bottle kilns, a hall with a saw-tooth roof and tall arched windows, three chimneys breathing steam, pipes on trestles, rails and puddles in the yard, furnace light and one tungsten lamp after dark",
   "author": "Tlonix",

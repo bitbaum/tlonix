@@ -111,7 +111,7 @@
       <li><b>页面的光线跟随太阳。</b><span>高于四度是白天；降到地平线下十二度之前是黎明或黄昏；更低则是夜晚。本站和桌面的配色在同一时刻改变。</span></li>
     </ol>
     <p class="body reveal" data-gap="s">在桌面上，同一套星历在 QML 和单个片段着色器中运行，以屏幕的全分辨率绘制。</p>
-    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p><code>astro.js</code> 计算太阳和月亮视差，与 PyEphem 相差在 0.03° 以内（在 CI 中检查），从时区或 <code>tlonix.sky.location</code> 读取你的位置，并在十三个绘制的世界中驱动 <code>Sky.qml</code> 和 <code>sky.frag</code>。在较弱的硬件上，Calm 和 Still 外观让着色器在两次天空更新之间保持静止。<a href="zh/manual.html#sky">手册</a>说明了如何用它渲染任意时刻。</p></div></details>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p><code>astro.js</code> 计算太阳和月亮视差，与 PyEphem 相差在 0.03° 以内（在 CI 中检查），从时区或 <code>tlonix.sky.location</code> 读取你的位置，并在十四个绘制的世界中驱动 <code>Sky.qml</code> 和 <code>sky.frag</code>。在较弱的硬件上，Calm 和 Still 外观让着色器在两次天空更新之间保持静止。<a href="zh/manual.html#sky">手册</a>说明了如何用它渲染任意时刻。</p></div></details>
   </div>
 </section>
 
