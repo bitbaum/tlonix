@@ -635,7 +635,9 @@ in
   #   three small desktops started at once: each is measured, never two at the
   #   same moment, none before the shell has had 25 seconds, and every World
   #   moves at the end (drawn small enough, even this is fast enough);
-  #   one large desktop: too slow for certain. It rests first, is measured
+  #   one large desktop: too slow for certain (3840x2400; at 2560x1600 a fast
+  #   machine drew some frames in 91 ms, and too slow begins at a tenth of a
+  #   second). It rests first, is measured
   #   again a minute later, and only then is its look Calm; the journal lines
   #   carry the numbers;
   #   one desktop left to look for a graphics card itself: it finds none, and
@@ -650,7 +652,7 @@ in
       cp ${./desks.qml} work/desks.qml
       cd work
 
-      Xvfb :8 -screen 0 2560x1600x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+      Xvfb :8 -screen 0 3840x2400x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
       export DISPLAY=:8
       for _ in $(seq 50); do test -e /tmp/.X11-unix/X8 && break; sleep 0.2; done
 
@@ -678,7 +680,7 @@ in
       # And what is kept of a World between two starts, and who may ask for more.
       ${pkgs.nodejs}/bin/node ${./levels.mjs} contents/ui/desks.js
 
-      run large garden - 300 1 2560 1600 0 card
+      run large garden - 300 1 3840 2400 0 card
       rested=$(at large 'Tlonix Sky: the World came too slowly; it rests for a minute')
       held=$(at large 'Tlonix Sky: this computer draws the World too slowly to move it; the look becomes Calm')
       echo "rested after $rested s, Calm by verdict after $held s"
