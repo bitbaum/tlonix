@@ -56,6 +56,8 @@ import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
+import { ChatGpt } from "./model/chatgpt.mjs";
+import { claudePlan } from "./model/claude-cli.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
@@ -70,7 +72,7 @@ import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
-import { detectOpenAiEnv } from "./model/openai-compat.mjs";
+import { LOOPBACK, detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
@@ -290,6 +292,14 @@ async function serve() {
             workDir: join(stateDir, "model"),
           }
         : null;
+  // Which plan Claude Code is on, asked of itself at most every ten minutes.
+  if (claude) {
+    let last = { at: 0 };
+    claude.plan = () => (Date.now() - last.at < 600_000 ? last : (last = { at: Date.now(), is: claudePlan(claude.command) })).is;
+  }
+  // The person's ChatGPT plan, once they signed in with it (model/chatgpt.mjs).
+  const chatgpt = new ChatGpt({ open: (url) => launch("xdg-open", [url]), keep: secret("chatgpt-plan", "ChatGPT sign-in"), log, changed: () => provider && events.emit("models", provider.view()) });
+  void chatgpt.load();
   // What a small model on this computer is told, whoever runs it: a short
   // prompt, and what the matcher knows with the values now, so it needs no
   // round to read them.
@@ -328,11 +338,13 @@ async function serve() {
   // What "automatic" asks, in order, said in the window (provider.mjs, "auto").
   const given = [
     env.TLONIX_GUIDE_OLLAMA_MODEL && { kind: "ollama", model: env.TLONIX_GUIDE_OLLAMA_MODEL },
-    openai?.model && { kind: "openai-compat", model: openai.model },
-    env.TLONIX_GUIDE_MODEL && { kind: "api-key", model: env.TLONIX_GUIDE_MODEL },
+    openai?.model && { kind: "openai-compat", model: openai.model, pays: !LOOPBACK.test(openai.url) },
+    env.TLONIX_GUIDE_MODEL && { kind: "api-key", model: env.TLONIX_GUIDE_MODEL, pays: true },
     claude && { kind: "claude-cli", model: "" },
   ].filter((g) => g && (kind === "auto" || kind === g.kind));
-  const provider = await new Chosen({
+  let provider = null;
+  provider = await new Chosen({
+    chatgpt,
     local: thinking,
     small,
     given,
@@ -341,6 +353,7 @@ async function serve() {
     shared: { recall, past: pastOf, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => tool(name, args) },
     claude,
   }).load();
+  void provider.askPlans().then(() => events.emit("models", provider.view()));
   const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
   const speech = await new Speech({
     dir: speechDir,
@@ -1278,7 +1291,36 @@ async function serve() {
       res.end();
     },
     // Which model answers, and the person's own key.
-    "GET /api/models": () => provider.view(),
+    // Asked when the page of the models opens: also which plans there are, and what they hold now.
+    "GET /api/models": async () => {
+      await provider.askPlans();
+      if (chatgpt.is && !turnBusy)
+        void chatgpt
+          .models()
+          .then((list) => turnBusy || provider.planHas(list))
+          .then(() => events.emit("models", provider.view()))
+          .catch((e) => log(`the models of the ChatGPT plan: ${e.message}`));
+      return provider.view();
+    },
+    // The person's ChatGPT plan. Told as it goes (the event "models"): they are in their browser now.
+    "POST /api/plan/in": async () => {
+      chatgpt
+        .signIn()
+        .then(() => chatgpt.models())
+        .then((list) => provider.planIn(list))
+        .then(() => events.emit("models", provider.view()))
+        .catch((e) => {
+          log(`ChatGPT sign-in: ${e.message}`);
+          if (!/again$|signed out/.test(e.message)) events.emit("account-trouble", { message: `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.` });
+        });
+      return provider.view();
+    },
+    "POST /api/plan/out": async () => {
+      if (turnBusy) throw new Error("still answering the last one");
+      await chatgpt.signOut();
+      await provider.planHas([]);
+      return provider.view();
+    },
     "POST /api/models/pick": async (req) => {
       if (turnBusy) throw new Error("still answering the last one");
       await provider.pick(String((await readJson(req)).id ?? ""));

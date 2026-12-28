@@ -9,7 +9,7 @@
 // --setting-sources "" ignores the person's own settings and hooks, and the
 // system prompt replaces Claude Code's (no CLAUDE.md, no memory).
 
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { anthropicContent, anthropicLook } from "./attachments.mjs";
@@ -20,6 +20,23 @@ import { anthropicUse, plus } from "./used.mjs";
 const BUILTINS = ["Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Glob", "Grep", "LS", "NotebookEdit", "NotebookRead", "WebFetch", "Task", "Agent", "TodoWrite", "ExitPlanMode", "SlashCommand", "Skill", "PowerShell", "Monitor"];
 
 const SEARCH = "WebSearch";
+
+/**
+ * The Claude plan this person's Claude Code is signed in with ("max", "pro"),
+ * or "" when there is none, or a key pays. Claude Code says it itself; nothing
+ * is asked of a model, and nothing of the sign-in is read or kept here.
+ */
+export const claudePlan = (command = "claude") =>
+  new Promise((resolve) =>
+    execFile(command, ["auth", "status", "--json"], { timeout: 15_000 }, (_, out) => {
+      try {
+        const is = JSON.parse(out);
+        resolve(is.loggedIn && is.authMethod === "claude.ai" ? String(is.subscriptionType || "plan") : "");
+      } catch {
+        resolve("");
+      }
+    }).on("error", () => resolve("")),
+  );
 
 export class ClaudeCli {
   constructor({ command = "claude", model, systemPrompt, mcp, workDir, log = () => {}, maxTurns = 16, recall = () => "" }) {

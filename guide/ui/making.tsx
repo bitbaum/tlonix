@@ -12,6 +12,7 @@ const tokens = (u: Use) => {
 };
 /** What something used, in one breath. On a plan nothing is billed for it, and that is said. */
 export function used(u: Use) {
+  if (u.usd === null && u.plan) return `${tokens(u)}, within your plan`;
   if (u.usd === null) return `${tokens(u)}, price not known here`;
   if (u.usd === 0) return "free";
   return u.plan ? `worth ${dollars(u.usd)}, within your plan` : dollars(u.usd);
@@ -79,7 +80,7 @@ export function useSpent() {
 }
 
 /** Before one begins: who makes it, and what the last one used. */
-export function WhatItTakes({ models, onModels }: { models: Models | null; onModels: () => void }) {
+export function WhatItTakes({ models, onModels, onPick }: { models: Models | null; onModels: () => void; onPick: (id: string) => void }) {
   const spent = useSpent();
   if (!models || !spent) return null;
   const by = models.own?.model ?? (models.pick || models.served || "");
@@ -91,6 +92,15 @@ export function WhatItTakes({ models, onModels }: { models: Models | null; onMod
       <button type="button" className="g-link" onClick={onModels}>
         Models
       </button>
+      {models.instead ? (
+        <>
+          <br />
+          Your key pays for it. Your {models.instead.startsWith("claude:") ? "Claude" : "ChatGPT"} plan can make it with nothing extra to pay.{" "}
+          <button type="button" className="g-link" onClick={() => onPick(models.instead!)}>
+            Use the plan
+          </button>
+        </>
+      ) : null}
     </p>
   );
 }

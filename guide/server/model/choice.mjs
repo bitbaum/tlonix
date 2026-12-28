@@ -14,8 +14,10 @@ import { AnthropicApi, keyringKey } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
 import { Ollama } from "./ollama.mjs";
 import { OpenAiCompat } from "./openai-compat.mjs";
+import { ChatGptPlan } from "./plan.mjs";
 import { Fixed } from "./provider.mjs";
 
+const PLAN = /^chatgpt:[\w.:-]{1,80}$/; // a model of the person's ChatGPT plan (chatgpt.mjs)
 const CLAUDE = { "claude:haiku": "haiku", "claude:sonnet": "sonnet", "claude:opus": "opus" };
 // What a key is for: thinking ("own") or hearing ("speech", ../speech.mjs).
 const slot = (vendor, use = "own") => `${use}-${vendor}`;
@@ -55,25 +57,51 @@ export const keyring = {
  * `shared` is what every provider needs (systemPrompt, runTool, recall, log);
  * `local` the models on this computer (../think.mjs) and `small` what a small
  * model is told instead (systemPrompt, hint); `given` what automatic means here,
- * for the window: [{ kind, model }], in the order they are asked.
+ * for the window: [{ kind, model, pays }], in the order they are asked;
+ * `chatgpt` the sign-in with a ChatGPT plan, and `claude.plan()` says which
+ * plan Claude Code is on. A plan is paid for already, so it goes before a key.
  */
 export class Chosen {
-  constructor({ file, base, shared, claude, local = null, small = {}, given = [], keys = keyring, probe = probeByokKey }) {
-    Object.assign(this, { file, base, shared, claude, local, small, given, keys, probe });
-    this.saved = { pick: "", own: null }; // own: { vendor, model }
+  constructor({ file, base, shared, claude, chatgpt = null, local = null, small = {}, given = [], keys = keyring, probe = probeByokKey }) {
+    Object.assign(this, { file, base, shared, claude, chatgpt, local, small, given, keys, probe });
+    this.saved = { pick: "", own: null }; // own: { vendor, model }; plan: the models of the ChatGPT plan
+    this.claudeOn = ""; // the Claude plan, once it was asked
     this.p = null;
     this.served = null;
   }
   async load() {
     const s = await readFile(this.file, "utf8").then(JSON.parse).catch(() => null);
     const own = s?.own && byokVendor(s.own.vendor) && typeof s.own.model === "string" ? { vendor: s.own.vendor, model: s.own.model } : null;
+    const plan = this.chatgpt && Array.isArray(s?.plan) ? s.plan.filter((m) => PLAN.test(`chatgpt:${m?.id}`) && typeof m.name === "string") : [];
+    this.saved = { pick: "", own, plan };
     const known = typeof s?.pick === "string" && (s.pick === "own" ? own : this.choices().includes(s.pick));
-    this.saved = { pick: known ? s.pick : "", own };
+    this.saved = { ...this.saved, pick: known ? s.pick : "" };
     this.make();
     return this;
   }
   choices() {
-    return [...(this.claude ? Object.keys(CLAUDE) : []), ...(this.local?.ready ?? []).map((id) => `local:${id}`)];
+    return [...(this.claude ? Object.keys(CLAUDE) : []), ...(this.saved.plan ?? []).map((m) => `chatgpt:${m.id}`), ...(this.local?.ready ?? []).map((id) => `local:${id}`)];
+  }
+  /** Signed in with ChatGPT: its models are here, and the first is used, for that is what the press was for. */
+  async planIn(models) {
+    if (!models.length) throw new Error("this ChatGPT plan offers no model to other programs");
+    const keeps = models.some((m) => `chatgpt:${m.id}` === this.saved.pick);
+    await this.save({ ...this.saved, plan: models, pick: keeps ? this.saved.pick : `chatgpt:${models[0].id}` });
+  }
+  /** What the plan has now. A pick it lost falls back to automatic. */
+  async planHas(models) {
+    if (JSON.stringify(models) === JSON.stringify(this.saved.plan)) return;
+    const { pick } = this.saved;
+    await this.save({ ...this.saved, plan: models, pick: PLAN.test(pick) && !models.some((m) => `chatgpt:${m.id}` === pick) ? "" : pick });
+  }
+  /** Asked when the window opens, not at every view: Claude Code takes a moment to say it. */
+  async askPlans() {
+    this.claudeOn = (await this.claude?.plan?.()) || "";
+  }
+  /** The plan that could do what a key is paying for now. */
+  get instead() {
+    if (this.saved.pick !== "own") return null;
+    return this.saved.plan?.length ? `chatgpt:${this.saved.plan[0].id}` : this.claudeOn ? "claude:opus" : null;
   }
   /** The model on this computer that is picked, if one is. */
   get localModel() {
@@ -98,7 +126,8 @@ export class Chosen {
       const model = new Ollama({ ...this.shared, ...this.small, model: this.localModel.tag, fetch: this.local.call });
       model.close = async () => {}; // a new conversation keeps the model loaded; settle() ends it
       this.p = new Fixed("local", model);
-    } else if (CLAUDE[pick] && this.claude) this.p = new Fixed("claude-cli", new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] }));
+    } else if (PLAN.test(pick) && this.chatgpt) this.p = new Fixed("chatgpt", new ChatGptPlan({ ...this.shared, account: this.chatgpt, model: pick.slice(8) }));
+    else if (CLAUDE[pick] && this.claude) this.p = new Fixed("claude-cli", new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] }));
     else this.p = this.base();
   }
   async save(next) {
@@ -150,11 +179,11 @@ export class Chosen {
     if (r.ok && r.models?.length && !r.models.includes(model)) throw new Error("this key cannot use that model");
     if (typed) await this.keys.store(vendor, key);
     if (this.saved.own && this.saved.own.vendor !== vendor) await this.keys.clear(this.saved.own.vendor);
-    await this.save({ pick: "own", own: { vendor, model } });
+    await this.save({ ...this.saved, pick: "own", own: { vendor, model } });
   }
   async forgetKey() {
     if (this.saved.own) await this.keys.clear(this.saved.own.vendor);
-    await this.save({ pick: this.saved.pick === "own" ? "" : this.saved.pick, own: null });
+    await this.save({ ...this.saved, pick: this.saved.pick === "own" ? "" : this.saved.pick, own: null });
   }
   view() {
     const { pick, own } = this.saved;
@@ -162,7 +191,10 @@ export class Chosen {
       name: this.name,
       pick: pick === "own" ? "" : pick,
       kept: own,
-      given: this.given,
+      given: this.claudeOn ? this.given.toSorted((a, b) => (a.pays ? 2 : a.kind === "claude-cli" ? 1 : 0) - (b.pays ? 2 : b.kind === "claude-cli" ? 1 : 0)) : this.given,
+      claudePlan: this.claudeOn,
+      chatgpt: this.chatgpt && { ...this.chatgpt.state(), models: this.saved.plan ?? [] },
+      instead: this.instead,
       // The key stays in the keyring; the window only learns there is one.
       own: pick === "own" && own ? { ...own, key: "" } : null,
       served: this.served,

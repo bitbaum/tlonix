@@ -18,6 +18,9 @@ const GIVEN: Record<string, string> = { ollama: "a model on this computer", "ope
 /** What a pick or a model that answered is called. */
 export function modelName(id: string, thinking?: ThinkView | null) {
   if (CLAUDE[id]) return CLAUDE[id].name;
+  // "chatgpt:gpt-6.2-sol", or as it answered, "gpt-6.2-sol-2026-11-03": GPT-6.2 Sol.
+  const gpt = /^(?:chatgpt:)?gpt-([\w.]+)((?:-[a-z]+)*)(?:-\d{4}-\d\d-\d\d)?$/.exec(id);
+  if (gpt) return `GPT-${gpt[1]}${gpt[2]!.replace(/-([a-z])/g, (_, c: string) => ` ${c.toUpperCase()}`)}`;
   const local = id.startsWith("local:") && thinking?.models.find((m) => m.id === id.slice(6));
   if (local) return local.name;
   // "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab.
@@ -36,6 +39,7 @@ export type ModelsProps = {
   thinking: ThinkView;
   speech: SpeechView | null;
   onModels: (path: string, body: unknown) => void;
+  onView: (m: Choice) => void;
   onThinking: (v: ThinkView) => void;
   onSpeech: (v: SpeechView) => void;
   onTrouble: (text: string) => void;
@@ -43,10 +47,16 @@ export type ModelsProps = {
   onStay: () => void;
 };
 
-export function Models({ models, thinking, speech, onModels, onThinking, onSpeech, onTrouble, onStay }: ModelsProps) {
+export function Models({ models, thinking, speech, onModels, onView, onThinking, onSpeech, onTrouble, onStay }: ModelsProps) {
   const [keying, setKeying] = useState(false);
   const [list, setList] = useState<Priced[] | null>(null);
   const [comparing, setComparing] = useState(false);
+  useEffect(() => {
+    // Asked once, when the page opens: which plans there are now. Nobody pressed
+    // for it, so when it fails, what the window is saying stays.
+    api<Choice>("/api/models").then(onView, () => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const own = models.kept && models.vendors.find((v) => v.id === models.kept!.vendor);
   const now = models.own ? "own" : models.pick;
   // Which one it is, said first; "automatic" says who answered last.
@@ -100,10 +110,14 @@ export function Models({ models, thinking, speech, onModels, onThinking, onSpeec
         <Local key={m.id} m={m} view={thinking} inUse={now === `local:${m.id}`} use={use(`local:${m.id}`, m.name)} send={(path, body) => api<ThinkView>(`/api/thinking/${path}`, body).then(onThinking, (e) => onTrouble(e.message))} />
       ))}
 
+      <h3>With a plan you already pay for</h3>
+      <p className="g-quiet">Nothing extra to pay for an answer: it counts towards the plan. If you have one, this is the cheapest way to a large model.</p>
+      {models.chatgpt ? <ChatGptPlan view={models.chatgpt} use={use} send={(path) => onModels(`/api/plan/${path}`, {})} onStay={onStay} /> : null}
       {claude.length ? (
         <>
-          <h3>Through your Claude</h3>
-          <p className="g-quiet">Counts towards your own Claude account. What you say is sent to Anthropic.</p>
+          <p className="g-quiet">
+            <b>{models.claudePlan ? `Your Claude ${models.claudePlan === "plan" ? "" : `${models.claudePlan[0]!.toUpperCase()}${models.claudePlan.slice(1)} `}plan` : "Through your Claude Code"}.</b> {models.claudePlan ? "" : "It is not signed in with a plan, so a key may pay for each answer. "}What you say is sent to Anthropic.
+          </p>
           {claude.map((id) => (
             <div className="g-app" key={id}>
               <div>
@@ -118,6 +132,14 @@ export function Models({ models, thinking, speech, onModels, onThinking, onSpeec
 
       <h3>Online, with your own key</h3>
       <p className="g-quiet">You pay the company you choose, for what you use. What you say to Virgil is sent to it.</p>
+      {models.instead ? (
+        <p className="g-models-more">
+          <span className="g-quiet">Your {models.instead.startsWith("claude:") ? "Claude" : "ChatGPT"} plan can do this with nothing extra to pay.</span>{" "}
+          <button type="button" className="g-ghost small" onClick={() => pick(models.instead!)}>
+            Use the plan
+          </button>
+        </p>
+      ) : null}
       <div className="g-app">
         <div>
           <b>{own ? modelName(models.kept!.model) : "No key yet"}</b>
@@ -173,6 +195,70 @@ export function Models({ models, thinking, speech, onModels, onThinking, onSpeec
       ) : null}
       <WhatWasUsed />
     </section>
+  );
+}
+
+export const USAGE = "https://chatgpt.com/settings/usage";
+const TOLD = "virgil:chatgpt-plan-told";
+/** The person's ChatGPT plan: signed in with in their browser, no key. */
+function ChatGptPlan({ view, use, send, onStay }: { view: NonNullable<Choice["chatgpt"]>; use: (id: string, name: string) => React.ReactNode; send: (path: string) => void; onStay: () => void }) {
+  const [told, setTold] = useState(() => Boolean(localStorage.getItem(TOLD)));
+  const manage = (
+    <a className="g-link" href={USAGE} target="_blank" rel="noreferrer">
+      Manage usage
+    </a>
+  );
+  if (!view.signedIn)
+    return (
+      <div className="g-app">
+        <div>
+          <b>Your ChatGPT plan</b>
+          <span>{view.shut ? "The keyring of this computer is locked. Unlock it first." : view.asking ? "Waiting for your yes in the browser…" : "You say yes in your browser. Virgil gets no password and none of your chats. What you say to him is sent to OpenAI."}</span>
+        </div>
+        <div className="g-app-do">
+          {view.asking ? (
+            <button type="button" className="g-ghost small" onClick={() => send("out")}>
+              Stop
+            </button>
+          ) : (
+            <button type="button" className="g-ghost small" disabled={view.shut} onClick={() => (onStay(), send("in"))}>
+              Continue with ChatGPT
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  return (
+    <>
+      {told ? null : (
+        <div className="g-app" role="status">
+          <div>
+            <b>You're using your ChatGPT plan</b>
+            <span>What Virgil does with these models counts towards it. In ChatGPT's settings you decide how much of it he may take.</span>
+          </div>
+          <div className="g-app-do">
+            {manage}
+            <button type="button" className="g-ghost small" onClick={() => (localStorage.setItem(TOLD, "1"), setTold(true))}>
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+      <p className="g-quiet">
+        <b>Your ChatGPT plan{view.name ? `, ${view.name}` : ""}.</b> What you say is sent to OpenAI. {manage}{" "}
+        <button type="button" className="g-link" onClick={() => send("out")}>
+          Sign out
+        </button>
+      </p>
+      {view.models.map((m) => (
+        <div className="g-app" key={m.id}>
+          <div>
+            <b>{m.name}</b>
+          </div>
+          <div className="g-app-do">{use(`chatgpt:${m.id}`, m.name)}</div>
+        </div>
+      ))}
+    </>
   );
 }
 

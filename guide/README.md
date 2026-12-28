@@ -68,8 +68,16 @@ is the same as Meta+Alt+Space.
   names of networks and devices do not (`server/where.mjs`).
 - **Models** is a page of the window (its side bar, the model's name at the top
   of the app window, or "models", typed or said): what thinks and what hears, on this
-  computer, through the person's Claude, or online with their own key. Each
-  says what it costs, where the words go and which is in use.
+  computer, with a plan they already pay for, or online with their own key. Each
+  says what it costs, where the words go and which is in use. **A plan comes
+  before a key that pays for each answer**: in what automatic asks
+  (`server/model/provider.mjs`), on the page, and in one line with a button when
+  a key is about to pay although there is a plan. Two plans work. ChatGPT:
+  "Continue with ChatGPT" and a yes in the browser, OpenAI's own way for open
+  programs on a person's computer (`server/model/chatgpt.mjs` signs in,
+  `server/model/plan.mjs` asks, `server/signin.mjs` is shared with OrangeCat).
+  Claude: their own, unchanged Claude Code, if the configuration names it;
+  Virgil offers no Claude sign-in of his own, for Anthropic does not allow that.
   `server/think.mjs` fetches Ollama and a model from `models.json` without a
   password and runs them as the person, on `127.0.0.1`; only models measured
   with `scripts/measure-model.mjs` are in that list. `server/compare.mjs` asks
@@ -78,7 +86,7 @@ is the same as Meta+Alt+Space.
   (`server/spent.mjs`, kept in `spent.json` beside the conversations): counted
   from what each company sends back (`server/model/used.mjs`), in money where
   the company names it or its price is in `@bitbaum/ai-kit`, else in tokens
-  only. On a Claude plan nothing is billed for one answer, and it says so; the
+  only. On a plan nothing is billed for one answer, and it says so; the
   same stands under each World. A key is entered in the app window, which stays while the browser is
   in front.
 - **Speaking** is the person's choice, made at the first press of the
