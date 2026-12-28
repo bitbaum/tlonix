@@ -1,5 +1,6 @@
-// Behind the time: the hour and the sky over it, the month, and three words
-// for the rest (alarms, cities, news), one of them open at a time.
+// Behind the time: the hour and the sky over it, today (Today.qml), how loud
+// and how bright (Switches.qml), and words for the rest (the month, the
+// weather, alarms, cities, news), one of them open at a time.
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -16,7 +17,7 @@ FocusScope {
     readonly property var alarms: Shared.alarms
     readonly property var weather: Shared.weather
     readonly property bool old: { now; return Date.now() - Shared.weatherAt > 3600000; }
-    property string open: "alarms"
+    property string open: "month"
     // (Plasma's own edge around it takes a little.)
     readonly property real high: bar.room.height - 32
     readonly property real wide: Math.min(brand.px(380), bar.room.width - 28)
@@ -26,7 +27,7 @@ FocusScope {
     // Rows with something to press: with the air between them, a finger's height each.
     readonly property real row: Math.max(brand.px(20), brand.finger - brand.px(11))
     // The days get a finger's height too, where the screen has it.
-    readonly property real cell: Math.max(brand.px(26), Math.min(Math.max(brand.finger, brand.px(32)), Math.floor((high - brand.px(tight ? 530 : 580)) / 6)))
+    readonly property real cell: Math.max(brand.px(26), Math.min(Math.max(brand.finger, brand.px(32)), Math.floor((high - brand.px(tight ? 530 : 620)) / 6)))
     function degrees(celsius) { return Logic.degrees(celsius, Shared.fahrenheit).toLocaleString(Qt.locale(), "f", 0) + "°"; }
     function length(seconds) { return Words.t(...Logic.long(seconds)); }
     function capital(words) { return words.charAt(0).toUpperCase() + words.slice(1); }
@@ -35,9 +36,22 @@ FocusScope {
     Layout.preferredWidth: wide
     Layout.minimumWidth: wide
     Layout.maximumWidth: wide
-    Layout.preferredHeight: Math.min(column.implicitHeight + 2 * column.y, high)
-    Layout.minimumHeight: Layout.preferredHeight
-    Layout.maximumHeight: Layout.preferredHeight
+    readonly property real tall: Math.min(column.implicitHeight + 2 * column.y, high)
+    property real least: tall
+    Layout.preferredHeight: tall
+    Layout.minimumHeight: least
+    Layout.maximumHeight: tall
+    // The window follows, but where rows arrive while it is still being put on the screen, the
+    // answer to an earlier wish can come last and undo the later one. So it is looked at
+    // afterwards, and asked for again. (A new least height is what Plasma acts on.)
+    readonly property bool short: height > 0 && height + 1.5 < tall
+    Timer {
+        interval: 120
+        repeat: true
+        running: panel.bar.expanded && panel.short
+        onTriggered: { panel.least = 0; panel.least = Qt.binding(() => panel.tall); }
+    }
+    onHeightChanged: page.returnToBounds()
 
     // Everything here is light on dark; under a light style it brings its own
     // ground. (Asked of the panel: what is inside it hears of the style late.)
@@ -50,12 +64,30 @@ FocusScope {
         visible: panel.under.hslLightness > 0.5
     }
 
+    // What this computer says of itself arrives after the panel is open. Rows are otherwise
+    // measured with the next picture only, and then the window can stay too short for them.
+    readonly property string shape: {
+        const h = bar.here, lights = h.light && h.light.there ? h.light.list.length : 0;
+        return [h.sound && h.sound.there, lights, h.wifi && h.wifi.there, h.bluetooth && h.bluetooth.there, h.told && h.told.there, h.told ? h.told.newest.length : 0,
+                h.helpers ? h.helpers.rows.length : 0, h.reach, alarms.alarms.length, alarms.timers.length, open].join();
+    }
+    onShapeChanged: Qt.callLater(measure)
+    function measure() { inside(column); }
+    function inside(item) {
+        for (const child of item.children) inside(child);
+        if (item.forceLayout) item.forceLayout();
+    }
+
     focus: true
-    function fresh() { month.today(); page.contentY = 0; month.forceActiveFocus(); }
+    // (It opens at its top: the focus on the month may scroll there first.)
+    function fresh() { month.today(); month.forceActiveFocus(); page.contentY = 0; }
     Component.onCompleted: fresh()
     Connections {
         target: panel.bar
-        function onExpandedChanged() { if (panel.bar.expanded) panel.fresh(); }
+        function onExpandedChanged() {
+            if (panel.bar.expanded) panel.fresh();
+            else if (panel.short) console.warn("Tlonix clock: its window stayed at " + panel.height + " of " + panel.tall);
+        }
     }
     // What has the keyboard is in sight.
     readonly property Item held: Window.activeFocusItem
@@ -165,100 +197,18 @@ FocusScope {
                     }
                 }
             }
-            Note { text: panel.now.toLocaleDateString(Qt.locale(), Locale.LongFormat) }
+            Note { text: panel.now.toLocaleDateString(Qt.locale(), Locale.LongFormat); font.family: brand.serif; font.italic: true; font.pixelSize: brand.px(19) }
         }
-        // Its room is kept while the answer is on its way: nothing jumps under a hand.
-        Row {
-            id: forecast
-            // Where the letters are large and the screen is not, the night's degrees go below the day's.
-            readonly property bool beside: width / 5 >= brand.px(56)
-            width: parent.width
-            height: brand.px(beside ? 59 : 76)
-            visible: panel.weather !== null || (Shared.wantsWeather && Shared.place !== null && !Shared.weatherSays)
-            Repeater {
-                model: panel.weather ? panel.weather.days.filter(d => Logic.away(panel.now, d.date) >= 0) : []
-                Column {
-                    id: ahead
-                    required property var modelData
-                    readonly property bool today: Logic.sameDay(modelData.date, panel.now)
-                    readonly property string high: panel.degrees(modelData.high)
-                    readonly property string low: panel.degrees(modelData.low)
-                    width: forecast.width / 5
-                    spacing: brand.px(3)
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: Words.t("{day}: {sky}, {high} to {low}", { day: today ? Words.t("Today") : Qt.locale().standaloneDayName(modelData.date.getDay(), Locale.LongFormat), sky: Words.of(Logic.sky(modelData.code)[0]), high: high, low: low })
-                    Head { anchors.horizontalCenter: parent.horizontalCenter; text: ahead.today ? Words.t("Today") : Qt.locale().standaloneDayName(ahead.modelData.date.getDay(), Locale.ShortFormat) }
-                    Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: brand.px(24); height: width; source: Logic.icon(ahead.modelData.code, true) }
-                    Grid {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        columns: forecast.beside ? 2 : 1
-                        columnSpacing: brand.px(5)
-                        horizontalItemAlignment: Grid.AlignHCenter
-                        Text { text: ahead.high; color: brand.ink; font.family: brand.sans; font.pixelSize: brand.px(12) }
-                        Text { text: ahead.low; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: brand.px(12) }
-                    }
-                }
-            }
-        }
-        Ends {
-            least: brand.finger - 2 * brand.px(11)
-            wants: Math.min(source.implicitWidth, brand.px(170))
-            Head {
-                id: source
-                readonly property string from: panel.weather && panel.old ? Shared.time(new Date(Shared.weatherAt)) : ""
-                width: parent.width
-                wrapMode: Text.Wrap
-                text: !Shared.place ? Words.t("No place is known here, so no weather.")
-                    : !Shared.wantsWeather ? Words.t("The weather is off; nothing is asked.")
-                    : Shared.weatherSays ? Shared.weatherSays
-                    : !Shared.placeName ? (from ? Words.t("Open-Meteo, for your area, from {time}", { time: from }) : Words.t("Open-Meteo, for your area"))
-                    : from ? Words.t("Open-Meteo, for {place}, from {time}", { place: Shared.placeName, time: from }) : Words.t("Open-Meteo, for {place}", { place: Shared.placeName })
-            }
-            end: Word {
-                visible: Shared.place !== null
-                font.pixelSize: brand.px(11)
-                text: Shared.wantsWeather ? Words.t("Turn off") : Words.t("Turn on")
-                says: Shared.wantsWeather ? Words.t("Turn off the weather") : Words.t("Turn on the weather")
-                onPressed: Shared.set("weather", !Shared.wantsWeather)
-            }
-        }
+
+        Today { width: parent.width; bar: panel.bar; now: panel.now; gap: panel.gap; row: panel.row }
+        Switches { width: parent.width; bar: panel.bar; gap: panel.gap }
         Rule {}
 
-        // ── the month ──
-        Ends {
-            least: brand.px(26)
-            wants: title.implicitWidth
-            Text {
-                id: title
-                width: parent.width
-                text: panel.capital(Words.t("{month} {year}", { month: Qt.locale().standaloneMonthName(month.month, Locale.LongFormat), year: month.year }))
-                color: brand.ink
-                font.family: brand.serif
-                font.pixelSize: brand.px(22)
-                font.features: ({ "lnum": 1 })
-            }
-            end: [
-                Word { anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: brand.px(18); says: Words.t("The month before"); onPressed: month.turn(-1) },
-                Word { anchors.verticalCenter: parent.verticalCenter; text: Words.t("Today"); onPressed: month.today() },
-                Word { anchors.verticalCenter: parent.verticalCenter; text: "›"; horizontalAlignment: Text.AlignRight; font.pixelSize: brand.px(18); says: Words.t("The month after"); onPressed: month.turn(1) }
-            ]
-        }
-        Month { id: month; width: parent.width; now: panel.now; first: Shared.first; cellHeight: panel.cell }
-        Head {
-            readonly property int days: Logic.away(panel.now, month.chosen)
-            readonly property var how: Logic.awayWords(days)
-            readonly property string week: Words.t("Week {n}", { n: Logic.week(month.chosen) })
-            width: parent.width
-            wrapMode: Text.Wrap
-            text: days ? Words.t(how[0], { date: month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat), n: how[1].n }) + ". " + week : week
-        }
-        Rule {}
-
-        // ── alarms, cities, news ──
+        // ── the rest: one of them open ──
         Some {
             width: parent.width
             Repeater {
-                model: [["alarms", Words.t("Alarms and timers")], ["cities", Words.t("Other cities")], ["news", Words.t("News")]]
+                model: [["month", Words.t("Month")], ["weather", Words.t("Weather")], ["alarms", Words.t("Alarms")], ["cities", Words.t("Cities")], ["news", Words.t("News")]]
                 One {
                     required property var modelData
                     text: modelData[1]
@@ -266,6 +216,100 @@ FocusScope {
                     font.underline: on
                     onPressed: panel.open = modelData[0]
                 }
+            }
+        }
+
+        Column {
+            width: parent.width
+            visible: panel.open === "weather"
+            spacing: panel.gap
+            // Its room is kept while the answer is on its way: nothing jumps under a hand.
+            Row {
+                id: forecast
+                // Where the letters are large and the screen is not, the night's degrees go below the day's.
+                readonly property bool beside: width / 5 >= brand.px(56)
+                width: parent.width
+                height: brand.px(beside ? 59 : 76)
+                visible: panel.weather !== null || (Shared.wantsWeather && Shared.place !== null && !Shared.weatherSays)
+                Repeater {
+                    model: panel.weather ? panel.weather.days.filter(d => Logic.away(panel.now, d.date) >= 0) : []
+                    Column {
+                        id: ahead
+                        required property var modelData
+                        readonly property bool today: Logic.sameDay(modelData.date, panel.now)
+                        readonly property string high: panel.degrees(modelData.high)
+                        readonly property string low: panel.degrees(modelData.low)
+                        width: forecast.width / 5
+                        spacing: brand.px(3)
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: Words.t("{day}: {sky}, {high} to {low}", { day: today ? Words.t("Today") : Qt.locale().standaloneDayName(modelData.date.getDay(), Locale.LongFormat), sky: Words.of(Logic.sky(modelData.code)[0]), high: high, low: low })
+                        Head { anchors.horizontalCenter: parent.horizontalCenter; text: ahead.today ? Words.t("Today") : Qt.locale().standaloneDayName(ahead.modelData.date.getDay(), Locale.ShortFormat) }
+                        Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: brand.px(24); height: width; source: Logic.icon(ahead.modelData.code, true) }
+                        Grid {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            columns: forecast.beside ? 2 : 1
+                            columnSpacing: brand.px(5)
+                            horizontalItemAlignment: Grid.AlignHCenter
+                            Text { text: ahead.high; color: brand.ink; font.family: brand.sans; font.pixelSize: brand.px(12) }
+                            Text { text: ahead.low; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: brand.px(12) }
+                        }
+                    }
+                }
+            }
+            Ends {
+                least: brand.finger - 2 * brand.px(11)
+                wants: Math.min(source.implicitWidth, brand.px(170))
+                Head {
+                    id: source
+                    readonly property string from: panel.weather && panel.old ? Shared.time(new Date(Shared.weatherAt)) : ""
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: !Shared.place ? Words.t("No place is known here, so no weather.")
+                        : !Shared.wantsWeather ? Words.t("The weather is off; nothing is asked.")
+                        : Shared.weatherSays ? Shared.weatherSays
+                        : !Shared.placeName ? (from ? Words.t("Open-Meteo, for your area, from {time}", { time: from }) : Words.t("Open-Meteo, for your area"))
+                        : from ? Words.t("Open-Meteo, for {place}, from {time}", { place: Shared.placeName, time: from }) : Words.t("Open-Meteo, for {place}", { place: Shared.placeName })
+                }
+                end: Word {
+                    visible: Shared.place !== null
+                    font.pixelSize: brand.px(11)
+                    text: Shared.wantsWeather ? Words.t("Turn off") : Words.t("Turn on")
+                    says: Shared.wantsWeather ? Words.t("Turn off the weather") : Words.t("Turn on the weather")
+                    onPressed: Shared.set("weather", !Shared.wantsWeather)
+                }
+            }
+        }
+
+        Column {
+            width: parent.width
+            visible: panel.open === "month"
+            spacing: panel.gap
+            Ends {
+                least: panel.row
+                wants: title.implicitWidth
+                Text {
+                    id: title
+                    width: parent.width
+                    text: panel.capital(Words.t("{month} {year}", { month: Qt.locale().standaloneMonthName(month.month, Locale.LongFormat), year: month.year }))
+                    color: brand.ink
+                    font.family: brand.serif
+                    font.pixelSize: brand.px(22)
+                    font.features: ({ "lnum": 1 })
+                }
+                end: [
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: brand.px(18); says: Words.t("The month before"); onPressed: month.turn(-1) },
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: Words.t("Today"); onPressed: month.today() },
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: "›"; horizontalAlignment: Text.AlignRight; font.pixelSize: brand.px(18); says: Words.t("The month after"); onPressed: month.turn(1) }
+                ]
+            }
+            Month { id: month; width: parent.width; now: panel.now; first: Shared.first; cellHeight: panel.cell }
+            Head {
+                readonly property int days: Logic.away(panel.now, month.chosen)
+                readonly property var how: Logic.awayWords(days)
+                readonly property string week: Words.t("Week {n}", { n: Logic.week(month.chosen) })
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: days ? Words.t(how[0], { date: month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat), n: how[1].n }) + ". " + week : week
             }
         }
 

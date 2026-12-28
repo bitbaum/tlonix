@@ -79,4 +79,10 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [] });
   await post("/api/say", { text: " what is the rent? ", attachments: [file] });
   assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "what is the rent?", attachments: [file] });
+
+  // A page of his settings, asked for from the clock's panel: a name, and nothing else.
+  await post("/api/toggle", { open: true, mode: "app", page: "privacy" });
+  assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [], page: "privacy" });
+  await post("/api/toggle", { open: true, mode: "app", page: "../x" });
+  assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [] });
 });

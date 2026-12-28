@@ -246,6 +246,24 @@ def _level(pid, env):
     return env["TLONIX_BOX"] if boxed and env.get("TLONIX_BOX") in ("protected", "locked") else "open"
 
 
+def _doing(pid, began):
+    """Whether Claude Code works or waits for its person, and since when: it keeps that in a file of its own.
+
+    ("", 0) for every other helper, for one in a box (its file is not here), and
+    for a word this does not know: then nothing is said of it.
+    """
+    kept = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "sessions", f"{pid}.json")
+    try:
+        with open(kept, encoding="utf-8") as f:
+            says = json.load(f)
+        if str(says["procStart"]) != began:  # (another program had this number before)
+            return "", 0
+        does = {"busy": "works", "shell": "works", "idle": "waits", "waiting": "waits"}.get(says["status"], "")
+        return does, int(says["statusUpdatedAt"]) // 1000 if does else 0
+    except (OSError, ValueError, KeyError, TypeError):
+        return "", 0
+
+
 def running():
     """The helpers at a terminal of this person's: each once, whatever it started itself."""
     boot = next((int(l.split()[1]) for l in open("/proc/stat") if l.startswith("btime")), 0)
@@ -270,7 +288,8 @@ def running():
             where = os.readlink(f"/proc/{pid}/cwd")
         except OSError:
             continue
-        found[int(pid)] = {"agent": helper, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid), "level": _level(pid, env)}
+        does, then = _doing(pid, stat[19].decode()) if helper == "claude" else ("", 0)
+        found[int(pid)] = {"agent": helper, "does": does, "then": then, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid), "level": _level(pid, env)}
 
     def inside(pid):
         while pid := parents.get(pid):

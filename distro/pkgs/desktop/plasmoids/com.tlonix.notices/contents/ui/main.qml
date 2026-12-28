@@ -121,6 +121,9 @@ PlasmoidItem {
         else kept.lastRead = undefined; // that is: now
     }
 
+    // For the locked screen: how many of them, and of the helpers, wait.
+    Waiting { here: root.speaks }
+
     fullRepresentation: History {
         source: kept
         now: root.now

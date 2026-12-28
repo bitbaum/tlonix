@@ -22,9 +22,13 @@ vec4 weights(float t) {
 }
 void main() {
     vec2 p = qt_TexCoord0 * grid - 0.5, i = floor(p), f = p - i;
-    vec4 wx = weights(f.x), wy = weights(f.y), sum = vec4(0.0);
-    for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++)
-        sum += wx[x] * wy[y] * texture(world, clamp((i + vec2(float(x), float(y)) - 0.5) / grid, vec2(0.0), vec2(1.0)));
+    // The two in the middle are always weighed with the same sign, so the graphics card joins them in one
+    // reading, taken between them: nine readings for the sixteen.
+    vec4 a = weights(f.x), b = weights(f.y), sum = vec4(0.0);
+    vec3 wx = vec3(a.x, a.y + a.z, a.w), wy = vec3(b.x, b.y + b.z, b.w);
+    vec3 px = i.x + vec3(-0.5, 0.5 + a.z / wx.y, 2.5), py = i.y + vec3(-0.5, 0.5 + b.z / wy.y, 2.5);
+    for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++)
+        sum += wx[x] * wy[y] * texture(world, clamp(vec2(px[x], py[y]) / grid, vec2(0.0), vec2(1.0)));
     sum.a = clamp(sum.a, 0.0, 1.0);
     fragColor = vec4(clamp(sum.rgb, vec3(0.0), vec3(sum.a)), sum.a) * qt_Opacity;
 }

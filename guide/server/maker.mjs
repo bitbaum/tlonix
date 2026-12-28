@@ -285,7 +285,13 @@ export class Maker {
     await mkdir(out, { recursive: true });
     const no = await this.compile({ manifest, source: s.shader, src, built, work });
     if (no) return { error: no.errors.join("; ") };
-    const seen = await this.draw({ built, out, manifest: { ...manifest, show: s.show }, time: 45_000 });
+    const look = () => this.draw({ built, out, manifest: { ...manifest, show: s.show }, time: 45_000 });
+    let seen = await look();
+    // What compiles and yet is not drawn may be a hiccup of the graphics: once more, and the reason is written down.
+    if (!seen.done && !seen.late) {
+      console.warn(`[guide] sketch ${s.n} was not drawn at first: ${seen.said}`);
+      seen = await look();
+    }
     if (!seen.done) return { error: seen.late ? "far too heavy: fewer and shorter loops" : `it could not be drawn: ${seen.said}` };
     return { png: (await readFile(join(out, "sketch.png"))).toString("base64") };
   }

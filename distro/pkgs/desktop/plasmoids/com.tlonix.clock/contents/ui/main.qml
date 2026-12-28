@@ -1,5 +1,6 @@
-// The time in the bar, and behind it the month, the weather, alarms, timers
-// and other cities. Only the time runs while the panel is closed. An alarm is
+// The time in the bar, and behind it today: what comes next, which helpers are
+// at work or wait, what was missed, how loud and how bright it is; then the
+// month, the weather, alarms, timers and other cities. Only the time runs while the panel is closed. An alarm is
 // kept and rung by KClock's own service, so it rings with the bar gone too.
 import QtQuick
 import QtQuick.Layouts
@@ -14,9 +15,9 @@ import "words.js" as Words
 PlasmoidItem {
     id: root
 
-    readonly property date now: here.dateTime
-    readonly property string zone: here.timeZone
-    PlasmaClock.Clock { id: here }
+    readonly property date now: local.dateTime
+    readonly property string zone: local.timeZone
+    PlasmaClock.Clock { id: local }
     onZoneChanged: { Date.timeZoneUpdated(); Shared.zone = zone; }
 
     // ── one set of settings for all bars ────────────────────────────────────
@@ -33,7 +34,39 @@ PlasmoidItem {
         }
     }
 
-    onExpandedChanged: { Shared.open = root.expanded; if (root.expanded) Shared.opened(); }
+    onExpandedChanged: {
+        Shared.open = root.expanded;
+        if (root.expanded) { once = true; Shared.opened(); }
+        else if (here.told && here.told.unread <= here.told.newest.length) here.told.read(); // all of them were seen
+    }
+
+    // ── this computer now (here/) ───────────────────────────────────────────
+    // Each by itself: where one of Plasma's parts is not on this computer, or has
+    // changed, its row is not there and the rest is. None is started before the
+    // panel is opened for the first time.
+    property bool once: false
+    readonly property QtObject here: QtObject {
+        readonly property var sound: soundPart.item
+        readonly property var light: lightPart.item
+        readonly property var wifi: wifiPart.item
+        readonly property var bluetooth: bluetoothPart.item
+        readonly property var told: toldPart.item
+        readonly property var helpers: helpersAtWork
+        property string reach: ""       // how much of the computer they may reach: open, protected, locked
+    }
+    Loader { id: soundPart; active: root.once; source: "here/Sound.qml" }
+    Loader { id: lightPart; active: root.once; source: "here/Light.qml" }
+    Loader { id: wifiPart; active: root.once; source: "here/Wifi.qml" }
+    Loader { id: bluetoothPart; active: root.once; source: "here/Bluetooth.qml" }
+    Loader { id: toldPart; active: root.once; source: "here/Told.qml" }
+    Helpers { id: helpersAtWork; asking: root.expanded }
+    P5Support.DataSource {
+        engine: "executable"
+        connectedSources: root.expanded ? ["tlonix safety --json"] : []
+        onNewData: (source, data) => { try { root.here.reach = String(JSON.parse(data.stdout).level || ""); } catch (e) { root.here.reach = ""; } }
+    }
+    function goTo(session) { shell.connectSource("systemd-run --user --collect --quiet tlonix-in-terminal zellij attach '" + String(session).replace(/'/g, "'\\''") + "'"); expanded = false; }
+    function chooseReach() { shell.connectSource("tlonix-guide open privacy"); expanded = false; }
     // What the bars leave free of this screen: the panel stays inside it.
     readonly property rect room: {
         const free = Plasmoid.containment ? Plasmoid.containment.availableScreenRect : null;

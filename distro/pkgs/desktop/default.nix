@@ -111,7 +111,7 @@ runCommand "tlonix-desktop-${sky.version}"
     grep -q '"X-Plasma-APIVersion": "2"' $shell/metadata.json
     test -s $shell/contents/lockscreen/LockScreen.qml
     test -s $shell/contents/lockscreen/config.xml
-    cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./lockscreen}/*.qml $shell/contents/lockscreen/
     cp ${./lockscreen/config.xml} $shell/contents/lockscreen/config.xml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
     words qml $shell/contents/lockscreen
@@ -141,6 +141,7 @@ runCommand "tlonix-desktop-${sky.version}"
         cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
       done
     done
+    for piece in Helpers Unread; do cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/$piece.qml; done
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py
@@ -150,7 +151,7 @@ runCommand "tlonix-desktop-${sky.version}"
     done
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
-    cp ${./shared/Brand.qml} $clock/ui/Brand.qml
+    for piece in Brand Helpers Unread; do cp ${./shared}/$piece.qml $clock/ui/$piece.qml; done
     words qml $clock/ui
     words qml $clock/ui/shared
     words entries $clock/../metadata.json
@@ -231,4 +232,7 @@ runCommand "tlonix-desktop-${sky.version}"
       test -s $login/$piece.qml
       test -s $shell/contents/lockscreen/$piece.qml
     done
+    # None kept that name with the hash: QML would not find it, and the whole widget stays away.
+    astray=$(find $out -mindepth 1 -regextype posix-extended -regex '.*/[0-9a-z]{32}-[^/]*')
+    test -z "$astray" || { echo "under a wrong name: $astray"; exit 1; }
   ''

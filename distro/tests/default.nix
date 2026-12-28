@@ -986,7 +986,7 @@ in
           cp -r "$@" $tests/$name.qml $tests/fits.js work-$name/
           chmod -R u+w work-$name
           # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
-          if [ $name != login ]; then rm work-$name/main.qml; fi
+          if [ $name != login ]; then rm -f work-$name/main.qml; fi
           if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
           # The sky has its own checks; here a plain evening is behind it.
           echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
@@ -995,6 +995,12 @@ in
             cp $zones work-$name/zones.js
             sed -i 's/@given@/false/; s/@latitude@/0/; s/@longitude@/0/' work-$name/shared/Shared.qml
             python3 $desktop/shared/words.py qml work-$name/shared
+          fi
+          if [ $name = lockscreen ]; then
+            substituteInPlace work-$name/Playing.qml --replace-fail 'Mpris.Mpris2Model { id: players }' \
+              'QtObject { id: players; property var currentPlayer: ({ playbackStatus: Mpris.PlaybackStatus.Playing, track: "A piece of music with a name that goes on and on", artist: "An orchestra, a choir and a conductor" }) }'
+            substituteInPlace work-$name/Battery.qml --replace-fail 'Power.BatteryControlModel { id: power }' \
+              'QtObject { id: power; property bool hasInternalBatteries: true; property bool pluggedIn: true; property int percent: 82 }'
           fi
           python3 $desktop/shared/words.py qml work-$name
           rounds=
@@ -1008,11 +1014,13 @@ in
           done
         }
         stand login $desktop/login/Main.qml $desktop/shared/*.qml
+        # (Something plays there, and it is a laptop.)
+        stand lockscreen $desktop/lockscreen/*.qml $desktop/shared/*.qml
         for widget in launcher notices playing; do
           stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
         done
         # In Spanish the row for a new alarm takes two lines at the smallest letters already.
-        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/Brand.qml
+        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/{Brand,Helpers}.qml
       '';
 
   # No package of ours installs into a folder that belongs to another

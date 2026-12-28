@@ -279,22 +279,31 @@ let
   agents = pkgs.callPackage ../pkgs/agents { };
   cli = pkgs.callPackage ../pkgs/cli { inherit agents; };
 
+  # A command in a window of the terminal chosen here. The clock's panel goes to
+  # a coding helper's session with it (com.tlonix.clock).
+  inTerminal = pkgs.writeShellApplication {
+    name = "tlonix-in-terminal";
+    text = ''
+      exec ${
+        {
+          kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
+          ghostty = "${lib.getExe ghostty} -e";
+          alacritty = "${lib.getExe pkgs.alacritty} -e";
+          wezterm = "${lib.getExe pkgs.wezterm} start --";
+          konsole = "konsole -e";
+        }
+        .${terminalApp}
+      } "$@"
+    '';
+  };
+
   # "Find out why" on the notice that a program crashed (com.tlonix.notices):
   # the terminal that shows what would be sent, asks, and stays open to be read.
   whyCrash = pkgs.writeShellApplication {
     name = "tlonix-why-crash";
     text = ''
       if [ "''${1:-}" != here ]; then
-        exec ${
-          {
-            kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
-            ghostty = "${lib.getExe ghostty} -e";
-            alacritty = "${lib.getExe pkgs.alacritty} -e";
-            wezterm = "${lib.getExe pkgs.wezterm} start --";
-            konsole = "konsole -e";
-          }
-          .${terminalApp}
-        } "$0" here
+        exec ${lib.getExe inTerminal} "$0" here
       fi
       ${cli}/bin/tlonix explain crash || true
       printf '\nEnter closes this window. '
@@ -1525,6 +1534,7 @@ in
           guide
           guideDesktopItem
           whyCrash
+          inTerminal
           agents # "Ask Virgil about this" in the menu of a file
         ]
         ++ guideApps;

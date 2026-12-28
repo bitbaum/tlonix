@@ -32,7 +32,7 @@ import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHo
 import { Pages, Rail, RailButton, type Page } from "./rail";
 import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
-type Said = { text: string; attachments: Attachment[] };
+type Said = { text: string; attachments: Attachment[]; page?: string };
 /** An attachment as the file the paperclip would have read. */
 const asFile = (a: Attachment) =>
   a.kind === "image"
@@ -251,6 +251,7 @@ function App() {
   const [aside, setAside] = useState(false);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
+  const openPage = useRef<(id: string) => void>(() => {}); // a page of the settings, asked for from the desktop
   const openTalk = useRef<(id: string, apps: App[]) => void>(() => {}); // a conversation held aloud, to be seen here
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
   const [playing, setPlaying] = useState<Playing>({ playing: false });
@@ -537,7 +538,7 @@ function App() {
             else if (ev === "show") showNow.current(String(data.id));
             else if (ev === "said")
               api<Said>("/api/said", {})
-                .then((r) => (r.text || r.attachments.length) && setSaid(r))
+                .then((r) => (r.page ? openPage.current(r.page) : (r.text || r.attachments.length) && setSaid(r)))
                 .catch(() => {});
             else if (ev === "chat")
               api<{ id: string | null; apps: App[] }>("/api/chat/shown", {})
@@ -891,6 +892,7 @@ function App() {
     },
     [mode],
   );
+  openPage.current = openSettings;
   // Where a question is asked from. A page of the app window keeps its place;
   // the quick window and the help page's examples lead to the conversation.
   const here = useRef<Asked | undefined>(undefined);

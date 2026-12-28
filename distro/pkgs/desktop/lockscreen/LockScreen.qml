@@ -1,6 +1,8 @@
 // The locked screen: the sky, the hour large at the lower left, and under it
 // the one field that opens it. Brand, Face and Field are shared with the
-// login (pkgs/desktop/shared), so the two are one shape.
+// login (pkgs/desktop/shared), so the two are one shape. Over the field: how
+// many helpers wait and how many messages came, in numbers, never what they say
+// (News.qml). With the field: what plays, and the battery.
 //
 // Left alone it is also the idle screen: the hour, the name of the World
 // behind it, and every few minutes the next World. It comes after five minutes
@@ -14,6 +16,7 @@
 // `kscreenlocker_userName`) and draws nothing of KDE's.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
@@ -234,17 +237,42 @@ Item {
         color: brand.ground
         visible: !root.hasWallpaper
     }
-    // The sky stays whole above; toward the lower edge it darkens into the
-    // ground, so the words sit on calm.
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: parent.height * 0.7
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.0) }
-            GradientStop { position: 0.55; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.55) }
-            GradientStop { position: 1.0; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.9) }
+    // The words sit on calm: it is darker behind them, at the lower left, and the
+    // World stays itself everywhere else. With the way in open the rest of the
+    // lower edge darkens too, for what stands at the right.
+    readonly property color dark: brand.ground
+    Item {
+        anchors.fill: parent
+        Item {
+            id: shade
+            readonly property real reach: Math.min(root.width * 1.25, root.height * 1.5)
+            width: reach; height: reach
+            x: -reach / 2; y: root.height - reach * 0.62
+            // (Around the words, and gone before the middle of a wide screen.)
+            Shape {
+                anchors.fill: parent
+                ShapePath {
+                    strokeWidth: -1
+                    fillGradient: RadialGradient {
+                        centerX: shade.reach / 2 + root.side; centerY: shade.reach / 2; centerRadius: shade.reach / 2
+                        focalX: centerX; focalY: centerY
+                        GradientStop { position: 0; color: Qt.alpha(root.dark, 0.72) }
+                        GradientStop { position: 0.45; color: Qt.alpha(root.dark, 0.5) }
+                        GradientStop { position: 1; color: Qt.alpha(root.dark, 0) }
+                    }
+                    PathRectangle { width: shade.reach + root.side; height: shade.reach }
+                }
+            }
+        }
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: parent.height * 0.5
+            opacity: lockScreenRoot.uiVisible ? 1 : 0.35
+            Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 400 } }
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(root.dark, 0) }
+                GradientStop { position: 1; color: Qt.alpha(root.dark, 0.72) }
+            }
         }
     }
 
@@ -327,7 +355,7 @@ Item {
         readonly property real low: root.tapping ? root.height * 0.5 : root.foot
         // What is left above the way in. The hour steps aside only where it
         // has no room: a low screen, large letters, the keys to tap.
-        readonly property real above: root.height - low - slot.height - brand.px(26) - (more.visible && !more.beside ? more.y + more.height : 12)
+        readonly property real above: root.height - low - slot.height - brand.px(26) - (news.visible ? news.height + brand.px(20) : 0) - (more.visible && !more.beside ? more.y + more.height : 12)
         // A few points to one side or the other each minute, so that the hour
         // is not burnt into a screen it is shown on for long.
         readonly property int minute: root.now.getHours() * 60 + root.now.getMinutes()
@@ -346,6 +374,8 @@ Item {
 
         Item { width: 1; height: brand.px(26) }
 
+        News { id: news; width: slot.width; visible: any && root.height >= 560; bottomPadding: brand.px(20) }
+
         // One place, two states: the name of where one is looking, or the way in.
         Item {
             id: slot
@@ -360,7 +390,7 @@ Item {
                 elide: Text.ElideRight
                 text: root.hasWallpaper && wallpaper.placeName ? String(wallpaper.placeName) : ""
                 textFormat: Text.PlainText
-                color: brand.inkSoft
+                color: brand.ink
                 font.family: brand.serif
                 font.pixelSize: Math.round(Math.max(brand.px(19), Math.min(root.height, root.width) * 0.018))
                 opacity: lockScreenRoot.uiVisible ? 0 : 1
@@ -418,6 +448,23 @@ Item {
         }
     }
 
+    // What plays, and the battery: each by itself, so that a part of Plasma's that
+    // is not here, or has changed, never keeps anybody from their computer.
+    Column {
+        id: aside
+        readonly property bool fits: more.beside && root.side * 2 + slot.width + brand.px(40) + width <= root.width && root.height >= 560
+        anchors.right: parent.right
+        anchors.rightMargin: root.side
+        width: Math.min(brand.px(320), root.width * 0.3)
+        y: root.height - root.foot - height - (language.visible || tap.visible ? more.height : 0)
+        spacing: brand.px(8)
+        opacity: lockScreenRoot.uiVisible && !root.tapping ? 1 : 0
+        visible: opacity > 0.01 && fits
+        Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
+        Loader { source: "Playing.qml"; width: parent.width; visible: status === Loader.Ready && item.there; onLoaded: item.pressed.connect(() => { idleTimer.restart(); passwordInput.take(); }) }
+        Loader { source: "Battery.qml"; anchors.right: parent.right; visible: status === Loader.Ready && item.there }
+    }
+
     // Which keyboard the password is typed on, for somebody who has two; and
     // keys to tap, where the computer has them (a finger on the field brings
     // them up by itself, one on the sky sends them away). Said quietly at the
@@ -434,6 +481,7 @@ Item {
 
         Keyboards.KeyboardLayout { id: layouts }
         Quiet {
+            id: tap
             visible: Keyboards.KWinVirtualKeyboard.available
             text: Words.t("Keys to tap")
             onClicked: {

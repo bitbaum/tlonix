@@ -137,8 +137,9 @@ const MESSAGE = /^[0-9]{1,20}$/;
 const cmd = process.argv[2];
 if (cmd === "toggle" || cmd === "open" || cmd === "listen" || cmd === "keys") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
-  // which a click elsewhere does not close. "toggle" is the shortcut.
-  await viaSocket(cmd === "listen" || cmd === "keys" ? `/api/${cmd}` : "/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
+  // which a click elsewhere does not close; "open privacy" is a page of his
+  // settings. "toggle" is the shortcut.
+  await viaSocket(cmd === "listen" || cmd === "keys" ? `/api/${cmd}` : "/api/toggle", cmd === "open" ? { open: true, mode: "app", page: process.argv[3] } : { open: false }).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -1195,7 +1196,11 @@ async function serve() {
     "POST /api/recent-list": async () => ({ recent: await state.recent() }),
     "POST /api/undo-kept": async (req) => state.undoKept(String((await readJson(req)).commit || "")),
     "POST /api/toggle": async (req) => {
-      const { open, mode } = await readJson(req);
+      const { open, mode, page } = await readJson(req);
+      if (open && /^[a-z]{1,20}$/.test(page ?? "")) {
+        said = { text: "", attachments: [], page };
+        events.emit("said", {});
+      }
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
     },
     "GET /api/keys": async () => ({ groups: await keysNow({ held, chosen: { virgil: env.TLONIX_GUIDE_SHORTCUT, virgilSpeak: env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),

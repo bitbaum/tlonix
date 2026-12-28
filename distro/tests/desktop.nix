@@ -77,6 +77,8 @@
         case $what in
           updates) say -h string:desktop-entry:tlonix-guide -a Virgil -i tlonix-virgil -A look=Look -A tonight=Tonight "Three updates are ready" "They were built and tried. Nothing changes until you say so." ;;
           message) say -a Messages -i mail-message -A inline-reply=Reply "Ada" "Shall we walk along the lake at five?" ;;
+          # (Of a program Plasma knows: only what those say is kept after it was shown.)
+          letter) say -h string:desktop-entry:tlonix-guide -a Virgil "Ada" "Shall we walk along the lake at five?" ;;
           battery) say -a Power -i battery-low -u critical "The battery is low" "About ten minutes are left." ;;
         esac
       '';
@@ -887,6 +889,8 @@
           machine.wait_until_succeeds(awake + "false", timeout=20)
           machine.send_key("esc")
           machine.sleep(2)
+          # All of it was in the window, also what came after it opened.
+          machine.fail("journalctl -b --no-pager | grep 'Tlonix clock: its window stayed at'")
 
       with subtest("two clocks are one: what is set in one is set in the other, by hand or by a script"):
           machine.succeed("${asAlice "sh /etc/tlonix-test/two-clocks.sh"}")
@@ -901,7 +905,8 @@
               machine.sleep(3)
           # Plasma looked in Tlonix's folder first, and all of it loaded.
           machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
-          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|clock|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          # (This computer has no NetworkManager: of the clock's panel the Wi-Fi row stays away, and only that.)
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|clock|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' | grep -vE 'com.tlonix.clock/contents/ui/here/Wifi.qml.*networkmanagement. is not installed' || true")
           assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
@@ -1267,7 +1272,7 @@
           machine.sleep(6)
           machine.screenshot("a-made-world-its-drafts")
           sketched = machine.succeed("${asAlice "tlonix-guide mcp < ${threeSketches}"}")
-          assert sketched.count('"type":"image"') == 3 and "Only its blue" in sketched, sketched[:2000]
+          assert sketched.count('"type":"image"') == 3 and "Only its blue" in sketched, re.sub(r'"data":"[^"]*"', '"data":"(a picture)"', sketched)[:3000]
           machine.sleep(3)
           machine.screenshot("a-made-world-sketches")
           machine.succeed("${asAlice "tlonix-guide toggle"}")
@@ -1553,6 +1558,14 @@
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix idle screen: on to the next World'", timeout=150)
           machine.sleep(8)
           machine.screenshot("lock-screen-next-world")
+          # A message comes while it is locked: the desktop counts it, and the locked
+          # screen tells the number and not a word of it. It starts no program for that.
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-locked sh /etc/tlonix-test/notice.sh letter"}")
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -E 'Tlonix locked screen: helpers waiting 0, at work 0, messages [1-9]'", timeout=60)
+          told = machine.succeed("cat /run/user/1000/tlonix-waiting.ini")
+          assert "messages=" in told and "Ada" not in told and "lake" not in told, told
+          machine.succeed("test $(stat -c %a /run/user/1000) = 700")
+          machine.screenshot("lock-screen-message")
           assert machine.succeed("${asAlice "tlonix-sky"}") == before
           said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
           assert said.strip() == "", said

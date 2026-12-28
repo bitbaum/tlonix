@@ -24,7 +24,10 @@ Window {
         property date now: new Date(2026, 11, 24, 21, 42)
         property rect room
         property bool expanded: true
+        property QtObject here: now_
         function openApp() {}
+        function goTo(session) {}
+        function chooseReach() {}
     }
     property QtObject settings: QtObject {
         property bool weather: true
@@ -33,6 +36,29 @@ Window {
         property int firstDay: -1
         property var cities: []
         property var news: []
+    }
+
+    // ── what this computer would say of itself: an ordinary one, a full one, one with nothing of it ──
+    QtObject {
+        id: now_
+        property var sound: null
+        property var light: null
+        property var wifi: null
+        property var bluetooth: null
+        property var told: null
+        property var helpers: null
+        property string reach: ""
+    }
+    function helper(more) { return Object.assign({ agent: "claude", folder: "/home/ada/shop", session: "calm-sky", since: 1798300000, does: "", then: 0 }, more); }
+    function be(what) {
+        const bare = what === "bare", full = what === "alarms", screen = (name, at) => ({ name: name, at: at, set: () => {} });
+        now_.sound = bare ? null : { there: true, at: 0.62, muted: what === "news", set: () => {} };
+        now_.light = bare ? null : { there: true, list: full ? [screen("Built-in Screen", 1), screen("Dell Inc. U2720Q with a long name", 0.32), screen("BenQ", 0.8)] : [screen("Built-in Screen", 0.8)] };
+        now_.wifi = bare ? null : { there: true, on: true, name: full ? "The network of a house with a long name" : "Home", set: () => {} };
+        now_.bluetooth = bare ? null : { there: true, on: false, name: "", set: () => {} };
+        now_.told = bare ? null : { there: true, quiet: what === "cities", until: new Date(Date.now() + 3600000), set: () => {}, unread: full ? 7 : 0, newest: full ? [{ who: "Ada", words: "Shall we walk along the lake, or is that too far for a day as short as this one?", at: bar.now }, { who: "A program with a long name", words: "Done", at: bar.now }] : [] };
+        now_.helpers = { rows: !full ? [] : [helper({ does: "waits", then: 1798309000 }), helper({ folder: "/home/ada/a-website-with-a-name-that-goes-on-and-on", does: "works", then: 1798309500 }), helper({ agent: "codex", folder: "/", session: "" }), helper({}), helper({})], name: row => row.folder.split("/").pop() || "/" };
+        now_.reach = bare ? "" : full ? "protected" : "open";
     }
 
     // ── what KClock, the weather and a paper would say ──
@@ -80,6 +106,7 @@ Window {
     property int at_: -1
     property int wrong: 0
     property var now: ({})
+    property real soon: -1      // how high the panel was before the next picture
 
     // (Asked of the ground, not of the window itself: what is scrolled out of the panel is not a fault.)
     Item {
@@ -100,11 +127,16 @@ Window {
         bar.room = Qt.rect(0, 0, now.w, now.h - brand.px(48));
         place.source = "";
         fill(now.what);
-        place.setSource("Panel.qml", { bar: bar, open: now.what === "cities" ? "cities" : now.what === "news" || now.what === "nothing" ? "news" : "alarms" });
+        be("bare");
+        place.setSource("Panel.qml", { bar: bar, open: ({ nothing: "month", bare: "weather", rings: "alarms" })[now.what] ?? now.what });
         const panel = place.item;
         if (!panel) { console.warn("the panel did not load"); Qt.exit(2); return; }
         panel.width = Qt.binding(() => panel.Layout.preferredWidth);
         panel.height = Qt.binding(() => panel.Layout.preferredHeight);
+        // What the computer says of itself comes after the panel is open, and is measured at once.
+        be(now.what);
+        soon = -1;
+        Qt.callLater(() => { soon = find(panel, i => i.contentY !== undefined).contentHeight; });
         // A city being looked for: several are offered.
         if (now.what === "cities") find(panel, i => i.hits !== undefined).text = "san";
         // And a day further on is chosen: its date and how far it is stand under the month.
@@ -135,6 +167,7 @@ Window {
                     read(child);
                 }
             })(panel);
+            if ((now.what === "nothing" || now.what === "alarms") && Math.abs(soon - page.contentHeight) > 1) said.push("what came late was not measured: " + soon + " and not " + page.contentHeight);
             // On an ordinary laptop, with nothing set, all of it is there without scrolling.
             if (now.what === "nothing" && now.h >= 768 && brand.text === 1 && end > 0) said.push("it has to be scrolled by " + end);
             const done = () => {
