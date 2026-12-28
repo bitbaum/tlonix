@@ -60,6 +60,14 @@ WallpaperItem {
         root.configuration.World = to + " "; root.configuration.WorldDay = -1; root.configuration.writeConfig();
         root.configuration.World = to; root.configuration.WorldDay = to === "today" ? 0 : sky.utcDay; root.configuration.writeConfig();
     }
+    // Written down for the World's music. (A visit on the locked screen is no change of place.)
+    readonly property string shownWorld: sky.entry ? sky.entry.id : ""
+    onShownWorldChanged: if (visiting === "" && shownWorld !== root.configuration.Shown) Qt.callLater(noteWorld)
+    function noteWorld() {
+        if (visiting !== "") return;
+        root.configuration.Shown = shownWorld;
+        root.configuration.writeConfig();
+    }
     // Lazily launch a Tlonix desktop command (Virgil, Klangy) without
     // adding a hard module dependency where Plasma 5 support is absent.
     property QtObject runner: null
@@ -95,6 +103,12 @@ WallpaperItem {
             text: Words.t("Open Virgil")
             icon.name: "tlonix-virgil"
             onTriggered: root.launch("tlonix-guide open")
+        },
+        PlasmaCore.Action {
+            // No window: on its own, so that it goes on when the desktop starts anew.
+            text: Words.t("Play or pause this World’s music")
+            icon.name: "media-playback-start"
+            onTriggered: root.launch("systemd-run --user --collect --quiet tlonix-world-music toggle")
         },
         PlasmaCore.Action {
             text: Words.t("Open {name}", { name: "Klangy" })

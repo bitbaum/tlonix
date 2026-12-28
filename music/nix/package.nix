@@ -55,21 +55,26 @@ stdenv.mkDerivation {
     mkdir check && cp -r ${../shell} check/shell && cp -r ${../test} check/test
     python3 check/test/test_music_server.py
     python3 check/test/test_music_keys.py
+    python3 check/test/test_world_player.py ${ui}
     runHook postCheck
   '';
 
   installPhase = ''
     runHook preInstall
-    install -Dm644 -t $out/share/tlonix-music ${../shell/music-shell.py} ${../shell/music_server.py} ${../shell/music_keys.py}
+    install -Dm644 -t $out/share/tlonix-music ${../shell/music-shell.py} ${../shell/world-player.py} ${../shell/music_server.py} ${../shell/music_keys.py}
     runHook postInstall
   '';
   # store names carry a hash; the program imports its server by name
   postInstall = ''
-    for f in $out/share/tlonix-music/*-music*.py; do
+    for f in $out/share/tlonix-music/*-*.py; do
       mv "$f" "$out/share/tlonix-music/$(basename "$f" | sed 's/^[a-z0-9]\{32\}-//')"
     done
     makeWrapper ${python}/bin/python3 $out/bin/tlonix-music \
       --add-flags "-I $out/share/tlonix-music/music-shell.py" \
+      --set-default TLONIX_MUSIC_UI ${ui}
+    # the World's music, without a window
+    makeWrapper ${python}/bin/python3 $out/bin/tlonix-world-music \
+      --add-flags "-I $out/share/tlonix-music/world-player.py" \
       --set-default TLONIX_MUSIC_UI ${ui}
   '';
 

@@ -17,6 +17,9 @@ account in it. Links to the world open in the browser.
 What is made there (a file, its parts, a project) is saved to Downloads. The
 microphone is given to this page only, and only when its button is pressed.
 
+What plays without a window (world-player.py) goes on here: the page is told
+the piece and the second, and the small player ends once the page is heard.
+
 Closing the window ends the program, and the music with it. While it plays,
 the desktop's media keys and media controls work it.
 """
@@ -32,6 +35,7 @@ if not glob.glob("/dev/dri/renderD*"):  # no graphics driver: draw in software f
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PyQt6.QtCore import QLocale, QSettings, QStandardPaths, QTimer, QUrl
+from PyQt6.QtDBus import QDBusConnection, QDBusMessage
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEnginePermission, QWebEngineProfile, QWebEngineSettings
@@ -49,6 +53,23 @@ GROUND = "#040405"
 
 def folder(variable, fallback):
     return os.path.join(os.environ.get(variable) or os.path.expanduser(fallback), APP_ID)
+
+
+def small_player(call, about, *what):
+    """Asks the World's player (world-player.py); None when it does not run. It is never started by asking."""
+    m = QDBusMessage.createMethodCall("org.mpris.MediaPlayer2.tlonix_world", "/org/mpris/MediaPlayer2", about, call)
+    m.setAutoStartService(False)
+    m.setArguments(list(what))
+    answer = QDBusConnection.sessionBus().call(m, timeout=1000)
+    return answer.arguments() if answer.type() == QDBusMessage.MessageType.ReplyMessage else None
+
+
+def plays_already():
+    """What the World's player plays now, as the page understands it: the piece, and the second to go on from."""
+    said = small_player("GetAll", "org.freedesktop.DBus.Properties", "org.mpris.MediaPlayer2.Player")
+    if not said or said[0].get("PlaybackStatus") != "Playing":
+        return {}
+    return {"do": "take", "id": said[0]["Metadata"].get("tlonix:id"), "at": said[0]["Position"] / 1e6}
 
 
 class Page(QWebEnginePage):
@@ -103,6 +124,8 @@ class Window(QWebEngineView):
         s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
         s.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard, True)  # Copy link
         page.renderProcessTerminated.connect(lambda *_: QTimer.singleShot(300, self.reload))
+        # Two never play at once: what the window plays ends what plays without one.
+        page.recentlyAudibleChanged.connect(lambda heard: heard and small_player("Stop", "org.mpris.MediaPlayer2.Player"))
         self.setPage(page)
         self.setUrl(home)
 
@@ -223,12 +246,12 @@ def main():
         read()
 
     door.newConnection.connect(knock)
-    if first:
-        def once(ok):
-            win.loadFinished.disconnect(once)
-            win.ask(first)
 
-        win.loadFinished.connect(once)
+    def once(ok):
+        win.loadFinished.disconnect(once)
+        win.ask(first or plays_already())
+
+    win.loadFinished.connect(once)
     win.show()
     code = app.exec()
     win.setPage(None)  # before its profile, or Qt complains

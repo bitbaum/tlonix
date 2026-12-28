@@ -154,6 +154,11 @@
       # A program that plays, as the desktop sees one, without sound; it writes down what it is told.
       environment.etc."tlonix-test/player".source = pkgs.writers.writePython3 "player" { libraries = [ pkgs.python3Packages.dbus-next ]; doCheck = false; } (builtins.readFile ./player.py);
 
+      # A recording for the World's music: a quiet tone, a minute and a half.
+      environment.etc."tlonix-test/tone.mp3".source =
+        pkgs.runCommand "tone.mp3" { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; }
+          "ffmpeg -loglevel error -f lavfi -i sine=frequency=220:duration=90 -f mp3 $out";
+
       # Opens the small window of what plays, as a shortcut given to it would.
       environment.etc."tlonix-test/open-playing.sh".text = ''
         id=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
@@ -781,15 +786,37 @@
           machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
           machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
 
-      with subtest("nothing plays: one sign in the bar, and it starts music for this hour"):
+      with subtest("nothing plays: one sign in the bar starts the World's music, and no window opens"):
           machine.screenshot("playing-nothing")
-          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/")
+          # The wallpaper has written down which World it shows.
+          machine.wait_until_succeeds(f"grep -qE '^Shown=[a-z]+$' {applets}", timeout=60)
+          # There is no network here: two recordings are on the disk already.
+          store = "/home/alice/.local/share/tlonix-music/recordings"
+          machine.succeed(f"install -d -o alice -g users /home/alice/.local/share/tlonix-music {store}")
+          for piece in ["satie-gymnopedie-1", "bach-goldberg-aria"]:
+              machine.succeed(f"install -o alice -g users -m 644 /etc/tlonix-test/tone.mp3 {store}/{piece}.mp3")
+          said = "${asAliceBlind "busctl --user get-property org.mpris.MediaPlayer2.tlonix_world /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player WHAT"}"
+          def world_music(what):
+              return machine.succeed(said.replace("WHAT", what))
+          def world_music_is(state):
+              machine.wait_until_succeeds(said.replace("WHAT", "PlaybackStatus") + f" | grep -q {state}", timeout=60)
           machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
-          machine.wait_until_succeeds("curl -fsS -m 3 http://127.0.0.1:7727/ | grep -q Klangy", timeout=120)
-          machine.sleep(5)
+          world_music_is("Playing")
+          machine.sleep(4)
           machine.screenshot("playing-started")
-          machine.succeed("pkill -u alice -f tlonix-music || true")
-          machine.wait_until_fails("curl -fsS -m 3 http://127.0.0.1:7727/", timeout=30)
+          first = world_music("Metadata")
+          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/")
+          machine.fail("pgrep -u alice -f '[m]usic-shell.py'")
+          machine.succeed("${asAlice "tlonix-world-music toggle"}")
+          world_music_is("Paused")
+          machine.succeed("${asAlice "tlonix-world-music toggle"}")
+          world_music_is("Playing")
+          machine.succeed("${asAlice "tlonix-world-music next"}")
+          machine.sleep(3)
+          assert world_music("Metadata") != first, first
+          machine.succeed("${asAlice "tlonix-world-music stop"}")
+          machine.wait_until_fails("pgrep -u alice -f '[w]orld-player.py'", timeout=30)
+          machine.fail("journalctl -b --no-pager | grep -E 'world-player.*(Traceback|Error)'")
           machine.sleep(3)
 
       with subtest("what plays is in the bar, and answers the hand there"):

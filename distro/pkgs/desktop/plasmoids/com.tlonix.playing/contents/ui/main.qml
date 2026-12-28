@@ -1,8 +1,9 @@
 // What is playing, in the bar: pause it, go on, go back, without opening its
 // window. It works for every program that tells the desktop what it plays
 // (MPRIS): Tlonix's own music, a browser, a film. With nothing playing it is
-// one quiet sign: a touch starts music for this hour (Klangy, where that is
-// installed; without it there is nothing to start, and nothing is shown). Who plays, and which one is meant when several do, is Plasma's
+// one quiet sign: a touch starts the music of the World on the screen
+// (tlonix-world-music: no window opens; where it is not installed there is
+// nothing to start, and nothing is shown). Who plays, and which one is meant when several do, is Plasma's
 // (org.kde.plasma.private.mpris); what is seen is drawn here.
 import QtQuick
 import QtQuick.Layouts
@@ -29,7 +30,7 @@ PlasmoidItem {
 
     Mpris.Mpris2Model { id: players }
 
-    // Nothing plays: music for this hour, from Tlonix's own player. Whether
+    // Nothing plays: the World's music, from Tlonix's own player. Whether
     // that is here is asked once; the answer is the command's exit code.
     property bool canStart: false
     property bool starting: false
@@ -37,7 +38,7 @@ PlasmoidItem {
     P5Support.DataSource {
         id: shell
         engine: "executable"
-        connectedSources: ["command -v tlonix-music"]
+        connectedSources: ["command -v tlonix-world-music"]
         onNewData: (source, data) => {
             if (source.startsWith("command -v")) root.canStart = data["exit code"] === 0;
             disconnectSource(source);
@@ -47,7 +48,7 @@ PlasmoidItem {
         if (!canStart || starting || there) return;
         starting = true;
         // On its own, not as a child of the bar: the music goes on when the bar starts anew.
-        shell.connectSource("systemd-run --user --collect --quiet tlonix-music --play ''");
+        shell.connectSource("systemd-run --user --collect --quiet tlonix-world-music");
         patience.restart();
     }
     // If nothing came of it, the sign can be touched again.
@@ -91,7 +92,7 @@ PlasmoidItem {
     Plasmoid.icon: playing ? "media-playback-pause" : "media-playback-start"
     Plasmoid.title: Words.t("Now playing")
     Plasmoid.status: shown ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
-    toolTipMainText: there ? (title || who) : Words.t("Music for this hour")
+    toolTipMainText: there ? (title || who) : Words.t("This World’s music")
     toolTipSubText: there ? by : ""
     onThereChanged: { starting = false; if (!there) expanded = false; }
 
@@ -124,7 +125,7 @@ PlasmoidItem {
             sign: root.playing ? "pause" : "play"
             light: root.there ? brand.accent : brand.inkSoft
             opacity: root.starting ? 0.4 : 1
-            says: root.playing ? Words.t("Pause") : root.there ? Words.t("Play") : Words.t("Music for this hour")
+            says: root.playing ? Words.t("Pause") : root.there ? Words.t("Play") : Words.t("This World’s music")
             onPressed: root.there ? root.toggle() : root.start()
         }
         MouseArea {

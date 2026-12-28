@@ -461,11 +461,17 @@
     "fr": "En cours de lecture",
     "pt-BR": "Tocando agora"
   },
-  "Music for this hour": {
-    "de": "Musik für diese Stunde",
-    "es": "Música para esta hora",
-    "fr": "Musique pour cette heure",
-    "pt-BR": "Música para esta hora"
+  "This World’s music": {
+    "de": "Die Musik dieser Welt",
+    "es": "La música de este mundo",
+    "fr": "La musique de ce monde",
+    "pt-BR": "A música deste mundo"
+  },
+  "Play or pause this World’s music": {
+    "de": "Musik dieser Welt an oder aus",
+    "es": "Música de este mundo: sonar o pausar",
+    "fr": "Musique de ce monde : lecture ou pause",
+    "pt-BR": "Música deste mundo: tocar ou pausar"
   },
   "Now playing: {title}": {
     "de": "Läuft gerade: {title}",
