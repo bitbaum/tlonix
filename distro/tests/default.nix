@@ -294,18 +294,22 @@ in
           "http://127.0.0.1:11434" \
           "http://localhost" \
           "http://localhost:" \
+          "https://account.apple.com" \
           "https://all.api.radio-browser.info" \
           "https://api.anthropic.com" \
           "https://api.deepseek.com" \
           "https://api.groq.com" \
           "https://api.open-meteo.com" \
           "https://api.openai.com" \
+          "https://app.fastmail.com" \
           "https://archive-api.open-meteo.com" \
           "https://auth.openai.com" \
+          "https://calendar.google.com" \
           "https://chatgpt.com" \
           "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \
           "https://loki.orangecat.ch" \
+          "https://myaccount.google.com" \
           "https://openrouter.ai" \
           "https://orangecat.ch" \
           "https://solon.orangecat.ch" > guide-expected

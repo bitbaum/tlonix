@@ -218,6 +218,7 @@ buildNpmPackage {
       --set-default TLONIX_GUIDE_LINE ${shell}/bin/tlonix-guide-line \
       --set-default TLONIX_GUIDE_DESK ${deskParts} \
       --set-default TLONIX_GUIDE_MAKER ${makerParts} \
+      --set-default TLONIX_GUIDE_PYTHON ${python3}/bin/python3 \
       --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
       --set-default TLONIX_GUIDE_THINK_ENGINE ${thinkEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \

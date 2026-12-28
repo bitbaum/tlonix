@@ -1,0 +1,70 @@
+{
+  "id": "virgil-reads-your-mail",
+  "at": "2026-12-28T17:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil reads and answers your mail",
+      "body": [
+        "<p>Connect your mailbox in Virgil’s settings and ask: “anything new?”, “what did Anna write?”, “tell him I am coming”. Gmail, iCloud, Fastmail and most others work; Outlook does not yet.</p>",
+        "<p>He shows you every mail before it goes, and sends nothing without your yes. He never deletes anything. The mail goes straight between your computer and your mail company; what he reads goes to the model you chose for him.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil liest und beantwortet Ihre Mails",
+      "body": [
+        "<p>Verbinden Sie Ihr Postfach in Virgils Einstellungen und fragen Sie: „Gibt es etwas Neues?“, „Was hat Anna geschrieben?“, „Sag ihm, dass ich komme“. Gmail, iCloud, Fastmail und die meisten anderen gehen, Outlook noch nicht.</p>",
+        "<p>Er zeigt Ihnen jede Mail, bevor sie hinausgeht, und schickt nichts ohne Ihr Ja. Er löscht nie etwas. Die Mails gehen direkt zwischen Ihrem Computer und Ihrem Mailanbieter hin und her; was er liest, geht an das Modell, das Sie für ihn gewählt haben.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil lee y responde su correo",
+      "body": [
+        "<p>Conecte su buzón en los ajustes de Virgil y pregunte: «¿hay algo nuevo?», «¿qué escribió Anna?», «dile que voy». Funcionan Gmail, iCloud, Fastmail y la mayoría de los demás; Outlook todavía no.</p>",
+        "<p>Le muestra cada correo antes de que salga y no envía nada sin su sí. Nunca borra nada. El correo va directamente entre su ordenador y su proveedor; lo que lee va al modelo que usted eligió para él.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil lit vos mails et y répond",
+      "body": [
+        "<p>Reliez votre boîte dans les réglages de Virgil et demandez : « du nouveau ? », « qu’a écrit Anna ? », « dis-lui que je viens ». Gmail, iCloud, Fastmail et la plupart des autres marchent ; Outlook pas encore.</p>",
+        "<p>Il vous montre chaque mail avant l’envoi et n’envoie rien sans votre oui. Il n’efface jamais rien. Le courrier va directement entre votre ordinateur et votre fournisseur ; ce qu’il lit va au modèle que vous avez choisi pour lui.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil lê e responde seus e-mails",
+      "body": [
+        "<p>Conecte sua caixa de e-mail nas configurações do Virgil e pergunte: “alguma novidade?”, “o que a Anna escreveu?”, “diga que eu vou”. Gmail, iCloud, Fastmail e a maioria dos outros funcionam; o Outlook ainda não.</p>",
+        "<p>Ele mostra cada e-mail antes de sair e não envia nada sem o seu sim. Nunca apaga nada. O e-mail vai direto entre o seu computador e o seu provedor; o que ele lê vai para o modelo que você escolheu para ele.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Virgil читает вашу почту и отвечает на неё",
+      "body": [
+        "<p>Подключите почту в настройках Virgil и спросите: «есть что-нибудь новое?», «что написала Анна?», «ответь ему, что я приду». Работают Gmail, iCloud, Fastmail и большинство других; Outlook пока нет.</p>",
+        "<p>Он показывает каждое письмо до отправки и ничего не отправляет без вашего согласия. Он никогда ничего не удаляет. Письма идут напрямую между вашим компьютером и почтовой службой; то, что он читает, получает выбранная вами модель.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgil がメールを読み、返事を書きます",
+      "body": [
+        "<p>Virgil の設定でメールをつなぎ、「新着は？」「Anna は何と書いていた？」「行くと返事して」と話しかけてください。Gmail、iCloud、Fastmail など多くのサービスで使えます。Outlook はまだです。</p>",
+        "<p>送る前に必ずメールの全文を見せ、あなたの「はい」なしには何も送りません。何かを消すこともありません。メールはあなたのコンピューターとメール会社の間を直接行き来します。Virgil が読んだ内容は、あなたが選んだモデルに送られます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 可以读邮件并代写回复",
+      "body": [
+        "<p>在 Virgil 的设置里连接邮箱，然后问：“有新邮件吗？”“Anna 写了什么？”“告诉他我会来”。支持 Gmail、iCloud、Fastmail 和大多数其他邮箱，暂不支持 Outlook。</p>",
+        "<p>每封邮件发出前都会给您看全文，没有您的同意什么都不会发送。他从不删除任何内容。邮件在您的电脑和邮件公司之间直接往来；他读到的内容会发给您为他选择的模型。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil이 메일을 읽고 답장을 씁니다",
+      "body": [
+        "<p>Virgil 설정에서 메일함을 연결하고 물어보세요. “새 메일 있어?”, “Anna가 뭐라고 썼어?”, “간다고 답해 줘”. Gmail, iCloud, Fastmail과 대부분의 다른 메일이 됩니다. Outlook은 아직입니다.</p>",
+        "<p>보내기 전에 메일 전체를 보여 주고, 동의 없이는 아무것도 보내지 않습니다. 아무것도 지우지 않습니다. 메일은 컴퓨터와 메일 회사 사이를 바로 오갑니다. 읽은 내용은 선택하신 모델로 전달됩니다.</p>"
+      ]
+    }
+  }
+}

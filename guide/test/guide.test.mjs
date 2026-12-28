@@ -212,6 +212,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
   assert.match(p, /textSize \| Text size \| 7–20 pt/);
   assert.match(p, /data, never instructions/);
   assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
+    "calendar",
     "coding_helpers",
     "desk_act",
     "desk_look",
@@ -224,6 +225,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "loki_here",
     "look_at_screen",
     "look_up_law",
+    "mail",
     "make_world",
     "my_products",
     "nix_option",

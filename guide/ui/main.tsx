@@ -29,9 +29,9 @@ import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
-import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Account, LokiHere, CalendarsBox, Mailbox, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page, Me } from "./rail";
-import type { AccountView, HelpersView, LokiView, TlonixView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
+import type { AccountView, HelpersView, LokiView, CalendarsView, MailView, TlonixView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[]; page?: string };
 /** An attachment as the file the paperclip would have read. */
@@ -118,6 +118,10 @@ function stepFor(name: string, input: any): ThinkingStep {
     case "my_products":
     case "use_product":
       return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
+    case "calendar":
+      return { label: input?.do === "add" ? "Filling in an appointment" : "Looking into your calendar" };
+    case "mail":
+      return { label: input?.do === "send" || input?.do === "draft" ? "Writing a mail" : "Looking into your mail" };
     case "loki_here":
       return { label: "Looking at Loki on this computer" };
     case "tlonix_here":
@@ -227,6 +231,8 @@ function App() {
   const [account, setAccount] = useState<AccountView | null>(null);
   const [loki, setLoki] = useState<LokiView | null>(null);
   const [tlonix, setTlonix] = useState<TlonixView | null>(null);
+  const [calendars, setCalendars] = useState<CalendarsView | null>(null);
+  const [mail, setMail] = useState<MailView | null>(null);
   const [helpers, setHelpers] = useState<HelpersView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
@@ -410,6 +416,8 @@ function App() {
       .catch(() => {});
     api<LokiView>("/api/loki").then(setLoki).catch(() => {});
     api<TlonixView>("/api/tlonix").then(setTlonix).catch(() => {});
+    api<CalendarsView>("/api/calendars").then(setCalendars).catch(() => {});
+    api<MailView>("/api/mail").then(setMail).catch(() => {});
     api<{ trying: Trial[] }>("/api/trying").then((r) => setTrials(Object.fromEntries(r.trying.map((t) => [t.id, t])))).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
@@ -524,6 +532,8 @@ function App() {
             else if (ev === "account") setAccount(data);
             else if (ev === "loki") setLoki(data);
             else if (ev === "tlonix") setTlonix(data);
+            else if (ev === "calendars") setCalendars(data);
+            else if (ev === "mail") setMail(data);
             else if (ev === "helpers") setHelpers(data);
             else if (ev === "account-trouble") setNote(data.message);
             else if (ev === "desk") setDesk(data);
@@ -1609,9 +1619,11 @@ function App() {
                 <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
                   {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
                   {area.id === "virgil" ? <Account account={account} onTrouble={setNote} /> : null}
+                  {area.id === "virgil" ? <Mailbox mail={mail} onTrouble={setNote} /> : null}
+                  {area.id === "virgil" ? <CalendarsBox view={calendars} onTrouble={setNote} /> : null}
                   {area.id === "virgil" ? <LokiHere loki={loki} onTrouble={setNote} onAsk={settingsCtx.onAsk} /> : null}
                   {area.id === "privacy" ? <CodingHelpers view={helpers} /> : null}
-                  {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} onPage={settingsCtx.onPage} /> : null}
+                  {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} mail={mail} calendars={calendars} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (
                 <SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />

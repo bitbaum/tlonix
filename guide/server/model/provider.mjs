@@ -55,7 +55,7 @@ class NoModel {
   stop() {}
 }
 
-const ONCE = /(use_product|write_report)$/;
+const ONCE = /(use_product|write_report|mail|calendar)$/;
 
 class Auto {
   constructor(candidates, fallback, log) {
