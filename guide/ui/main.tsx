@@ -21,7 +21,7 @@ import { AppRow, Apps } from "./apps";
 import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
 import { DraftPicture, SketchCards, used as spentWords, WhatItTakes } from "./making";
-import { modelName, Models as ModelsPage } from "./models";
+import { modelName, Models as ModelsPage, USAGE } from "./models";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
@@ -1382,6 +1382,11 @@ function App() {
           {chat && models ? (
             <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
           ) : null}
+          {chat && models?.pick.startsWith("chatgpt:") ? (
+            <a className="g-link g-on-plan" href={USAGE} target="_blank" rel="noreferrer" title="Manage usage in ChatGPT">
+              Using ChatGPT plan
+            </a>
+          ) : null}
           {page && panel ? (
             <>
               <nav className="g-page-name" aria-label="Where you are">
@@ -1611,7 +1616,7 @@ function App() {
                       Make your own
                     </button>
                     <span className="g-quiet">From a few words, or from pictures you add. You choose from three sketches first.</span>
-                    <WhatItTakes models={models} onModels={openModels} />
+                    <WhatItTakes models={models} onModels={openModels} onPick={(id) => useModels("/api/models/pick", { id })} />
                   </div>
                 ) : null}
                 <div className="g-world-more">

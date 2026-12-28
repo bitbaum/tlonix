@@ -22,17 +22,19 @@
 // paid default — and falls back to the next available provider if one fails
 // (for example, a weekly quota or rate limit):
 //   1. Ollama on this machine (tlonix.ai.local.enable), with its model pulled;
-//   2. an OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq, Gemini,
-//      or a local llama.cpp / vLLM server);
-//   3. your own Anthropic key in the keyring, with the model you named;
-//   4. your own Claude Code, if the configuration names it;
-//   5. none: settings by name only, and one line offering to turn on the
+//   2. an OpenAI-compatible server on this machine (llama.cpp, vLLM);
+//   3. your own Claude Code, if the configuration names it and it is on a plan:
+//      what is paid for already comes before a key that pays for each answer;
+//   4. an OpenAI-compatible endpoint online (OpenAI, OpenRouter, DeepSeek, Groq, Gemini);
+//   5. your own Anthropic key in the keyring, with the model you named;
+//   6. your own Claude Code without a plan;
+//   7. none: settings by name only, and one line offering to turn on the
 //      local model through the normal build and approval.
 
 import { AnthropicApi } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
 import { Ollama } from "./ollama.mjs";
-import { OpenAiCompat } from "./openai-compat.mjs";
+import { LOOPBACK, OpenAiCompat } from "./openai-compat.mjs";
 
 // The window shows the offer itself, with its button, under this answer.
 export const NOT_PLACED = "I find settings by their names, and could not place that one.";
@@ -155,10 +157,14 @@ export function makeProvider(kind, opts) {
   switch (kind) {
     case "auto": {
       const order = [];
+      const claude = (available) => ["claude-cli", { available, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), look: (q) => cli.look(q), stop: () => cli.stop() }];
+      const near = openai && LOOPBACK.test(openai.url);
       if (ollama) order.push(["ollama", ollama]);
-      if (openai) order.push(["openai-compat", openai]);
+      if (near) order.push(["openai-compat", openai]);
+      if (cli) order.push(claude(async () => Boolean(await opts.claude.plan?.())));
+      if (openai && !near) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
-      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), look: (q) => cli.look(q), stop: () => cli.stop() }]);
+      if (cli) order.push(claude(async () => true));
       return new Auto(order, none, log);
     }
     case "ollama":

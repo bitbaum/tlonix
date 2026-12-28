@@ -18,7 +18,7 @@ import { asText, TOOLS } from "./tools.mjs";
 import { openAiUse, plus } from "./used.mjs";
 
 const BLIND = "(You cannot see pictures. Go on without them, and tell the person in one sentence that you could not look at what you drew, and that another model under Models can.)";
-const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/i;
+export const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/i;
 
 export function detectOpenAiEnv(env = process.env) {
   if (env.TLONIX_GUIDE_OPENAI_URL || env.TLONIX_GUIDE_OPENAI_MODEL) {
