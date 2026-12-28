@@ -1,7 +1,8 @@
 // Signing in with a company in the person's own browser. OAuth for a program on
 // a computer: PKCE, and the answer comes to a small server on 127.0.0.1 that
-// lives only for the sign-in. Virgil never sees a password. Two use it:
-// OrangeCat (account.mjs) and a ChatGPT plan (model/chatgpt.mjs).
+// lives only for the sign-in. Virgil never sees a password. Three use it:
+// OrangeCat (account.mjs), a ChatGPT plan (model/chatgpt.mjs) and OpenRouter's
+// models (openRouterKey, below).
 //
 // Kept in the keyring: the refresh token. It is spent at every use and a new
 // one comes back, so refreshes go one after the other and the new one is
@@ -18,6 +19,62 @@ const alike = (a, b) => {
 };
 
 const page = (title, line) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:.6rem;text-align:center;background:#0b0b0c;color:#ededf0;font:18px/1.6 Inter,system-ui,sans-serif;padding:1rem}h1{font:500 2.6rem/1.1 Cormorant,Georgia,serif;color:#e8c07a;margin:0}p{margin:0}</style><h1>${title}</h1><p>${line}</p>`;
+
+/**
+ * A small server for one answer from the person's browser. Anybody on this
+ * computer can knock; `mine` knows the address that belongs to this sign-in,
+ * `yes` whether what came with a code may count.
+ */
+export function waiting({ thanks, mine, yes = () => true }) {
+  let stop;
+  let server;
+  const answer = new Promise((resolve, reject) => {
+    stop = reject;
+    server = createServer((req, res) => {
+      const say = (code, title, line) => res.writeHead(code, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", connection: "close" }).end(page(title, line));
+      let u;
+      try {
+        u = new URL(`http://127.0.0.1${req.url}`);
+      } catch {
+        return say(400, "Not here", "That is no address.");
+      }
+      if (req.method !== "GET" || !mine(u)) return say(404, "Not here", "This page belongs to a sign-in that is over.");
+      if (!u.searchParams.get("code") || !yes(u)) {
+        say(200, "Not signed in", "Nothing was connected. You can close this page.");
+        return reject(Object.assign(new Error("not signed in: it was not allowed in the browser"), { no: true }));
+      }
+      say(200, "Signed in", thanks);
+      resolve(u.searchParams);
+    });
+  });
+  answer.catch(() => {});
+  return { server, answer, stop };
+}
+
+/**
+ * A key of the person's own from OpenRouter, without copying one: they say yes
+ * in their browser (openrouter.ai/docs/guides/overview/auth/oauth, read on
+ * 2026-12-28). It is theirs, seen and ended on their page there.
+ */
+export async function openRouterKey({ open, fetch: f = (...a) => fetch(...a), site = "https://openrouter.ai", time = TIME }) {
+  const verifier = b64(randomBytes(32));
+  const path = `/openrouter/${b64(randomBytes(24))}`; // they send no "state" back: the address is it
+  const { server, answer, stop } = waiting({ thanks: "Virgil can use OpenRouter's models now. You can close this page.", mine: (u) => alike(u.pathname, path) });
+  const timer = setTimeout(() => stop(new Error("nobody signed in within ten minutes")), time);
+  try {
+    await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+    const q = new URLSearchParams({ callback_url: `http://localhost:${server.address().port}${path}`, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256" });
+    await open(`${site}/auth?${q}`);
+    const code = (await answer).get("code");
+    const r = await f(`${site}/api/v1/auth/keys`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: "S256" }), redirect: "error", signal: AbortSignal.timeout(20_000) });
+    const { key } = await r.json().catch(() => ({}));
+    if (!r.ok || typeof key !== "string") throw new Error(`OpenRouter gave no key (${r.status}); try again`);
+    return key;
+  } finally {
+    clearTimeout(timer);
+    server.close();
+  }
+}
 
 /**
  * What a company's sign-in adds:
@@ -94,31 +151,12 @@ export class SignIn {
     this.asking?.stop(new Error("begun again"));
     const verifier = b64(randomBytes(32));
     const state = b64(randomBytes(24));
-    let stop;
-    const answer = new Promise((resolve, reject) => {
-      stop = reject;
-      this.server = createServer((req, res) => {
-        const say = (code, title, line) => res.writeHead(code, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", connection: "close" }).end(page(title, line));
-        let u;
-        try {
-          u = new URL(`http://127.0.0.1${req.url}`);
-        } catch {
-          return say(400, "Not here", "That is no address.");
-        }
-        // Anybody on this computer can knock here; only the answer to this sign-in counts.
-        if (req.method !== "GET" || u.pathname !== this.path || !alike(u.searchParams.get("state") ?? "", state)) return say(404, "Not here", "This page belongs to a sign-in that is over.");
-        const iss = u.searchParams.get("iss");
-        const code = u.searchParams.get("code");
-        if (!code || (iss && iss !== this.issuer)) {
-          say(200, "Not signed in", "Nothing was connected. You can close this page.");
-          return reject(Object.assign(new Error("not signed in: it was not allowed in the browser"), { no: true }));
-        }
-        say(200, "Signed in", this.thanks);
-        resolve(u.searchParams);
-      });
+    const { server, answer, stop } = waiting({
+      thanks: this.thanks,
+      mine: (u) => u.pathname === this.path && alike(u.searchParams.get("state") ?? "", state),
+      yes: (u) => !u.searchParams.get("iss") || u.searchParams.get("iss") === this.issuer,
     });
-    answer.catch(() => {});
-    const { server } = this;
+    this.server = server;
     const mine = (this.asking = { stop: (e) => ((mine.over = e), stop(e)) });
     const timer = setTimeout(() => mine.stop(new Error("nobody signed in within ten minutes")), TIME);
     this.changed();

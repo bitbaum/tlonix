@@ -14,10 +14,18 @@ import { AnthropicApi, keyringKey } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
 import { Ollama } from "./ollama.mjs";
 import { OpenAiCompat } from "./openai-compat.mjs";
+import { Falls } from "./falls.mjs";
 import { ChatGptPlan } from "./plan.mjs";
+import { freeChain } from "@bitbaum/ai-kit";
 import { Fixed } from "./provider.mjs";
 
 const PLAN = /^chatgpt:[\w.:-]{1,80}$/; // a model of the person's ChatGPT plan (chatgpt.mjs)
+const KEYED = /^key:([a-z]+):(.{1,120})$/; // a model a key of the person's opens, at that company
+const MOST = 12; // models kept for one key
+const isFree = (id) => /^key:openrouter:.*(:free|openrouter\/free)$/.test(id);
+// Free models change from week to week. Those our own products were seen to work with come first.
+const PROVEN = freeChain().find((p) => p.id === "openrouter")?.models ?? [];
+export const ranked = (list) => list.toSorted((a, b) => (PROVEN.indexOf(a.id) + 1 || 99) - (PROVEN.indexOf(b.id) + 1 || 99));
 const CLAUDE = { "claude:haiku": "haiku", "claude:sonnet": "sonnet", "claude:opus": "opus" };
 // What a key is for: thinking ("own") or hearing ("speech", ../speech.mjs).
 const slot = (vendor, use = "own") => `${use}-${vendor}`;
@@ -64,7 +72,7 @@ export const keyring = {
 export class Chosen {
   constructor({ file, base, shared, claude, chatgpt = null, local = null, small = {}, given = [], keys = keyring, probe = probeByokKey }) {
     Object.assign(this, { file, base, shared, claude, chatgpt, local, small, given, keys, probe });
-    this.saved = { pick: "", own: null }; // own: { vendor, model }; plan: the models of the ChatGPT plan
+    this.saved = { pick: "", own: null, keys: {}, plan: [] }; // own: the key used last, { vendor, model }; keys: { vendor: [models] }; plan: the models of the ChatGPT plan
     this.claudeOn = ""; // the Claude plan, once it was asked
     this.p = null;
     this.served = null;
@@ -73,14 +81,17 @@ export class Chosen {
     const s = await readFile(this.file, "utf8").then(JSON.parse).catch(() => null);
     const own = s?.own && byokVendor(s.own.vendor) && typeof s.own.model === "string" ? { vendor: s.own.vendor, model: s.own.model } : null;
     const plan = this.chatgpt && Array.isArray(s?.plan) ? s.plan.filter((m) => PLAN.test(`chatgpt:${m?.id}`) && typeof m.name === "string") : [];
-    this.saved = { pick: "", own, plan };
-    const known = typeof s?.pick === "string" && (s.pick === "own" ? own : this.choices().includes(s.pick));
-    this.saved = { ...this.saved, pick: known ? s.pick : "" };
+    // Until 28 December 2026 there was room for one key; that one is the first of them.
+    const all = s?.keys && typeof s.keys === "object" ? s.keys : own ? { [own.vendor]: [own.model] } : {};
+    const keys = Object.fromEntries(Object.entries(all).filter(([v, l]) => byokVendor(v) && Array.isArray(l)).map(([v, l]) => [v, l.filter((m) => KEYED.test(`key:${v}:${m}`)).slice(0, 40)]));
+    this.saved = { pick: "", own, keys, plan };
+    const pick = s?.pick === "own" && own ? `key:${own.vendor}:${own.model}` : s?.pick;
+    this.saved = { ...this.saved, pick: this.choices().includes(pick) ? pick : "" };
     this.make();
     return this;
   }
   choices() {
-    return [...(this.claude ? Object.keys(CLAUDE) : []), ...(this.saved.plan ?? []).map((m) => `chatgpt:${m.id}`), ...(this.local?.ready ?? []).map((id) => `local:${id}`)];
+    return [...(this.claude ? Object.keys(CLAUDE) : []), ...(this.saved.plan ?? []).map((m) => `chatgpt:${m.id}`), ...Object.entries(this.saved.keys).flatMap(([v, l]) => l.map((m) => `key:${v}:${m}`)), ...(this.local?.ready ?? []).map((id) => `local:${id}`)];
   }
   /** Signed in with ChatGPT: its models are here, and the first is used, for that is what the press was for. */
   async planIn(models) {
@@ -100,7 +111,7 @@ export class Chosen {
   }
   /** The plan that could do what a key is paying for now. */
   get instead() {
-    if (this.saved.pick !== "own") return null;
+    if (!this.saved.pick.startsWith("key:") || isFree(this.saved.pick)) return null;
     return this.saved.plan?.length ? `chatgpt:${this.saved.plan[0].id}` : this.claudeOn ? "claude:opus" : null;
   }
   /** The model on this computer that is picked, if one is. */
@@ -116,11 +127,13 @@ export class Chosen {
     this.p?.stop();
     this.p?.close?.();
     this.settle();
-    const { pick, own } = this.saved;
-    if (pick === "own" && own) {
-      const opts = { ...this.shared, model: own.model, key: () => this.keys.read(own.vendor) };
-      const vendor = byokVendor(own.vendor);
-      this.p = new Fixed(`own:${own.vendor}`, own.vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: vendor.baseUrl, vendor: own.vendor }));
+    const { pick } = this.saved;
+    const [, company, model] = KEYED.exec(pick) ?? [];
+    if (company) {
+      const vendor = byokVendor(company);
+      const ask = (m) => (company === "anthropic" ? new AnthropicApi({ ...this.shared, model: m, key: () => this.keys.read(company) }) : new OpenAiCompat({ ...this.shared, model: m, key: () => this.keys.read(company), url: vendor.baseUrl, vendor: company }));
+      const others = isFree(pick) ? this.saved.keys.openrouter.filter((m) => m !== model && isFree(`key:openrouter:${m}`)) : [];
+      this.p = new Fixed(`own:${company}`, others.length ? new Falls([model, ...others], ask, { log: this.shared.log }) : ask(model));
     } else if (this.localModel) {
       // `call` starts the engine and asks it on the port it got, whatever the address says.
       const model = new Ollama({ ...this.shared, ...this.small, model: this.localModel.tag, fetch: this.local.call });
@@ -139,12 +152,13 @@ export class Chosen {
     await this.p.pick?.(); // which one automatic means now, before anyone asks its name
   }
   async pick(id) {
-    if (!(id === "" || this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
-    await this.save({ ...this.saved, pick: id });
+    if (!(id === "" || this.choices().includes(id))) throw new Error("that model is not one of the choices");
+    const [, vendor, model] = KEYED.exec(id) ?? [];
+    await this.save({ ...this.saved, pick: id, ...(vendor ? { own: { vendor, model } } : {}) });
   }
   /** Another model for one answer: nothing is saved, and giveBack() ends it. */
   async lend(id) {
-    if (!(this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
+    if (!this.choices().includes(id)) throw new Error("that model is not one of the choices");
     this.lent ??= { saved: this.saved, served: this.served };
     this.saved = { ...this.saved, pick: id };
     this.make();
@@ -159,7 +173,7 @@ export class Chosen {
   }
   /** The key as typed, or, for an empty field, the one in the keyring for that company. */
   async key(vendor, typed) {
-    const key = String(typed || "") || (this.saved.own?.vendor === vendor && (await this.keys.read(vendor))) || "";
+    const key = String(typed || "") || (this.saved.keys[vendor] && (await this.keys.read(vendor))) || "";
     if (!key) throw new Error("the key is not in the keyring any more; paste it again");
     return key;
   }
@@ -178,25 +192,41 @@ export class Chosen {
     if (!r.ok && r.status !== null) throw new Error(r.message || "that key was not accepted");
     if (r.ok && r.models?.length && !r.models.includes(model)) throw new Error("this key cannot use that model");
     if (typed) await this.keys.store(vendor, key);
-    if (this.saved.own && this.saved.own.vendor !== vendor) await this.keys.clear(this.saved.own.vendor);
-    await this.save({ ...this.saved, pick: "own", own: { vendor, model } });
+    await this.add(vendor, [model]);
   }
-  async forgetKey() {
-    if (this.saved.own) await this.keys.clear(this.saved.own.vendor);
-    await this.save({ ...this.saved, pick: this.saved.pick === "own" ? "" : this.saved.pick, own: null });
+  /** Models one key opens, the first of them used at once. The keys of other companies stay. */
+  async add(vendor, models) {
+    const had = this.saved.keys[vendor] ?? [];
+    const list = [...new Set([...models, ...had])].slice(0, Math.max(MOST, models.length));
+    await this.save({ ...this.saved, keys: { ...this.saved.keys, [vendor]: list }, pick: `key:${vendor}:${models[0]}`, own: { vendor, model: models[0] } });
+  }
+  /** Signed in at OpenRouter: its free models, the proven ones first. */
+  async free(key, list) {
+    const ids = ranked(list.filter((m) => m.input === 0 && m.output === 0)).map((m) => m.id);
+    if (!ids.length) throw new Error("OpenRouter offers no free model just now");
+    await this.keys.store("openrouter", key);
+    await this.add("openrouter", ids.slice(0, 20));
+  }
+  async forgetKey(vendor = this.saved.own?.vendor) {
+    if (!vendor) return;
+    await this.keys.clear(vendor);
+    const { [vendor]: _, ...keys } = this.saved.keys;
+    const [next] = Object.entries(keys);
+    await this.save({ ...this.saved, keys, own: this.saved.own?.vendor === vendor ? (next ? { vendor: next[0], model: next[1][0] } : null) : this.saved.own, pick: this.saved.pick.startsWith(`key:${vendor}:`) ? "" : this.saved.pick });
   }
   view() {
-    const { pick, own } = this.saved;
+    const { pick, own, keys } = this.saved;
     return {
       name: this.name,
-      pick: pick === "own" ? "" : pick,
+      pick,
       kept: own,
+      keys: Object.entries(keys).map(([vendor, models]) => ({ vendor, models })),
       given: this.claudeOn ? this.given.toSorted((a, b) => (a.pays ? 2 : a.kind === "claude-cli" ? 1 : 0) - (b.pays ? 2 : b.kind === "claude-cli" ? 1 : 0)) : this.given,
       claudePlan: this.claudeOn,
       chatgpt: this.chatgpt && { ...this.chatgpt.state(), models: this.saved.plan ?? [] },
       instead: this.instead,
       // The key stays in the keyring; the window only learns there is one.
-      own: pick === "own" && own ? { ...own, key: "" } : null,
+      own: pick.startsWith("key:") && own ? { ...own, key: "" } : null,
       served: this.served,
       choices: this.choices(),
       vendors: BYOK_VENDORS.map(({ id, label, keyUrl, keyHint, modelExample }) => ({ id, label, keyUrl, keyHint, modelExample })),

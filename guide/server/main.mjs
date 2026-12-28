@@ -56,6 +56,7 @@ import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
+import { openRouterKey } from "./signin.mjs";
 import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
@@ -1330,8 +1331,22 @@ async function serve() {
       await provider.own(await readJson(req));
       return provider.view();
     },
-    "POST /api/models/forget": async () => {
-      await provider.forgetKey();
+    "POST /api/models/forget": async (req) => {
+      if (turnBusy) throw new Error("still answering the last one");
+      const { vendor } = await readJson(req);
+      await provider.forgetKey(vendor ? String(vendor) : undefined);
+      return provider.view();
+    },
+    // Free models online: one yes at OpenRouter in the browser, and no key to copy.
+    "POST /api/free/in": async () => {
+      const { models } = await compare.list();
+      openRouterKey({ open: (url) => launch("xdg-open", [url]) })
+        .then((key) => provider.free(key, models))
+        .then(() => events.emit("models", provider.view()))
+        .catch((e) => {
+          log(`OpenRouter sign-in: ${e.message}`);
+          events.emit("account-trouble", { message: `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.` });
+        });
       return provider.view();
     },
     // A model on this computer: fetched, then used at once; told as it goes.

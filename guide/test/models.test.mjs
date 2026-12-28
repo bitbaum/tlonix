@@ -4,6 +4,7 @@
 // stand-in with the same doors, started as the person's own process.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +12,8 @@ import { join } from "node:path";
 import { choicesUnder, namedIn } from "../server/apps.mjs";
 import { Compare, comparable } from "../server/compare.mjs";
 import { Chosen } from "../server/model/choice.mjs";
+import { Falls } from "../server/model/falls.mjs";
+import { openRouterKey } from "../server/signin.mjs";
 import { Engine } from "../server/speech.mjs";
 import { MODELS, Thinking } from "../server/think.mjs";
 
@@ -221,12 +224,66 @@ test("a key is checked again when it is saved, kept in the keyring, and never ha
   // It is never tried at another company.
   await assert.rejects(c.check("groq", ""), /paste it again/);
   await c.pick("");
-  await c.pick("own");
-  assert.equal(c.view().own.model, "m-2");
+  await c.pick("key:openai:m-1");
+  assert.equal(c.view().own.model, "m-1");
+  // A second key does not push the first one out: every model of both can be chosen.
   await c.own({ vendor: "groq", key: "good-groq-123", model: "m-1" });
-  assert.deepEqual([...c.kept.keys()], ["groq"], "the key that is not used any more is not kept");
-  await c.forgetKey();
-  assert.deepEqual([c.kept.size, c.view().kept, c.view().pick], [0, null, ""]);
+  assert.deepEqual([...c.kept.keys()], ["openai", "groq"]);
+  assert.deepEqual(c.choices(), ["key:openai:m-2", "key:openai:m-1", "key:groq:m-1"]);
+  const later = await chosen(null, { file: c.file });
+  assert.deepEqual([later.view().pick, later.choices().length], ["key:groq:m-1", 3], "it outlives a restart");
+  await c.forgetKey("groq");
+  assert.deepEqual([[...c.kept.keys()], c.view().pick, c.choices().length], [["openai"], "", 2]);
+  await c.forgetKey("openai");
+  assert.deepEqual([c.kept.size, c.view().kept, c.view().keys], [0, null, []]);
+});
+
+test("the one key from before there was room for several is still there, and still in use", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "choice-")), "model.json");
+  writeFileSync(file, JSON.stringify({ pick: "own", own: { vendor: "openai", model: "m-1" } }));
+  const c = await chosen(null, { file });
+  assert.deepEqual([c.view().pick, c.view().keys, c.name], ["key:openai:m-1", [{ vendor: "openai", models: ["m-1"] }], "own:openai"]);
+});
+
+test("free models: signed in once, the proven ones first, and none that costs", async () => {
+  const c = await chosen(null);
+  const m = (id, cost = 0) => ({ id, input: cost, output: cost });
+  await c.free("sk-or-1", [m("a/new:free"), m("b/paid", 1), m("z-ai/glm-5.3:free"), m("nvidia/nemotron-3.5-lightning:free")]);
+  assert.deepEqual(c.choices(), ["key:openrouter:nvidia/nemotron-3.5-lightning:free", "key:openrouter:z-ai/glm-5.3:free", "key:openrouter:a/new:free"]);
+  assert.deepEqual([c.view().pick, c.kept.get("openrouter"), c.view().instead], [c.choices()[0], "sk-or-1", null]);
+  await assert.rejects(c.free("k", [m("b/paid", 1)]), /no free model/);
+});
+
+test("a free model that is overloaded hands over to the next, but never after a word was said", async () => {
+  const asked = [];
+  const is = (id, r, ev) => ({ ask: async (_, on) => (asked.push(id), ev && on(ev), r), look: async () => id, stop() {} });
+  const busy = { ok: false, status: 429, error: "busy" };
+  const make = (all) => new Falls(Object.keys(all), (id) => is(id, ...all[id]));
+  const f = make({ a: [busy], b: [{ ok: true, text: "Hi", model: "b" }] });
+  assert.deepEqual([(await f.ask("x", () => {})).model, await f.look(), asked.splice(0)], ["b", "b", ["a", "b"]]);
+  assert.match((await make({ a: [busy], b: [busy] }).ask("x", () => {})).error, /all free models are overloaded/);
+  asked.length = 0;
+  assert.equal((await make({ a: [busy, { type: "text", text: "Ha" }], b: [{ ok: true }] }).ask("x", () => {})).ok, false);
+  assert.equal((await make({ a: [{ ok: false, status: 401, error: "key" }], b: [{ ok: true }] }).ask("x", () => {})).error, "key");
+  assert.deepEqual(asked, ["a", "a"]);
+});
+
+test("OpenRouter's sign-in: a yes in the browser, and only the answer to this one counts", async () => {
+  const got = [];
+  const fetchIt = async (url, o) => (got.push([url, JSON.parse(o.body)]), { ok: true, status: 200, json: async () => ({ key: "sk-or-v1-x" }) });
+  const open = async (url) => {
+    const q = new URL(url).searchParams;
+    const back = new URL(q.get("callback_url"));
+    assert.equal(back.hostname, "localhost");
+    back.hostname = "127.0.0.1";
+    assert.equal((await fetch(`${back.origin}/openrouter/guess?code=evil`)).status, 404);
+    got.push(q.get("code_challenge"));
+    void fetch(`${back}?code=c1`);
+  };
+  assert.equal(await openRouterKey({ open, fetch: fetchIt }), "sk-or-v1-x");
+  const [challenge, [url, body]] = got;
+  assert.equal(url, "https://openrouter.ai/api/v1/auth/keys");
+  assert.deepEqual([body.code, createHash("sha256").update(body.code_verifier).digest("base64url")], ["c1", challenge]);
 });
 
 test("a company that cannot be reached does not make a key wrong", async () => {

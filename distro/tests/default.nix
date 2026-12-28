@@ -293,6 +293,7 @@ in
           "http://127.0.0.1:" \
           "http://127.0.0.1:11434" \
           "http://localhost" \
+          "http://localhost:" \
           "https://all.api.radio-browser.info" \
           "https://api.anthropic.com" \
           "https://api.deepseek.com" \

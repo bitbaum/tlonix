@@ -102,7 +102,9 @@ const MODELS = {
   vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
 };
 const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
-const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
+const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, pick: "key:openrouter:anthropic/claude-sonnet-5.6", choices: [...MODELS.choices, "key:openrouter:anthropic/claude-sonnet-5.6"], keys: [{ vendor: "openrouter", models: ["anthropic/claude-sonnet-5.6"] }], own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
+const FREE = ["nvidia/nemotron-3.5-lightning:free", "google/gemma-4-26b-a4b-it:free", "z-ai/glm-5.3:free"];
+const EVERYTHING = { ...MODELS, claudePlan: "max", name: "own:openrouter", served: null, pick: "key:openrouter:z-ai/glm-5.3:free", own: { vendor: "openrouter", model: "z-ai/glm-5.3:free", key: "" }, kept: { vendor: "openrouter", model: "z-ai/glm-5.3:free" }, keys: [{ vendor: "openrouter", models: FREE }, { vendor: "mistral", models: ["mistral-large-latest"] }], choices: ["claude:haiku", "claude:sonnet", "claude:opus", "chatgpt:gpt-6.2-sol", ...FREE.map((m) => `key:openrouter:${m}`), "key:mistral:mistral-large-latest"], vendors: [...MODELS.vendors, { id: "mistral", label: "Mistral" }] };
 const PLAN = (o = {}) => ({ signedIn: false, name: "", asking: false, models: [], ...o });
 const ON_PLAN = PLAN({ signedIn: true, name: "Anna", models: [{ id: "gpt-6.2-sol", name: "GPT-6.2 Sol" }, { id: "gpt-6-luna", name: "GPT-6 Luna" }] });
 // The models for this computer, through the real rules (server/think.mjs).
@@ -475,6 +477,9 @@ const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `
 const clickNamed = (words) => pressWhenThere(named("button", words));
 const clickStart = (words) => pressWhenThere(`[...document.querySelectorAll("button")].find((b) => b.textContent.startsWith(${lit(words)}))`);
 const IN = { account: { signedIn: true, name: "Anna" } };
+// A PDF of one page, picked as from the file dialog.
+const PDF = (words) => `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length ${words.length + 40}>>stream\nBT /F1 12 Tf 40 780 Td (${words}) Tj ET\nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF`;
+const pick = (name, type, body) => (c) => c.js(`(() => { const d = new DataTransfer(); d.items.add(new File([${lit(body)}], ${lit(name)}, { type: ${lit(type)} })); const i = [...document.querySelectorAll('input[type="file"]')].at(-1); i.files = d.files; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
 // Worlds and Apps stand in the side bar; the rest is in the menu at its foot.
 const page = (name) => async (c) => {
   if (!["Worlds", "Apps"].includes(name)) await click(".g-me > button")(c);
@@ -563,9 +568,11 @@ const STATES = [
   { name: "32g-app-models-plan", app: true, set: { models: { ...MODELS, claudePlan: "max", chatgpt: PLAN() } }, do: [models], has: "Continue with ChatGPT", sees: ".g-app button" },
   { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [models], has: "You're using your ChatGPT plan" },
   { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [models], has: "Use the plan", then: ".g-models-more" },
+  { name: "32j-app-every-model", app: true, set: { models: EVERYTHING }, do: [click(".g-model > button")], has: "Your Mistral key", hasNot: "undefined" },
+  { name: "32k-app-models-free", app: true, set: { models: EVERYTHING }, do: [models], has: "Free, online", hasNot: "Continue with OpenRouter" },
   { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [models], has: "In use" },
   { name: "32d-app-models-key", app: true, do: [models, pressNamed("Add a key")], has: "Get a key from" },
-  { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Change")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
+  { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Add a key")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
   { name: "32f-app-models-compare", app: true, set: { models: WITH_KEY }, do: [models, pressNamed("Compare online models by price")], wait: 900, has: "$0.04 in, $0.16 out", then: ".g-compare" },
   { name: "34-quick-models", do: [type("models"), enter] },
   { name: "34a-quick-models-old-computer", set: { model: "none", models: NOTHING, speech: FULL, pc: OLD }, do: [type("models"), enter], has: "Too little" },
@@ -606,6 +613,7 @@ const STATES = [
   { name: "39c-a-file-waits", app: true, wait: 900, has: "rent-2027.txt", set: { said: { text: "", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }, { kind: "image", name: "world.png", mimeType: "image/png", dataBase64: WORLD.replace(/^data:[^,]*,/, "") }] } } },
   // The small window and the large one draw a field each: the file is in both.
   { name: "39f-a-file-in-both-windows", app: true, wait: 900, has: "rent-2027.txt", set: { said: { text: "", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }] } }, do: [pause(600), (c) => c.js(`window.__guide.mode("popup")`), pause(300), (c) => c.js(`window.__guide.mode("app")`)] },
+  { name: "39g-a-pdf", app: true, do: [pick("lease.pdf", "application/pdf", PDF("The rent is 1450 francs a month, due on the first day. The notice period is three months.")), type("When is the rent due?")], wait: 2500, has: "lease.pdf", yes: async (c) => /1450 francs/.test(await c.js(`window.__readPdf(new File([${lit(PDF("The rent is 1450 francs a month, due on the first day. The notice period is three months."))}], "x.pdf"), { maxSheets: 2, assetsUrl: "/pdfjs/" }).then((r) => r.text ?? r.kind)`)) },
   { name: "39d-a-file-with-words", app: true, wait: 1500, has: "What changes", set: { said: { text: "What changes, and when?", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }] } } },
   // The same while he still answers: words and file wait in the field together.
   {
