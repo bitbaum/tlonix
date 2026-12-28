@@ -84,20 +84,20 @@ Accounts and profiles, on [`@bitbaum/accountkit`](https://github.com/bitbaum/kit
 password: a person signs in with a passkey, with a link sent by email (the
 first link makes the account), or with OrangeCat where that is switched on.
 
-| Address                  | What it is                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/sign-in`               | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                          |
-| `/me`                    | the profile (name, the letter on the avatar, languages), "My library", and the account: passkeys, two-step codes, sign-out, deleting everything |
-| `/link`                  | where a person types the code a Tlonix computer shows                                                                                           |
-| `/manage`                | the back office, for the people who run Tlonix; 404 for everybody else (below)                                                                  |
-| `/account/menu`          | the header's account control, made to be framed by the site                                                                                     |
-| `/account/loader.js`     | the one script the site includes: it mounts that control and the Library's save stars                                                           |
-| `/api/account/summary`   | who is signed in, for the header (`{signedIn, user?, links}`)                                                                                   |
-| `/api/account/profile`   | `POST {name, avatarInitial, languages}`                                                                                                         |
-| `/api/library/saved`     | `GET` the saved works, `POST {workId, saved}`                                                                                                   |
-| `/api/account/computers` | `GET` the linked computers, `POST` to link, rename or remove one                                                                                |
-| `/api/computers/*`       | for a linked computer, with its key: `report`, `setup`, `self`; and `link`, to get one                                                          |
-| `/api/auth/*`            | accountkit's own routes                                                                                                                         |
+| Address                  | What it is                                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sign-in`               | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                 |
+| `/me`                    | the settings: account (name, picture, leaving), `/me/computers`, `/me/saved`, `/me/security` (passkeys, two-step codes, other devices) |
+| `/link`                  | where a person types the code a Tlonix computer shows                                                                                  |
+| `/manage`                | the back office, for the people who run Tlonix; 404 for everybody else (below)                                                         |
+| `/account/menu`          | the header's account control, made to be framed by the site                                                                            |
+| `/account/loader.js`     | the one script the site includes: it mounts that control and the Library's save stars                                                  |
+| `/api/account/summary`   | who is signed in, for the header (`{signedIn, user?, links}`)                                                                          |
+| `/api/account/profile`   | `POST {name, avatarInitial, languages}`                                                                                                |
+| `/api/library/saved`     | `GET` the saved works, `POST {workId, saved}`                                                                                          |
+| `/api/account/computers` | `GET` the linked computers, `POST` to link, rename or remove one                                                                       |
+| `/api/computers/*`       | for a linked computer, with its key: `report`, `setup`, `self`; and `link`, to get one                                                 |
+| `/api/auth/*`            | accountkit's own routes                                                                                                                |
 
 **It is off until the owner switches it on, and it fails closed.**
 `TLONIX_PORTAL=on` in the box environment is the switch. Even then it opens
@@ -158,7 +158,7 @@ appears until the portal is on, so the site can ship them first.
    </article>
    ```
 
-   The list of works that may be saved, and their titles on `/me`, is read
+   The list of works that may be saved, and their titles on `/me/saved`, is read
    from `site/library.html` at build time (`scripts/stage.mjs`): an
    `article.lib-entry`'s `data-work-id`, else its `id`. A star and the
    control take the page's colours (`--accent`, `--ink-*`) and can be

@@ -65,7 +65,7 @@ export function LinkForm() {
           The computer says so within a few seconds, and reports for the first time right after.
         </p>
         <div className="tx-card-actions">
-          <a className="tx-btn primary" href="/me">
+          <a className="tx-btn primary" href="/me/computers">
             See your computers
           </a>
         </div>

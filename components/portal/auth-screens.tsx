@@ -1,7 +1,7 @@
 "use client";
 
 import { authLabelsFor, type SignInMethods } from "@bitbaum/accountkit/auth";
-import { AccountPanel, SignInForm } from "@bitbaum/accountkit/auth/react";
+import { AccountPanel, SignInForm, type AccountSection } from "@bitbaum/accountkit/auth/react";
 import { authClient } from "@/lib/auth-client";
 
 /**
@@ -37,7 +37,8 @@ export function PortalSignIn({
       // Passwordless: the link is the sign-up, so the form shows no sign-up link.
       signUpLink={null}
       initialError={initialError}
-      moreWays
+      // Only the ways that work: no list of ones that are "not connected yet".
+      moreWays={false}
     />
   );
 }
@@ -46,7 +47,12 @@ export function PortalAccountPanel({
   methods,
   user,
   linked,
+  path,
+  sections,
 }: {
+  /** The page this stands on: where a way in that leaves it comes back to. */
+  path: string;
+  sections: AccountSection[];
   methods: SignInMethods;
   user: {
     name: string;
@@ -66,13 +72,14 @@ export function PortalAccountPanel({
       locale="en"
       user={user}
       linked={linked}
-      // Where a way in that leaves the page comes back to: the page the panel is on.
-      accountPath="/me/account"
+      accountPath={path}
+      sections={sections}
+      // One person, one way in, and it is said which: nobody has to add a second provider.
+      linking={false}
       signInPath="/sign-in"
       homePath="/"
       deletedPath="/sign-in?deleted=1"
       picture
-      moreWays
     />
   );
 }

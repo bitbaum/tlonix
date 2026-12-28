@@ -33,7 +33,7 @@ export const APP_SCREENS = [
     path: "/ai",
     state: "a key being entered",
     as: "guest",
-    act: press("button", "Enter a key"),
+    act: press("button", "Add a key"),
     ready: "document.querySelector('#ck-model-key')?.checkVisibility()",
   },
   {
@@ -60,8 +60,11 @@ export const APP_SCREENS = [
   { path: "/machine", as: "visitor" },
 
   { path: "/me", as: "person" },
+  { path: "/me/security", as: "person" },
+  { path: "/me/saved", as: "person" },
+  { path: "/me/computers", as: "person" },
   {
-    path: "/me",
+    path: "/me/computers",
     state: "a computer about to be unlinked",
     as: "person",
     act: press(".tx-computers button", "Unlink"),
