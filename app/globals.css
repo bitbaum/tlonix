@@ -946,7 +946,7 @@ body.tx:has(.tx-account-embed) {
 .tx-link-steps {
   display: grid;
   gap: 0.75rem;
-  padding: 0.25rem 0 0.75rem;
+  padding: 0.875rem; /* as .tx-row: a card of rows has no edge of its own */
   line-height: 1.55;
 }
 .tx-link-steps ol {
@@ -964,11 +964,14 @@ body.tx:has(.tx-account-embed) {
   color: var(--ink-2);
   cursor: pointer;
 }
+.tx-link-ask {
+  padding: 0.875rem;
+}
 .tx-link-ask h2 {
-  margin: 0.25rem 0 0.5rem;
+  margin: 0 0 0.5rem;
 }
 .tx-link-ask p {
-  margin: 0 0 0.75rem;
+  margin: 0;
 }
 .tx-link-code {
   font-family: var(--font-mono);
