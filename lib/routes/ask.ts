@@ -28,6 +28,7 @@ import {
   type PaperSource,
 } from "@/lib/ask/prompt";
 import {
+  CHOICES,
   MAX_ATTACHMENTS,
   MAX_IMAGE_DATA_BASE64,
   MAX_TEXT_ATTACHMENT_CHARS,
@@ -37,6 +38,7 @@ import {
   type Citations,
 } from "@/lib/ask/protocol";
 import { readOwnKey } from "@/lib/ask/own-key";
+import { pickOf, strongModels } from "@/lib/ask/strong";
 import { passagesFor, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
@@ -47,11 +49,11 @@ import { visitorKey } from "@/lib/visitor";
 /**
  * POST /api/ask — a question for the guide, answered from the site's own pages.
  *
- *   {question, history?, route?, attachments?, model?, byok?}
+ *   {question, history?, route?, attachments?, choice? | own? | model? | byok?}
  *   ->  a stream of events (text/event-stream):
  *     {type:"meta", mode, citations}   once, before the first text
  *     {type:"text", text}              the answer, as it is written
- *     {type:"done", mode, model?}      the end, naming the model that answered
+ *     {type:"done", mode, model?, size?}  the end, naming the model that answered
  *     {type:"error", error}            instead of done, when it broke midway
  *
  * Nothing is stored and nothing a visitor typed or attached is logged: one
@@ -77,6 +79,28 @@ const OPENROUTER_BODY = {
   provider: { data_collection: "deny" },
   reasoning: { effort: "low" },
 } as const;
+
+/** About what a strong model thinks before it writes, at low effort; and what a picture weighs. */
+const THINKING = 400;
+const PICTURE = 1_200;
+/** Four characters to a token, about. */
+const tokensIn = (messages: readonly ChatMessage[]): number =>
+  Math.ceil(
+    messages.reduce((sum, { content }) => {
+      if (typeof content === "string") return sum + content.length / 4;
+      return (content ?? []).reduce(
+        (part, one) => part + (one.type === "text" ? one.text.length / 4 : PICTURE),
+        sum,
+      );
+    }, 0),
+  );
+
+/** A model that may take the turn, and on whose bill. */
+interface Speaker {
+  chain: Link[];
+  env: Record<string, string | undefined>;
+  own: boolean;
+}
 
 const TextAttachmentSchema = z.object({
   kind: z.literal("text"),
@@ -109,6 +133,8 @@ const Body = z.object({
   byok: ByokSchema.optional(),
   /** A model on the visitor's own bill, by the key their browser keeps sealed (lib/ask/own-key.ts). */
   own: z.string().trim().min(1).max(160).optional(),
+  /** Automatic, the strongest, or only free ones (protocol.ts). */
+  choice: z.enum(CHOICES).optional(),
   attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
   /** A paper's id on the Frontier list: the question is about that paper. */
   paper: z.string().min(1).max(300).optional(),
@@ -124,6 +150,7 @@ export interface AskDeps {
   /** The models that may answer; empty when this deployment holds no key. */
   links: Link[];
   stream: typeof completeStream;
+  strong: typeof strongModels;
   env: Record<string, string | undefined>;
   /** A paper of the Frontier list by its id, and its words; null when the list does not hold it. */
   paper: (id: string) => { read: () => Promise<PaperSource> } | null;
@@ -135,6 +162,7 @@ export function defaultAskDeps(): AskDeps {
     search: defaultSearch,
     links: askLinks(process.env),
     stream: completeStream,
+    strong: strongModels,
     env: process.env,
     paper: (id) => {
       const found = paperOnFrontier(id);
@@ -187,9 +215,12 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   const parsed = Body.safeParse(await readJson(request, 6_000_000));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
-  const { question, route, model: preferredModel, own, attachments } = parsed.data;
-  const kept = own ? readOwnKey(request, deps.env) : null;
-  if (own && !kept) return json({ error: "no_key" }, 401);
+  const { question, route, model: preferredModel, choice, attachments } = parsed.data;
+  let own = parsed.data.own;
+  const kept = own || (choice && choice !== "free") ? readOwnKey(request, deps.env) : null;
+  if (!own && kept?.vendor === "openrouter" && choice && choice !== "free")
+    own = pickOf(await deps.strong(), choice) ?? undefined;
+  if ((own || choice === "strongest") && (!kept || !own)) return json({ error: "no_key" }, 401);
   const byok = own && kept ? { ...kept, model: own } : parsed.data.byok;
   // A question about a paper is answered from the paper: the page the visitor is on adds nothing.
   const aboutPaper = parsed.data.paper !== undefined;
@@ -207,33 +238,33 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
   }
   const grounding = ground(hits);
 
-  // Resolve BYOK (reader's own vendor key, scoped strictly to this call) or
-  // the site's free chain (optionally starting at the reader's picked model).
-  let callChain: Link[] = deps.links;
-  let callEnv: Record<string, string | undefined> = deps.env;
-  let usingByok = false;
-
+  // Whose model is asked: the visitor's own (their key, for this call only), or
+  // the site's free chain, begun where they picked. Automatic goes on to the
+  // free ones when the visitor's own says nothing; a model they named does not.
+  const free: Speaker = {
+    chain: preferredModel ? chainFrom(preferredModel, deps.links) : deps.links,
+    env: deps.env,
+    own: false,
+  };
+  const speakers: Speaker[] = [free];
   if (byok) {
     const candidate = { vendor: byok.vendor, apiKey: byok.key, model: byok.model };
     if (!isByokConfig(candidate)) return json({ error: "bad_byok" }, 400);
-    const resolved = byokChain(candidate, { url: SITE.url, title: SITE.name });
-    callChain = resolved.chain;
-    callEnv = resolved.env;
-    usingByok = true;
-  } else if (preferredModel) {
-    callChain = chainFrom(preferredModel, deps.links);
+    const { chain, env } = byokChain(candidate, { url: SITE.url, title: SITE.name });
+    speakers.unshift({ chain, env, own: true });
+    if (choice !== "auto") speakers.pop();
   }
 
-  let mode: AskMode = "answer";
-  if (aboutPaper ? !paper : hits.length === 0 && (!attachments || attachments.length === 0))
-    mode = "unknown";
-  else if (callChain.length === 0) mode = "resting";
-  else if (!usingByok) {
-    const daily = deps.limits.askDaily.check(`ask-day:${visitor}`);
-    // One visitor's day is spent: they rest, the guide does not.
-    if (!daily.allowed) mode = "resting";
-    else if (!deps.limits.askGlobal.check("ask:all").allowed) mode = "resting";
-  }
+  /** One visitor's day is spent: they rest, the guide does not. */
+  const freeAllowed = () =>
+    free.chain.length > 0 &&
+    deps.limits.askDaily.check(`ask-day:${visitor}`).allowed &&
+    deps.limits.askGlobal.check("ask:all").allowed;
+
+  const nothing = aboutPaper
+    ? !paper
+    : hits.length === 0 && (!attachments || attachments.length === 0);
+  const mode: AskMode = nothing ? "unknown" : !byok && !freeAllowed() ? "resting" : "answer";
 
   const turns: ChatMessage[] = [
     ...history,
@@ -242,7 +273,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   async function run(emit: (event: AskEvent) => void, signal: AbortSignal): Promise<void> {
     const rest = () => {
-      if (usingByok) {
+      if (byok && speakers.length === 1) {
         emit({ type: "meta", mode: "resting", citations: {} });
         emit({ type: "text", text: ownSilentAnswer(byok?.model ?? "") });
         emit({ type: "done", mode: "resting" });
@@ -277,21 +308,20 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
     const messages: ChatMessage[] = [{ role: "system", content: system }, ...turns];
 
     // The model is announced with its first word, not before: until then
-    // another speaker (resting) may still have to take the turn.
-    let written = false;
-    try {
+    // another speaker may still have to take the turn.
+    let written = "";
+    const speak = async (speaker: Speaker): Promise<boolean> => {
       let servedBy = "";
-      const activeChain = usingByok ? callChain : aiCooldown.filter(callChain);
       for await (const delta of deps.stream({
         messages,
-        chain: activeChain,
-        onLinkFailure: usingByok ? undefined : aiCooldown.record,
-        health: usingByok ? undefined : aiHealth,
-        env: callEnv,
+        chain: speaker.own ? speaker.chain : aiCooldown.filter(speaker.chain),
+        onLinkFailure: speaker.own ? undefined : aiCooldown.record,
+        health: speaker.own ? undefined : aiHealth,
+        env: speaker.env,
         app: AI_APP,
         feature: "ask",
-        ...(byok?.vendor === "openrouter" ? { extraBody: OPENROUTER_BODY } : {}),
-        maxTokens: usingByok
+        ...(speaker.own && byok?.vendor === "openrouter" ? { extraBody: OPENROUTER_BODY } : {}),
+        maxTokens: speaker.own
           ? MAX_OWN_ANSWER_TOKENS
           : long
             ? MAX_LONG_ANSWER_TOKENS
@@ -299,20 +329,38 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         // The reader waits for the first word while a reasoning model thinks about a whole paper or book.
         ...(long ? { reasoning: "light" as const } : {}),
         temperature: 0.2,
-        // A strong model may think before its first word, and there is no next one to go to.
-        timeoutMs: usingByok ? 90_000 : 30_000,
-        firstTokenMs: usingByok ? 45_000 : 8_000,
+        // A strong model may think before its first word.
+        timeoutMs: speaker.own ? 90_000 : 30_000,
+        firstTokenMs: speaker.own ? 45_000 : 8_000,
         signal,
       })) {
         if (delta.type === "text") {
           if (!written) emit({ type: "meta", mode: "answer", citations });
-          written = true;
+          written += delta.text;
           emit({ type: "text", text: delta.text });
         } else if (delta.type === "end") servedBy = delta.id;
       }
-      if (!written) return rest();
-      emit({ type: "done", mode: "answer", ...(servedBy ? { model: servedBy } : {}) });
+      if (!written) return false;
+      emit({
+        type: "done",
+        mode: "answer",
+        ...(servedBy ? { model: servedBy } : {}),
+        size: { read: tokensIn(messages), written: Math.ceil(written.length / 4) + THINKING },
+      });
       console.info(`[ask] answered by ${servedBy || "a model"}`);
+      return true;
+    };
+    try {
+      for (const speaker of speakers) {
+        if (!speaker.own && byok && !freeAllowed()) break;
+        try {
+          if (await speak(speaker)) return;
+        } catch (error) {
+          const silent = error instanceof ChainExhaustedError || error instanceof SpendLimitError;
+          if (signal.aborted || written || !silent) throw error;
+        }
+      }
+      return rest();
     } catch (error) {
       if (signal.aborted) return; // the visitor left or pressed Stop
       if (error instanceof StreamInterrupted || written) {
@@ -320,7 +368,6 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         emit({ type: "error", error: "interrupted" });
         return;
       }
-      if (error instanceof ChainExhaustedError || error instanceof SpendLimitError) return rest();
       throw error;
     }
   }

@@ -7,10 +7,25 @@ export type AskMode = "answer" | "unknown" | "resting";
 /** A citation handle in an answer ([F1]) -> the page and anchor it stands for. */
 export type Citations = Record<string, { label: string; detail: string; href?: string }>;
 
+/**
+ * Who answers, in the three words a visitor chooses from. auto: on the
+ * visitor's own bill when they connected one, the cheapest model that is good
+ * enough, and otherwise a free one. strongest: the best there is, always on
+ * their bill. free: never on their bill.
+ */
+export const CHOICES = ["auto", "strongest", "free"] as const;
+export type Choice = (typeof CHOICES)[number];
+
+export interface AnswerSize {
+  read: number;
+  written: number;
+}
+
 export type AskEvent =
   | { type: "meta"; mode: AskMode; citations: Citations }
   | { type: "text"; text: string }
-  | { type: "done"; mode: AskMode; model?: string }
+  /** `size`: about how many tokens were read and written, so the page can say what asking again costs. */
+  | { type: "done"; mode: AskMode; model?: string; size?: AnswerSize }
   | { type: "error"; error: "interrupted" | "failed" };
 
 export type AskAttachment =

@@ -37,6 +37,13 @@ export const APP_SCREENS = [
     ready: "document.querySelector('#ck-model-key')?.checkVisibility()",
   },
   {
+    path: "/ai",
+    state: "every model unfolded",
+    as: "guest",
+    act: `document.querySelectorAll("details.tx-fold").forEach((one) => (one.open = true))`,
+    ready: "document.querySelector('.tx-fold[open] .tx-option')?.checkVisibility()",
+  },
+  {
     path: "/ai?connected=no",
     state: "OpenRouter did not connect",
     as: "guest",

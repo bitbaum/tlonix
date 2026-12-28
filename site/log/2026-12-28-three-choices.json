@@ -1,0 +1,79 @@
+{
+  "id": "three-choices",
+  "at": "2026-12-28T11:35:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Three choices instead of a list of models",
+      "body": [
+        "<p>Nobody should have to study models to get a good answer. Under <a href=\"https://tlonix.com/ai\">Models</a> there are now three choices: Automatic, Strongest and Free. Automatic takes the cheapest model that is good enough; Free never costs you anything. Every model with its price is one tap further.</p>",
+        "<p>Under an answer stands a new button, “Ask a stronger model”, with what that one question would cost. You then see both answers.</p>",
+        "<p>Virgil also understands questions about keys on the keyboard better: he used to take them for questions about API keys.</p>"
+      ]
+    },
+    "de": {
+      "title": "Drei Möglichkeiten statt einer Liste von Modellen",
+      "body": [
+        "<p>Niemand soll Modelle studieren müssen, um eine gute Antwort zu bekommen. Unter <a href=\"https://tlonix.com/ai\">Models</a> gibt es jetzt drei Möglichkeiten: Automatic, Strongest und Free. Automatic nimmt das günstigste Modell, das gut genug ist; Free kostet Sie nie etwas. Alle Modelle mit ihrem Preis sind einen Schritt weiter.</p>",
+        "<p>Unter einer Antwort steht neu der Knopf «Ask a stronger model», mit dem Preis für genau diese Frage. Danach sehen Sie beide Antworten.</p>",
+        "<p>Virgil versteht auch Fragen nach Tasten besser: Er hielt sie bisher für Fragen nach API-Keys.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tres opciones en lugar de una lista de modelos",
+      "body": [
+        "<p>Nadie debería tener que estudiar modelos para recibir una buena respuesta. En <a href=\"https://tlonix.com/ai\">Models</a> hay ahora tres opciones: Automatic, Strongest y Free. Automatic usa el modelo más barato que sea lo bastante bueno; Free nunca te cuesta nada. Todos los modelos con su precio están a un toque.</p>",
+        "<p>Debajo de una respuesta hay un botón nuevo, «Ask a stronger model», con lo que costaría esa misma pregunta. Después ves las dos respuestas.</p>",
+        "<p>Virgil también entiende mejor las preguntas sobre las teclas: antes las tomaba por preguntas sobre claves de API.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Trois choix au lieu d’une liste de modèles",
+      "body": [
+        "<p>Personne ne devrait avoir à étudier les modèles pour obtenir une bonne réponse. Sous <a href=\"https://tlonix.com/ai\">Models</a>, il y a maintenant trois choix : Automatic, Strongest et Free. Automatic prend le modèle le moins cher qui soit assez bon ; Free ne vous coûte jamais rien. Tous les modèles et leurs prix sont à un geste de là.</p>",
+        "<p>Sous une réponse, un nouveau bouton, « Ask a stronger model », indique ce que coûterait cette question précise. Vous voyez ensuite les deux réponses.</p>",
+        "<p>Virgil comprend aussi mieux les questions sur les touches du clavier : il les prenait pour des questions sur les clés d’API.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Três opções em vez de uma lista de modelos",
+      "body": [
+        "<p>Ninguém deveria ter que estudar modelos para receber uma boa resposta. Em <a href=\"https://tlonix.com/ai\">Models</a> há agora três opções: Automatic, Strongest e Free. O Automatic usa o modelo mais barato que seja bom o bastante; o Free nunca custa nada para você. Todos os modelos com seus preços estão a um toque.</p>",
+        "<p>Embaixo de uma resposta há um botão novo, “Ask a stronger model”, com o custo dessa mesma pergunta. Depois você vê as duas respostas.</p>",
+        "<p>O Virgil também entende melhor perguntas sobre teclas: antes ele achava que eram sobre chaves de API.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Три варианта вместо списка моделей",
+      "body": [
+        "<p>Никто не должен изучать модели, чтобы получить хороший ответ. В разделе <a href=\"https://tlonix.com/ai\">Models</a> теперь три варианта: Automatic, Strongest и Free. Automatic берёт самую дешёвую из достаточно хороших моделей; Free никогда ничего вам не стоит. Все модели с ценами — на одно нажатие дальше.</p>",
+        "<p>Под ответом появилась кнопка «Ask a stronger model» с ценой именно этого вопроса. После этого вы видите оба ответа.</p>",
+        "<p>Virgil теперь лучше понимает вопросы о клавишах: раньше он принимал их за вопросы о ключах API.</p>"
+      ]
+    },
+    "ja": {
+      "title": "モデルの一覧の代わりに、三つの選択肢",
+      "body": [
+        "<p>良い答えを得るために、モデルを研究する必要はありません。<a href=\"https://tlonix.com/ai\">Models</a>には三つの選択肢があります。Automatic、Strongest、Freeです。Automaticは、十分に良いモデルの中で最も安いものを使います。Freeは費用が一切かかりません。すべてのモデルと料金は、もう一度押すと見られます。</p>",
+        "<p>答えの下に「Ask a stronger model」というボタンが加わり、その質問にかかる費用が表示されます。押すと、両方の答えを見比べられます。</p>",
+        "<p>Virgilはキーボードのキーについての質問もよく理解するようになりました。以前はAPIキーの質問と取り違えていました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "三个选项，代替一长串模型",
+      "body": [
+        "<p>没有人应该为了得到好答案而去研究模型。<a href=\"https://tlonix.com/ai\">Models</a> 中现在有三个选项：Automatic、Strongest 和 Free。Automatic 使用足够好的模型中最便宜的一个；Free 永远不会让您花钱。所有模型及其价格只需再点一下。</p>",
+        "<p>答案下方新增了“Ask a stronger model”按钮，并标明这一个问题要花多少钱。之后您可以看到两个答案。</p>",
+        "<p>Virgil 也更懂关于键盘按键的问题了：以前他会误以为是在问 API 密钥。</p>"
+      ]
+    },
+    "ko": {
+      "title": "모델 목록 대신 세 가지 선택",
+      "body": [
+        "<p>좋은 답을 얻으려고 모델을 공부할 필요는 없어야 합니다. <a href=\"https://tlonix.com/ai\">Models</a>에는 이제 세 가지 선택이 있습니다. Automatic, Strongest, Free입니다. Automatic은 충분히 좋은 모델 가운데 가장 저렴한 것을 쓰고, Free는 비용이 전혀 들지 않습니다. 모든 모델과 가격은 한 번 더 누르면 볼 수 있습니다.</p>",
+        "<p>답 아래에 “Ask a stronger model” 버튼이 생겼고, 바로 그 질문에 드는 비용이 표시됩니다. 누르면 두 답을 모두 볼 수 있습니다.</p>",
+        "<p>Virgil은 키보드 키에 관한 질문도 더 잘 이해합니다. 전에는 API 키에 관한 질문으로 받아들였습니다.</p>"
+      ]
+    }
+  }
+}

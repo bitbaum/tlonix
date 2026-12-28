@@ -9,34 +9,22 @@ import {
   checkByokKey,
   chooseOwn,
   connectOpenRouter,
+  connected,
+  dollars,
   forgetOwn,
   shortModel,
   useAskModel,
+  useMarket,
 } from "@/components/ask-model";
 import { Group } from "@/components/portal/shell";
-import type { StrongModel } from "@/lib/ask/strong";
+import type { Choice } from "@/lib/ask/protocol";
 import { renderProviderSnippet } from "@/lib/profile";
 import { SITE } from "@/lib/site";
 
-interface Connection {
-  connected: boolean;
-  canConnect: boolean;
-  vendor?: string;
-  manage?: string;
-}
-
-/** "about 2 cents", "about $3.40": what a hundred questions cost. */
-export function priceOf(per100: number): string {
-  if (per100 < 0.01) return "less than a cent";
-  if (per100 < 0.995) {
-    const cents = Math.round(per100 * 100);
-    return `about ${cents} ${cents === 1 ? "cent" : "cents"}`;
-  }
-  return `about $${per100.toFixed(2)}`;
-}
-
 /**
- * The Models screen. Everything on it is read from what is running: the free
+ * The Models screen. Three choices first, because nobody should have to study
+ * the market to get a good answer; every model with its price is one tap
+ * further. Everything on it is read from what is running: the free
  * models are the ones this server has a working link to at this moment, and
  * the providers are the list the server accepts a key for. Nothing is named
  * here that is not in one of those two lists.
@@ -44,173 +32,113 @@ export function priceOf(per100: number): string {
 export function AiModelsClient({ initialFreeModels }: { initialFreeModels: string[] }) {
   const prefs = useAskModel();
   const [open, setOpen] = useState(false);
-  const [connection, setConnection] = useState<Connection | null>(null);
-  const [strong, setStrong] = useState<StrongModel[] | null>(null);
+  const { connection, setConnection, strong, all, strongest, value } = useMarket();
   const [refused, setRefused] = useState(false);
   const { own, setOwn } = prefs;
 
+  // Back from OpenRouter (lib/routes/own.ts sends the answer along).
   useEffect(() => {
-    let gone = false;
-    const get = <T,>(path: string): Promise<T | null> =>
-      fetch(path)
-        .then((res) => (res.ok ? (res.json() as Promise<T>) : null))
-        .catch(() => null);
-    void Promise.all([
-      get<Connection>("/api/ask/own"),
-      get<{ models: StrongModel[] }>("/api/ask/strong"),
-    ]).then(([held, list]) => {
-      if (gone) return;
-      const models = list?.models ?? [];
-      setConnection(held);
-      setStrong(models);
-      // Back from OpenRouter (lib/routes/own.ts sends the answer along).
-      const back = new URLSearchParams(window.location.search).get("connected");
-      if (!back) return;
-      window.history.replaceState(null, "", window.location.pathname);
-      setRefused(back !== "yes");
-      const first = models.find((m) => m.value) ?? models[0];
-      if (back === "yes" && held?.connected && first)
-        setOwn({ vendor: "openrouter", model: first.id });
-    });
-    return () => {
-      gone = true;
-    };
-  }, [setOwn]);
+    const back = new URLSearchParams(window.location.search).get("connected");
+    if (!back) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (back === "yes") connected();
+    // After this drawing, not within it: the address is only known in the browser.
+    else queueMicrotask(() => setRefused(true));
+  }, []);
 
-  const signedIn = connection?.connected === true && connection.vendor === "openrouter";
   const freeModels = prefs.freeModels.length > 0 ? prefs.freeModels : initialFreeModels;
-  const automatic = !prefs.own && !prefs.freePick;
-  const now = prefs.own
-    ? `${shortModel(prefs.own.model)}, on your own bill`
-    : prefs.freePick
-      ? shortModel(prefs.freePick)
-      : prefs.lastServed
-        ? `Automatic. The last answer came from ${shortModel(prefs.lastServed)}.`
-        : "Automatic";
+  const named = own?.model ?? prefs.freePick;
+  const choices: { id: Choice; name: string; what: string }[] = [
+    {
+      id: "auto",
+      name: "Automatic",
+      what:
+        all && value
+          ? `Good enough for most questions, at the lowest price. Now ${value.name}, ${dollars(value.per100)} for 100 questions. When it is silent, a free one answers.`
+          : value
+            ? `Free: the first free model that answers. Once OpenRouter is connected, a better one, ${dollars(value.per100)} for 100 questions.`
+            : "Free: the first free model that answers.",
+    },
+    {
+      id: "strongest",
+      name: "Strongest",
+      what: strongest
+        ? `The best there is. Now ${strongest.name}, ${dollars(strongest.per100)} for 100 questions.${all ? "" : " Needs OpenRouter, connected once."}`
+        : "The best there is. The list of models cannot be reached right now.",
+    },
+    { id: "free", name: "Free", what: "Only free models, never on your bill." },
+  ];
+  const choose = (choice: Choice) => {
+    if (choice === "strongest" && !all) connectOpenRouter("strongest");
+    else prefs.setChoice(choice);
+  };
   const example = BYOK_VENDORS[0];
 
   return (
     <>
-      <Group title="Answering now">
-        <p className="tx-now" data-testid="model-now">
-          {now}
-        </p>
+      <Group title={`Who answers for ${SITE.guide}`}>
+        <div
+          className="tx-options"
+          role="radiogroup"
+          aria-label={`Who answers for ${SITE.guide}`}
+          data-testid="model-choices"
+        >
+          {choices.map((one) => (
+            <label key={one.id} className="tx-option">
+              <input
+                type="radio"
+                name="tx-choice"
+                checked={!named && prefs.choice === one.id}
+                disabled={one.id === "strongest" && !all && connection?.canConnect === false}
+                onChange={() => choose(one.id)}
+              />
+              <span className="tx-option-name">{one.name}</span>
+              <span className="tx-option-what">{one.what}</span>
+            </label>
+          ))}
+          {named ? (
+            <label className="tx-option">
+              <input type="radio" name="tx-choice" checked readOnly />
+              <span className="tx-option-name">{shortModel(named)}</span>
+              <span className="tx-option-what">
+                {own ? "The one you named, on your own bill." : "The free one you named."}
+              </span>
+            </label>
+          ) : null}
+        </div>
         <div className="tx-card-actions">
           <a className="tx-btn primary" href="/ask/embed">
             Ask {SITE.guide}
           </a>
-          {prefs.own ? (
-            <button type="button" className="tx-btn" onClick={() => prefs.setOwn(null)}>
-              Back to the free models
-            </button>
-          ) : null}
         </div>
+        {prefs.lastServed ? (
+          <p className="tx-card-note" data-testid="model-now">
+            The last answer came from {shortModel(prefs.lastServed)}.
+          </p>
+        ) : null}
       </Group>
 
-      <Group title="Free">
-        {freeModels.length > 0 ? (
-          <>
-            <div className="tx-options" role="radiogroup" aria-label="Free models">
-              <label className="tx-option">
-                <input
-                  type="radio"
-                  name="tx-free"
-                  checked={automatic}
-                  onChange={() => prefs.setFreePick("")}
-                />
-                <span className="tx-option-name">Automatic</span>
-                <span className="tx-option-what">
-                  The first one that answers. If it is busy, the next.
-                </span>
-              </label>
-              {freeModels.map((id) => (
-                <label key={id} className="tx-option">
-                  <input
-                    type="radio"
-                    name="tx-free"
-                    checked={!prefs.own && prefs.freePick === id}
-                    onChange={() => prefs.setFreePick(id)}
-                  />
-                  <span className="tx-option-name">{shortModel(id)}</span>
-                  {id !== shortModel(id) ? (
-                    <span className="tx-option-what tx-mono">{id}</span>
-                  ) : null}
-                </label>
-              ))}
-            </div>
-            <p className="tx-card-note">
-              These are the models this website can reach right now. Your question goes from here to
-              our server and from there to the one that answers.
-            </p>
-          </>
-        ) : (
-          <p className="tx-card-note">No free model can be reached right now.</p>
-        )}
-      </Group>
-
-      <Group title="Strong models, one sign-in">
+      <Group title="Stronger models, one sign-in">
         <p className="tx-card-note tx-card-note-first">
-          The best model of each company, through one account at OpenRouter. You set a limit there
-          and pay only for what you ask, on your own bill. The price is for a hundred questions; one
-          about a whole research paper costs several times as much.
+          {all
+            ? "OpenRouter is connected. You pay there, only for what you ask, up to the limit you set."
+            : "OpenRouter serves the models of every company. You say yes there once, set a limit, and pay them only for what you ask."}
         </p>
         {refused ? (
           <p className="tx-card-note" role="alert">
             OpenRouter did not connect. Nothing was changed; you can try again.
           </p>
         ) : null}
-        {connection && !signedIn && connection.canConnect ? (
+        {connection && !all && connection.canConnect ? (
           <div className="tx-card-actions">
-            <button type="button" className="tx-btn primary" onClick={connectOpenRouter}>
+            <button type="button" className="tx-btn primary" onClick={() => connectOpenRouter()}>
               Continue with OpenRouter
             </button>
           </div>
         ) : null}
-        {strong && strong.length > 0 ? (
-          <div
-            className="tx-options"
-            data-testid="strong-models"
-            {...(signedIn ? { role: "radiogroup", "aria-label": "Strong models" } : {})}
-          >
-            {strong.map((m) => {
-              const words = (
-                <>
-                  <span className="tx-option-name">{m.name}</span>
-                  <span className="tx-option-what">
-                    {m.company}, {priceOf(m.per100)}. Strength {m.score}
-                    {m.open ? ", open" : ""}
-                    {m.value ? ". Our suggestion: strong, and the cheapest" : ""}
-                  </span>
-                </>
-              );
-              return signedIn ? (
-                <label key={m.id} className="tx-option">
-                  <input
-                    type="radio"
-                    name="tx-strong"
-                    checked={own?.vendor === "openrouter" && own.model === m.id}
-                    onChange={() => setOwn({ vendor: "openrouter", model: m.id })}
-                  />
-                  {words}
-                </label>
-              ) : (
-                <div key={m.id} className="tx-option">
-                  {words}
-                </div>
-              );
-            })}
-          </div>
-        ) : strong ? (
-          <p className="tx-card-note">The list of models cannot be reached right now.</p>
-        ) : null}
-        <p className="tx-card-note">
-          Strength is the Artificial Analysis index, as OpenRouter publishes it: higher is better.
-          Open means that others than its maker may run it. Your questions go only to hosts that say
-          they do not train on them, whoever made the model.
-        </p>
-        {signedIn ? (
+        {all ? (
           <div className="tx-card-actions">
-            {connection.manage ? (
+            {connection?.manage ? (
               <a
                 className="tx-btn"
                 href={connection.manage}
@@ -234,6 +162,79 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
         ) : null}
       </Group>
 
+      <Group title="Every model">
+        <details className="tx-fold">
+          <summary>The best of each company, with its price</summary>
+          {strong && strong.length > 0 ? (
+            <div
+              className="tx-options"
+              data-testid="strong-models"
+              {...(all ? { role: "radiogroup", "aria-label": "Strong models" } : {})}
+            >
+              {strong.map((m) => {
+                const words = (
+                  <>
+                    <span className="tx-option-name">{m.name}</span>
+                    <span className="tx-option-what">
+                      {m.company}, {dollars(m.per100)} for 100 questions. Strength {m.score}
+                      {m.open ? ", open" : ""}
+                      {m.exam ? `. Our own test: ${m.exam.right} of ${m.exam.of}` : ""}
+                      {m.value ? ". Automatic uses this one" : ""}
+                    </span>
+                  </>
+                );
+                return all ? (
+                  <label key={m.id} className="tx-option">
+                    <input
+                      type="radio"
+                      name="tx-strong"
+                      checked={own?.vendor === "openrouter" && own.model === m.id}
+                      onChange={() => setOwn({ vendor: "openrouter", model: m.id })}
+                    />
+                    {words}
+                  </label>
+                ) : (
+                  <div key={m.id} className="tx-option">
+                    {words}
+                  </div>
+                );
+              })}
+            </div>
+          ) : strong ? (
+            <p className="tx-card-note">The list of models cannot be reached right now.</p>
+          ) : null}
+          <p className="tx-card-note">
+            Strength is the Artificial Analysis index, as OpenRouter publishes it: higher is better.
+            Open means that others than its maker may run it. A question about a whole research
+            paper costs several times as much. Your questions go only to hosts that say they do not
+            train on them, whoever made the model.
+          </p>
+        </details>
+        <details className="tx-fold">
+          <summary>The free ones</summary>
+          {freeModels.length > 0 ? (
+            <div className="tx-options" role="radiogroup" aria-label="Free models">
+              {freeModels.map((id) => (
+                <label key={id} className="tx-option">
+                  <input
+                    type="radio"
+                    name="tx-free"
+                    checked={!own && prefs.freePick === id}
+                    onChange={() => prefs.setFreePick(id)}
+                  />
+                  <span className="tx-option-name">{shortModel(id)}</span>
+                  {id !== shortModel(id) ? (
+                    <span className="tx-option-what tx-mono">{id}</span>
+                  ) : null}
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="tx-card-note">No free model can be reached right now.</p>
+          )}
+        </details>
+      </Group>
+
       <Group title="A key of your own">
         <p className="tx-card-note tx-card-note-first">
           If you already have a key from one of these, {SITE.guide} asks the model you name, on your
@@ -254,7 +255,7 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
         </ul>
         <div className="tx-card-actions">
           <button type="button" className="tx-btn" onClick={() => setOpen(true)}>
-            {prefs.own ? "Change the key or the model" : "Enter a key"}
+            {own ? "Change the key or the model" : "Enter a key"}
           </button>
         </div>
       </Group>
@@ -289,7 +290,7 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
         open={open}
         onClose={() => setOpen(false)}
         vendors={TLONIX_VENDORS}
-        current={asChoice(prefs.own)}
+        current={asChoice(own)}
         check={checkByokKey}
         onSave={(choice) =>
           void chooseOwn(choice).then((ok) => {
@@ -302,16 +303,10 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
           forgetOwn();
           setConnection({ connected: false, canConnect: true });
         }}
-        freeModels={freeModels}
-        freePick={prefs.freePick}
-        onFreePick={(picked) => {
-          prefs.setFreePick(picked);
-          setOpen(false);
-        }}
         format={shortModel}
         labels={{
-          title: `The model that answers for ${SITE.guide}`,
-          lead: "A free one, or one on your own bill.",
+          title: "A key of your own",
+          lead: "Paste it, and choose which of its models answers.",
           strongest: "suggested",
           remove: "Disconnect",
           safetyTitle: "Where your key goes",
