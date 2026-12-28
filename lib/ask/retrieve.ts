@@ -94,13 +94,16 @@ for (const [said, written] of [
     "compare macos windows ubuntu",
   ],
   [
-    "model models llm openai claude gemini ollama local provider api key",
+    "model models llm openai claude gemini ollama local provider api",
     "model local ollama key provider",
   ],
   [
     "safety safetyism guardrail guardrails singularity alignment optimist",
     "safety answer singularity",
   ],
+  // A key is one on the keyboard until somebody says "API key".
+  ["key keys keyboard shortcut shortcuts hotkey press", "key meta"],
+  ["check checks diagnose compatible supported", "check doctor"],
   ["iso usb flash image installer install", "install iso image"],
 ] as const) {
   for (const word of said.split(" ")) ALSO[stem(word)] = written.split(" ").map(stem);

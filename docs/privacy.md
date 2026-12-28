@@ -101,7 +101,8 @@ into a cookie of your browser that no script can read. It stays there for 90
 days, or until you disconnect. Our server opens it only to ask your
 question, and keeps no copy. Your question then goes to the company you
 chose, on your own account there; through OpenRouter, only to hosts that say
-they do not train on it.
+they do not train on it. On Automatic we choose the model; if it is silent,
+a free one answers, as it does for everybody.
 
 ## What the server notes
 

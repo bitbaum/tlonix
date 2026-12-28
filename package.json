@@ -24,6 +24,7 @@
     "check:claims": "bip-claims check --claims site/data/claims.json",
     "check:chat": "chatkit-check-file-inputs",
     "smoke": "node scripts/smoke.mjs",
+    "exam": "node scripts/build-index.mjs && vitest run --config vitest.exam.config.mts",
     "check:browser": "node scripts/browser-check.mjs && pnpm run check:screens",
     "check:screens": "node scripts/any-screen.mjs",
     "verify": "pnpm run format:check && pnpm run check:assets && pnpm run check:i18n && pnpm run check:claims && pnpm run stage && pnpm run check:chat && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run smoke",

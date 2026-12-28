@@ -21,9 +21,12 @@ import {
   checkByokKey,
   chooseOwn,
   connectOpenRouter,
+  costOf,
+  dollars,
   forgetOwn,
   shortModel,
   useAskModel,
+  useMarket,
 } from "@/components/ask-model";
 import {
   HOST_SOURCE,
@@ -33,8 +36,10 @@ import {
   MAX_QUESTION,
   MAX_TEXT_ATTACHMENT_CHARS,
   PANEL_SOURCE,
+  type AnswerSize,
   type AskAttachment,
   type AskEvent,
+  type Choice,
   type Citations,
 } from "@/lib/ask/protocol";
 import { suggestTlonixScreens } from "@/lib/ask/screens";
@@ -101,6 +106,9 @@ const FAILURES = {
   offline: { message: "No connection to the site just now.", retry: true },
 } satisfies Record<string, Failure>;
 
+/** The choices beside Automatic, as the model window's list holds them. */
+const pickId = (choice: Choice): string => (choice === "auto" ? "" : `@${choice}`);
+
 const never = () => () => {};
 const isFramed = () => window.parent !== window;
 const notKnownYet = () => null;
@@ -163,6 +171,9 @@ export function AskPanel({
   const framed = useSyncExternalStore<boolean | null>(never, isFramed, notKnownYet);
 
   const modelPrefs = useAskModel();
+  const market = useMarket();
+  /** How long the last answer was and who gave it: what asking a stronger one would cost. */
+  const [last, setLast] = useState<{ size: AnswerSize; model: string } | null>(null);
   const modelPrefsRef = useRef(modelPrefs);
   useEffect(() => {
     modelPrefsRef.current = modelPrefs;
@@ -178,98 +189,113 @@ export function AskPanel({
     setMessages(next);
   }, []);
 
-  /** Ask the question that is the thread's last message. */
-  const answer = useCallback(async () => {
-    const turns = thread.current;
-    const last = turns[turns.length - 1];
-    if (!last || last.role !== "user") return;
-    const history = turns
-      .slice(0, -1)
-      .filter((m) => !m.failed && m.content)
-      .map((m) => ({ role: m.role, content: m.content }));
+  /**
+   * Ask the thread's last question. `again`: a stronger model answers it too,
+   * without being shown the first answer, and the setting stays as it is.
+   */
+  const answer = useCallback(
+    async (again?: "strongest") => {
+      const turns = thread.current;
+      const at = turns.findLastIndex((m) => m.role === "user");
+      const last = turns[at];
+      if (!last || (!again && at !== turns.length - 1)) return;
+      const history = turns
+        .slice(0, at)
+        .filter((m) => !m.failed && m.content)
+        // Of two answers to one question the later one, the stronger, is what was said.
+        .filter((m, i, all) => m.role === "user" || all[i + 1]?.role !== "assistant")
+        .map((m) => ({ role: m.role, content: m.content }));
 
-    const control = new AbortController();
-    running.current = control;
-    setStopped(false);
-    const about = paperRef.current;
-    setLive({ status: about ? "Reading the paper" : "Reading the pages" });
+      const control = new AbortController();
+      running.current = control;
+      setStopped(false);
+      const about = paperRef.current;
+      setLive({ status: about ? "Reading the paper" : "Reading the pages" });
 
-    const prefs = modelPrefsRef.current;
-    const attachments = lastAttachments.current;
-    let text = "";
-    let citations: Citations = {};
-    let servedModel: string | null = null;
-    let failure: Failure | null = null;
-    try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({
-          question: last.content,
-          history,
-          ...(hostRoute ? { route: hostRoute } : {}),
-          ...(about ? { paper: about.id } : {}),
-          ...(attachments.length > 0 ? { attachments } : {}),
-          ...(prefs.own
-            ? { own: prefs.own.model }
-            : prefs.freePick
-              ? { model: prefs.freePick }
-              : {}),
-        }),
-        signal: control.signal,
-      });
-      if (res.status === 429) failure = FAILURES.rate;
-      else if (res.status === 401) failure = FAILURES.noKey;
-      else if (!res.ok || !res.body) failure = FAILURES.failed;
-      else {
-        await readEventStream<AskEvent>(res.body, (event) => {
-          if (event.type === "meta") {
-            citations = event.citations;
-          } else if (event.type === "text") {
-            text += event.text;
-            setLive({ text });
-          } else if (event.type === "done" && event.model) {
-            servedModel = event.model;
-            prefs.recordServed(event.model);
-          } else if (event.type === "error") {
-            failure = event.error === "interrupted" ? FAILURES.interrupted : FAILURES.failed;
-          }
+      const prefs = modelPrefsRef.current;
+      const attachments = lastAttachments.current;
+      let text = "";
+      let citations: Citations = {};
+      let servedModel: string | null = null;
+      let size: AnswerSize | null = null;
+      setLast(null);
+      let failure: Failure | null = null;
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+          body: JSON.stringify({
+            question: last.content,
+            history,
+            ...(hostRoute ? { route: hostRoute } : {}),
+            ...(about ? { paper: about.id } : {}),
+            ...(attachments.length > 0 ? { attachments } : {}),
+            ...(again
+              ? { choice: again }
+              : prefs.own
+                ? { own: prefs.own.model }
+                : prefs.freePick
+                  ? { model: prefs.freePick }
+                  : { choice: prefs.choice }),
+          }),
+          signal: control.signal,
+        });
+        if (res.status === 429) failure = FAILURES.rate;
+        else if (res.status === 401) failure = FAILURES.noKey;
+        else if (!res.ok || !res.body) failure = FAILURES.failed;
+        else {
+          await readEventStream<AskEvent>(res.body, (event) => {
+            if (event.type === "meta") {
+              citations = event.citations;
+            } else if (event.type === "text") {
+              text += event.text;
+              setLive({ text });
+            } else if (event.type === "done" && event.model) {
+              servedModel = event.model;
+              size = event.size ?? null;
+              prefs.recordServed(event.model);
+            } else if (event.type === "error") {
+              failure = event.error === "interrupted" ? FAILURES.interrupted : FAILURES.failed;
+            }
+          });
+        }
+      } catch {
+        if (!control.signal.aborted) failure = FAILURES.offline;
+      }
+      if (running.current === control) running.current = null;
+
+      const halted = control.signal.aborted;
+      const said: ChatMessageData[] = [];
+      if (text.trim()) {
+        said.push({
+          id: nextId(),
+          role: "assistant",
+          content: text,
+          citations,
+          ...(servedModel ? { footer: { model: shortModel(servedModel) } } : {}),
         });
       }
-    } catch {
-      if (!control.signal.aborted) failure = FAILURES.offline;
-    }
-    if (running.current === control) running.current = null;
-
-    const halted = control.signal.aborted;
-    const said: ChatMessageData[] = [];
-    if (text.trim()) {
-      said.push({
-        id: nextId(),
-        role: "assistant",
-        content: text,
-        citations,
-        ...(servedModel ? { footer: { model: shortModel(servedModel) } } : {}),
-      });
-    }
-    const problem: Failure | null = failure ?? (!text.trim() && !halted ? FAILURES.failed : null);
-    if (problem && !text.trim()) {
-      said.push({
-        id: nextId(),
-        role: "assistant",
-        content: "",
-        failed: true,
-        failure: {
-          message: problem.message,
-          retry: problem.retry,
-          action: { label: "Open the manual", href: "/manual.html" },
-        },
-      });
-    }
-    commit([...thread.current, ...said]);
-    setStopped(halted);
-    setLive(null);
-  }, [commit, hostRoute]);
+      const problem: Failure | null = failure ?? (!text.trim() && !halted ? FAILURES.failed : null);
+      if (problem && !text.trim()) {
+        said.push({
+          id: nextId(),
+          role: "assistant",
+          content: "",
+          failed: true,
+          failure: {
+            message: problem.message,
+            retry: problem.retry,
+            action: { label: "Open the manual", href: "/manual.html" },
+          },
+        });
+      }
+      commit([...thread.current, ...said]);
+      setLast(size && servedModel ? { size, model: servedModel } : null);
+      setStopped(halted);
+      setLive(null);
+    },
+    [commit, hostRoute],
+  );
 
   const ask = useCallback(
     (raw: string, attachments?: Attachment[]): boolean => {
@@ -469,6 +495,22 @@ export function AskPanel({
       ? suggestTlonixScreens(`${lastUser?.content ?? ""} ${lastAssistant.content}`, hostRoute, 2)
       : [];
 
+  const { strongest, value } = market;
+  // Offered while a stronger one than the one that answered exists, at the price of this very question.
+  const stronger =
+    lastAssistant && !lastAssistant.failed && last && strongest && market.connection?.canConnect
+      ? last.model.endsWith(strongest.id)
+        ? null
+        : { name: strongest.name, cost: dollars(costOf(strongest, last.size)) }
+      : null;
+  const named: Record<string, string> = {
+    "@strongest": strongest
+      ? `Strongest: ${strongest.name}, ${dollars(strongest.per100)} for 100 questions`
+      : "Strongest",
+    "@free": "Free: never on your bill",
+  };
+  const picked = modelPrefs.own ? "" : modelPrefs.freePick || pickId(modelPrefs.choice);
+
   return (
     <>
       <ChatScreen
@@ -484,10 +526,11 @@ export function AskPanel({
             <span className="tx-ask-actions">
               <ModelChip
                 model={modelPrefs.own?.model}
-                picked={modelPrefs.freePick}
-                served={modelPrefs.lastServed ?? modelPrefs.freeModels[0] ?? null}
-                label="Auto"
-                format={shortModel}
+                picked={picked}
+                label="Automatic"
+                format={(id) =>
+                  id.startsWith("@") ? (named[id]?.split(":")[0] ?? id) : shortModel(id)
+                }
                 onOpen={() => setModelSheetOpen(true)}
                 className="ck-glass tx-ask-model-chip"
               />
@@ -589,6 +632,23 @@ export function AskPanel({
             />
           }
         >
+          {stronger ? (
+            <button
+              type="button"
+              className="tx-screen-card tx-stronger"
+              onClick={() => (market.all ? void answer("strongest") : connectOpenRouter())}
+            >
+              <span className="tx-screen-card-head">
+                <span>Ask a stronger model</span>
+                <span aria-hidden="true">→</span>
+              </span>
+              <span className="tx-screen-card-reason">
+                {market.all
+                  ? `${stronger.name} answers the same question, for ${stronger.cost} on your own bill.`
+                  : `${stronger.name} would answer this for ${stronger.cost}. Connect OpenRouter once; you pay there, up to a limit you set.`}
+              </span>
+            </button>
+          ) : null}
           {suggestedScreens.length > 0 ? (
             <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
               {suggestedScreens.map((screen) => (
@@ -622,24 +682,38 @@ export function AskPanel({
         check={checkByokKey}
         onSave={(choice) => void chooseOwn(choice).then((ok) => ok && setModelSheetOpen(false))}
         onClear={forgetOwn}
-        plan={{ onOpen: connectOpenRouter }}
-        freeModels={modelPrefs.freeModels}
-        freePick={modelPrefs.freePick}
-        onFreePick={(picked) => {
-          modelPrefs.setFreePick(picked);
+        {...(market.connection?.canConnect && !market.all
+          ? { plan: { onOpen: () => connectOpenRouter() } }
+          : {})}
+        freeModels={["@strongest", "@free", ...(modelPrefs.freePick ? [modelPrefs.freePick] : [])]}
+        freePick={picked}
+        onFreePick={(id) => {
+          if (id === "@strongest" && !market.all) connectOpenRouter("strongest");
+          else if (id === "@strongest") modelPrefs.setChoice("strongest");
+          else if (id === "@free") modelPrefs.setChoice("free");
+          else if (id) modelPrefs.setFreePick(id);
+          else modelPrefs.setChoice("auto");
           setModelSheetOpen(false);
         }}
         compareHref="/ai"
-        format={shortModel}
+        format={(id) => named[id] ?? shortModel(id)}
         labels={{
-          title: `Model powering ${name}`,
-          lead: "A free one, or a stronger one on your own bill.",
+          title: `Who answers for ${name}`,
+          lead: "Leave it on Automatic, or choose.",
+          pickTitle: "Answers",
+          pickHint: market.all
+            ? "On your own bill at OpenRouter, up to the limit you set there."
+            : "Free until you connect something of your own.",
+          autoHint:
+            market.all && value
+              ? `Good enough for most questions, at the lowest price: ${value.name}, ${dollars(value.per100)} for 100 questions.`
+              : "The first free model that answers.",
           planTitle: "The strong ones, with one sign-in",
           planBody:
-            "Claude, GPT, Gemini, Grok, DeepSeek, Kimi and more. You say yes at OpenRouter, set a limit there, and pay only for what you ask. A hundred questions cost from a few cents to a few dollars.",
+            "Claude, GPT, Gemini, Grok, DeepSeek, Kimi and more. You say yes at OpenRouter, set a limit there, and pay only for what you ask. Automatic then uses a better model than the free ones, for a few cents per hundred questions.",
           planAction: "Continue with OpenRouter",
           strongest: "suggested",
-          compare: "All models, with their prices",
+          compare: "Every model, with its price",
           ownTitle: "Or a key of your own",
           remove: "Disconnect",
           safetyTitle: "Where your key goes",

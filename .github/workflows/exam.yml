@@ -1,0 +1,86 @@
+name: Model exam
+
+# The guide's own exam for models (lib/ask/exam.ts): fifty questions as visitors
+# ask them, marked by rules. The marks decide which model Automatic uses.
+#
+# BY HAND ONLY, never on a timer or a push: it spends real money. Without a
+# limit it only says what it would cost and asks nothing.
+#
+# The key is the server's, read the way heidi's model test reads it: a copy kept
+# as a GitHub secret goes stale the day the key is replaced. It is masked and
+# never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      max_dollars:
+        description: Spend at most this many dollars (0 = only say the price)
+        type: string
+        default: "0"
+      models:
+        description: Model ids, comma-separated (empty = the usual candidates)
+        type: string
+        default: ""
+
+concurrency:
+  group: model-exam
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXAM_MAX_DOLLARS: ${{ inputs.max_dollars }}
+      EXAM_MODELS: ${{ inputs.models }}
+    steps:
+      - name: The inputs are sound
+        run: |
+          set -euo pipefail
+          printf '%s' "$EXAM_MAX_DOLLARS" | grep -Eqx '[0-9]{1,2}(\.[0-9]{1,2})?' || { echo "::error::max_dollars: a number below 100"; exit 1; }
+          case "$EXAM_MODELS" in *[!A-Za-z0-9._:/,-]*) echo "::error::models: ids and commas only"; exit 1 ;; esac
+
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: The key, from the server
+        if: ${{ inputs.max_dollars != '0' }}
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
+          IP: ${{ vars.HETZNER_IP }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_KEY" ] || [ -z "$IP" ]; then echo "::error::no way to the server"; exit 1; fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts 2>/dev/null
+          # Only the one line asked for leaves the server.
+          value="$(ssh -o BatchMode=yes "ubuntu@$IP" "cat /opt/fleet/env /opt/tlonix/shared/.env 2>/dev/null | grep -E '^OPENROUTER_API_KEY=' | tail -1" | cut -d= -f2- | tr -d "\"'")"
+          rm -f ~/.ssh/id_ed25519
+          if [ -z "$value" ]; then echo "::error::the server has no OPENROUTER_API_KEY"; exit 1; fi
+          echo "::add-mask::$value"
+          echo "OPENROUTER_API_KEY=$value" >> "$GITHUB_ENV"
+
+      - name: The exam
+        run: |
+          set -euo pipefail
+          pnpm run --silent exam | tee exam.txt
+          { echo '```'; grep -E '^(\$|[0-9]+ of|spent|no mark|left out|Nothing)' exam.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && inputs.max_dollars != '0' }}
+        with:
+          name: model-exam
+          path: exam-results.json
+          retention-days: 90
