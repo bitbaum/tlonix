@@ -17,7 +17,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bitbaum/ai-kit": "^1.46.0",
+    "@bitbaum/ai-kit": "^1.46.1",
     "dbus-next": "^0.10.2"
   },
   "devDependencies": {
