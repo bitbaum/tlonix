@@ -7,7 +7,7 @@ import { portalOpen } from "@/lib/portal";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Models · ${SITE.name}`,
+  title: `AI · ${SITE.name}`,
   description: `Which model answers when you ask ${SITE.guide} on this website: the free ones, or a stronger one on your own bill.`,
 };
 
@@ -20,11 +20,11 @@ export default async function AiModelsPage() {
 
   return (
     <AccountShell
-      current="models"
+      current="ai"
       signedIn={Boolean(session)}
       portal={portal}
-      title="Models"
-      lede={`Which model answers when you ask ${SITE.guide} on this website. It costs nothing and needs no account; the choice is kept in this browser.`}
+      title="AI"
+      lede={`Which AI answers when you ask ${SITE.guide} on this website.`}
     >
       <AiModelsClient initialFreeModels={initialFreeModels} />
     </AccountShell>

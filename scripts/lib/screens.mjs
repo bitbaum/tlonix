@@ -32,8 +32,9 @@ export const APP_SCREENS = [
   {
     path: "/ai",
     state: "a key being entered",
-    as: "guest",
-    act: press("button", "Enter a key"),
+    // A server without a secret keeps no key, and offers none.
+    as: "visitor",
+    act: press("button", "Add a key"),
     ready: "document.querySelector('#ck-model-key')?.checkVisibility()",
   },
   {
@@ -60,14 +61,16 @@ export const APP_SCREENS = [
   { path: "/machine", as: "visitor" },
 
   { path: "/me", as: "person" },
+  { path: "/me/security", as: "person" },
+  { path: "/me/saved", as: "person" },
+  { path: "/me/computers", as: "person" },
   {
-    path: "/me",
+    path: "/me/computers",
     state: "a computer about to be unlinked",
     as: "person",
     act: press(".tx-computers button", "Unlink"),
     ready: "document.querySelector('.tx-computer-edit')",
   },
-  { path: "/me/account", as: "person" },
   { path: "/link", as: "person" },
   { path: "/ai", as: "person" },
   { path: "/manage", as: "person", office: true },

@@ -1,6 +1,5 @@
 "use client";
 
-import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
 import { ModelSheet } from "@bitbaum/chatkit/react";
 import { useEffect, useState } from "react";
 import {
@@ -16,18 +15,16 @@ import {
   useAskModel,
   useMarket,
 } from "@/components/ask-model";
-import { Group } from "@/components/portal/shell";
+import { Group, Setting } from "@/components/portal/shell";
 import type { Choice } from "@/lib/ask/protocol";
-import { renderProviderSnippet } from "@/lib/profile";
 import { SITE } from "@/lib/site";
 
 /**
- * The Models screen. Three choices first, because nobody should have to study
- * the market to get a good answer; every model with its price is one tap
- * further. Everything on it is read from what is running: the free
- * models are the ones this server has a working link to at this moment, and
- * the providers are the list the server accepts a key for. Nothing is named
- * here that is not in one of those two lists.
+ * The AI screen, in the order of the questions people have: who answers now,
+ * what could be connected, what a Tlonix computer adds, and every model for
+ * whoever wants to look. Each state says only what is true in it: somebody
+ * with nothing connected reads that it is free, somebody connected chooses.
+ * Nothing is named here that the server does not list at this moment.
  */
 export function AiModelsClient({ initialFreeModels }: { initialFreeModels: string[] }) {
   const prefs = useAskModel();
@@ -48,121 +45,186 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
 
   const freeModels = prefs.freeModels.length > 0 ? prefs.freeModels : initialFreeModels;
   const named = own?.model ?? prefs.freePick;
+  // A key for one company, where OpenRouter (`all`) reaches every company.
+  const keyOf =
+    connection?.connected && !all
+      ? (TLONIX_VENDORS.find((vendor) => vendor.id === connection.vendor)?.label ?? "Your company")
+      : null;
+  const others = TLONIX_VENDORS.filter((vendor) => vendor.id !== "openrouter");
+  const disconnect = () => {
+    forgetOwn();
+    setConnection({ connected: false, canConnect: true });
+  };
+  // Only said to somebody who can choose: without a connection a free model answers, and that is all.
   const choices: { id: Choice; name: string; what: string }[] = [
     {
       id: "auto",
       name: "Automatic",
-      what:
-        all && value
-          ? `Good enough for most questions, at the lowest price. Now ${value.name}, ${dollars(value.per100)} for 100 questions. When it is silent, a free one answers.`
-          : value
-            ? `Free: the first free model that answers. Once OpenRouter is connected, a better one, ${dollars(value.per100)} for 100 questions.`
-            : "Free: the first free model that answers.",
+      what: value
+        ? `Good and cheap: ${value.name}, ${dollars(value.per100)} for 100 questions. If it is silent, a free one answers.`
+        : "Good and cheap. If it is silent, a free one answers.",
     },
     {
       id: "strongest",
       name: "Strongest",
       what: strongest
-        ? `The best there is. Now ${strongest.name}, ${dollars(strongest.per100)} for 100 questions.${all ? "" : " Needs OpenRouter, connected once."}`
+        ? `The best there is: ${strongest.name}, ${dollars(strongest.per100)} for 100 questions.`
         : "The best there is. The list of models cannot be reached right now.",
     },
-    { id: "free", name: "Free", what: "Only free models, never on your bill." },
+    { id: "free", name: "Free", what: "Only free models. Nothing on your bill." },
   ];
-  const choose = (choice: Choice) => {
-    if (choice === "strongest" && !all) connectOpenRouter("strongest");
-    else prefs.setChoice(choice);
-  };
-  const example = BYOK_VENDORS[0];
 
   return (
     <>
-      <Group title={`Who answers for ${SITE.guide}`}>
-        <div
-          className="tx-options"
-          role="radiogroup"
-          aria-label={`Who answers for ${SITE.guide}`}
-          data-testid="model-choices"
-        >
-          {choices.map((one) => (
-            <label key={one.id} className="tx-option">
-              <input
-                type="radio"
-                name="tx-choice"
-                checked={!named && prefs.choice === one.id}
-                disabled={one.id === "strongest" && !all && connection?.canConnect === false}
-                onChange={() => choose(one.id)}
-              />
-              <span className="tx-option-name">{one.name}</span>
-              <span className="tx-option-what">{one.what}</span>
-            </label>
-          ))}
-          {named ? (
-            <label className="tx-option">
-              <input type="radio" name="tx-choice" checked readOnly />
-              <span className="tx-option-name">{shortModel(named)}</span>
-              <span className="tx-option-what">
-                {own ? "The one you named, on your own bill." : "The free one you named."}
-              </span>
-            </label>
-          ) : null}
-        </div>
+      <Group title="Who answers now">
+        {!connection ? (
+          <p className="tx-card-note" role="status">
+            One moment…
+          </p>
+        ) : all ? (
+          <div
+            className="tx-options"
+            role="radiogroup"
+            aria-label={`Who answers for ${SITE.guide}`}
+            data-testid="model-choices"
+          >
+            {choices.map((one) => (
+              <label key={one.id} className="tx-option">
+                <input
+                  type="radio"
+                  name="tx-choice"
+                  checked={!named && prefs.choice === one.id}
+                  onChange={() => prefs.setChoice(one.id)}
+                />
+                <span className="tx-option-name">{one.name}</span>
+                <span className="tx-option-what">{one.what}</span>
+              </label>
+            ))}
+            {named ? (
+              <label className="tx-option">
+                <input type="radio" name="tx-choice" checked readOnly />
+                <span className="tx-option-name">{shortModel(named)}</span>
+                <span className="tx-option-what">The one you picked from the list below.</span>
+              </label>
+            ) : null}
+          </div>
+        ) : (
+          <div data-testid="model-choices">
+            <Setting
+              name={own ? shortModel(own.model) : named ? shortModel(named) : "Free AI"}
+              what={
+                own
+                  ? `With your key, on your own bill at ${keyOf ?? "its company"}.`
+                  : named
+                    ? "The free model you picked. It costs nothing."
+                    : "It costs nothing and needs no account. If one free model is busy, the next one answers."
+              }
+            >
+              {named ? (
+                <button type="button" className="tx-btn" onClick={() => prefs.setChoice("auto")}>
+                  Use any free one
+                </button>
+              ) : null}
+            </Setting>
+          </div>
+        )}
         <div className="tx-card-actions">
           <a className="tx-btn primary" href="/ask/embed">
             Ask {SITE.guide}
           </a>
+          {prefs.lastServed ? (
+            <span className="tx-option-what" data-testid="model-now">
+              The last answer came from {shortModel(prefs.lastServed)}.
+            </span>
+          ) : null}
         </div>
-        {prefs.lastServed ? (
-          <p className="tx-card-note" data-testid="model-now">
-            The last answer came from {shortModel(prefs.lastServed)}.
-          </p>
-        ) : null}
       </Group>
 
-      <Group title="Stronger models, one sign-in">
-        <p className="tx-card-note tx-card-note-first">
-          {all
-            ? "OpenRouter is connected. You pay there, only for what you ask, up to the limit you set."
-            : "OpenRouter serves the models of every company. You say yes there once, set a limit, and pay them only for what you ask."}
-        </p>
+      <Group title="Connections">
         {refused ? (
           <p className="tx-card-note" role="alert">
             OpenRouter did not connect. Nothing was changed; you can try again.
           </p>
         ) : null}
-        {connection && !all && connection.canConnect ? (
-          <div className="tx-card-actions">
+        <Setting
+          name="OpenRouter"
+          what={
+            all
+              ? "Connected. You pay OpenRouter for what you ask, up to the limit you set there."
+              : `The strong models of every company, with one sign-in. You set a limit and pay only for what you ask${value ? `: ${dollars(value.per100)} for 100 questions with a good, cheap one` : ""}.`
+          }
+        >
+          {all ? (
+            <>
+              {connection?.manage ? (
+                <a
+                  className="tx-btn"
+                  href={connection.manage}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Limit
+                </a>
+              ) : null}
+              <button type="button" className="tx-btn" onClick={disconnect}>
+                Disconnect
+              </button>
+            </>
+          ) : connection?.canConnect ? (
             <button type="button" className="tx-btn primary" onClick={() => connectOpenRouter()}>
-              Continue with OpenRouter
+              Connect
             </button>
-          </div>
-        ) : null}
-        {all ? (
-          <div className="tx-card-actions">
-            {connection?.manage ? (
-              <a
-                className="tx-btn"
-                href={connection.manage}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                Your limit at OpenRouter
-              </a>
-            ) : null}
-            <button
-              type="button"
-              className="tx-btn"
-              onClick={() => {
-                forgetOwn();
-                setConnection({ connected: false, canConnect: true });
-              }}
-            >
+          ) : null}
+        </Setting>
+        <Setting
+          name="A key of your own"
+          what={
+            keyOf
+              ? own
+                ? `Connected: ${keyOf}.`
+                : `Connected: ${keyOf}. It is not used now, because you chose a free model.`
+              : `If you already have one from ${others
+                  .slice(0, 3)
+                  .map((vendor) => vendor.label)
+                  .join(", ")} or ${others.length - 3} more.`
+          }
+        >
+          {keyOf ? (
+            <button type="button" className="tx-btn" onClick={disconnect}>
               Disconnect
             </button>
-          </div>
-        ) : null}
+          ) : null}
+          {connection?.canConnect ? (
+            <button type="button" className="tx-btn" onClick={() => setOpen(true)}>
+              {keyOf ? "Change" : "Add a key"}
+            </button>
+          ) : null}
+        </Setting>
+        <p className="tx-card-note">
+          A connection is kept in this browser, encrypted. On another device you connect again.
+        </p>
       </Group>
 
-      <Group title="Every model">
+      <Group title="On a Tlonix computer">
+        <Setting
+          name="Your ChatGPT plan"
+          what="You sign in with ChatGPT and use the plan you already pay for."
+        />
+        <Setting
+          name="Your Claude plan"
+          what="Through Claude Code, where you have it on the computer."
+        />
+        <Setting
+          name="A model on the computer itself"
+          what="Free, private, and without internet. It needs a strong computer."
+        />
+        <p className="tx-card-note">
+          You choose these on the computer, in {SITE.guide}&apos;s window under Models. A website
+          like this one may not use a ChatGPT or Claude plan.
+        </p>
+      </Group>
+
+      <Group title="All models">
         <details className="tx-fold">
           <summary>The best of each company, with its price</summary>
           {strong && strong.length > 0 ? (
@@ -235,57 +297,6 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
         </details>
       </Group>
 
-      <Group title="A key of your own">
-        <p className="tx-card-note tx-card-note-first">
-          If you already have a key from one of these, {SITE.guide} asks the model you name, on your
-          own bill. A subscription such as ChatGPT Plus or Claude Pro is not a key: companies bill
-          the two apart.
-        </p>
-        <ul className="tx-links">
-          {TLONIX_VENDORS.map((vendor) => (
-            <li key={vendor.id}>
-              <span>{vendor.label}</span>
-              {vendor.keyUrl ? (
-                <a href={vendor.keyUrl} target="_blank" rel="noreferrer noopener">
-                  Get a key
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <div className="tx-card-actions">
-          <button type="button" className="tx-btn" onClick={() => setOpen(true)}>
-            {own ? "Change the key or the model" : "Enter a key"}
-          </button>
-        </div>
-      </Group>
-
-      <Group title="On a Tlonix computer">
-        <p className="tx-card-note tx-card-note-first">
-          This page is about the website. On the desktop you choose in {SITE.guide}&apos;s own
-          window, under Models: a model on the computer, your ChatGPT plan, your own Claude, or your
-          own key. The same can be written into the configuration. A model that runs on the computer
-          itself, with no network:
-        </p>
-        <pre className="tx-lines">
-          <code>tlonix.ai.local.enable = true;</code>
-        </pre>
-        {example ? (
-          <>
-            <p className="tx-card-note">
-              Or a provider of your own, by its address and the name of the model. For{" "}
-              {example.label}:
-            </p>
-            <pre className="tx-lines" data-testid="provider-lines">
-              <code>{renderProviderSnippet(example.baseUrl, "the model's name")}</code>
-            </pre>
-          </>
-        ) : null}
-        <p className="tx-card-note">
-          More choices for the computer are on <a href="/machine">Machine</a>.
-        </p>
-      </Group>
-
       <ModelSheet
         open={open}
         onClose={() => setOpen(false)}
@@ -299,10 +310,7 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
             setConnection({ connected: true, canConnect: true, vendor: choice.vendor });
           })
         }
-        onClear={() => {
-          forgetOwn();
-          setConnection({ connected: false, canConnect: true });
-        }}
+        onClear={disconnect}
         format={shortModel}
         labels={{
           title: "A key of your own",

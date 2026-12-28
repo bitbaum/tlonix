@@ -80,7 +80,7 @@ export async function handleSummary(request: Request, deps: PortalDeps): Promise
   return json({
     signedIn: true,
     user: { name: person.name || null, handle: null, image: person.image || avatarFor(initial) },
-    links: { signIn: SIGN_IN, me: "/me", library: "/me#library" },
+    links: { signIn: SIGN_IN, me: "/me", library: "/me/saved" },
   });
 }
 
