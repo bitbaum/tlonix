@@ -16,6 +16,55 @@
         "<p>Ein Druck auf Virgils Seite «Models» zeigt, was Sie bei jedem KI-Unternehmen haben: Ihr Abo und seinen Preis, das API-Guthaben, das manche Abos mitbringen, und wie Sie es abholen, und was auf einem Key noch übrig ist, wo das Unternehmen es sagt. Wo es das nicht tut, führt ein Link zur Seite, auf der es steht.</p>",
         "<p>Darunter steht, was es sonst noch gibt: kostenlose Modelle, Keys und Abos, und was eine Frage kostet. Die Reihenfolge richtet sich nach den Kosten, und kein Unternehmen kann sich einen besseren Platz kaufen.</p>"
       ]
+    },
+    "es": {
+      "title": "Qué IA tienes y cuánto cuesta",
+      "body": [
+        "<p>Con una pulsación en la página «Models» de Virgil ves lo que tienes en cada empresa de IA: tu plan y su precio, el crédito de API que traen algunos planes y cómo reclamarlo, y lo que queda en una clave cuando la empresa lo dice. Cuando no lo dice, hay un enlace a la página donde está.</p>",
+        "<p>Debajo está lo demás que existe: modelos gratuitos, claves y planes, con lo que cuesta una pregunta. Están en el orden de lo que cuestan, y ninguna empresa puede comprar un sitio mejor.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Quelle IA vous avez, et ce qu’elle coûte",
+      "body": [
+        "<p>Une pression sur la page « Models » de Virgil montre ce que vous avez auprès de chaque entreprise d’IA : votre abonnement et son prix, le crédit d’API que certains abonnements apportent et comment le réclamer, et ce qu’il reste sur une clé lorsque l’entreprise le dit. Sinon, un lien mène à la page où cela se trouve.</p>",
+        "<p>En dessous figure ce qui existe d’autre : modèles gratuits, clés et abonnements, avec le coût d’une question. Tout est rangé dans l’ordre du coût, et aucune entreprise ne peut acheter une meilleure place.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Que IA você tem e quanto ela custa",
+      "body": [
+        "<p>Um toque na página “Models” do Virgil mostra o que você tem em cada empresa de IA: seu plano e o preço dele, o crédito de API que alguns planos trazem e como resgatá-lo, e o que resta em uma chave quando a empresa informa. Quando não informa, há um link para a página que mostra isso.</p>",
+        "<p>Abaixo está o que mais existe: modelos gratuitos, chaves e planos, com o custo de uma pergunta. Eles aparecem na ordem do que custam, e nenhuma empresa pode comprar um lugar melhor.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Какой ИИ у вас есть и сколько он стоит",
+      "body": [
+        "<p>Одно нажатие на странице «Models» у Virgil показывает, что у вас есть у каждой компании: ваш тариф и его цену, средства на API, которые дают некоторые тарифы, и как их получить, а также остаток на ключе, если компания его сообщает. Если не сообщает, есть ссылка на страницу, где он указан.</p>",
+        "<p>Ниже показано, что есть ещё: бесплатные модели, ключи и тарифы, и сколько стоит один вопрос. Порядок зависит только от цены, и ни одна компания не может купить место выше.</p>"
+      ]
+    },
+    "ja": {
+      "title": "使えるAIと、その費用",
+      "body": [
+        "<p>VirgilのModelsページで一度押すと、AI企業ごとに何を持っているかが分かります。契約中のプランとその料金、一部のプランに付いてくるAPIクレジットとその受け取り方、そして企業が教えてくれる場合はキーの残高です。教えてくれない場合は、確認できるページへのリンクがあります。</p>",
+        "<p>その下には、ほかに選べるものが並びます。無料のモデル、キー、プランと、質問1回にかかる費用です。並び順は費用だけで決まり、企業がよい場所を買うことはできません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "您有哪些 AI，要花多少钱",
+      "body": [
+        "<p>在 Virgil 的 Models 页面按一下，就能看到您在每家 AI 公司拥有什么：您的套餐及其价格、部分套餐附带的 API 额度以及如何领取，还有公司愿意告知时密钥的余额。公司不告知时，会有链接通往可以查看的页面。</p>",
+        "<p>下面是其他可选的：免费模型、密钥和套餐，以及一个问题要花多少钱。顺序只看费用，任何公司都买不到更好的位置。</p>"
+      ]
+    },
+    "ko": {
+      "title": "어떤 AI가 있고 얼마가 드는지",
+      "body": [
+        "<p>Virgil의 Models 페이지에서 한 번 누르면 AI 회사마다 무엇을 가지고 있는지 보입니다. 요금제와 그 가격, 일부 요금제에 딸려 오는 API 크레딧과 받는 방법, 그리고 회사가 알려 주는 경우 키의 잔액입니다. 알려 주지 않으면 확인할 수 있는 페이지로 가는 링크가 있습니다.</p>",
+        "<p>그 아래에는 그 밖에 무엇이 있는지 나옵니다. 무료 모델, 키, 요금제와 질문 하나에 드는 비용입니다. 순서는 비용으로만 정해지며, 어떤 회사도 더 좋은 자리를 살 수 없습니다.</p>"
+      ]
     }
   }
 }
