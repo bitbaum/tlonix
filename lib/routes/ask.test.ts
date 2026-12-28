@@ -325,7 +325,7 @@ describe("POST /api/ask", () => {
     const { deps, seen } = setup({ env });
     const own = { question: QUESTION, own: "deepseek/some-model" };
     await events(await handleAsk(ask(own, { headers: { cookie } }), deps));
-    expect(seen[0]?.chain.map((l) => l.model)).toEqual(["deepseek/some-model"]);
+    expect(seen[0]?.chain?.map((l) => l.model)).toEqual(["deepseek/some-model"]);
     expect(Object.values(seen[0]?.env ?? {})).toContain("sk-or-own");
     expect(seen[0]?.extraBody).toMatchObject({ provider: { data_collection: "deny" } });
 
