@@ -71,17 +71,25 @@ export function LinkForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const [first = "", ...rest] = window.location.hash.slice(1).split(":");
-    const given = shown(first);
-    if (given.length !== 9) return;
-    setCode(given);
-    try {
-      setName(decodeURIComponent(rest.join(":")).trim().slice(0, MAX_COMPUTER_NAME));
-    } catch {
-      // Not a name: it is asked for.
-    }
-    setFilled(true);
-    window.history.replaceState(null, "", window.location.pathname);
+    const read = () => {
+      const [first = "", ...rest] = window.location.hash.slice(1).split(":");
+      const given = shown(first);
+      if (given.length !== 9) return;
+      setCode(given);
+      try {
+        setName(decodeURIComponent(rest.join(":")).trim().slice(0, MAX_COMPUTER_NAME));
+      } catch {
+        // Not a name: it is asked for.
+      }
+      setFilled(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    };
+    const soon = setTimeout(read, 0);
+    window.addEventListener("hashchange", read);
+    return () => {
+      clearTimeout(soon);
+      window.removeEventListener("hashchange", read);
+    };
   }, []);
 
   async function link(event: FormEvent) {
