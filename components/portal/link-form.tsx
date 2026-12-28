@@ -1,5 +1,6 @@
 "use client";
 
+import { readPairingHash, showPairingCode } from "@bitbaum/accountkit/pairing";
 import { useEffect, useState, type FormEvent } from "react";
 import { MAX_COMPUTER_NAME } from "@/lib/computers";
 
@@ -46,15 +47,6 @@ export function LinkSteps() {
   );
 }
 
-/** As it is typed: capitals, and the dash after the fourth sign. */
-function shown(value: string): string {
-  const signs = value
-    .toUpperCase()
-    .replace(/[^0-9A-Z]/g, "")
-    .slice(0, 8);
-  return signs.length > 4 ? `${signs.slice(0, 4)}-${signs.slice(4)}` : signs;
-}
-
 /**
  * The owner's half of linking: the code the computer shows, and a name for
  * it. The yes is the button; the computer collects its key by itself a few
@@ -66,22 +58,21 @@ export function LinkForm() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [filled, setFilled] = useState(false);
+  const [canLoki, setCanLoki] = useState(false);
+  const [loki, setLoki] = useState(false);
   const [state, setState] = useState<"idle" | "busy">("idle");
   const [linked, setLinked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const read = () => {
-      const [first = "", ...rest] = window.location.hash.slice(1).split(":");
-      const given = shown(first);
-      if (given.length !== 9) return;
-      setCode(given);
-      try {
-        setName(decodeURIComponent(rest.join(":")).trim().slice(0, MAX_COMPUTER_NAME));
-      } catch {
-        // Not a name: it is asked for.
-      }
+      const given = readPairingHash(window.location.hash, MAX_COMPUTER_NAME);
+      if (!given) return;
+      setCode(given.code);
+      setName(given.name);
       setFilled(true);
+      // The computer says whether Loki's part is on it: a switch nobody could use is not shown.
+      setCanLoki(new URLSearchParams(window.location.search).get("loki") === "1");
       window.history.replaceState(null, "", window.location.pathname);
     };
     const soon = setTimeout(read, 0);
@@ -100,7 +91,7 @@ export function LinkForm() {
       const res = await fetch("/api/account/computers", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ action: "link", code, name }),
+        body: JSON.stringify({ action: "link", code, name, loki: canLoki && loki }),
       });
       const body = (await res.json().catch(() => null)) as { error?: string; name?: string } | null;
       if (res.ok) setLinked(body?.name ?? name);
@@ -121,7 +112,9 @@ export function LinkForm() {
           {linked} is linked.
         </p>
         <p className="tx-card-note tx-card-note-first">
-          The computer says so within a few seconds, and reports for the first time right after.
+          {canLoki && loki
+            ? "One thing is left: Loki opens on that computer and asks for your yes, because its agents can do more there."
+            : "The computer says so within a few seconds. You can close this page."}
         </p>
         <div className="tx-card-actions">
           <a className="tx-btn primary" href="/me/computers">
@@ -149,7 +142,7 @@ export function LinkForm() {
             <input
               className="tx-row-input tx-code-input"
               value={code}
-              onChange={(event) => setCode(shown(event.target.value))}
+              onChange={(event) => setCode(showPairingCode(event.target.value))}
               placeholder="XXXX-XXXX"
               inputMode="text"
               autoCapitalize="characters"
@@ -173,6 +166,18 @@ export function LinkForm() {
           required
         />
       </label>
+      {canLoki ? (
+        <label className="tx-switch">
+          <span>
+            <span className="tx-option-name">Let Loki’s agents work here</span>
+            <span className="tx-option-what">
+              Then you can send this computer work from anywhere, and it runs with your files. Loki
+              asks you once more. Leave it off if you only want to see how the computer is doing.
+            </span>
+          </span>
+          <input type="checkbox" checked={loki} onChange={(e) => setLoki(e.target.checked)} />
+        </label>
+      ) : null}
       <p className="tx-card-note" id="link-code-hint">
         {filled
           ? "Say yes only if you just asked for this. Whoever sends you such a page wants their computer on your account."

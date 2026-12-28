@@ -1279,7 +1279,7 @@ function App() {
               <div className="g-proposal waits">
                 <p className="g-sentence">Your code for Loki</p>
                 <p className="g-code">{loki.code}</p>
-                <p className="g-progress busy">Type it in the Loki window and say yes there. This closes by itself.</p>
+                <p className="g-progress busy">Say yes in the Loki window; if it asks for the code, type it. This closes by itself.</p>
                 <div className="g-actions">
                   <button type="button" className="g-ghost" onClick={() => void api("/api/loki", { act: "stop" }).catch((e) => setNote(e.message))}>
                     Stop

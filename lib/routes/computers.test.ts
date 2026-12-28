@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { readPairingCode } from "@bitbaum/accountkit/pairing";
+import { newPairingSecret, pairingHash } from "@bitbaum/accountkit/pairing/server";
 import { describe, expect, it } from "vitest";
 import type { Claim, Computer, ComputerStore, StoredSetup } from "@/lib/computer-store";
 import {
@@ -6,8 +8,6 @@ import {
   MAX_SETUPS,
   SETUP_SCHEMES,
   UPDATE_STATES,
-  fingerprint,
-  normaliseCode,
   normaliseComputerName,
   normaliseReport,
   readReport,
@@ -43,6 +43,7 @@ interface Link {
   secretHash: string;
   userId: string | null;
   name: string | null;
+  loki: boolean;
   expiresAt: Date;
 }
 interface Row extends Computer {
@@ -104,9 +105,9 @@ function memoryStore(): ComputerStore & {
     },
     async startLink(codeHash, secretHash, expiresAt, now) {
       for (const [code, link] of links) if (link.expiresAt < now) links.delete(code);
-      links.set(codeHash, { secretHash, userId: null, name: null, expiresAt });
+      links.set(codeHash, { secretHash, userId: null, name: null, loki: false, expiresAt });
     },
-    async approveLink(codeHash, userId, name, now) {
+    async approveLink(codeHash, userId, name, loki, now) {
       if (rows.filter((row) => row.userId === userId).length >= MAX_COMPUTERS) return "full";
       const link = links.get(codeHash);
       if (!link || link.userId) return "unknown";
@@ -116,6 +117,7 @@ function memoryStore(): ComputerStore & {
       }
       link.userId = userId;
       link.name = name;
+      link.loki = loki;
       return "approved";
     },
     async claimLink(secretHash, id, tokenHash, now): Promise<Claim> {
@@ -139,7 +141,7 @@ function memoryStore(): ComputerStore & {
         listeningAt: null,
       });
       links.delete(code);
-      return { state: "linked", id, name: link.name };
+      return { state: "linked", id, name: link.name, loki: link.loki };
     },
     async byKey(tokenHash) {
       const row = rows.find((r) => r.tokenHash === tokenHash);
@@ -272,7 +274,7 @@ describe("linking a computer", () => {
     const stored = JSON.stringify([...store.links]);
     expect(stored).not.toContain(body.code);
     expect(stored).not.toContain(body.secret);
-    expect(store.links.has(fingerprint(body.code))).toBe(true);
+    expect(store.links.has(pairingHash(body.code))).toBe(true);
   });
 
   it("waits until the owner says yes, then hands over a key once", async () => {
@@ -295,12 +297,27 @@ describe("linking a computer", () => {
     expect(first.key).toMatch(/^tlx_[A-Za-z0-9_-]{43}$/);
     // The key is in nobody's table, only what it is found by.
     expect(JSON.stringify(store.rows)).not.toContain(first.key);
-    expect(store.rows[0]?.tokenHash).toBe(fingerprint(first.key));
+    expect(store.rows[0]?.tokenHash).toBe(pairingHash(first.key));
 
     const again = await claim();
     expect(again.status).toBe(410);
     expect(await again.json()).toEqual({ state: "gone" });
     expect(store.rows).toHaveLength(1);
+  });
+
+  it("says to the computer whether its owner wants Loki there too, and off is what it is", async () => {
+    const { deps } = setup();
+    for (const [given, told] of [
+      [undefined, false],
+      ["yes", false],
+      [true, true],
+    ] as const) {
+      const start = await (await handleLinkStart(send("POST", "/api/computers/link"), deps)).json();
+      const yes = page({ action: "link", code: start.code, name: "Laptop", loki: given });
+      expect((await handleMineChange(yes, deps)).status).toBe(200);
+      const claim = send("POST", "/api/computers/link/claim", { secret: start.secret });
+      expect(await (await handleLinkClaim(claim, deps)).json()).toMatchObject({ loki: told });
+    }
   });
 
   it("a code is good for ten minutes and for one answer", async () => {
@@ -500,7 +517,7 @@ describe("what a linked computer may do", () => {
       id: "other",
       userId: "u_bob",
       name: "Bob's",
-      tokenHash: fingerprint(`tlx_${"B".repeat(43)}`),
+      tokenHash: pairingHash(`tlx_${"B".repeat(43)}`),
       linkedAt: "",
       seenAt: null,
       report: null,
@@ -578,11 +595,11 @@ describe("what a linked computer may do", () => {
 
 describe("the rules for codes, names and reports", () => {
   it("reads a code as it was typed", () => {
-    expect(normaliseCode("k7m2 9qxp")).toBe("K7M2-9QXP");
-    expect(normaliseCode("K7M2-9QXP")).toBe("K7M2-9QXP");
+    expect(readPairingCode("k7m2 9qxp")).toBe("K7M2-9QXP");
+    expect(readPairingCode("K7M2-9QXP")).toBe("K7M2-9QXP");
     // 0, 1, I and O are never in a code: they are what people misread.
     for (const bad of ["K7M2-9QX0", "K7M2-9QXI", "K7M2", "", 12345678, null]) {
-      expect(normaliseCode(bad)).toBeNull();
+      expect(readPairingCode(bad)).toBeNull();
     }
   });
   it("keeps a name that can be shown", () => {

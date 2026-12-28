@@ -65,9 +65,10 @@ key_by_code() {
 
   Code: $code
 
-Type it in Loki and say yes: $code_page
+Type it in Loki and say yes: $code_page#$code
 SAY
-  if [ -t 1 ]; then xdg-open "$code_page" >/dev/null 2>&1 || true; fi
+  # Behind the "#" the code stays in the browser: Loki's page asks at once, and nobody types it.
+  if [ -t 1 ] || [ "$window" = yes ]; then xdg-open "$code_page#$code" >/dev/null 2>&1 || true; fi
   while [ "$(date +%s)" -lt "$until" ]; do
     sleep "$every"
     answer=$(jq -n --rawfile secret <(printf '%s' "$secret") '{secret: $secret}' | post /api/agent/pair/claim)
@@ -83,8 +84,12 @@ SAY
 }
 
 sign_in() {
-  local key="" new
-  case "${1:-}" in "" | --key) ;; *) die "sign-in takes --key or nothing" ;; esac
+  local key="" new window=no
+  case "${1:-}" in
+    "" | --key) ;;
+    --window) window=yes ;; # (started by `tlonix account link`, with no terminal of its own)
+    *) die "sign-in takes --key or nothing" ;;
+  esac
   [ "$(id -u)" -ne 0 ] || die "sign in as yourself, not as root: the agent runs as you"
   systemctl --user cat "$service" >/dev/null 2>&1 ||
     die "the agent is not on this computer yet (tlonix.loki.enable = true;)"

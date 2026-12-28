@@ -222,10 +222,26 @@ def show_page(code):
     if not to or not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         return False
     try:
-        subprocess.Popen([to, f"{AT}/link#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        # (The page offers Loki's switch only where Loki's part is on the computer.)
+        has = "?loki=1" if shutil.which("tlonix-loki") else ""
+        subprocess.Popen([to, f"{AT}/link{has}#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         return False
     return True
+
+
+def _loki():
+    """They switched Loki on as they said yes. tlonix.com cannot say yes to Loki for them: Loki opens
+    and asks by itself, and keeps a key of its own."""
+    cli = shutil.which("tlonix-loki")
+    if not cli:
+        print("Loki's part is not on this computer yet. Ask Virgil: connect this computer to my Loki.")
+        return
+    print("\nNow Loki asks the same in your browser, for its agents to work here.", flush=True)
+    try:
+        subprocess.run([cli, "sign-in", "--window"], stdin=subprocess.DEVNULL, check=False)
+    except OSError as e:
+        print(f"Loki was not reached ({e.strerror}). Ask Virgil: connect this computer to my Loki.")
 
 
 def link(window=False):
@@ -284,6 +300,8 @@ def link(window=False):
             raise
         except Trouble as e:
             print(f"{e} It tries again within the hour.")
+        if out.get("loki") is True:
+            _loki()
         return 0
     raise Trouble("Nobody typed the code in time, so nothing was linked. (tlonix account link gives a new one)")
 

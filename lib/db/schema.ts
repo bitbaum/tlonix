@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   customType,
   index,
   integer,
@@ -184,5 +185,7 @@ export const computerLinks = pgTable("computer_links", {
   secretHash: text("secret_hash").notNull().unique(),
   userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
   name: text("name"),
+  /** They want Loki's agents to work on it too: said to the computer once, with its key. */
+  loki: boolean("loki").notNull().default(false),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
