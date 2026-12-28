@@ -102,9 +102,10 @@ function byline(authors) {
   return authors.length > 3 ? `${names} et al.` : names;
 }
 
-export function candidateLine(item) {
+export function candidateLine(item, excerptLength = 200) {
   const cited = item.citations === null ? "citations not counted" : `cited ${item.citations}`;
-  const excerpt = item.abstract ? `\n  > ${md(snippet(item.abstract, 200))}` : "";
+  const excerpt =
+    item.abstract && excerptLength ? `\n  > ${md(snippet(item.abstract, excerptLength))}` : "";
   return `- [ ] **[${md(item.title)}](${item.url})** — ${byline(item.authors)} · ${where(item)} · ${item.publishedOn ?? "date not given"} · ${cited}${excerpt}`;
 }
 
@@ -133,7 +134,32 @@ export function shelfLists(recent, cited, held, query) {
   return { fresh, top, skipped };
 }
 
-export function issueBody({ now, results, held, failed }) {
+/** GitHub refuses a longer issue (65,536 characters); some room is left. */
+const MAX_BODY = 65_000;
+
+/**
+ * The week's report, as long as GitHub takes it. Too long, it first loses
+ * excerpts, then the last entries of each list, and says so: with fifteen
+ * shelves it grew past the limit on 2026-12-28 and that week had no report.
+ */
+export function issueBody(report, max = MAX_BODY) {
+  let body = "";
+  for (const [excerpt, each] of [
+    [200, Infinity],
+    [100, Infinity],
+    [0, Infinity],
+    [0, 4],
+    [0, 2],
+    [0, 1],
+  ]) {
+    body = draft(report, excerpt, each);
+    if (body.length <= max) break;
+  }
+  return body;
+}
+
+function draft({ now, results, held, failed }, excerpt, each) {
+  const line = (item) => candidateLine(item, excerpt);
   const from = new Date(now.getTime() - NEW_DAYS * DAY).toISOString().slice(0, 10);
   const year = new Date(now.getTime() - CITED_DAYS * DAY).toISOString().slice(0, 10);
   const lines = [
@@ -142,6 +168,11 @@ export function issueBody({ now, results, held, failed }) {
     "Nothing here is on the site. To add one: check it against its publisher, write the entry in `site/library.html` (and the translations), and tick it here. A preprint has not been peer reviewed.",
     "",
   ];
+  if (excerpt < 200)
+    lines.push(
+      `> Shortened to fit GitHub: ${each === Infinity ? "excerpts are shorter or left out" : `no excerpts, and at most ${each} in each list`}.`,
+      "",
+    );
   if (failed.length) lines.push(`> Not reached this week: ${failed.map(md).join("; ")}.`, "");
   for (const { shelf, fresh, top, skipped } of results) {
     const label = shelf.shelf ? `shelf ${shelf.shelf}` : "no shelf yet";
@@ -149,13 +180,13 @@ export function issueBody({ now, results, held, failed }) {
     lines.push(
       "**Newest**",
       "",
-      ...(fresh.length ? fresh.map(candidateLine) : ["Nothing new."]),
+      ...(fresh.length ? fresh.slice(0, each).map(line) : ["Nothing new."]),
       "",
     );
     lines.push(
       "**Most cited**",
       "",
-      ...(top.length ? top.map(candidateLine) : ["Nothing to add."]),
+      ...(top.length ? top.slice(0, each).map(line) : ["Nothing to add."]),
       "",
     );
     if (skipped) lines.push(`<sub>${skipped} already in the Library, left out.</sub>`, "");
