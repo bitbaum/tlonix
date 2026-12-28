@@ -1,7 +1,7 @@
 {
-  "version": "0.8.103",
-  "rev": "1a5de071c9bb0c38869cde0bd063dfd18f1302a2",
-  "hash": "sha256-3ATryRjmUV/q1/K9JiydvvbaUf9vBU+5VGffGr/HHYM=",
+  "version": "0.8.106",
+  "rev": "9e8a29ea576c4b3d6fb7fa9941899d41d1829c36",
+  "hash": "sha256-3ObZFXU7YNXjM9EU0DIEdJwN5yEfKNHJHRUIlXqqDAY=",
   "sparseCheckout": [
     "desktop/src",
     "home",
