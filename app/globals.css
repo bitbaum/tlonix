@@ -773,6 +773,7 @@ body.tx:has(.tx-account-embed) {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border-radius: var(--radius-small);
@@ -874,6 +875,9 @@ body.tx:has(.tx-account-embed) {
   }
   .tx-set[data-list="row"] .tx-set-nav {
     flex-flow: row wrap;
+  }
+  .tx-set[data-list="row"] .tx-set-link {
+    justify-content: center;
   }
   .tx-set[data-list="row"] .tx-set-title,
   .tx-set[data-list="row"] .tx-set-link svg {
