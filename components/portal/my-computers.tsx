@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ComputerLine } from "@/lib/computer-words";
-import { MAX_COMPUTER_NAME } from "@/lib/computers";
+import { MAX_COMPUTER_NAME } from "@/lib/computer-name";
 import { LinkSteps } from "./link-form";
 import { SteerComputer } from "./steer-computer";
 

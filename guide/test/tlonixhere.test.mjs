@@ -7,10 +7,11 @@ import { inWords, TlonixHere, tlonixWish } from "../server/tlonixhere.mjs";
 import { makeDoing } from "../server/doing.mjs";
 import { runTool } from "../server/model/tools.mjs";
 
-function stand({ linked = false, says = "\nYour browser opens with this code filled in:\n\n    BCDF-2345\n\nPress the button there.\n" } = {}) {
-  const s = { linked, started: [] };
+function stand({ linked = false, says = "\nYour browser opens with this code filled in:\n\n    BCDF-2345\n\nPress the button there.\nPicture: data:image/svg+xml;base64,PHN2Zz4=\nIt is good for 10 minutes.\n" } = {}) {
+  const s = { linked, started: [], told: [] };
   s.tlonix = new TlonixHere({
     patience: 200,
+    changed: (v) => s.told.push(v),
     find: async () => "/bin/tlonix",
     run: async () => JSON.stringify({ linked: s.linked, ...(s.linked ? { name: "Laptop" } : {}) }),
     start: (cmd, args) => {
@@ -27,7 +28,10 @@ function stand({ linked = false, says = "\nYour browser opens with this code fil
 test("the page opens with the code, asking twice starts nothing twice, and the yes there is noticed", async () => {
   const s = stand();
   assert.match(inWords(await s.tlonix.view()), /not on your account/);
-  assert.match((await s.tlonix.connect()).said, /BCDF-2345/);
+  const first = await s.tlonix.connect();
+  assert.match(first.said, /BCDF-2345/);
+  assert.equal(first.picture, undefined, "a picture is for the window, not for a model");
+  assert.match(s.told.at(-1).picture, /^data:image\/svg/);
   assert.match((await s.tlonix.connect()).said, /BCDF-2345/);
   assert.deepEqual(s.started, ["account link --window"]);
   s.linked = true;

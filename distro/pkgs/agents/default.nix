@@ -15,6 +15,7 @@
   age,
   bubblewrap,
   poppler-utils,
+  qrencode,
   systemd,
 }:
 
@@ -53,6 +54,7 @@ let
             git
             bubblewrap # a helper in a box (box.py)
             poppler-utils # the text of a PDF (ask.py)
+            qrencode # the picture a phone scans (account.py)
             systemd
           ]
         }"

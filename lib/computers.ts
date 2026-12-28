@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { PAIRING_MS } from "@bitbaum/accountkit/pairing";
+import { MAX_COMPUTER_NAME } from "@/lib/computer-name";
 
 /**
  * Linked computers: what a key, a name and a report may be, checked in one
@@ -10,7 +11,6 @@ import { PAIRING_MS } from "@bitbaum/accountkit/pairing";
 /** How long a computer waits for its owner, and a code is good for. */
 export const LINK_MINUTES = PAIRING_MS / 60_000;
 export const MAX_COMPUTERS = 20;
-export const MAX_COMPUTER_NAME = 40;
 /** Setups kept for one person; a newer one pushes the oldest out. */
 export const MAX_SETUPS = 5;
 /** A setup is a small file of choices; this is many times its size. */

@@ -13,6 +13,7 @@ them, and, if you allow it, ask what you want of the computer) and cannot sign i
 and is never an argument of a program or part of a message.
 """
 
+import base64
 import datetime
 import http.client
 import json
@@ -215,16 +216,29 @@ def _day(seconds):
 # ── the commands ─────────────────────────────────────────────────────────────
 
 
+def address(code):
+    """The page with the code and a name to start from. Behind the "#" both stay in the browser and
+    are in no request. (It offers Loki's switch only where Loki's part is on the computer.)"""
+    has = "?loki=1" if shutil.which("tlonix-loki") else ""
+    return f"{AT}/link{has}#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"
+
+
+def picture(to, kind):
+    """The address as a picture a phone can scan, drawn here; "" without the program for it."""
+    try:
+        r = subprocess.run(["qrencode", "-t", kind, "-m", "2", "-o", "-"], input=to, capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return r.stdout if r.returncode == 0 else ""
+
+
 def show_page(code):
-    """The page with the code and a name to start from, in the person's browser: whether one was
-    opened. Behind the "#" both stay in the browser and are in no request. They say yes there, signed in."""
+    """That page in the person's browser: whether one was opened. They say yes there, signed in."""
     to = shutil.which("xdg-open")
     if not to or not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         return False
     try:
-        # (The page offers Loki's switch only where Loki's part is on the computer.)
-        has = "?loki=1" if shutil.which("tlonix-loki") else ""
-        subprocess.Popen([to, f"{AT}/link{has}#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        subprocess.Popen([to, address(code)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         return False
     return True
@@ -269,6 +283,12 @@ def link(window=False):
     else:
         print("\nOn any device, sign in and open")
         print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
+    if window:
+        svg = picture(address(code), "SVG")
+        if svg:
+            print("Picture: data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode())
+    elif drawn := picture(address(code), "UTF8"):
+        print(f"Or scan this with your phone and say yes there:\n\n{drawn}")
     print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)", flush=True)
     end = time.monotonic() + minutes * 60
     while time.monotonic() < end:

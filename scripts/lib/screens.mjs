@@ -73,7 +73,7 @@ export const APP_SCREENS = [
   },
   { path: "/link", as: "person" },
   {
-    path: "/link?from=computer#BCDF-2345:laptop",
+    path: "/link?loki=1#BCDF-2345:laptop",
     state: "the code filled in by the computer",
     as: "person",
   },

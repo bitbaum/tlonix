@@ -1,8 +1,9 @@
 "use client";
 
-import { readPairingHash, showPairingCode } from "@bitbaum/accountkit/pairing";
+import { showPairingCode } from "@bitbaum/accountkit/pairing";
 import { useEffect, useState, type FormEvent } from "react";
-import { MAX_COMPUTER_NAME } from "@/lib/computers";
+import { MAX_COMPUTER_NAME } from "@/lib/computer-name";
+import { readFilledIn, takeFilledIn } from "@/lib/kept-link";
 
 const ERRORS: Record<string, string> = {
   invalid_code: "A code is eight letters and digits, as the computer shows it.",
@@ -26,7 +27,8 @@ export function LinkSteps() {
           Tell him: <strong>link this computer</strong>
         </li>
         <li>
-          A page opens there. Press <strong>Yes, it’s mine</strong>.
+          Point your phone’s camera at the picture he shows, or use the page that opens there, and
+          press <strong>Yes, it’s mine</strong>.
         </li>
       </ol>
       <details>
@@ -66,13 +68,13 @@ export function LinkForm() {
 
   useEffect(() => {
     const read = () => {
-      const given = readPairingHash(window.location.hash, MAX_COMPUTER_NAME);
+      const given = readFilledIn(window.location) ?? takeFilledIn();
       if (!given) return;
       setCode(given.code);
       setName(given.name);
       setFilled(true);
       // The computer says whether Loki's part is on it: a switch nobody could use is not shown.
-      setCanLoki(new URLSearchParams(window.location.search).get("loki") === "1");
+      setCanLoki(given.loki);
       window.history.replaceState(null, "", window.location.pathname);
     };
     const soon = setTimeout(read, 0);

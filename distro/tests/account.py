@@ -268,6 +268,9 @@ class Account(Case):
         self.assertIn('Linked, as "Laptop"', r.stdout)
         self.assertNotIn(KEY, r.stdout)
         self.assertNotIn(SECRET, r.stdout)
+        # What a phone scans: a drawing of that address, for the window.
+        [drawn] = re.findall(r"^Picture: data:image/svg\+xml;base64,([\w+/=]+)$", r.stdout, re.M)
+        self.assertIn(b"<svg", base64.b64decode(drawn))
 
     def test_loki_too_only_when_they_switched_it_on(self):
         """The page offers it where Loki's part is, and Loki then asks by itself."""

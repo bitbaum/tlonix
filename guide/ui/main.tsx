@@ -31,7 +31,7 @@ import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page, Me } from "./rail";
-import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
+import type { AccountView, HelpersView, LokiView, TlonixView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[]; page?: string };
 /** An attachment as the file the paperclip would have read. */
@@ -226,6 +226,7 @@ function App() {
   const [memory, setMemory] = useState<MemoryView | null>(null);
   const [account, setAccount] = useState<AccountView | null>(null);
   const [loki, setLoki] = useState<LokiView | null>(null);
+  const [tlonix, setTlonix] = useState<TlonixView | null>(null);
   const [helpers, setHelpers] = useState<HelpersView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
@@ -408,6 +409,7 @@ function App() {
       .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
       .catch(() => {});
     api<LokiView>("/api/loki").then(setLoki).catch(() => {});
+    api<TlonixView>("/api/tlonix").then(setTlonix).catch(() => {});
     api<{ trying: Trial[] }>("/api/trying").then((r) => setTrials(Object.fromEntries(r.trying.map((t) => [t.id, t])))).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
@@ -521,6 +523,7 @@ function App() {
             } else if (ev === "memory") setMemory(data);
             else if (ev === "account") setAccount(data);
             else if (ev === "loki") setLoki(data);
+            else if (ev === "tlonix") setTlonix(data);
             else if (ev === "helpers") setHelpers(data);
             else if (ev === "account-trouble") setNote(data.message);
             else if (ev === "desk") setDesk(data);
@@ -1050,7 +1053,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
-  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (loki?.code ? 1 : 0) + (desk.on && desk.png ? 1 : 0) + (draft || sketches ? 1 : 0); // cards that wait for a yes, of both kinds
+  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (loki?.code ? 1 : 0) + (tlonix?.code ? 1 : 0) + (desk.on && desk.png ? 1 : 0) + (draft || sketches ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -1275,6 +1278,20 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
+            {tlonix?.code ? (
+              <div className="g-proposal waits">
+                <p className="g-sentence">Is this computer yours?</p>
+                {tlonix.picture ? <img className="g-scan" src={tlonix.picture} alt="A picture for your phone's camera: it opens the page where you say yes" /> : null}
+                <p className="g-quiet">{tlonix.picture ? "Point your phone's camera at the picture and say yes there. Or say yes in the browser that just opened." : "Say yes in the browser that just opened."} It shows the same code:</p>
+                <p className="g-code">{tlonix.code}</p>
+                <p className="g-progress busy">This closes by itself.</p>
+                <div className="g-actions">
+                  <button type="button" className="g-ghost" onClick={() => void api("/api/tlonix", {}).catch((e) => setNote(e.message))}>
+                    Stop
+                  </button>
+                </div>
+              </div>
+            ) : null}
             {loki?.code ? (
               <div className="g-proposal waits">
                 <p className="g-sentence">Your code for Loki</p>

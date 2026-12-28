@@ -260,7 +260,7 @@ async function serve() {
     changed: (v) => events.emit("loki", { ...v, said: lokiInWords(v) }),
   });
   const helpers = new Helpers({ log, changed: (v) => events.emit("helpers", { ...v, said: helpersInWords(v) }) });
-  const tlonixHere = new TlonixHere({ log });
+  const tlonixHere = new TlonixHere({ log, changed: (v) => events.emit("tlonix", v) });
   const doing = makeDoing({ radio, loki: lokiHere, tlonix: tlonixHere, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => {
     if (!v.signedIn && !v.shut && !v.asking) void ourApps.forget();
@@ -1482,6 +1482,8 @@ async function serve() {
       const v = await lokiHere.view();
       return { ...v, said: lokiInWords(v) };
     },
+    "GET /api/tlonix": async () => tlonixHere.waiting(),
+    "POST /api/tlonix": async () => (tlonixHere.stop(), {}),
     "GET /api/helpers": async () => {
       const v = await helpers.view();
       return { ...v, said: helpersInWords(v) };

@@ -2,6 +2,7 @@ import { returnPath } from "@bitbaum/accountkit";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { PortalSignIn } from "@/components/portal/auth-screens";
+import { KeepLink } from "@/components/portal/keep-link";
 import { getSession } from "@/lib/auth";
 import { Band, SiteFrame } from "@/components/site-frame";
 import { portalMethods, portalOpen } from "@/lib/portal";
@@ -44,6 +45,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Query
           </div>
         ) : (
           <div className="tx-own-form">
+            <KeepLink />
             <PortalSignIn
               methods={portalMethods()}
               next={next}

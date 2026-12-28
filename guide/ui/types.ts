@@ -43,6 +43,8 @@ export type Use = { in: number; cached: number; out: number; usd: number | null;
 export type SpentView = { months: { month: string; models: (Use & { model: string; answers: number })[] }[]; world: (Use & { id: string; model: string; answers: number }) | null };
 /** His own desktop, as he sees it now (server/desk.mjs). */
 export type DeskView = { on: boolean; png?: string; at?: number };
+/** This computer on the person's page at tlonix.com, while a code waits; `picture` is that page, for a phone. */
+export type TlonixView = { linked: boolean; name: string; code?: string; picture?: string };
 /** This computer on the person's Loki account. `said` is the state in words, the same as in the chat. */
 export type LokiView = { agent: boolean; key: boolean; running: boolean; known: boolean | null; name: string; said: string; code?: string; page?: string; trouble?: string };
 export type HelpersView = { said: string; missing?: boolean; error?: string; level?: string; folders?: string[]; levels?: { id: string; name: string; means: string[]; stillPossible: string[] }[]; weak?: string[]; notes?: string[]; running?: number };
