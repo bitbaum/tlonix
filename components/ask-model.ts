@@ -7,13 +7,21 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 const STORAGE_KEY = "tlonix-model-v1";
 const EVENT_NAME = "tlonix:model-change";
 
+/** A model on the visitor's own bill. The key itself is in a cookie no script can read (lib/ask/own-key.ts). */
+export interface OwnModel {
+  vendor: string;
+  model: string;
+}
+/** What stands in the key field for a key this browser keeps. */
+export const KEPT = "kept-in-this-browser";
+
 export interface StoredAskModel {
   freePick: string;
-  byok: ModelChoice | null;
+  own: OwnModel | null;
   lastServed: string | null;
 }
 
-const EMPTY: StoredAskModel = { freePick: "", byok: null, lastServed: null };
+const EMPTY: StoredAskModel = { freePick: "", own: null, lastServed: null };
 
 export const TLONIX_VENDORS: readonly ModelVendor[] = BYOK_VENDORS.map((v) => ({
   id: v.id,
@@ -43,16 +51,13 @@ function readStored(): StoredAskModel {
       return EMPTY;
     }
     const parsed = JSON.parse(raw) as Partial<StoredAskModel>;
-    const byok =
-      parsed.byok &&
-      typeof parsed.byok.vendor === "string" &&
-      typeof parsed.byok.key === "string" &&
-      typeof parsed.byok.model === "string"
-        ? { vendor: parsed.byok.vendor, key: parsed.byok.key, model: parsed.byok.model }
+    const own =
+      parsed.own && typeof parsed.own.vendor === "string" && typeof parsed.own.model === "string"
+        ? { vendor: parsed.own.vendor, model: parsed.own.model }
         : null;
     cachedSnapshot = {
       freePick: typeof parsed.freePick === "string" ? parsed.freePick : "",
-      byok,
+      own,
       lastServed: typeof parsed.lastServed === "string" ? parsed.lastServed : null,
     };
     return cachedSnapshot;
@@ -89,22 +94,64 @@ function writeStored(next: StoredAskModel): void {
   }
 }
 
-export async function checkByokKey(vendor: string, key: string): Promise<ModelCheck> {
+async function check(body: object): Promise<ModelCheck & { kept?: boolean }> {
   try {
     const res = await fetch("/api/ask/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ vendor, key }),
+      body: JSON.stringify(body),
     });
-    return (await res.json()) as ModelCheck;
+    return (await res.json()) as ModelCheck & { kept?: boolean };
   } catch {
     return { ok: false, reachable: false };
+  }
+}
+export const checkByokKey = (vendor: string, key: string): Promise<ModelCheck> =>
+  check(key === KEPT ? { vendor } : { vendor, key });
+
+/** Take over a choice from the model sheet: the key goes to the cookie, the model stays here. */
+export async function chooseOwn({ vendor, key, model }: ModelChoice): Promise<boolean> {
+  if (key !== KEPT && !(await check({ vendor, key, keep: true })).kept) return false;
+  writeStored({ ...readStored(), own: { vendor, model }, freePick: "" });
+  return true;
+}
+export function forgetOwn(): void {
+  writeStored({ ...readStored(), own: null });
+  void fetch("/api/ask/own", { method: "DELETE" }).catch(() => undefined);
+}
+/** For the model sheet: the choice, with the key's place held. */
+export const asChoice = (own: OwnModel | null): ModelChoice | null =>
+  own ? { ...own, key: KEPT } : null;
+
+/** To OpenRouter's page in a window of its own: the page and its music stay. */
+export function connectOpenRouter(): void {
+  const path = "/api/ask/openrouter";
+  if (!window.open(path, "_blank")) window.location.assign(path);
+}
+
+/** Until 2026-12-28 a key lay open in this browser's storage: it moves to the cookie. */
+let moved = false;
+async function moveOldKey(): Promise<void> {
+  if (moved) return;
+  moved = true;
+  try {
+    const old = (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { byok?: ModelChoice })
+      .byok;
+    if (!old?.key) return;
+    const held = await check({ vendor: old.vendor, key: old.key, keep: true });
+    // Not reached: it is tried again on the next visit.
+    if (held.kept) writeStored({ ...readStored(), own: { vendor: old.vendor, model: old.model } });
+    else if (held.reachable) writeStored(readStored());
+  } catch {
+    // nothing kept, or nothing readable
   }
 }
 
 export function useAskModel() {
   const state = useSyncExternalStore(subscribe, readStored, getServerSnapshot);
   const [freeModels, setFreeModels] = useState<string[]>([]);
+
+  useEffect(() => void moveOldKey(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -121,14 +168,13 @@ export function useAskModel() {
     };
   }, []);
 
-  const setByok = useCallback((byok: ModelChoice | null) => {
-    const cur = readStored();
-    writeStored({ ...cur, byok });
+  const setOwn = useCallback((own: OwnModel | null) => {
+    writeStored({ ...readStored(), own });
   }, []);
 
   const setFreePick = useCallback((freePick: string) => {
     const cur = readStored();
-    writeStored({ ...cur, freePick, byok: null });
+    writeStored({ ...cur, freePick, own: null });
   }, []);
 
   const recordServed = useCallback((model: string) => {
@@ -141,7 +187,7 @@ export function useAskModel() {
   return {
     ...state,
     freeModels,
-    setByok,
+    setOwn,
     setFreePick,
     recordServed,
   };

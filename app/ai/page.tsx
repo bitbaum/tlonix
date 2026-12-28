@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Models · ${SITE.name}`,
-  description: `Which model answers when you ask ${SITE.guide} on this website: the free ones, or one you pay for yourself.`,
+  description: `Which model answers when you ask ${SITE.guide} on this website: the free ones, or a stronger one on your own bill.`,
 };
 
 export const dynamic = "force-dynamic";
