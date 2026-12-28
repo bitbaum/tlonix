@@ -1,0 +1,48 @@
+{
+  "spec": 1,
+  "id": "playground",
+  "name": "The playground",
+  "description": "A children's playground in a town that was left in one afternoon: a swing with one seat still level, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
+  "prompt": "A children's playground in Chernobyl. The world you were born in no longer exists.",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 2,
+  "music": [
+    "still",
+    "nocturnal",
+    "vast"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.3,
+      "fov": 0.42,
+      "safe": [
+        [
+          0.06,
+          0.1
+        ],
+        [
+          0.06,
+          0.8
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.3,
+      "fov": 0.62,
+      "safe": [
+        [
+          0.08,
+          0.07
+        ],
+        [
+          0.08,
+          0.82
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "status": "draft"
+}
