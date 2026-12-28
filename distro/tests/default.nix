@@ -976,7 +976,10 @@ in
         round() {
           pictures=$out/$1-$2-''${3%%_*}
           mkdir -p $pictures
-          (cd work-$1 && LANG=$3 XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
+          # Its own, for each: the locked screen reads its numbers from there, and the rounds run at once.
+          notes=$XDG_RUNTIME_DIR/$(basename $pictures)
+          mkdir -m 700 $notes
+          (cd work-$1 && LANG=$3 XDG_RUNTIME_DIR=$notes XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
             || { cat $pictures/log $TMPDIR/xvfb.log; echo "$1 does not fit at $2 points (above)"; return 1; }
           cat $pictures/log
           grep -Eq "^$1: [1-9][0-9]* (screens|rounds), 0 faults" $pictures/log || return 1

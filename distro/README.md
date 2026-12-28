@@ -610,7 +610,13 @@ The look, unless `tlonix.look.enable = false`:
 - **What plays** (`com.tlonix.playing`): its name in the bar, with pause beside
   it; a click opens a small window with back, next, how far it is, and the way
   to the program. It works for every program that tells the desktop what it
-  plays (MPRIS): a browser too. With nothing playing it is one quiet play sign, and a touch starts music for this hour (`tlonix-music --play ''`; without Klangy it is not there). It asks
+  plays (MPRIS): a browser too. With nothing playing it is one quiet play sign, and a touch
+  starts the music of the World on the screen (`tlonix-world-music`; without
+  Klangy's package it is not there). No window opens: a small program plays
+  Klangy's recordings, chosen for the World and the hour. Paused for ten
+  minutes it ends, and goes on from the same second when you press play. The
+  desktop's menu (right click) has it too, and Klangy, opened meanwhile, goes on
+  with the same piece. The bar asks
   nobody on the network for anything, so a cover that is only on the network
   is not shown.
 - **The clock** (`com.tlonix.clock`): the time and the date in the bar; a click
@@ -978,7 +984,7 @@ Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Klangy (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
+| Klangy (`tlonix-music`) and the World's music (`tlonix-world-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it and do not press play in the bar. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
 
 Its window shows Klangy's own player, the files `klangy.orangecat.ch` serves,
 from the machine's own disk (`music/nix/player.json` names the release), on

@@ -1,0 +1,70 @@
+{
+  "id": "world-music-no-window",
+  "at": "2026-12-28T11:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The World’s music, without opening an app",
+      "body": [
+        "<p>A press on the play sign in the bar starts music that suits the World on your screen. No window opens. Press again to pause. The right click on the desktop has it too.</p>",
+        "<p>It plays Klangy’s recordings through a small program of its own. In our measurement it needed 83 MB of memory; Klangy’s window needed 427 MB. Paused for ten minutes, it ends by itself and goes on from the same second when you press play. What it has played before also plays without a network.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Musik der Welt, ohne eine App zu öffnen",
+      "body": [
+        "<p>Ein Druck auf das Wiedergabezeichen in der Leiste startet Musik, die zur Welt auf deinem Bildschirm passt. Es öffnet sich kein Fenster. Noch ein Druck hält sie an. Der Rechtsklick auf den Schreibtisch kann es auch.</p>",
+        "<p>Ein kleines eigenes Programm spielt die Aufnahmen von Klangy. In unserer Messung brauchte es 83 MB Speicher, das Fenster von Klangy 427 MB. Nach zehn Minuten Pause beendet es sich selbst und spielt beim nächsten Druck an derselben Sekunde weiter. Was es schon einmal gespielt hat, spielt es auch ohne Netz.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La musique du monde, sans ouvrir d’application",
+      "body": [
+        "<p>Un clic sur le signe de lecture dans la barre lance une musique qui convient au monde affiché sur votre écran. Aucune fenêtre ne s’ouvre. Un autre clic la met en pause. Le clic droit sur le bureau le permet aussi.</p>",
+        "<p>Un petit programme à part joue les enregistrements de Klangy. Dans notre mesure, il utilisait 83 Mo de mémoire, et la fenêtre de Klangy 427 Mo. Après dix minutes de pause, il se ferme de lui-même et reprend à la même seconde quand vous relancez la lecture. Ce qu’il a déjà joué se joue aussi sans réseau.</p>"
+      ]
+    },
+    "es": {
+      "title": "La música del mundo, sin abrir una aplicación",
+      "body": [
+        "<p>Un clic en el signo de reproducir de la barra pone música que va con el mundo de tu pantalla. No se abre ninguna ventana. Otro clic la pausa. También está en el clic derecho del escritorio.</p>",
+        "<p>Un pequeño programa propio reproduce las grabaciones de Klangy. En nuestra medición usó 83 MB de memoria; la ventana de Klangy, 427 MB. Tras diez minutos en pausa se cierra solo y sigue en el mismo segundo cuando vuelves a reproducir. Lo que ya ha sonado suena también sin red.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A música do mundo, sem abrir um aplicativo",
+      "body": [
+        "<p>Um clique no sinal de tocar na barra inicia uma música que combina com o mundo na sua tela. Nenhuma janela se abre. Outro clique pausa. O clique direito na área de trabalho também oferece isso.</p>",
+        "<p>Um pequeno programa próprio toca as gravações do Klangy. Na nossa medição ele usou 83 MB de memória; a janela do Klangy, 427 MB. Depois de dez minutos em pausa, ele se encerra sozinho e continua no mesmo segundo quando você volta a tocar. O que já tocou antes toca também sem rede.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Музыка мира без открытия приложения",
+      "body": [
+        "<p>Нажмите на знак воспроизведения на панели, и зазвучит музыка, которая подходит миру на вашем экране. Окно не открывается. Ещё одно нажатие ставит её на паузу. То же есть в меню по правому щелчку на рабочем столе.</p>",
+        "<p>Записи Klangy играет отдельная маленькая программа. По нашему измерению ей нужно 83 МБ памяти, а окну Klangy — 427 МБ. После десяти минут паузы она закрывается сама и при следующем нажатии продолжает с той же секунды. То, что уже звучало, играет и без сети.</p>"
+      ]
+    },
+    "ja": {
+      "title": "アプリを開かずに、ワールドの音楽を",
+      "body": [
+        "<p>バーの再生マークを押すと、画面のワールドに合う音楽が始まります。ウィンドウは開きません。もう一度押すと一時停止します。デスクトップの右クリックメニューからも使えます。</p>",
+        "<p>専用の小さなプログラムが Klangy の録音を再生します。私たちの測定では、メモリは 83 MB、Klangy のウィンドウは 427 MB でした。一時停止が10分続くと自動で終了し、次に再生すると同じ秒から続きます。一度再生した曲は、ネットワークがなくても再生できます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "不用打开应用，也能听世界的音乐",
+      "body": [
+        "<p>点一下任务栏上的播放标志，就会响起适合屏幕上这个世界的音乐。不会打开窗口。再点一下即可暂停。在桌面上点右键也可以。</p>",
+        "<p>一个独立的小程序播放 Klangy 的录音。据我们测量，它占用 83 MB 内存，而 Klangy 的窗口占用 427 MB。暂停十分钟后它会自行退出，再次播放时从同一秒继续。播放过的曲子没有网络也能播放。</p>"
+      ]
+    },
+    "ko": {
+      "title": "앱을 열지 않고 듣는 월드의 음악",
+      "body": [
+        "<p>막대의 재생 표시를 누르면 화면의 월드에 어울리는 음악이 시작됩니다. 창은 열리지 않습니다. 다시 누르면 일시 정지됩니다. 바탕 화면을 오른쪽 클릭해도 됩니다.</p>",
+        "<p>별도의 작은 프로그램이 Klangy의 녹음을 재생합니다. 저희 측정에서 메모리는 83MB, Klangy의 창은 427MB를 썼습니다. 10분 동안 멈춰 있으면 스스로 끝나고, 다시 재생하면 같은 초부터 이어집니다. 한 번 재생한 곡은 네트워크가 없어도 재생됩니다.</p>"
+      ]
+    }
+  }
+}

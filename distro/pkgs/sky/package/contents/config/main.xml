@@ -31,6 +31,9 @@
          and the wallpaper answers by writing World. What it holds when the
          desktop starts means nothing. -->
     <entry name="Wish" type="String"><default></default></entry>
+    <!-- Not a setting either: the World that is shown now, for the music
+         that suits it (music/shell/world-player.py). -->
+    <entry name="Shown" type="String"><default></default></entry>
     <!-- How finely the World is drawn. -1: this computer is measured and the
          finest it draws easily is chosen. 0, 1, 2: half, three quarters or all
          of the screen's pixels each way. 3: more than it has, for edges
