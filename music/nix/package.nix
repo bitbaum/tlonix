@@ -43,6 +43,7 @@ stdenv.mkDerivation {
   ];
   buildInputs = [
     qt6.qtbase
+    qt6.qtmultimedia # its plugins turn a recording into sound
     qt6.qtwayland
     qt6.qtwebengine
   ];
