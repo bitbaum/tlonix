@@ -264,7 +264,7 @@ class Account(Case):
         r = self.tlonix("account", "link", "--window")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(f"{self.home}/opened") as f:
-            self.assertEqual(f.read(), f"{self.env['TLONIX_ACCOUNT_URL']}/link#{CODE}")
+            self.assertEqual(f.read(), f"{self.env['TLONIX_ACCOUNT_URL']}/link#{CODE}:{os.uname().nodename[:40]}")
         self.assertIn('Linked, as "Laptop"', r.stdout)
         self.assertNotIn(KEY, r.stdout)
         self.assertNotIn(SECRET, r.stdout)

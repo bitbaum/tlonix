@@ -508,8 +508,7 @@ Nothing needs an account, and nothing is sent before you link the computer.
   link      shows a short code and opens tlonix.com/link with it filled in; or
             type it there on any device, signed in. You name the computer
             there. No password is typed here. What it will say is shown first,
-            and it asks. (Virgil does this for you: "link this computer to my
-            account".)
+            and it asks. (Virgil does this for you: "link this computer".)
   status    whether it is linked, and what it said last (the default)
   report    shows what it says, and says it now: its version, how its updates
             are going, and since when. It does so once an hour by itself.

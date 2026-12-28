@@ -151,7 +151,7 @@ export function MyComputers({ initial, setups }: { initial: ComputerLine[]; setu
       ) : null}
       <div className="tx-card-actions">
         <a className="tx-btn primary" href="/link">
-          {computers.length === 0 ? "I have the code" : "Link a computer"}
+          {computers.length === 0 ? "I have a code" : "Link a computer"}
         </a>
       </div>
       {kept > 0 ? (

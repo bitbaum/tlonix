@@ -45,7 +45,7 @@ test("on the account already: nothing is started; no code: said as it is, and it
 });
 
 test("plain words are acted on at once; Loki's are not ours, and questions about how are a model's", async () => {
-  for (const w of ["link this computer to my account", "Hey Virgil, can you link my laptop to my Tlonix account?", "connect this computer to tlonix.com"]) assert.equal(tlonixWish(w), "connect", w);
+  for (const w of ["link this computer", "link this computer to my account", "Hey Virgil, can you link my laptop to my Tlonix account?", "connect this computer to tlonix.com"]) assert.equal(tlonixWish(w), "connect", w);
   assert.equal(tlonixWish("is this computer linked to my account?"), "ask");
   for (const w of ["link this computer to my loki account", "don't link this computer to my account", "how do I link this computer to my account"]) assert.equal(tlonixWish(w), null, w);
   const s = stand();

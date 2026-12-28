@@ -61,7 +61,7 @@ export class TlonixHere {
 
 export function inWords(v) {
   if (v.linked) return `This computer is on your account at tlonix.com${v.name ? `, as "${v.name}"` : ""}. There is nothing more to do.`;
-  if (v.code) return `Your browser opens with the code filled in: ${v.code}. Sign in if it asks, check that the code is the same, and press "Link this computer". It is good for ten minutes.`;
+  if (v.code) return `Your browser asks whether this computer is yours. It shows this code: ${v.code}. If it is the same, say yes there, and it is done.`;
   return "This computer is not on your account at tlonix.com. It works the same without that.";
 }
 
@@ -70,7 +70,7 @@ export function tlonixWish(text) {
   const t = String(text).toLowerCase().trim().replace(/[.!?\s]+$/, "").replace(/^(?:hey |hi |ok )?(?:virgil[,:]? )?(?:(?:can|could|would) you )?(?:please )?/, "").replace(/ please$/, "").replace("tl\u00f6nix", "tlonix");
   const it = "(?:this|my|the) (?:computer|laptop|pc|machine)";
   const there = "(?:to|with|on) (?:my |the )?(?:tlonix(?:\\.com)?(?: account)?|account)";
-  if (new RegExp(`^(?:connect|link|add|join) ${it} ${there}$`).test(t)) return "connect";
+  if (new RegExp(`^(?:link ${it}|(?:connect|link|add|join) ${it} ${there})$`).test(t)) return "connect";
   if (new RegExp(`^is ${it} (?:already )?(?:connected |linked )?${there}(?: already)?$`).test(t)) return "ask";
   return null;
 }

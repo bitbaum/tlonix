@@ -216,13 +216,13 @@ def _day(seconds):
 
 
 def show_page(code):
-    """The page with the code in it, in the person's browser: whether one was opened. Behind the
-    "#" it stays in the browser and is in no request. They say yes there, signed in."""
+    """The page with the code and a name to start from, in the person's browser: whether one was
+    opened. Behind the "#" both stay in the browser and are in no request. They say yes there, signed in."""
     to = shutil.which("xdg-open")
     if not to or not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         return False
     try:
-        subprocess.Popen([to, f"{AT}/link#{code}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        subprocess.Popen([to, f"{AT}/link#{code}:{urllib.parse.quote(os.uname().nodename[:40], safe='')}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         return False
     return True
@@ -247,7 +247,7 @@ def link(window=False):
     if status != 200 or not re.fullmatch(r"[0-9A-Z]{4}-[0-9A-Z]{4}", str(code)) or not isinstance(secret, str) or not isinstance(minutes, int):
         raise Trouble("tlonix.com gave no code. Try again later.")
     if show_page(code):
-        print(f"\nYour browser opens with this code filled in:\n\n    {code}\n\nPress the button there. On another device: sign in, open {AT}/link and type it.")
+        print(f"\nYour browser opens with this code filled in:\n\n    {code}\n\nSay yes there. On another device: sign in, open {AT}/link and type it.")
     elif window:
         raise Trouble("There is no browser to open here.")
     else:

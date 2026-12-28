@@ -12,26 +12,36 @@ const ERRORS: Record<string, string> = {
   rate_limited: "That was many tries. Wait ten minutes, then ask the computer for a new code.",
 };
 
-/** Where the code comes from. It is said before one is asked for. */
+/** How a computer is linked, for somebody who came here first. */
 export function LinkSteps() {
   return (
     <div className="tx-link-steps">
-      <p>
-        <strong>The code comes from the computer you want to link.</strong> It has to run Tlonix.
-      </p>
       <ol>
         <li>
-          On that computer, open a terminal and type <code>tlonix account link</code>. Say yes.
+          Go to the computer you want to link and open Virgil: <kbd>Windows key</kbd> +{" "}
+          <kbd>Space</kbd>.
         </li>
         <li>
-          The code appears right there, like <code>ABCD-1234</code>. It is good for ten minutes.
+          Tell him: <strong>link this computer</strong>
         </li>
-        <li>If it says “unknown command”, restart the computer and try again.</li>
+        <li>
+          A page opens there. Press <strong>Yes, it’s mine</strong>.
+        </li>
       </ol>
-      <p>
-        On the newest Tlonix, tell Virgil “link this computer to my account” instead: this page
-        opens with the code filled in.
-      </p>
+      <details>
+        <summary>That did not work, or it is a server without a screen</summary>
+        <p>
+          In a terminal on it, type <code>tlonix account link</code>. It shows a code to type on{" "}
+          <a href="/link">this page</a>. If it says “unknown command”, restart that computer first.
+        </p>
+      </details>
+      <details>
+        <summary>It does not run Tlonix</summary>
+        <p>
+          Other computers and servers are added in{" "}
+          <a href="https://loki.orangecat.ch/compute">Loki</a>, which can also work on them.
+        </p>
+      </details>
     </div>
   );
 }
@@ -61,9 +71,15 @@ export function LinkForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const given = shown(window.location.hash.slice(1, 20));
+    const [first = "", ...rest] = window.location.hash.slice(1).split(":");
+    const given = shown(first);
     if (given.length !== 9) return;
     setCode(given);
+    try {
+      setName(decodeURIComponent(rest.join(":")).trim().slice(0, MAX_COMPUTER_NAME));
+    } catch {
+      // Not a name: it is asked for.
+    }
     setFilled(true);
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
@@ -111,29 +127,33 @@ export function LinkForm() {
   return (
     <form className="tx-card tx-rows" onSubmit={link}>
       {filled ? (
-        <p className="tx-card-note tx-card-note-first">
-          Your computer filled in its code. Check that it shows the same one, give it a name, and
-          press the button.
-        </p>
+        <div className="tx-link-ask">
+          <h2>Is this computer yours?</h2>
+          <p>
+            It should show this code too: <strong className="tx-link-code">{code}</strong>
+          </p>
+        </div>
       ) : (
-        <LinkSteps />
+        <>
+          <LinkSteps />
+          <label className="tx-row tx-row-tall">
+            <span className="tx-row-label">Code, if you have one</span>
+            <input
+              className="tx-row-input tx-code-input"
+              value={code}
+              onChange={(event) => setCode(shown(event.target.value))}
+              placeholder="XXXX-XXXX"
+              inputMode="text"
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-describedby="link-code-hint"
+              required
+            />
+          </label>
+        </>
       )}
-      <label className="tx-row tx-row-tall">
-        <span className="tx-row-label">Code</span>
-        <input
-          className="tx-row-input tx-code-input"
-          value={code}
-          onChange={(event) => setCode(shown(event.target.value))}
-          placeholder="XXXX-XXXX"
-          inputMode="text"
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-describedby="link-code-hint"
-          required
-        />
-      </label>
       <label className="tx-row">
         <span className="tx-row-label">Its name</span>
         <input
@@ -146,8 +166,9 @@ export function LinkForm() {
         />
       </label>
       <p className="tx-card-note" id="link-code-hint">
-        Use only a code you see on a computer of yours. Whoever sends you one wants theirs on your
-        account.
+        {filled
+          ? "Say yes only if you just asked for this. Whoever sends you such a page wants their computer on your account."
+          : "Use only a code you see on a computer of yours. Whoever sends you one wants theirs on your account."}
       </p>
       {error ? (
         <p className="tx-error" role="alert">
@@ -160,8 +181,13 @@ export function LinkForm() {
           className="tx-btn primary"
           disabled={state === "busy" || code.length !== 9 || !name.trim()}
         >
-          {state === "busy" ? "Linking…" : "Link this computer"}
+          {state === "busy" ? "Linking…" : filled ? "Yes, it’s mine" : "Link this computer"}
         </button>
+        {filled ? (
+          <a className="tx-btn" href="/me/computers">
+            No
+          </a>
+        ) : null}
       </div>
     </form>
   );
