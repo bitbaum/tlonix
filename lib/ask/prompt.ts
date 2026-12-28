@@ -18,7 +18,8 @@ export type { Citations };
 /** Earlier turns sent along, newest last, and how much of each. */
 export const HISTORY_TURNS = 4;
 export const HISTORY_CHARS = 700;
-const EXCERPT_CHARS = 900;
+/** A passage whole: scripts/build-index.mjs cuts them at about 1100. */
+const EXCERPT_CHARS = 1_300;
 const LIBRARY = "/library.html";
 
 export interface Grounding {
@@ -176,8 +177,13 @@ About the works in the Library (passages whose source starts with ${LIBRARY}#). 
 - Never invent a quotation, a page number, a study or a figure. If you do not know the work well, say so and keep to the passage.
 - What you say about ${SITE.name} itself still comes only from the passages.`;
 
+/** One of the passages is a work of the Library: the answer may be longer and draw on what the model knows. */
+export function hasWork(grounding: Grounding): boolean {
+  return Object.values(grounding.citations).some((c) => c.href?.startsWith(`${LIBRARY}#`));
+}
+
 export function systemPrompt(grounding: Grounding): string {
-  const work = Object.values(grounding.citations).some((c) => c.href?.startsWith(`${LIBRARY}#`));
+  const work = hasWork(grounding);
   return `${rules(work)}${work ? LIBRARY_RULES : ""}\n\n## Passages\n\n${renderFacts(grounding.facts)}`;
 }
 

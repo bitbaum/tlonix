@@ -16,6 +16,7 @@ import {
   MAX_QUESTION,
   ground,
   groundPaper,
+  hasWork,
   paperGoneAnswer,
   paperPrompt,
   restingAnswer,
@@ -58,10 +59,11 @@ import { visitorKey } from "@/lib/visitor";
 /** Enough for a full answer, and for a reasoning model's thinking before it. */
 export const MAX_ANSWER_TOKENS = 700;
 /**
- * A question about a paper: the model thinks over thousands of the paper's
- * words before it writes, and 700 ended answers in the middle of a sentence.
+ * A question about a paper or a work of the Library: the model thinks over
+ * thousands of the paper's words, or over both sides of a book, before it
+ * writes, and 700 ended answers in the middle of a sentence.
  */
-export const MAX_PAPER_ANSWER_TOKENS = 1_800;
+export const MAX_LONG_ANSWER_TOKENS = 1_800;
 
 const TextAttachmentSchema = z.object({
   kind: z.literal("text"),
@@ -246,6 +248,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
       system = paperPrompt(about, source);
       citations = about.citations;
     }
+    const long = paper !== null || hasWork(grounding);
     const messages: ChatMessage[] = [{ role: "system", content: system }, ...turns];
 
     // The model is announced with its first word, not before: until then
@@ -262,9 +265,9 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         env: callEnv,
         app: AI_APP,
         feature: "ask",
-        maxTokens: paper ? MAX_PAPER_ANSWER_TOKENS : MAX_ANSWER_TOKENS,
-        // The reader waits for the first word while a reasoning model thinks about a whole paper.
-        ...(paper ? { reasoning: "light" as const } : {}),
+        maxTokens: long ? MAX_LONG_ANSWER_TOKENS : MAX_ANSWER_TOKENS,
+        // The reader waits for the first word while a reasoning model thinks about a whole paper or book.
+        ...(long ? { reasoning: "light" as const } : {}),
         temperature: 0.2,
         timeoutMs: 30_000,
         firstTokenMs: 8_000,

@@ -70,7 +70,7 @@ export const PAGE_STARTERS: Readonly<Record<string, PageStarters>> = {
     label: "Install",
     about: "installing",
     starters: [
-      "I'm switching from Windows for the first time. Can you walk me through it?",
+      "How do I try Tlonix from a USB stick and keep Windows?",
       "Can an older laptop with 4 GB RAM run Tlonix?",
       "How do I install Tlonix on top of NixOS?",
       "How do I turn off Secure Boot to boot from USB?",
@@ -102,7 +102,7 @@ export const PAGE_STARTERS: Readonly<Record<string, PageStarters>> = {
     starters: [
       "What happens when an update breaks something?",
       "How does Tlonix run on weak or old laptops?",
-      "How does Tlonix compare with macOS and NixOS?",
+      "Where is Tlonix better than macOS, and where is it not?",
       "What works in Tlonix today?",
     ],
   },
@@ -170,7 +170,7 @@ export const PAGE_STARTERS: Readonly<Record<string, PageStarters>> = {
     label: "Mission",
     about: "where it is going",
     starters: [
-      "What is Tlonix for, in one paragraph?",
+      "What is the mission of Tlonix?",
       "What comes after the first laptop?",
       "Which principles does Tlonix hold to?",
       "What is only an idea so far?",
@@ -180,7 +180,7 @@ export const PAGE_STARTERS: Readonly<Record<string, PageStarters>> = {
     label: "Thesis",
     about: "the twelve claims",
     starters: [
-      "What are the twelve claims, briefly?",
+      "What is the argument of the thesis, step by step?",
       "What would prove the thesis wrong?",
       "Why Nix and not the alternatives?",
       "What speaks against agents operating computers?",
