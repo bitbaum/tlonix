@@ -58,6 +58,12 @@ describe("ground", () => {
     expect(systemPrompt(work)).toMatch(/Never invent a quotation/);
     expect(systemPrompt(work)).toMatch(/itself still comes only from the passages/);
     expect(systemPrompt(grounding)).not.toMatch(/what you know of the work/);
+    // "I don't know" is for what the pages leave out about Tlonix, not for the other side of a book.
+    expect(systemPrompt(work)).toMatch(
+      /question is about Tlonix and the passages do not answer it/,
+    );
+    expect(systemPrompt(work)).toMatch(/Asked for the other side/);
+    expect(systemPrompt(grounding)).toMatch(/If the passages do not answer the question/);
   });
 
   it("names no company and no person", () => {
