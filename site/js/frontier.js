@@ -124,11 +124,14 @@ onPage((signal) => {
     return li;
   };
 
-  // The papers in front of the visitor, from the one they are at: what the Ask panel offers to explain.
-  window.tlonixAskPapers = () => [...list.querySelectorAll(".fr-entry")]
-    .filter((art) => art.getBoundingClientRect().bottom > innerHeight * 0.3).slice(0, 3)
-    .map((art) => data.papers.find((p) => p.id === $1(".fr-ask", art)?.dataset.ask)).filter(Boolean)
-    .map((p) => ({ id: p.id, title: p.title }));
+  // The papers in front of the visitor, from the one they are at (below the list, its last ones): what the Ask panel offers to explain.
+  window.tlonixAskPapers = () => {
+    const all = [...list.querySelectorAll(".fr-entry")];
+    const at = all.findIndex((art) => art.getBoundingClientRect().bottom > innerHeight * 0.3);
+    return (at < 0 ? all.slice(-3) : all.slice(at, at + 3))
+      .map((art) => data.papers.find((p) => p.id === $1(".fr-ask", art)?.dataset.ask)).filter(Boolean)
+      .map((p) => ({ id: p.id, title: p.title }));
+  };
   signal.addEventListener("abort", () => { delete window.tlonixAskPapers; });
 
   function render() {

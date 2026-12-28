@@ -444,9 +444,11 @@ export function AskPanel({
       ? messages[messages.length - 1]
       : null;
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
-  const suggestedScreens = lastAssistant
-    ? suggestTlonixScreens(`${lastUser?.content ?? ""} ${lastAssistant.content}`, hostRoute, 2)
-    : [];
+  // Under an answer about a paper, a page on apps helps nobody.
+  const suggestedScreens =
+    lastAssistant && !paper
+      ? suggestTlonixScreens(`${lastUser?.content ?? ""} ${lastAssistant.content}`, hostRoute, 2)
+      : [];
 
   return (
     <>

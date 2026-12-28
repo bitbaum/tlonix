@@ -45,7 +45,7 @@ export const PAGE_STARTERS: Readonly<Record<string, PageStarters>> = {
       "Why do we want what other people want? What does Girard say?",
       "What problem did Satoshi Nakamoto's Bitcoin paper solve?",
       "What is Popper's idea of how knowledge grows?",
-      "What is Hoppe's case against democracy, and the case for it?",
+      "What is the strongest case for Hoppe's view of democracy, and against it?",
     ],
   },
   "frontier.html": {
