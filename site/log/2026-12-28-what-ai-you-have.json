@@ -1,0 +1,21 @@
+{
+  "id": "what-ai-you-have",
+  "at": "2026-12-28T15:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "What AI you have, and what it costs",
+      "body": [
+        "<p>One press on Virgil's Models page shows what you have at each AI company: your plan and its price, the API money some plans bring along and how to claim it, and what is left on a key where the company tells it. Where it does not, there is a link to the page that has it.</p>",
+        "<p>Below it stands what else there is: free models, keys and plans, with what one question costs. They stand in the order of what they cost, and no company can buy a better place.</p>"
+      ]
+    },
+    "de": {
+      "title": "Welche KI Sie haben und was sie kostet",
+      "body": [
+        "<p>Ein Druck auf Virgils Seite «Models» zeigt, was Sie bei jedem KI-Unternehmen haben: Ihr Abo und seinen Preis, das API-Guthaben, das manche Abos mitbringen, und wie Sie es abholen, und was auf einem Key noch übrig ist, wo das Unternehmen es sagt. Wo es das nicht tut, führt ein Link zur Seite, auf der es steht.</p>",
+        "<p>Darunter steht, was es sonst noch gibt: kostenlose Modelle, Keys und Abos, und was eine Frage kostet. Die Reihenfolge richtet sich nach den Kosten, und kein Unternehmen kann sich einen besseren Platz kaufen.</p>"
+      ]
+    }
+  }
+}

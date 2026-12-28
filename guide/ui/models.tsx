@@ -2,7 +2,8 @@
 // says what it costs, where the words go and which one is in use; what is not
 // known is not said. Nothing is fetched and no list is asked for before a tap.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
+import { plansOf } from "@bitbaum/ai-kit/market";
+import { AiMarket, type AiMarketProps, type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
 import { api } from "./api";
 import { size, Speech } from "./speech";
 import { WhatWasUsed } from "./making";
@@ -13,6 +14,11 @@ const CLAUDE: Record<string, { name: string; note: string }> = {
   "claude:haiku": { name: "Claude Haiku", note: "The quickest." },
   "claude:sonnet": { name: "Claude Sonnet", note: "A balance." },
   "claude:opus": { name: "Claude Opus", note: "Thinks hardest, and takes longest." },
+};
+/** "Your Claude Ultra (Max 20x) plan": the plan by the name it is sold under. */
+const claudeName = (word: string) => {
+  const [is, ...more] = plansOf("anthropic", word);
+  return is && !more.length ? `Your ${is.name} plan` : "Your Claude plan";
 };
 const GIVEN: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "the endpoint it names", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 
@@ -112,6 +118,7 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
   const [keying, setKeying] = useState(false);
   const [list, setList] = useState<Priced[] | null>(null);
   const [comparing, setComparing] = useState(false);
+  const [market, setMarket] = useState(false);
   useEffect(() => {
     // Asked once, when the page opens: which plans there are now. Nobody pressed
     // for it, so when it fails, what the window is saying stays.
@@ -153,6 +160,19 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
         {using ? <b>Now: {using}. </b> : null}
         For wishes in your own words. Settings by name, music and opening apps need no model.
       </p>
+      <p className="g-models-more">
+        <button type="button" className="g-say" aria-expanded={market} onClick={() => setMarket(!market)}>
+          {market ? "Close what I have and what it costs" : "What I have, what it costs, and what else there is"}
+        </button>
+      </p>
+      {market ? (
+        <Market
+          has={`${models.claudePlan} ${models.chatgpt?.signedIn} ${(models.keys ?? []).map((k) => k.vendor)}`}
+          onSignIn={(company) => (onStay(), onModels(company === "openai" ? "/api/plan/in" : "/api/free/in", {}))}
+          onAddKey={() => (key(), setTimeout(() => document.querySelector(".g-key")?.scrollIntoView({ block: "center" }), 50))}
+          onTrouble={onTrouble}
+        />
+      ) : null}
 
       {models.given.length ? (
         <div className="g-app">
@@ -208,7 +228,7 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
       {claude.length ? (
         <>
           <p className="g-quiet">
-            <b>{models.claudePlan ? `Your Claude ${models.claudePlan === "plan" ? "" : `${models.claudePlan[0]!.toUpperCase()}${models.claudePlan.slice(1)} `}plan` : "Through your Claude Code"}.</b> {models.claudePlan ? "" : "It is not signed in with a plan, so a key may pay for each answer. "}What you say is sent to Anthropic.
+            <b>{models.claudePlan ? claudeName(models.claudePlan) : "Through your Claude Code"}.</b> {models.claudePlan ? "" : "It is not signed in with a plan, so a key may pay for each answer. "}What you say is sent to Anthropic.
           </p>
           {claude.map((id) => (
             <div className="g-app" key={id}>
@@ -413,6 +433,16 @@ function Local({ m, view, inUse, use, send }: { m: ThinkModel; view: ThinkView; 
       </div>
     </div>
   );
+}
+
+/** The market for AI, as every program of ours shows it (chatkit). Asked again when a plan or a key came or went. */
+function Market({ has, onSignIn, onAddKey, onTrouble }: { has: string; onSignIn: (company: string) => void; onAddKey: () => void; onTrouble: (t: string) => void }) {
+  const [is, setIs] = useState<Pick<AiMarketProps, "accounts" | "offers"> | null>(null);
+  useEffect(() => {
+    api<Pick<AiMarketProps, "accounts" | "offers">>("/api/models/market").then(setIs, (e) => onTrouble(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [has]);
+  return <div className="g-market">{is ? <AiMarket {...is} onSignIn={onSignIn} onAddKey={onAddKey} /> : <p role="status">Asking your AI companies…</p>}</div>;
 }
 
 const SORTS = { price: "Cheapest first", reads: "Reads the most", new: "Newest" } as const;

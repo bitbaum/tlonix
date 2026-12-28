@@ -59,6 +59,7 @@ import { Account } from "./account.mjs";
 import { openRouterKey } from "./signin.mjs";
 import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
+import { market } from "./model/market.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
@@ -1386,6 +1387,8 @@ async function serve() {
     // What online models cost: OpenRouter's public list, asked for when the
     // person opens the comparison and at no other time (server/compare.mjs).
     "GET /api/models/compare": () => compare.list(),
+    // What the person has at each company and what else there is: asked for when they open it (model/market.mjs).
+    "GET /api/models/market": () => market(provider.view(), (vendor) => provider.keys.read(vendor)),
     "GET /api/spent": () => spent.view(),
     // A press on one of the drafts: it counts, and stands on the desktop if its World does.
     "POST /api/world/draft": async (req) => {
