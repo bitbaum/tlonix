@@ -8,7 +8,7 @@
 // The model gets the same six catalogue tools; the guide service runs them.
 
 import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
-import { anthropicMessage } from "./sse.mjs";
+import { anthropicMessage, failureFields, httpFailure } from "./sse.mjs";
 import { anthropicUse, plus } from "./used.mjs";
 import { execFile } from "node:child_process";
 import { anthropicContent, anthropicLook } from "./attachments.mjs";
@@ -54,6 +54,7 @@ export class AnthropicApi {
     let firstTool = null;
     let said = "";
     let used = null;
+    let served;
     // The whole conversation as it stands, from where it is kept; without one
     // (a question outside any conversation), what was said here lately.
     const past = this.past(PAST);
@@ -84,13 +85,14 @@ export class AnthropicApi {
           }
           throw new Error(`the provider answered 400: ${why.slice(0, 200)}`);
         }
-        if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+        if (!r.ok) throw httpFailure(r, await r.text());
         const res = await anthropicMessage(r, (t) => {
           firstToken ??= Date.now() - at;
           said += t;
           onEvent({ type: "text", text: t });
         });
-        used = plus(used, anthropicUse(res.usage, this.model));
+        served = res.model || served;
+        used = plus(used, anthropicUse(res.usage, served ?? this.model));
         const blocks = res.content || [];
         messages.push({ role: "assistant", content: blocks });
         const results = [];
@@ -122,10 +124,10 @@ export class AnthropicApi {
         messages.push({ role: "user", content: results });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });
-      return { ok: true, model: this.model, text: said, used, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: served, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true, used };
-      return { ok: false, error: e.message, used };
+      return { ok: false, ...failureFields(e), used };
     } finally {
       this.ctl = null;
     }

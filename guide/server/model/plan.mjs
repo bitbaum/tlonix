@@ -7,7 +7,7 @@
 import { openAiContent, openAiLook } from "./attachments.mjs";
 import { USAGE } from "./chatgpt.mjs";
 import { Limits, LOOK, PAST } from "./limits.mjs";
-import { events } from "./sse.mjs";
+import { events, failureFields, httpFailure } from "./sse.mjs";
 import { asText, TOOLS } from "./tools.mjs";
 import { planUse, plus } from "./used.mjs";
 
@@ -17,7 +17,7 @@ const SAID = {
   subscription_sharing_invalid_user: "ChatGPT no longer takes this sign-in: sign out and in again under Models",
 };
 const LATER = new Set(["subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable"]);
-const fail = (code, message, status) => Object.assign(new Error(SAID[code] ?? `ChatGPT answered ${status || "with an error"}: ${String(message || code || "no reason given").slice(0, 200)}`), { code, status, later: status === 503 || LATER.has(code) });
+const fail = (code, message, status) => Object.assign(new Error(SAID[code] ?? `ChatGPT answered ${status || "with an error"}: ${String(message || code || "no reason given").slice(0, 200)}`), { code, status, detail: message, later: status === 503 || LATER.has(code) });
 
 const PARTS = { text: (p) => ({ type: "input_text", text: p.text }), image_url: (p) => ({ type: "input_image", image_url: p.image_url.url }) };
 const parts = (content) => (typeof content === "string" ? content : content.map((p) => PARTS[p.type](p)));
@@ -67,7 +67,7 @@ export class ChatGptPlan {
     });
     if (!r.ok) {
       const why = await r.json().catch(() => ({}));
-      throw fail(why.error?.code, why.error?.message ?? why.detail, r.status);
+      throw httpFailure(r, JSON.stringify(why), fail(why.error?.code, why.error?.message ?? why.detail, r.status));
     }
     const items = [];
     for await (const ev of events(r.body)) {
@@ -86,7 +86,7 @@ export class ChatGptPlan {
 
   async ask(text, onEvent, attachments = [], beside = "") {
     const at = Date.now();
-    let [firstToken, firstTool, said, served, used] = [null, null, "", this.model, null];
+    let [firstToken, firstTool, said, served, used] = [null, null, "", undefined, null];
     const past = this.past(PAST); // the whole conversation, from where it is kept
     const input = [...(past ?? this.history.slice(-8)), { role: "user", content: openAiContent((past ? "" : this.recall(!this.history.length)) + text + beside, attachments) }].map((m) => ({ role: m.role, content: parts(m.content) }));
     const ctl = (this.ctl = new AbortController());
@@ -131,7 +131,7 @@ export class ChatGptPlan {
       return { ok: true, model: served, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (ctl.signal.aborted) return { ok: false, stopped: true, used };
-      return { ok: false, error: e.message, used };
+      return { ok: false, ...failureFields(e), used };
     } finally {
       this.ctl = null;
     }

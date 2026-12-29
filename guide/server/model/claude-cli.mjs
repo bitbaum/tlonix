@@ -11,6 +11,7 @@
 
 import { claudePlanWord } from "@bitbaum/ai-kit/market";
 import { execFile, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { anthropicContent, anthropicLook } from "./attachments.mjs";
@@ -22,6 +23,18 @@ const BUILTINS = ["Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write
 
 const SEARCH = "WebSearch";
 
+// A CLI plan is separate from BYOK. In particular a service's inherited
+// Anthropic key or cloud-provider settings must never pay for this path.
+function planEnv() {
+  const {
+    ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_OAUTH_TOKEN,
+    CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX, CLAUDE_CODE_USE_FOUNDRY,
+    ...env
+  } = process.env;
+  return { ...env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" };
+}
+
+
 /**
  * The Claude plan this person's Claude Code is signed in with ("max_20x", "pro"),
  * or "" when there is none, or a key pays. Claude Code says it itself; nothing
@@ -29,7 +42,7 @@ const SEARCH = "WebSearch";
  */
 export const claudePlan = (command = "claude") =>
   new Promise((resolve) =>
-    execFile(command, ["auth", "status", "--json"], { timeout: 15_000 }, (_, out) => {
+    execFile(command, ["auth", "status", "--json"], { timeout: 5000, env: planEnv() }, (_, out) => {
       try {
         const is = JSON.parse(out);
         resolve(is.loggedIn && is.authMethod === "claude.ai" ? (claudePlanWord(out) ?? "plan") : "");
@@ -48,12 +61,12 @@ export class ClaudeCli {
     this.turns = 0;
     this.idleTimer = null;
     this.eyes = null; // a second session, for one look (below)
-    this.plan = false; // a Claude plan, not a key that pays for each answer
+    this.plan = null; // a Claude plan, not a key that pays for each answer
     this.paid = 0; // what this session has cost: Claude Code tells the sum, not the answer
   }
 
   args() {
-    const server = { command: process.execPath, args: [this.mcp.script], env: this.mcp.env };
+    const server = { command: process.execPath, args: [this.mcp.script], env: { ...this.mcp.env, TLONIX_GUIDE_MCP_SESSION: this.mcpSession } };
     // It searches with its own maker; pages are read by the guide (web.mjs).
     const allowed = [...TOOLS.filter((t) => t.name !== "search_web").map((t) => `mcp__virgil__${t.name}`), SEARCH];
     const a = [
@@ -80,22 +93,32 @@ export class ClaudeCli {
     if (this.proc) return;
     mkdirSync(this.workDir, { recursive: true });
     const started = Date.now();
-    const proc = spawn(this.command, this.args(), { cwd: this.workDir, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" } });
+    this.mcpSession = randomUUID();
+    const proc = spawn(this.command, this.args(), { cwd: this.workDir, stdio: ["pipe", "pipe", "pipe"], env: planEnv() });
     this.proc = proc;
     this.turns = 0;
     this.paid = 0;
-    createInterface({ input: proc.stdout }).on("line", (line) => this.onLine(line));
+    this.served = null;
+    this.plan = null;
+    createInterface({ input: proc.stdout }).on("line", (line) => {
+      if (this.proc === proc) this.onLine(line);
+    });
     let err = "";
     proc.stderr.on("data", (b) => (err = (err + b).slice(-2000)));
-    proc.on("exit", (code) => {
-      this.log(`model session ended (${code})${err ? `: ${err.trim().split("\n").at(-1)}` : ""}`);
-      if (this.proc === proc) this.proc = null;
-      if (this.turn) {
-        this.turn.reject(new Error(err.trim().split("\n").at(-1) || "the model stopped"));
-        this.turn = null;
-      }
+    const ended = (detail) => {
+      if (this.proc !== proc) return;
+      this.proc = null;
+      this.log(`model session ended: ${detail}`);
+      const turn = this.turn;
+      this.turn = null;
+      turn?.reject(new Error(detail));
+    };
+    proc.on("close", (code) => ended(err.trim() || `Claude Code stopped (${code})`));
+    proc.on("error", (e) => ended(e.message));
+    proc.stdin.on("error", (e) => {
+      // The process may close with a more informative diagnostic on stderr.
+      if (e.code !== "EPIPE") ended(e.message);
     });
-    proc.on("error", (e) => this.log(`model: ${e.message}`));
     this.log(`model session starting (${Date.now() - started} ms to spawn)`);
   }
 
@@ -106,8 +129,8 @@ export class ClaudeCli {
     } catch {
       return;
     }
-    if (ev.type === "system" && ev.model) {
-      this.served = ev.model;
+    if (ev.type === "system" && ev.subtype === "init") {
+      this.served = ev.model ?? null;
       this.plan = ev.apiKeySource === "none";
     }
     const t = this.turn;
@@ -134,7 +157,7 @@ export class ClaudeCli {
       this.turn = null;
       const used = this.bill(ev, this.paid);
       this.paid = ev.total_cost_usd ?? this.paid;
-      t.resolve({ ok: !ev.is_error, model: this.served, used, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined });
+      t.resolve({ ok: !ev.is_error, model: this.served, used, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined, detail: ev.is_error && Array.isArray(ev.errors) ? ev.errors.join("\n") : undefined });
     }
   }
 
@@ -168,7 +191,7 @@ export class ClaudeCli {
     const model = this.model || this.served;
     if (model) a.push("--model", model);
     return new Promise((resolve, reject) => {
-      const p = (this.eyes = spawn(this.command, a, { cwd: this.workDir, stdio: ["pipe", "pipe", "ignore"], timeout: LOOK, env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" } }));
+      const p = (this.eyes = spawn(this.command, a, { cwd: this.workDir, stdio: ["pipe", "pipe", "ignore"], timeout: LOOK, env: planEnv() }));
       p.on("error", reject);
       p.on("exit", () => reject(new Error("the second look did not end")));
       createInterface({ input: p.stdout }).on("line", (line) => {
@@ -183,6 +206,10 @@ export class ClaudeCli {
       p.stdin.on("error", () => {});
       p.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content: anthropicLook(text, images) } }) + "\n");
     });
+  }
+
+  acceptsMcp(session) {
+    return Boolean(this.turn && session && session === this.mcpSession);
   }
 
   /** Stop the current answer (and the session; the next ask starts a fresh one). */

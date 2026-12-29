@@ -31,7 +31,7 @@ import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, LokiHere, CalendarsBox, Mailbox, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page, Me } from "./rail";
-import type { AccountView, HelpersView, LokiView, CalendarsView, MailView, TlonixView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
+import type { AccountView, HelpersView, LokiView, CalendarsView, MailView, TlonixView, MemoryView, AnswerEngine, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[]; page?: string };
 /** An attachment as the file the paperclip would have read. */
@@ -736,6 +736,7 @@ function App() {
     setLive({ chat: mine, asked: text, text: "", steps: [] });
     let acc = "";
     let by = ""; // the model that answered
+    let engine: AnswerEngine = {};
     let took: { used?: Use; drew?: boolean } = {}; // and what it used
     const steps: ThinkingStep[] = [];
     const ctl = new AbortController();
@@ -746,17 +747,23 @@ function App() {
         "/api/ask",
         { text, attachments, chat: chatId.current, id, ...where, ...(on ? { on } : {}) },
         (ev, data) => {
-          if (ev === "done" && data.model) by = data.model;
+          if (ev === "done") {
+            by = data.model || "";
+            engine = { label: data.label, notice: data.notice, unavailable: data.unavailable };
+            if (data.label && !where.other) setModels((m) => (m ? { ...m, served: by || null, label: data.label } : m));
+          }
           if (ev === "done" && data.used) took = { used: data.used, drew: data.drew };
-          if (ev === "done" && data.model && !where.other) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
             acc += data.text;
+            setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
+          } else if (ev === "reset") {
+            acc = "";
             setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
             setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
-          } else if (ev === "error") failed = data.message;
-          else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
+          } else if (ev === "error") failed = "Virgil couldn’t get an answer.";
+          else if (ev === "done" && !data.ok && !data.stopped && !data.unavailable) failed = "Virgil couldn’t get an answer.";
           // The final words come from the service: the model's line, checked
           // against what was really changed, and the changes themselves.
           else if (ev === "done" && typeof data.text === "string" && data.text) {
@@ -771,8 +778,8 @@ function App() {
         },
         ctl.signal,
       );
-    } catch (e) {
-      if (!ctl.signal.aborted) failed = (e as Error).message;
+    } catch {
+      if (!ctl.signal.aborted) failed = "Virgil couldn’t reach the guide service.";
     }
     busy.current = null;
     left.current = null;
@@ -781,7 +788,7 @@ function App() {
     setSending(false);
     if (chatId.current !== mine) return; // another conversation is open by now
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
-    const answer: ChatMessageData & { model?: string } = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...(by ? { model: by } : {}), ...took, ...did };
+    const answer: ChatMessageData & AnswerEngine & { model?: string } = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...(by ? { model: by } : {}), ...engine, ...took, ...did };
     setMessages((m) => [...m, answer]);
     // Beside an earlier one: how many there are now, as it was kept.
     if (where.again || where.after !== undefined) {
@@ -1477,6 +1484,16 @@ function App() {
                   onEdit={edit}
                   another={models ? anotherAi(models, thinking, retry) : undefined}
                   onVersion={showVersion}
+                  renderFooter={(message) => {
+                    const { label, notice, unavailable } = message as ChatMessageData & AnswerEngine;
+                    return label || notice || unavailable ? (
+                      <div className="g-answer-engine">
+                        {notice ? <p>{notice}</p> : null}
+                        {label ? <p>{label}</p> : null}
+                        {unavailable ? <button type="button" className="g-ghost small" onClick={openModels}>Open Models</button> : null}
+                      </div>
+                    ) : null;
+                  }}
                   renderers={RENDERERS}
                   share={false}
                   readFromQuestion={app}
@@ -1594,7 +1611,7 @@ function App() {
               )
             ) : null}
 
-            {model.name === "none" && !thinking?.job && panel !== "models" && (offered || (typing && !hits.length && !moodHits.length)) ? (
+            {!chat && !thinking?.job && panel !== "models" && (offered || (model.name === "none" && typing && !hits.length && !moodHits.length)) ? (
               <p className="g-turn-on">
                 For wishes in your own words, Virgil needs a model: on this computer, or online.
                 <button
@@ -1955,7 +1972,7 @@ function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => 
 
 /** "Ask another AI" under an answer: who else there is, for this one answer. The pick stays. */
 function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: ChatMessageData, id: string) => void): AnotherAnswer {
-  type Kept = ChatMessageData & { model?: string; used?: Use; drew?: boolean };
+  type Kept = ChatMessageData & AnswerEngine & { model?: string; used?: Use; drew?: boolean };
   const by = (m: Kept) => (m.model ? modelName(m.model, thinking) : "");
   const now = models.pick;
   // "claude:haiku" is what answered as "claude-haiku-4-5".
@@ -1964,7 +1981,7 @@ function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: Cha
     ...models.choices.map((id) => ({ id, label: modelName(id, thinking) + (id.startsWith("local:") ? ", on this computer" : ""), name: modelName(id, thinking) })),
   ];
   // On a plan only what is much is said: a World.
-  const said = (m: Kept) => [by(m), m.used && (m.drew || (!m.used.plan && (m.used.usd ?? 0) >= 0.01)) ? spentWords(m.used) : ""].filter(Boolean).join(" · ");
+  const said = (m: Kept) => [m.label ? "" : by(m), m.used && (m.drew || (!m.used.plan && (m.used.usd ?? 0) >= 0.01)) ? spentWords(m.used) : ""].filter(Boolean).join(" · ");
   return { by: said, onAsk: ask, choices: (m) => all.filter((o) => o.id !== now && o.name !== by(m) && !wrote(m, o.id)) };
 }
 

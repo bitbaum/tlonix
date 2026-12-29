@@ -103,6 +103,23 @@ const MODELS = {
   name: "claude-cli", pick: "", own: null, kept: null, given: [{ kind: "claude-cli", model: "" }], served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
   vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
 };
+const ENGINE_ROWS = [
+  ["claude-cli", "Claude Code", "Out until Thu 07:00", true],
+  ["codex-cli", "Codex", "Ready", true],
+  ["own:anthropic", "Anthropic", "Not set up", true],
+  ["own:openai", "OpenAI", "Not set up", true],
+  ["own:xai", "xAI", "Not set up", false],
+  ["free", "OpenRouter", "Not set up", true],
+  ["ollama", "Ollama", "Ready", true],
+  ["openai-compat", "OpenAI-compatible server", "Not set up", true],
+  ["chatgpt", "ChatGPT", "Not set up", false],
+].map(([id, name, state, enabled]) => ({ id, name, state, enabled }));
+const ENGINE_MODELS = {
+  ...MODELS, pick: "claude:opus",
+  engines: ENGINE_ROWS,
+  engineSettings: { order: ENGINE_ROWS.map((e) => e.id), off: ENGINE_ROWS.filter((e) => !e.enabled).map((e) => e.id), switching: true },
+};
+const SWITCHED = { model: "reported-model", label: "Codex · subscription · reported-model · answers only", notice: "Claude Code is out until Thu 07:00, so Codex answered.", provider: "codex-cli" };
 const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
 const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, pick: "key:openrouter:anthropic/claude-sonnet-5.6", choices: [...MODELS.choices, "key:openrouter:anthropic/claude-sonnet-5.6"], keys: [{ vendor: "openrouter", models: ["anthropic/claude-sonnet-5.6"] }], own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
 const FREE = ["nvidia/nemotron-3.5-lightning:free", "google/gemma-4-26b-a4b-it:free", "z-ai/glm-5.3:free"];
@@ -270,7 +287,7 @@ const routes = {
   "POST /api/ask": async (req, res) => {
     const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = scenario.engineAnswer ? { steps: [], text: "Each lighthouse flashes in a distinctive pattern so sailors can tell which one they’re seeing." } : /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -280,9 +297,9 @@ const routes = {
     for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
     if (a.playing) for (const l of listeners) l("playing", a.playing);
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
-    const said = { id: `a${id}`, role: "assistant", content: a.text };
+    const said = { id: `a${id}`, role: "assistant", content: a.text, ...scenario.engineAnswer };
     await (again ? kept.add(chat, [said], again) : kept.add(chat, [{ id: `u${id}`, role: "user", content: text }, said], after));
-    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.undo ? { undo: true } : {}), ...(a.apps ? { apps: a.apps } : {}) });
+    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.undo ? { undo: true } : {}), ...(a.apps ? { apps: a.apps } : {}), ...scenario.engineAnswer });
     res.end();
   },
 };
@@ -299,6 +316,13 @@ ANSWERS.rich = {
   ].join("\n\n"),
 };
 routes["GET /api/models"] = () => scenario.models ?? MODELS;
+routes["GET /api/models/engines"] = routes["GET /api/models"];
+routes["POST /api/models/engines"] = async (req) => {
+  const engineSettings = await readJson(req);
+  const old = scenario.models.engines;
+  const engines = engineSettings.order.map((id) => ({ ...old.find((row) => row.id === id), enabled: !engineSettings.off.includes(id) }));
+  return (scenario.models = { ...scenario.models, engineSettings, engines });
+};
 routes["GET /api/models/market"] = () => market(scenario.models ?? MODELS, async () => "k", { balance: async (v) => (v === "openrouter" ? { state: "told", left: [], spentThisMonth: 0, freeLeftToday: 48 } : { state: "not-told" }) });
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
@@ -588,6 +612,11 @@ const STATES = [
   { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
   { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
   { name: "32g-app-models-plan", app: true, set: { models: { ...MODELS, claudePlan: "max", chatgpt: PLAN() } }, do: [models], has: "Continue with ChatGPT", sees: ".g-app button" },
+  { name: "32f-engine-order", app: { width: 390, height: 844 }, set: { models: ENGINE_MODELS }, do: [models, click('button[aria-label="Move Codex up"]')], has: "Out until Thu 07:00",
+    yes: (c) => c.js(`document.querySelector('[aria-label="Engine order"] li b').textContent === "Codex"`) },
+  { name: "32f-engine-switch-answer", app: true, set: { models: ENGINE_MODELS, engineAnswer: SWITCHED }, do: [type("Why does a lighthouse flash?"), enter], wait: 1500,
+    has: SWITCHED.notice, hasNot: "Try again",
+    yes: (c) => c.js(`document.querySelector(".g-answer-engine").textContent.includes("reported-model") && !document.querySelector(".g-model").textContent.includes("Claude Opus")`) },
   { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [models], has: "You're using your ChatGPT plan" },
   { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [models], has: "Use the plan", then: ".g-models-more" },
   { name: "32j-app-every-model", app: true, set: { models: EVERYTHING }, do: [click(".g-model > button")], has: "Your Mistral key", hasNot: "undefined" },

@@ -20,7 +20,7 @@ function send(msg) {
 
 function callService(name, args) {
   return new Promise((resolve, reject) => {
-    const body = JSON.stringify({ name, args });
+    const body = JSON.stringify({ name, args, session: process.env.TLONIX_GUIDE_MCP_SESSION });
     const req = request(
       { socketPath: SOCKET, path: "/mcp/call", method: "POST", headers: { "content-type": "application/json", "x-guide-token": TOKEN, host: "localhost" } },
       (res) => {

@@ -6,8 +6,8 @@
 // key itself is kept in the person's keyring and never written to a file.
 
 import { execFile, spawn } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { BYOK_VENDORS, byokVendor, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { probeByokKey } from "@bitbaum/ai-kit/byok-probe";
 import { AnthropicApi, keyringKey } from "./anthropic.mjs";
@@ -17,12 +17,12 @@ import { OpenAiCompat } from "./openai-compat.mjs";
 import { Falls } from "./falls.mjs";
 import { ChatGptPlan } from "./plan.mjs";
 import { freeChain } from "@bitbaum/ai-kit";
-import { Fixed } from "./provider.mjs";
+import { Cooldowns, Engines, engineSettings } from "./engines.mjs";
 
 const PLAN = /^chatgpt:[\w.:-]{1,80}$/; // a model of the person's ChatGPT plan (chatgpt.mjs)
 const KEYED = /^key:([a-z]+):(.{1,120})$/; // a model a key of the person's opens, at that company
 const MOST = 12; // models kept for one key
-const isFree = (id) => /^key:openrouter:.*(:free|openrouter\/free)$/.test(id);
+const isFree = (id) => /^key:openrouter:(?:[^:]+:free|openrouter\/free)$/.test(id);
 // Free models change from week to week. Those our own products were seen to work with come first.
 const PROVEN = freeChain().find((p) => p.id === "openrouter")?.models ?? [];
 export const ranked = (list) => list.toSorted((a, b) => (PROVEN.indexOf(a.id) + 1 || 99) - (PROVEN.indexOf(b.id) + 1 || 99));
@@ -73,8 +73,10 @@ export class Chosen {
   constructor({ file, base, shared, claude, chatgpt = null, local = null, small = {}, given = [], keys = keyring, probe = probeByokKey }) {
     Object.assign(this, { file, base, shared, claude, chatgpt, local, small, given, keys, probe });
     this.saved = { pick: "", own: null, keys: {}, plan: [] }; // own: the key used last, { vendor, model }; keys: { vendor: [models] }; plan: the models of the ChatGPT plan
+    this.cooldowns = new Cooldowns(join(dirname(file), "engine-resets.json"), shared.log);
     this.claudeOn = ""; // the Claude plan, once it was asked
     this.p = null;
+    this.writes = Promise.resolve();
     this.served = null;
   }
   async load() {
@@ -84,7 +86,8 @@ export class Chosen {
     // Until 28 December 2026 there was room for one key; that one is the first of them.
     const all = s?.keys && typeof s.keys === "object" ? s.keys : own ? { [own.vendor]: [own.model] } : {};
     const keys = Object.fromEntries(Object.entries(all).filter(([v, l]) => byokVendor(v) && Array.isArray(l)).map(([v, l]) => [v, l.filter((m) => KEYED.test(`key:${v}:${m}`)).slice(0, 40)]));
-    this.saved = { pick: "", own, keys, plan };
+    this.saved = { pick: "", own, keys, plan, engines: engineSettings(s?.engines) };
+    await this.cooldowns.load();
     const pick = s?.pick === "own" && own ? `key:${own.vendor}:${own.model}` : s?.pick;
     this.saved = { ...this.saved, pick: this.choices().includes(pick) ? pick : "" };
     this.make();
@@ -127,29 +130,82 @@ export class Chosen {
     this.p?.stop();
     this.p?.close?.();
     this.settle();
-    const { pick } = this.saved;
+    const { pick, keys, own, engines } = this.saved;
+    const base = this.base();
+    if (!(base instanceof Engines)) {
+      // The service supplies an Engines instance. A standalone provider can
+      // also serve as the automatic choice.
+      if (!pick) {
+        this.p = base;
+        return;
+      }
+    }
+    const candidates = base.candidates ?? new Map();
     const [, company, model] = KEYED.exec(pick) ?? [];
+    const keyModel = (vendor, model) => {
+      const opts = { ...this.shared, model, key: () => this.keys.read(vendor) };
+      return vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: byokVendor(vendor).baseUrl, vendor, freeOnly: isFree(`key:${vendor}:${model}`) });
+    };
+    for (const vendor of ["anthropic", "openai", "xai"]) {
+      // Only a model previously chosen by the person for their own key.
+      const last = own?.vendor === vendor ? own.model : keys[vendor]?.[0];
+      if (last && keys[vendor]?.includes(last)) candidates.set(`own:${vendor}`, keyModel(vendor, last));
+    }
+    const free = (keys.openrouter ?? []).filter((id) => isFree(`key:openrouter:${id}`));
+    const freeProvider = (ids) => {
+      const make = (id) => keyModel("openrouter", id);
+      return ids.length > 1 ? new Falls(ids, make, { log: this.shared.log }) : make(ids[0]);
+    };
+    if (free.length) candidates.set("free", freeProvider(free));
+    if (this.chatgpt && this.saved.plan.length) candidates.set("chatgpt", new ChatGptPlan({ ...this.shared, account: this.chatgpt, model: this.saved.plan[0].id }));
+    const localProvider = (local) => {
+      const p = new Ollama({ ...this.shared, ...this.small, model: local.tag, fetch: this.local.call });
+      p.available = async () => true; // its downloaded model starts the engine on demand
+      p.close = async () => {}; // settle() releases it when appropriate
+      return p;
+    };
+    const installed = this.local?.model(this.local.ready?.[0]);
+    if (installed && !candidates.has("ollama")) candidates.set("ollama", localProvider(installed));
+    let first = base.first;
     if (company) {
-      const vendor = byokVendor(company);
-      const ask = (m) => (company === "anthropic" ? new AnthropicApi({ ...this.shared, model: m, key: () => this.keys.read(company) }) : new OpenAiCompat({ ...this.shared, model: m, key: () => this.keys.read(company), url: vendor.baseUrl, vendor: company }));
-      const others = isFree(pick) ? this.saved.keys.openrouter.filter((m) => m !== model && isFree(`key:openrouter:${m}`)) : [];
-      this.p = new Fixed(`own:${company}`, others.length ? new Falls([model, ...others], ask, { log: this.shared.log }) : ask(model));
+      first = isFree(pick) ? "free" : `own:${company}`;
+      candidates.set(first, first === "free" ? freeProvider([model, ...free.filter((id) => id !== model)]) : keyModel(company, model));
     } else if (this.localModel) {
-      // `call` starts the engine and asks it on the port it got, whatever the address says.
-      const model = new Ollama({ ...this.shared, ...this.small, model: this.localModel.tag, fetch: this.local.call });
-      model.close = async () => {}; // a new conversation keeps the model loaded; settle() ends it
-      this.p = new Fixed("local", model);
-    } else if (PLAN.test(pick) && this.chatgpt) this.p = new Fixed("chatgpt", new ChatGptPlan({ ...this.shared, account: this.chatgpt, model: pick.slice(8) }));
-    else if (CLAUDE[pick] && this.claude) this.p = new Fixed("claude-cli", new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] }));
-    else this.p = this.base();
+      first = "local";
+      candidates.set(first, localProvider(this.localModel));
+    } else if (PLAN.test(pick) && this.chatgpt) {
+      first = "chatgpt";
+      candidates.set(first, new ChatGptPlan({ ...this.shared, account: this.chatgpt, model: pick.slice(8) }));
+    } else if (CLAUDE[pick] && this.claude) {
+      first = "claude-cli";
+      const p = new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] });
+      p.available = async () => Boolean(await this.claude.plan?.());
+      candidates.set(first, p);
+    }
+    this.p = new Engines({ candidates, first, explicit: Boolean(pick), settings: engines, cooldowns: this.cooldowns, log: this.shared.log });
   }
-  async save(next) {
-    this.saved = next;
-    await mkdir(dirname(this.file), { recursive: true });
-    await writeFile(this.file, JSON.stringify(next) + "\n", { mode: 0o600 });
-    this.served = null;
-    this.make();
-    await this.p.pick?.(); // which one automatic means now, before anyone asks its name
+  save(next, remake = true) {
+    const written = this.writes.then(async () => {
+      const settings = remake ? { ...next, engines: this.saved.engines } : { ...this.saved, engines: next.engines };
+      await mkdir(dirname(this.file), { recursive: true });
+      const temp = this.file + ".new";
+      await writeFile(temp, JSON.stringify(settings) + "\n", { mode: 0o600 });
+      await rename(temp, this.file);
+      this.saved = settings;
+      if (remake) this.make();
+      else this.p.settings = settings.engines;
+    });
+    this.writes = written.catch(() => {});
+    return written;
+  }
+  async configure(change) {
+    if (!Array.isArray(change.order) || !Array.isArray(change.off) || typeof change.switching !== "boolean") throw new Error("Choose an engine order and switching preference.");
+    await this.save({ ...this.saved, engines: engineSettings(change) }, false);
+    return this.status();
+  }
+  async status() {
+    await this.p.status?.();
+    return this.view();
   }
   async pick(id) {
     if (!(id === "" || this.choices().includes(id))) throw new Error("that model is not one of the choices");
@@ -159,16 +215,16 @@ export class Chosen {
   /** Another model for one answer: nothing is saved, and giveBack() ends it. */
   async lend(id) {
     if (!this.choices().includes(id)) throw new Error("that model is not one of the choices");
-    this.lent ??= { saved: this.saved, served: this.served };
+    this.lent ??= { saved: this.saved, served: this.served, label: this.label };
     this.saved = { ...this.saved, pick: id };
     this.make();
     await this.p.pick?.();
   }
   giveBack() {
     if (!this.lent) return;
-    const { saved, served } = this.lent;
+    const { saved, served, label } = this.lent;
     this.lent = null;
-    [this.saved, this.served] = [saved, served];
+    [this.saved, this.served, this.label] = [saved, served, label];
     this.make();
   }
   /** The key as typed, or, for an empty field, the one in the keyring for that company. */
@@ -202,7 +258,7 @@ export class Chosen {
   }
   /** Signed in at OpenRouter: its free models, the proven ones first. */
   async free(key, list) {
-    const ids = ranked(list.filter((m) => m.input === 0 && m.output === 0)).map((m) => m.id);
+    const ids = ranked(list.filter((m) => m.input === 0 && m.output === 0 && isFree(`key:openrouter:${m.id}`))).map((m) => m.id);
     if (!ids.length) throw new Error("OpenRouter offers no free model just now");
     await this.keys.store("openrouter", key);
     await this.add("openrouter", ids.slice(0, 20));
@@ -215,7 +271,7 @@ export class Chosen {
   async freeNow(list) {
     const had = this.saved.keys.openrouter;
     if (!had && !(await this.keys.read("openrouter"))) return;
-    const free = ranked(list.filter((m) => m.input === 0 && m.output === 0)).map((m) => m.id).slice(0, 20);
+    const free = ranked(list.filter((m) => m.input === 0 && m.output === 0 && isFree(`key:openrouter:${m.id}`))).map((m) => m.id).slice(0, 20);
     if (!free.length) return;
     const now = [...free, ...(had ?? []).filter((m) => !isFree(`key:openrouter:${m}`))];
     if (JSON.stringify(now) === JSON.stringify(had)) return;
@@ -247,6 +303,9 @@ export class Chosen {
       // The key stays in the keyring; the window only learns there is one.
       own: pick.startsWith("key:") && own ? { ...own, key: "" } : null,
       served: this.served,
+      label: this.label,
+      engines: this.p.view?.() ?? [],
+      engineSettings: this.saved.engines,
       choices: this.choices(),
       vendors: BYOK_VENDORS.map(({ id, label, keyUrl, keyHint, modelExample }) => ({ id, label, keyUrl, keyHint, modelExample })),
     };
@@ -259,8 +318,14 @@ export class Chosen {
   }
   async ask(...a) {
     const r = await this.p.ask(...a);
-    if (r.model) this.served = r.model;
+    if (r.ok && !r.unavailable) {
+      this.served = r.model ?? null;
+      this.label = r.label;
+    }
     return r;
+  }
+  acceptsMcp(session) {
+    return this.p.acceptsMcp?.(session) === true;
   }
   look(q) {
     return this.p.look(q);

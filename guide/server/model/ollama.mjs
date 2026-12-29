@@ -131,6 +131,7 @@ export class Ollama {
     const messages = [{ role: "system", content: this.system }, ...(past ?? this.history.slice(-6)), ollamaMessage((past ? "" : this.recall(!this.history.length)) + text + beside + extra, attachments)];
     const keep_alive = await this.keepAlive();
     this.ctl = new AbortController();
+    let served;
     try {
       for (let round = 0; round < 4; round++) {
         const r = await this.fetch(`${this.url}/api/chat`, {
@@ -152,6 +153,7 @@ export class Ollama {
             if (!line) continue;
             const ev = JSON.parse(line);
             if (ev.error) throw new Error(ev.error);
+            served = ev.model || served;
             const m = ev.message || {};
             if (m.content) {
               firstToken ??= Date.now() - at;
@@ -202,7 +204,7 @@ export class Ollama {
         if (changed && !failed) break;
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said });
-      return { ok: true, model: this.model, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: served, text: said, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true };
       return { ok: false, error: e.message };

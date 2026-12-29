@@ -10,8 +10,9 @@
 // Tools are the same six catalogue tools (model/tools.mjs); the guide service
 // executes them and checks every reply (model/honest.mjs).
 
+import { connect } from "node:net";
 import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
-import { openAiMessage } from "./sse.mjs";
+import { openAiMessage, failureFields, httpFailure } from "./sse.mjs";
 import { keyringKey } from "./anthropic.mjs";
 import { openAiContent, openAiLook } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
@@ -84,6 +85,7 @@ export class OpenAiCompat {
     runTool,
     key = () => keyringKey("openai"),
     envKey = null,
+    freeOnly = false,
     log = () => {},
     fetch: f = fetch,
     recall = () => "",
@@ -101,6 +103,7 @@ export class OpenAiCompat {
     this.runTool = runTool;
     this.key = key;
     this.envKey = envKey;
+    this.routing = freeOnly ? { provider: { max_price: { prompt: 0, completion: 0, request: 0, image: 0 } } } : {};
     this.log = log;
     this.fetch = f;
     this.history = [];
@@ -132,7 +135,16 @@ export class OpenAiCompat {
 
   async available() {
     if (!this.model) return false;
-    if (LOOPBACK.test(this.url)) return true;
+    if (LOOPBACK.test(this.url)) {
+      const url = new URL(this.url);
+      return new Promise((resolve) => {
+        const socket = connect({ host: url.hostname.replace(/^\[|\]$/g, ""), port: Number(url.port) || (url.protocol === "https:" ? 443 : 80) });
+        const finish = (ready) => { socket.destroy(); resolve(ready); };
+        socket.once("connect", () => finish(true));
+        socket.once("error", () => finish(false));
+        socket.setTimeout(1000, () => finish(false));
+      });
+    }
     return Boolean(await this.resolveKey());
   }
 
@@ -151,7 +163,7 @@ export class OpenAiCompat {
     let firstToken = null;
     let firstTool = null;
     let said = "";
-    let served = this.model;
+    let served;
     let used = null;
     const past = this.past(PAST); // the whole conversation, from where it is kept
     const messages = [
@@ -174,7 +186,7 @@ export class OpenAiCompat {
           method: "POST",
           signal: this.ctl.signal,
           headers,
-          body: JSON.stringify({ model: this.model, ...this.tuned, stream: true, tools, ...(more ? {} : { tool_choice: "none" }), messages: messages.map(({ shown, ...m }) => m) }),
+          body: JSON.stringify({ model: this.model, ...this.tuned, ...this.routing, stream: true, tools, ...(more ? {} : { tool_choice: "none" }), messages: messages.map(({ shown, ...m }) => m) }),
         });
         if (r.status === 400 || r.status === 404 || r.status === 415 || r.status === 422) {
           const why = await r.text();
@@ -186,9 +198,12 @@ export class OpenAiCompat {
             messages.push({ role: "user", content: BLIND });
             continue;
           }
-          throw refusal(r.status, why);
+          throw httpFailure(r, why, refusal(r.status, why));
         }
-        if (!r.ok) throw refusal(r.status, await r.text());
+        if (!r.ok) {
+          const detail = await r.text();
+          throw httpFailure(r, detail, refusal(r.status, detail));
+        }
         const res = await openAiMessage(r, (t) => {
           firstToken ??= Date.now() - at;
           said += t;
@@ -234,7 +249,7 @@ export class OpenAiCompat {
       return { ok: true, model: served, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true, used };
-      return { ok: false, error: e.message, status: e.status, used };
+      return { ok: false, ...failureFields(e), used };
     } finally {
       this.ctl = null;
     }
@@ -250,7 +265,7 @@ export class OpenAiCompat {
       method: "POST",
       signal,
       headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
-      body: JSON.stringify({ model: this.model, ...tuned, messages: [{ role: "system", content: system }, { role: "user", content: openAiLook(text, images) }] }),
+      body: JSON.stringify({ model: this.model, ...tuned, ...this.routing, messages: [{ role: "system", content: system }, { role: "user", content: openAiLook(text, images) }] }),
     });
     if (!r.ok) throw new Error(`the provider answered ${r.status}`);
     const res = await r.json();

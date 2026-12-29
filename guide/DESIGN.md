@@ -262,6 +262,7 @@ window is measured by what is NOT there.
 | W12 | Fetching a key does not lose the form. | a key is entered in the app window, which stays when the browser comes to the front | `stay` in `ui/main.tsx` |
 | W13 | As an app he reads like a chat. | one column; pages, search and earlier chats in a side bar that folds away; what waits for a yes stands under the words it belongs to; the question stays at the top while the answer grows | states `20` to `35`; `31c-app-long-chat` |
 | W14 | Nobody gets lost in the settings. | eight doors; every setting behind exactly one; the way back is always in view; every page can be asked, and the answer comes without leaving it | `areas` in `catalogue.json`; `test/settings.test.mjs`; states `36` to `36h` |
+| DV-5 | A question continues when its engine runs out. | Engine order and switching are adjustable. Known resets survive a restart. The answer names the engine and its reported model. A picked local model keeps the question on the computer. | `test/engine-fallback.test.mjs`, Models and switch-answer picture scenarios. Live check on an installed desktop pending. |
 
 **Two shapes, one window program.** Meta+Space opens the quick window:
 frameless, as tall as what it shows (W1, W2), gone on Escape or when focus

@@ -719,3 +719,13 @@ math { font-family: "DejaVu Math TeX Gyre", "STIX Two Math", "Noto Sans Math", m
 .g-foot .g-link { white-space: nowrap; }
 .g-foot > span:first-child { order: 2; flex-basis: 100%; text-align: center; }
 .g-foot > .g-spacer { display: none; }
+
+.g-engine-switch, .g-engine-controls label { display: inline-flex; gap: 0.4rem; align-items: center; }
+.g-engine-switch { margin-block: 0.65rem; }
+.g-engine-switch input, .g-engine-controls input { accent-color: var(--color-accent); }
+.g-app > .g-engine-controls { gap: 0.3rem; }
+.g-answer-engine { color: var(--ink-2); font-size: 0.82rem; margin-block: 0.5rem; }
+.g-answer-engine p { margin: 0.2rem 0; overflow-wrap: anywhere; }
+.g-app-list { list-style: none; padding: 0; margin: 0; }
+.g-engine-controls button { min-width: 2rem; }
+.g-engine-controls button, .g-engine-controls label { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }

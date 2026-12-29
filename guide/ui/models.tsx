@@ -8,7 +8,7 @@ import { api } from "./api";
 import { size, Speech } from "./speech";
 import { WhatWasUsed } from "./making";
 import { Icon, Menu } from "./rail";
-import type { Models as Choice, Priced, SpeechView, ThinkModel, ThinkView } from "./types";
+import type { EngineSettings, Models as Choice, Priced, SpeechView, ThinkModel, ThinkView } from "./types";
 
 const CLAUDE: Record<string, { name: string; note: string }> = {
   "claude:haiku": { name: "Claude Haiku", note: "The quickest." },
@@ -60,7 +60,7 @@ export function bySource(models: Choice): [string, string[]][] {
 /** At the top left, as in ChatGPT: who answers, and all the others one press away. */
 export function ModelMenu({ models, thinking, none, onPick, onMore }: { models: Choice; thinking?: ThinkView | null; none: boolean; onPick: (id: string) => void; onMore: () => void }) {
   const now = models.pick;
-  const name = now ? modelName(now, thinking) : models.served ? modelName(models.served, thinking) : "";
+  const name = models.served ? modelName(models.served, thinking) : models.label ? "Model not reported" : "";
   const groups = bySource(models);
   const row = (id: string, says: string, note?: string) => (
     <button key={id || "auto"} type="button" role="menuitemradio" aria-checked={now === id} onClick={() => (close.current?.(), now === id ? undefined : onPick(id))}>
@@ -73,12 +73,12 @@ export function ModelMenu({ models, thinking, none, onPick, onMore }: { models: 
   );
   const close = useRef<(() => void) | null>(null);
   return (
-    <Menu className="g-model" label={`Which model answers: ${name || "none yet"}`} button={<b>{none ? "Choose a model" : <>Virgil {name ? <span>{name}</span> : null}</>}</b>}>
+    <Menu className="g-model" label={name ? `Last answer by ${name}. Choose a model` : "Choose a model"} button={<b>{none ? "Choose a model" : <>Virgil {name ? <span>{name}</span> : null}</>}</b>}>
       {(shut) => {
         close.current = shut;
         return (
           <>
-            {models.given.length ? row("", "Automatic", "What this computer was set up with") : null}
+            {row("", "Automatic", "Follows the engine order in Models")}
             {groups.map(([from, ids]) => (
               <div key={from} role="group" aria-label={from}>
                 <p>{from}</p>
@@ -100,6 +100,70 @@ const money = (n: number) => (n === 0 ? "$0" : n < 0.1 ? `$${Number(n.toFixed(3)
 const cost = (m: Priced) => (m.input === 0 && m.output === 0 ? "Free, with limits" : `${money(m.input)} in, ${money(m.output)} out`);
 // 1 048 576 and 200 000 as people say them.
 const reads = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(1))}M` : `${Math.round(n / 1000)}K`);
+
+function EngineOrder({ models, onView, onTrouble }: {
+  models: Choice;
+  onView: (view: Choice) => void;
+  onTrouble: (text: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let open = true;
+    api<Choice>("/api/models/engines").then((view) => {
+      if (open) onView(view);
+    }).catch(() => {
+      if (open) onTrouble("Virgil couldn’t check the engines.");
+    });
+    return () => { open = false; };
+  }, [onView, onTrouble]);
+
+  const settings = models.engineSettings;
+  if (!settings || !models.engines?.length) return null;
+  const save = async (change: Partial<EngineSettings>) => {
+    setBusy(true);
+    try {
+      onView(await api<Choice>("/api/models/engines", { ...settings, ...change }));
+    } catch (e) {
+      onTrouble((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const move = (at: number, step: number) => {
+    const order = [...settings.order];
+    [order[at], order[at + step]] = [order[at + step], order[at]];
+    void save({ order });
+  };
+
+  return (
+    <section aria-label="Engine order">
+      <h3>Engine order</h3>
+      <p className="g-quiet">Your chosen model or the computer’s preferred engine goes first. A local pick keeps the conversation on this computer.</p>
+      <label className="g-engine-switch">
+        <input type="checkbox" checked={settings.switching} disabled={busy} onChange={(e) => void save({ switching: e.target.checked })} />
+        Switch engines automatically
+      </label>
+      <ul className="g-app-list">
+        {models.engines.map((engine, at, all) => (
+          <li className="g-app" key={engine.id}>
+            <div >
+              <b>{engine.name}</b>
+              <span>{engine.state}{engine.id === "codex-cli" ? " · answers only" : ""}</span>
+            </div>
+            <div className="g-app-do g-engine-controls">
+              <button type="button" className="g-ghost small" aria-label={`Move ${engine.name} up`} disabled={busy || at === 0} onClick={() => move(at, -1)}>↑</button>
+              <button type="button" className="g-ghost small" aria-label={`Move ${engine.name} down`} disabled={busy || at === all.length - 1} onClick={() => move(at, 1)}>↓</button>
+              <label>
+                <input type="checkbox" aria-label={`Use ${engine.name} automatically`} checked={engine.enabled} disabled={busy} onChange={(e) => void save({ off: e.target.checked ? settings.off.filter((id) => id !== engine.id) : [...settings.off, engine.id] })} />
+                {engine.enabled ? "On" : "Off"}
+              </label>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export type ModelsProps = {
   models: Choice;
@@ -128,7 +192,7 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
   const own = models.kept && models.vendors.find((v) => v.id === models.kept!.vendor);
   const now = models.pick;
   // Which one it is, said first; "automatic" says who answered last.
-  const using = models.own ? `${modelName(models.own.model)}, through ${own ? own.label : models.own.vendor}` : models.pick ? modelName(models.pick, thinking) : models.name === "none" ? "" : models.served ? modelName(models.served, thinking) : "";
+  const using = models.label ?? (models.served ? modelName(models.served, thinking) : "");
   const claude = models.choices.filter((c) => c.startsWith("claude:"));
   const free = models.choices.filter(freeOnline);
   const paid = (models.keys ?? []).map((k) => ({ ...k, models: k.models.filter((m) => !freeOnline(`key:${k.vendor}:${m}`)) })).filter((k) => k.models.length);
@@ -157,9 +221,10 @@ export function Models({ models, thinking, speech, onModels, onView, onThinking,
     <section className="g-models" aria-label="Models">
       <h2>Thinking</h2>
       <p className="g-quiet">
-        {using ? <b>Now: {using}. </b> : null}
+        {using ? <b>Last answer by {using}. </b> : null}
         For wishes in your own words. Settings by name, music and opening apps need no model.
       </p>
+      <EngineOrder models={models} onView={onView} onTrouble={onTrouble} />
       <p className="g-models-more">
         <button type="button" className="g-say" aria-expanded={market} onClick={() => setMarket(!market)}>
           {market ? "Close what I have and what it costs" : "What I have, what it costs, and what else there is"}

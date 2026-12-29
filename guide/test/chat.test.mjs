@@ -148,8 +148,12 @@ test("the service: words come one by one, all is remembered, and asking again le
   writeFileSync(
     join(dir, "claude"),
     `#!${process.execPath}
+if (process.argv[2] === "auth") {
+  console.log(JSON.stringify({ loggedIn: true, authMethod: "claude.ai" }));
+  process.exit(0);
+}
 require("readline").createInterface({ input: process.stdin }).on("line", () => {
-  console.log(JSON.stringify({ type: "system", model: "claude-opus-5-6" }));
+  console.log(JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none", model: "claude-opus-5-6" }));
   console.log(JSON.stringify({ type: "result", result: "From the other one.", is_error: false }));
 });
 `,

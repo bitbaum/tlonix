@@ -142,5 +142,8 @@ export type Playing = { playing: boolean; name?: string; country?: string; tags?
 /** Which model answers: the choices, the pick ("" is automatic), and the person's own. */
 /** The person's ChatGPT plan (server/model/chatgpt.mjs). */
 export type ChatGptView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean; models: { id: string; name: string }[] };
-export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; kept: { vendor: string; model: string } | null; keys?: { vendor: string; models: string[] }[]; given: { kind: string; model: string; pays?: boolean }[]; claudePlan?: string; chatgpt?: ChatGptView | null; instead?: string | null; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
+export type EngineSettings = { order: string[]; off: string[]; switching: boolean };
+export type EngineStatus = { id: string; name: string; state: string; enabled: boolean };
+export type AnswerEngine = { label?: string; notice?: string; unavailable?: boolean };
+export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; kept: { vendor: string; model: string } | null; keys?: { vendor: string; models: string[] }[]; given: { kind: string; model: string; pays?: boolean }[]; claudePlan?: string; chatgpt?: ChatGptView | null; instead?: string | null; served: string | null; label?: string; engines?: EngineStatus[]; engineSettings?: EngineSettings; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
 export type Shelf = { id: string; title: string; apps: App[] };

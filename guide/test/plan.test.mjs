@@ -156,14 +156,11 @@ test("a limit is said in plain words, a token that ran out is renewed, a broken 
   assert.match((await p.ask("x", () => {})).error, /broke off/);
 });
 
-test("a plan goes before a key that pays; a model on this computer before both", async () => {
-  const names = async (plan, url) => {
-    const p = makeProvider("auto", { model: "m", openai: { url, model: "x", envKey: "k" }, claude: { command: "claude", plan: async () => plan } });
-    return (await p.pick())[0];
-  };
-  assert.equal(await names("max", "https://openrouter.ai/api/v1"), "claude-cli");
-  assert.equal(await names("", "https://openrouter.ai/api/v1"), "openai-compat");
-  assert.equal(await names("max", "http://127.0.0.1:8080/v1"), "openai-compat", "that one costs nothing");
+test("automatic includes a configured Claude plan and local server, and ignores hosted environment keys", () => {
+  const given = { model: "stand-in", claude: { command: "claude", mcp: {}, plan: async () => "max" } };
+  const make = (url) => makeProvider("auto", { ...given, openai: { url, model: "stand-in", envKey: "test-key" } });
+  assert.deepEqual([...make("https://openrouter.ai/api/v1").candidates.keys()], ["claude-cli"]);
+  assert.deepEqual([...make("http://127.0.0.1:8080/v1").candidates.keys()], ["claude-cli", "openai-compat"]);
 });
 
 test("signing in uses the plan at once; with a key, the plan that could do it is named", async () => {
