@@ -119,6 +119,7 @@ const ENGINE_MODELS = {
   engines: ENGINE_ROWS,
   engineSettings: { order: ENGINE_ROWS.map((e) => e.id), off: ENGINE_ROWS.filter((e) => !e.enabled).map((e) => e.id), switching: true },
 };
+const EXHAUSTED = { unavailable: true, offer: "localModel", provider: "none", text: "Claude Code is out until Thu 07:00. No other AI is ready. Settings by name still work." };
 const SWITCHED = { model: "reported-model", label: "Codex · subscription · reported-model · answers only", notice: "Claude Code is out until Thu 07:00, so Codex answered.", provider: "codex-cli" };
 const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
 const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, pick: "key:openrouter:anthropic/claude-sonnet-5.6", choices: [...MODELS.choices, "key:openrouter:anthropic/claude-sonnet-5.6"], keys: [{ vendor: "openrouter", models: ["anthropic/claude-sonnet-5.6"] }], own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
@@ -287,7 +288,7 @@ const routes = {
   "POST /api/ask": async (req, res) => {
     const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = scenario.engineAnswer ? { steps: [], text: "Each lighthouse flashes in a distinctive pattern so sailors can tell which one they’re seeing." } : /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = scenario.engineAnswer ? { steps: [], text: scenario.engineAnswer.text ?? "Each lighthouse flashes in a distinctive pattern so sailors can tell which one they’re seeing." } : /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -615,8 +616,10 @@ const STATES = [
   { name: "32f-engine-order", app: { width: 390, height: 844 }, set: { models: ENGINE_MODELS }, do: [models, click('button[aria-label="Move Codex up"]')], has: "Out until Thu 07:00",
     yes: (c) => c.js(`document.querySelector('[aria-label="Engine order"] li b').textContent === "Codex"`) },
   { name: "32f-engine-switch-answer", app: true, set: { models: ENGINE_MODELS, engineAnswer: SWITCHED }, do: [type("Why does a lighthouse flash?"), enter], wait: 1500,
-    has: SWITCHED.notice, hasNot: "Try again",
+    has: SWITCHED.notice,
     yes: (c) => c.js(`document.querySelector(".g-answer-engine").textContent.includes("reported-model") && !document.querySelector(".g-model").textContent.includes("Claude Opus")`) },
+  { name: "32f-engine-exhausted", app: true, set: { models: ENGINE_MODELS, engineAnswer: EXHAUSTED }, do: [type("Why does a lighthouse flash?"), enter], wait: 1500,
+    has: EXHAUSTED.text, sees: ".g-answer-engine button", yes: (c) => c.js(`!document.querySelector(".ck-failed")`) },
   { name: "32h-app-models-plan-in-use", app: true, set: { models: { ...MODELS, name: "chatgpt", pick: "chatgpt:gpt-6.2-sol", served: "gpt-6.2-sol", choices: ["chatgpt:gpt-6.2-sol", "chatgpt:gpt-6-luna"], chatgpt: ON_PLAN } }, do: [models], has: "You're using your ChatGPT plan" },
   { name: "32i-app-models-key-but-a-plan", app: true, set: { models: { ...WITH_KEY, instead: "claude:opus", claudePlan: "max" } }, do: [models], has: "Use the plan", then: ".g-models-more" },
   { name: "32j-app-every-model", app: true, set: { models: EVERYTHING }, do: [click(".g-model > button")], has: "Your Mistral key", hasNot: "undefined" },

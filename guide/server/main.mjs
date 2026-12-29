@@ -1690,7 +1690,8 @@ async function serve() {
     },
     "POST /mcp/call": async (req) => {
       const { name, args, session } = await readJson(req);
-      if (!provider.acceptsMcp(session)) return { error: "That answer has ended." };
+      if (session && !provider.acceptsMcp(session)) return { error: "That answer has ended." };
+      if (!session && turnBusy) return { error: "Virgil is still answering the last question." };
       return { result: await tool(name, args) };
     },
   };

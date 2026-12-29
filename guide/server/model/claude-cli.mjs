@@ -131,7 +131,7 @@ export class ClaudeCli {
     }
     if (ev.type === "system" && ev.subtype === "init") {
       this.served = ev.model ?? null;
-      this.plan = ev.apiKeySource === "none";
+      this.plan = ev.apiKeySource == null ? null : ev.apiKeySource === "none";
     }
     const t = this.turn;
     if (!t) return;

@@ -66,7 +66,10 @@ export function resetTime(message, headers, now = Date.now()) {
   const date = /^([a-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i.exec(marker);
   const month = date ? months.indexOf(date[1].slice(0, 3).toLowerCase()) : -1;
   const remainder = date ? marker.slice(date[0].length) : iso ? marker.slice(iso.length) : marker;
-  const atClock = /^(?:[,\s]+| at )*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|^(?:[,\s]+| at )*(\d{1,2}):(\d{2})\b/i.exec(remainder);
+  const separator = / at |[,\s]/iy;
+  let clockStart = 0;
+  while (separator.test(remainder)) clockStart = separator.lastIndex;
+  const atClock = /^(?:(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|(\d{1,2}):(\d{2})\b)/i.exec(remainder.slice(clockStart));
   if (!iso && month < 0 && !atClock) return null;
   const zone = /\(([A-Za-z_]+(?:\/[A-Za-z_0-9+-]+)+|UTC)\)/.exec(marker)?.[1] ?? (/\bUTC\b/.test(remainder) ? "UTC" : undefined);
   try {

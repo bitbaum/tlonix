@@ -9,7 +9,7 @@ import { answerLabel, Cooldowns, Engines, publicAnswer, spokenAnswer, TurnAction
 import { classify, resetTime, when } from "../server/model/outof.mjs";
 import { makeProvider } from "../server/model/provider.mjs";
 
-const CLAUDE = "You've hit your weekly limit Â· resets Dec 31";
+const CLAUDE = "You've hit your weekly limit · resets Dec 31";
 
 test("documented and observed provider diagnostics", () => {
   const fixtures = [
@@ -37,6 +37,7 @@ test("documented and observed provider diagnostics", () => {
 test("resets use calendar dates, local wall clocks, explicit zones, epochs and retry hints", () => {
   const now = +new Date(2026, 11, 29, 10, 48);
   assert.equal(resetTime(CLAUDE, null, now), +new Date(2026, 11, 31));
+  assert.equal(resetTime(`resets Dec 31,${"\t".repeat(4096)} later`, null, now), +new Date(2026, 11, 31));
   assert.equal(resetTime("resets 3pm", null, now), +new Date(2026, 11, 29, 15));
   assert.equal(resetTime("resets 3pm", null, +new Date(2026, 11, 31, 16)), +new Date(2027, 0, 1, 15));
   assert.equal(resetTime("resets Jan 2", null, now), +new Date(2027, 0, 2));
@@ -152,7 +153,7 @@ test("exhausted engines produce a calm Models offer, with no raw diagnostic in t
   const wire = publicAnswer({ ...r, error: privateLine, detail: privateLine }, r.text);
   assert.match(wire.text, /^Claude Code is out.*Settings by name still work/);
   assert.deepEqual([wire.unavailable, wire.offer], [true, "localModel"]);
-  assert.doesNotMatch(JSON.stringify({ events, wire, spoken: spokenAnswer(wire), saved: wire.text }), /DEBUG|weekly limit|Â/);
+  assert.doesNotMatch(JSON.stringify({ events, wire, spoken: spokenAnswer(wire), saved: wire.text }), /DEBUG|weekly limit|resets Dec 31/);
   assert.match(logs.join("\n"), /DEBUG private transport line/);
   assert.equal(answerLabel("codex-cli", "subscription", undefined, false), "Codex · subscription · model not reported · answers only");
 });

@@ -123,8 +123,8 @@ function EngineOrder({ models, onView, onTrouble }: {
     setBusy(true);
     try {
       onView(await api<Choice>("/api/models/engines", { ...settings, ...change }));
-    } catch (e) {
-      onTrouble((e as Error).message);
+    } catch {
+      onTrouble("Virgil couldn’t save the engine settings. Try again.");
     } finally {
       setBusy(false);
     }

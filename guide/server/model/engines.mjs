@@ -9,6 +9,13 @@ export const engineName = (id) => names[id] ?? byokVendor(id.slice(4))?.label ??
 export const NO_ANSWER = "Virgil couldn’t get an answer. Settings by name still work.";
 const funding = { "codex-cli": "subscription", chatgpt: "subscription", free: "free", local: "on this computer", ollama: "on this computer", "openai-compat": "on this computer" };
 
+function engineFunding(id, provider) {
+  if (provider.auth) return provider.auth;
+  if (id !== "claude-cli") return funding[id] ?? "key";
+  if (provider.plan == null) return "payment source not reported";
+  return provider.plan ? "subscription" : "key";
+}
+
 export function engineSettings(saved) {
   const order = Array.isArray(saved?.order) ? saved.order.filter((id) => DEFAULT_ORDER.includes(id)) : [];
   const off = Array.isArray(saved?.off) ? saved.off.filter((id) => DEFAULT_ORDER.includes(id)) : ["own:xai", "chatgpt"];
@@ -199,7 +206,7 @@ export class Engines {
       const failure = classify(r.ok ? { ...r, text: r.text || streamed } : r);
       if (r.ok && failure.kind === "other") {
         this.last = [id, p];
-        const auth = p.auth ?? (id === "claude-cli" ? (p.plan === false ? "key" : "subscription") : funding[id] ?? "key");
+        const auth = engineFunding(id, p);
         const notice = out.length ? `${down(out[0])}, so ${engineName(id)} answered.`
           : previous ? `${engineName(previous)} couldn’t answer, so ${engineName(id)} answered.` : "";
         const answer = r.text || streamed;
