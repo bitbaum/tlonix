@@ -26,9 +26,10 @@ test("signed out, nothing is asked of the products", async () => {
 });
 
 test("one part that fails leaves the others", async () => {
-  const { our } = await stand((name) => (name === "loki_sites" ? { isError: true, text: "being updated" } : name === "loki_sessions" ? ok({ strange: 1 }) : ok({ projects: [{ name: "a" }], pending: [] })));
+  const { our } = await stand((name) => (name === "loki_sites" ? { isError: true, text: "being updated" } : name === "loki_sessions" ? ok({ strange: 1 }) : ok({ projects: [{ name: "a" }], machines: [{ id: "m1", name: "bitbaum", online: true }], pending: [] })));
   const { parts } = await our.read("loki");
   assert.deepEqual(parts.projects.list, [{ name: "a" }]);
+  assert.deepEqual(parts.machines.list, [{ id: "m1", name: "bitbaum", online: true }]);
   assert.equal(parts.sites.error, "being updated");
   assert.match(parts.sessions.error, /does not know/);
 });

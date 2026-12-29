@@ -15,6 +15,35 @@ type Part<T> = { list?: T[]; error?: string };
 type View = { app: string; name: string; site: string; account: AccountView; parts?: Record<string, Part<any>>; at?: number };
 type Project = { name: string; description: string | null; liveUrl: string | null; builderPref: string | null; lastDispatchAt: string | null };
 type Session = { session: string; builder: string; reportedAt: string | null; openUrl: string };
+type FleetTool = { id: string; label: string; ready: boolean; status: string; plan?: string | null; limitNote?: string | null };
+type FleetOffload = {
+  fromName: string;
+  pressure: { kind: string; severity: string; detail: string };
+  target: { id: string; machineId: string | null; channel: "cloud" | "local"; name: string; server: boolean; reason: string };
+  summary: string;
+};
+type FleetDevice = {
+  id: string;
+  machineId: string | null;
+  channel: "cloud" | "local";
+  name: string;
+  kind: "laptop" | "server" | "cloud";
+  online: boolean;
+  alwaysOn: boolean;
+  lastSeenAt: string | null;
+  cpus: number | null;
+  load1: number | null;
+  memTotalGb: number | null;
+  memFreeGb: number | null;
+  diskTotalGb: number | null;
+  diskFreeGb: number | null;
+  gpus: string[];
+  openTabs: string[];
+  zellijSessions: string[];
+  tools: FleetTool[];
+  terminalUrl: string;
+  offload: FleetOffload | null;
+};
 type Site = { id: string; name: string; previewUrl: string; publicUrl: string; online: boolean; unpublishedChanges: boolean; build: { status: string; error: string | null } | null };
 type Pending = { id: string; type: string; title: string; description?: string | null; reasoning?: string | null };
 type CatEvent = { id: string; title: string; start: string; end: string | null; all_day: boolean; where: string | null; url: string | null };
@@ -25,7 +54,7 @@ type Act = (act: string, args: object, said: string) => Promise<boolean>;
 
 const APP = new URLSearchParams(location.search).get("app") === "orangecat" ? "orangecat" : "loki";
 const PAGES: Record<string, [string, string][]> = {
-  loki: [["ask", "Ask Loki"], ["projects", "Projects"], ["sessions", "Working now"], ["sites", "Websites"], ["waiting", "Waiting for you"]],
+  loki: [["ask", "Ask Loki"], ["devices", "Devices"], ["projects", "Projects"], ["sessions", "Working now"], ["sites", "Websites"], ["waiting", "Waiting for you"]],
   orangecat: [["today", "Today"], ["talk", "Talk"], ["todos", "To-dos"], ["bots", "Bots"], ["waiting", "Waiting for you"]],
 };
 const EVERY = 3 * 60_000; // read again while the window is looked at
@@ -263,6 +292,84 @@ function ThisComputer() {
       <p>{v.said}</p>
       {v.code ? <p className="g-code">{v.code}</p> : !v.key && <button className="g-primary" disabled={busy} onClick={() => void connect()}>Connect this computer</button>}
     </section>
+  );
+}
+
+function Devices({ part, act }: { part?: Part<FleetDevice>; act: Act }) {
+  const [moving, setMoving] = useState("");
+  return (
+    <>
+      <List part={part} none="No computers or servers are reporting to Loki yet.">
+        {(list) => (
+          <ul className="o-list">
+            {list.map((d) => {
+              const kindLabel = d.kind === "server" ? "Always-on server" : d.kind === "cloud" ? "Loki Cloud" : "Computer";
+              const specs = [
+                d.online ? "Online" : "Offline",
+                kindLabel,
+                d.memFreeGb !== null && d.memTotalGb !== null ? `${d.memFreeGb}/${d.memTotalGb} GB RAM free` : null,
+                d.diskFreeGb !== null && d.diskTotalGb !== null ? `${d.diskFreeGb}/${d.diskTotalGb} GB disk free` : null,
+                d.cpus !== null && d.load1 !== null ? `load ${d.load1.toFixed(1)} on ${d.cpus} cores` : null,
+                d.gpus.length ? d.gpus.join(", ") : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              const toolsLine = d.tools
+                .map((t) => `${t.label}: ${t.limitNote ? `${t.status} (${t.limitNote})` : t.status}`)
+                .join(" · ");
+              const movableTab = d.openTabs.find((t) => t.toLowerCase() !== "loki-home");
+              return (
+                <li key={d.id}>
+                  <div className="o-line">
+                    <b>{d.name}</b>
+                    <span className="o-row">
+                      {d.online && <Out to={d.terminalUrl}>Open terminal</Out>}
+                    </span>
+                  </div>
+                  <p className="g-quiet">{specs}</p>
+                  {toolsLine && <p className="g-quiet">AI tools: {toolsLine}</p>}
+                  {d.zellijSessions.length > 0 && (
+                    <p className="g-quiet">Zellij sessions: {d.zellijSessions.join(", ")}</p>
+                  )}
+                  {d.offload && d.online && (
+                    <div className="o-here">
+                      <p>{d.offload.summary}</p>
+                      {movableTab ? (
+                        <button
+                          className="g-primary"
+                          disabled={moving === d.id}
+                          onClick={async () => {
+                            setMoving(d.id);
+                            await act(
+                              "move",
+                              {
+                                session: movableTab,
+                                targetChannel: d.offload!.target.channel,
+                                targetMachine: d.offload!.target.machineId ?? undefined,
+                                sourceChannel: d.channel,
+                              },
+                              `Moving ${movableTab} to ${d.offload!.target.name}.`,
+                            );
+                            setMoving("");
+                          }}
+                        >
+                          {moving === d.id ? "Moving…" : `Move ${movableTab} to ${d.offload.target.name}`}
+                        </button>
+                      ) : (
+                        <Out to={d.offload.target.machineId ? `https://loki.orangecat.ch/terminal?source=machine&machine=${encodeURIComponent(d.offload.target.machineId)}` : "https://loki.orangecat.ch/terminal?source=cloud"}>
+                          Open {d.offload.target.name} terminal
+                        </Out>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </List>
+      <ThisComputer />
+    </>
   );
 }
 
@@ -565,6 +672,7 @@ function Own() {
         ) : (
           <div className="o-page" key={page}>
             <h1>{PAGES[APP].find(([id]) => id === page)?.[1]}</h1>
+            {page === "devices" && <Devices part={parts?.machines} act={act} />}
             {page === "projects" && <Projects part={parts?.projects} act={act} />}
             {page === "sessions" && <Sessions part={parts?.sessions} />}
             {page === "sites" && <Sites part={parts?.sites} act={act} />}

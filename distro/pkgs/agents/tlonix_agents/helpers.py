@@ -37,6 +37,12 @@ HELPERS = {
         "remove": ["codex", "mcp", "remove", "tlonix"],
         "config": "~/.codex/config.toml",
     },
+    "agy": {
+        "name": "Antigravity",
+        "skill": "~/.agents/skills/tlonix",
+        "config": "~/.gemini/antigravity-cli/settings.json",
+        "by_hand": "Antigravity reads your shared ~/.agents/skills/tlonix skill automatically once linked.",
+    },
     "opencode": {
         "name": "opencode",
         "told": "opencode/opencode.json",

@@ -35,6 +35,7 @@ export const OUR_APPS = {
     reads: {
       projects: { tool: "loki_projects", in: "projects" },
       sessions: { tool: "loki_sessions", in: "sessions" },
+      machines: { tool: "loki_machines", in: "machines" },
       sites: { tool: "loki_sites", in: "sites" },
       waiting: { tool: "loki_pending_approvals", in: "pending" },
     },
@@ -42,6 +43,15 @@ export const OUR_APPS = {
       decide: (a) => ["loki_decide", { action_id: id(a.id), decision: either(a.yes, "approve", "reject") }],
       work: (a) => ["loki_dispatch", { project: words(a.project, 80, "the project"), task: words(a.task, 4000, "the work") }],
       site: (a) => ["loki_build_site", { name: words(a.name, 80, "the name"), words: words(a.words, 4000, "what it is about") }],
+      move: (a) => [
+        "loki_move_work",
+        {
+          session: words(a.session, 120, "the session"),
+          ...(a.targetMachine ? { target_machine: words(a.targetMachine, 120, "the machine") } : {}),
+          ...(a.targetChannel === "cloud" || a.targetChannel === "local" ? { target_channel: a.targetChannel } : {}),
+          ...(a.sourceChannel === "cloud" || a.sourceChannel === "local" ? { source_channel: a.sourceChannel } : {}),
+        },
+      ],
     },
   },
   orangecat: {
