@@ -61,6 +61,7 @@ let
   zellij = pkgs.callPackage ../pkgs/zellij { };
   # Ghostty, told where Tlonix's colours are.
   ghostty = pkgs.callPackage ../pkgs/ghostty { inherit (look) colours; };
+  pty = pkgs.callPackage ../pkgs/pty { };
 
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
@@ -241,9 +242,9 @@ let
     else if cfg.terminal == "ghostty" then
       "${lib.getExe ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
-      lib.getExe pkgs.alacritty
+      "${lib.getExe pkgs.alacritty} -e ${lib.getExe pty} alacritty"
     else if cfg.terminal == "wezterm" then
-      lib.getExe pkgs.wezterm
+      "${lib.getExe pkgs.wezterm} start -- ${lib.getExe pty} wezterm"
     else
       "konsole";
 
@@ -1164,6 +1165,7 @@ in
           sky
           look
           desktop
+          pty
           terminalDesktopItem
           konsoleDefaults
           music

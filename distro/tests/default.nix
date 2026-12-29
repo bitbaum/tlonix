@@ -1987,6 +1987,46 @@ in
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
+
+  # Transparent live-attach PTY shim for vanilla terminals (Alacritty, WezTerm).
+  pty-shim =
+    let
+      eval =
+        extra:
+        (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+              time.timeZone = "Europe/Lisbon";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.systemd-boot.enable = true;
+            }
+            extra
+          ];
+        }).config;
+      pty = pkgs.callPackage ../pkgs/pty { };
+      alacritty = eval { tlonix.terminal = "alacritty"; };
+      wezterm = eval { tlonix.terminal = "wezterm"; };
+    in
+    assert lib.any (p: lib.getName p == "tlonix-pty") alacritty.environment.systemPackages;
+    assert lib.any (p: lib.getName p == "tlonix-pty") wezterm.environment.systemPackages;
+    pkgs.runCommand "tlonix-pty-shim-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          pkgs.coreutils
+        ];
+        inherit pty;
+      }
+      ''
+        bash ${./pty-shim.sh} | tee $out
+      '';
 }
 # The image: `installer` needs no machine; `live` and `install` start the
 # image in one (image.nix).
