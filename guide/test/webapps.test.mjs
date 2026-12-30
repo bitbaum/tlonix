@@ -122,6 +122,7 @@ test("Loki opens the full workspace even with the local guide running", async ()
   const compute = await webLaunch("loki", env, appPage("loki", "compute"));
   assert.equal(compute.args[0], "--app=https://loki.orangecat.ch/compute");
   const entry = desktopEntry(WEB_APPS.find((a) => a.id === "loki"));
-  assert.match(entry, /^Exec=tlonix-guide web loki local$/m);
+  assert.match(entry, /^Actions=Compute;$/m);
+  assert.doesNotMatch(entry, /LocalChats|web loki local/);
   assert.match(entry, /^Exec=tlonix-guide web loki compute$/m);
 });

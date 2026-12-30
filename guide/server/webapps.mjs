@@ -52,15 +52,11 @@ export function desktopEntry(app, icon = "applications-internet") {
     `StartupWMClass=${PREFIX}${app.id}`,
     "X-Tlonix-Added-By=Virgil",
     ...(app.id === "loki" ? [
-      "Actions=Compute;LocalChats;",
+      "Actions=Compute;",
       "",
       "[Desktop Action Compute]",
       "Name=Compute",
       "Exec=tlonix-guide web loki compute",
-      "",
-      "[Desktop Action LocalChats]",
-      "Name=Local chats",
-      "Exec=tlonix-guide web loki local",
     ] : []),
     "",
   ].join("\n");
@@ -116,8 +112,8 @@ export async function removeWebApp(id, dir = applicationsDir()) {
 export async function addStandardApps(file, dir = applicationsDir()) {
   const given = new Set((await readFile(file, "utf8").catch(() => "")).split("\n").filter(Boolean));
   const fresh = WEB_APPS.filter((a) => a.category === "bitbaum" && !given.has(a.id)).map((a) => a.id);
-  // Existing menu entries already invoke the new launcher. Add the two
-  // shortcuts only to an unchanged, generated entry, never to a custom one.
+  // Existing menu entries already invoke the new launcher. Add the Compute
+  // shortcut only to an unchanged, generated entry, never to a custom one.
   if (given.has("loki")) {
     const file = fileOf("loki", dir);
     const entry = desktopEntry(webApp("loki"), "tlonix-web-loki");
