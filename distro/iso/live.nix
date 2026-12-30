@@ -220,9 +220,9 @@ in
   system.installer.channel.enable = false;
 
   # ── What an installed machine is built from ─────────────────────────────
-  # The installer writes a flake that names this NixOS and this Tlonix by
-  # their hashes (lock.nix). Both are on the stick, and so is Loki's source:
-  # Tlonix's own lock names it, and an install with no network cannot fetch it.
+  # The installer writes a flake that names this NixOS, this Tlonix and the
+  # Loki source Tlonix pins, by their hashes (lock.nix). All three are on
+  # the stick, so an install with no network fetches none of them.
   system.extraDependencies = [
     nixpkgs.outPath
     self.outPath

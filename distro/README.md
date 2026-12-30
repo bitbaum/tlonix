@@ -295,8 +295,8 @@ packages as it is, started by `tlonix-installer` with settings of our own:
   one change, `the-machine-is-a-flake.patch`: beside `configuration.nix` it
   writes `flake.nix` (the file of `distro/template/`, unchanged) and a
   `flake.lock` that names the NixOS and the Tlonix the image was built from,
-  and it installs that flake (`nixos-install --flake`). The stick also
-  carries Loki's source, which Tlonix's own lock names, so that install
+  and the Loki source that Tlonix pins, and it installs that flake
+  (`nixos-install --flake`). The stick carries all three, so that install
   needs no network. Logging in
   automatically, if ticked, is set for the desktop and not for the text
   console, and only if the disk is encrypted. Nix is told to keep copying from the stick's store when there is

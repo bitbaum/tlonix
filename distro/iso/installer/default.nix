@@ -5,7 +5,7 @@
 #   the job       NixOS's own job that writes configuration.nix and installs,
 #                 with the-machine-is-a-flake.patch applied
 #   flake.nix     the project's template, as `nix flake init -t` gives it
-#   flake.lock    the NixOS and the Tlonix the image was built from
+#   flake.lock    the NixOS, the Tlonix and the Loki source the image was built from
 #
 # Built by: nix build .#installer   (x86_64-linux)
 {

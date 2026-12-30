@@ -196,8 +196,8 @@ NixOS, with Tlonix switched on, described by four files in `/etc/nixos`:
   zone, language, keyboard and user.
 - `hardware-configuration.nix` describes the disk, and how it is unlocked.
 - `flake.lock` names the exact version of NixOS and of Tlonix the image was
-  built from. The stick also carries Loki's source, which that Tlonix pins,
-  so the first install needs no network for it.
+  built from, and the Loki source that Tlonix pins. The stick carries all
+  three, so the first install needs no network for them.
 
 From there it is a Tlonix like any other, and the rest of this page applies:
 "Check it", "Network calls", "Undo".
