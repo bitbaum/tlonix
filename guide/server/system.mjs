@@ -512,6 +512,10 @@ export class SystemChanges {
       await rm(p.stage, { recursive: true, force: true });
       await cp(this.flakeDir, p.stage, { recursive: true, filter: (src) => !/\/(result|\.git)$/.test(src) });
       await makeWritable(p.stage);
+      // The copy is what gets built. Without the lock, Nix would resolve the
+      // inputs again, and a machine with no network cannot do that.
+      const lock = join(this.flakeDir, "flake.lock");
+      if (await readOr(lock, null)) await cp(lock, join(p.stage, "flake.lock"));
       for (const f of p.files) {
         await mkdir(dirname(join(p.stage, f.rel)), { recursive: true });
         await writeFile(join(p.stage, f.rel), f.after);

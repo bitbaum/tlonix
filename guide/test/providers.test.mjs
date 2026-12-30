@@ -273,6 +273,7 @@ test("a staged copy of a read-only flake can still be edited for the build", asy
   mkdirSync(flake);
   mkdirSync(bin);
   writeFileSync(join(flake, "flake.nix"), "{ outputs = _: { }; }\n");
+  writeFileSync(join(flake, "flake.lock"), "{ \"version\": 7 }\n");
   writeFileSync(join(flake, "configuration.nix"), "{\n  time.timeZone = \"Europe/Lisbon\";\n}\n");
   chmodSync(join(flake, "configuration.nix"), 0o444);
   chmodSync(join(flake, "flake.nix"), 0o444);
@@ -301,6 +302,7 @@ exit 0
     assert.equal(built.status, "built", built.progress);
     const staged = join(dir, "work", `stage-${p.id.slice(0, 8)}`, "configuration.nix");
     assert.match(readFileSync(staged, "utf8"), /Europe\/Madrid/);
+    assert.equal(readFileSync(join(dir, "work", `stage-${p.id.slice(0, 8)}`, "flake.lock"), "utf8"), "{ \"version\": 7 }\n");
     assert.equal(readFileSync(join(flake, "configuration.nix"), "utf8"), "{\n  time.timeZone = \"Europe/Lisbon\";\n}\n");
   } finally {
     process.env.PATH = pathWas;

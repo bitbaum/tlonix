@@ -227,6 +227,11 @@ assert same;
             "${asAlice "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"}"
         ).strip()
         assert same == fresh.succeed("readlink -f /run/current-system").strip(), same
+        # A copy of the same files, as Virgil makes, must rebuild the same system.
+        copied = fresh.succeed(
+            "${asAlice "rm -rf /tmp/flake-copy && cp -a /etc/nixos /tmp/flake-copy && nix build --no-link --print-out-paths /tmp/flake-copy#nixosConfigurations.tlonix.config.system.build.toplevel"}"
+        ).strip()
+        assert copied == same, copied
         proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")
         print(proposed)
         import json
