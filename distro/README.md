@@ -106,7 +106,7 @@ things a person does with the machine. Each level answers `--help`.
 | Command | What it does |
 | --- | --- |
 | `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, how the automatic updates are going, and the World each desktop shows |
-| `tlonix update` | gets the newest versions now, through the same service as the hourly look, says what changed and asks before using them (`--yes` answers for you). With `tlonix.updates.enable = false` it runs the two commands by hand, printed first |
+| `tlonix update` | gets the newest versions now, through the same service as the hourly look, says what changed and asks before using them (`--yes` answers for you). After they are used, Loki's agent is restarted if it reports no running task; if it is at work, it waits until the next login. With `tlonix.updates.enable = false` it runs the two commands by hand, printed first |
 | `tlonix rollback` | switches back to the system before, the same way (`--yes` answers for you) |
 | `tlonix generations` | the earlier systems, and which one runs |
 | `tlonix world list` | the Worlds, and which one each desktop shows |
@@ -332,6 +332,7 @@ only.
 | `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
 | `tlonix.loki.enable` | `false` | Lets a person put this computer on their [Loki](https://loki.orangecat.ch) account with `tlonix-loki sign-in`, so that work can be sent to it from anywhere. See "On your Loki account". |
 | `tlonix.loki.url` | `"https://loki.orangecat.ch"` | The Loki it joins. |
+| `tlonix.loki.screenHelper` | `false` | Starts Loki Desktop with `--screen-helper` in the graphical session, so that a paired computer can be viewed and controlled from Loki. Needs `tlonix.loki.enable`. See "Remote screen and control". |
 | `tlonix.steady.enable` | `true` | The desktop comes before programs, and programs before background builds; memory is kept for it. Out of memory, a program is closed and not the desktop, and Virgil says which. Notes about freezes are kept for `tlonix-steady report`. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. A build that failed is tried again after a day. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
@@ -418,13 +419,19 @@ work there pauses; `tlonix safety` says so while it waits.
   tools and their git.
 - It is not started before somebody signs in. It counts as background, so the
   desktop goes first, and a new version is used from the next login, because
-  a restart ends the sessions that work in it.
+  a restart ends the sessions that work in it. `tlonix update` restarts it
+  after a switch when it reports no running task; otherwise it says so and
+  leaves it.
 - It also looks for browsers without a window that a finished job left running,
   used by nothing for an hour. Loki's Inbox names them, and they close after a
   yes there. How they were started stays on the computer. In Protected and
   Locked the agent sees no program outside its box, so it finds none.
 - The key is in `~/.config/loki/fleet-runner-token`, readable by that person
   alone. It is not in the configuration, on no command line and in no log.
+- Pairing by code also keeps the machine id and the machine key Loki issues,
+  in `~/.loki/machine-id` and `~/.loki/machine-key`, mode 0600, written by
+  rename. `tlonix-loki sign-out` removes both with the token.
+  `tlonix-loki sign-in --repair` asks for a new machine key by code.
 - When Loki starts Claude Code in a folder, it marks that folder as trusted
   and adds to the allowed commands in `~/.claude/settings.json`, so that
   nobody has to be there to answer.
@@ -433,6 +440,27 @@ work there pauses; `tlonix safety` says so while it waits.
   key too.
 - Not together with Loki Desktop on the same user: both read the same key and
   would be two agents for one computer.
+
+## Remote screen and control
+
+**Today.** With `tlonix.loki.enable` and `tlonix.loki.screenHelper = true`,
+Loki Desktop runs as the user service `loki-screen-helper` in the graphical
+session, started with `--screen-helper` and outside `safety-start`. It is
+Loki's own desktop package from the same commit as the agent, with PipeWire
+on its library path. It does not start a second agent. `loki-agent` forwards
+a remote session to that helper. Pairing by code keeps the machine id and
+key the 0.8.109 agent reads. Firefox on a Tlonix machine sends
+`Tlonix/0.1` at the end of its user agent, so
+[loki.orangecat.ch/download](https://loki.orangecat.ch/download) can tell
+this computer from another Linux.
+
+A laptop that already runs Tlonix gets this only after a Tlonix update,
+which its owner approves separately. Until that update, the computer can
+stay on the Loki account and cannot open a live session.
+
+**Roadmap** (Tlonix PRD R8): a per-machine ceiling on grants, TPM sealing of
+the machine key, one sandboxed unit per task, and a rollback that never
+restores revoked grants.
 
 ## How Virgil thinks
 
@@ -1033,6 +1061,7 @@ in:
 | --- | --- | --- | --- | --- |
 | `tlonix-loki`, and Virgil once this computer is connected | `tlonix.loki.url` | When you sign in or ask for the status; when Virgil's window starts, and when you open "Virgil and models" | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
 | Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs use the most memory (by name), which AI tools and other tools for the work are there, whether they are signed in and on which plan, how many hidden browsers a finished job left running and what they use, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
+| The screen helper (`loki-screen-helper`), with `tlonix.loki.screenHelper` | `tlonix.loki.url` | When you are logged in on the desktop, after pairing; a live session only after you allow it on this computer | The machine id and key, to the Loki this computer joined; the picture of the screen, and the keys and clicks you allowed, for that session | `tlonix.loki.screenHelper = false`, or `tlonix-loki sign-out` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
@@ -1364,7 +1393,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | A scheme chosen by hand is left alone | choose one, then `tlonix-look` | `desktop` |
 | Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
 | The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
-| With `tlonix.loki.enable` a person signs in once and the agent reports this computer, its graphics card and its AI tools to Loki (a stand-in for it); the key is in one file only they can read, on no command line and in no log; without the option there is none of it | `tlonix-loki status` | `loki` |
+| With `tlonix.loki.enable` a person signs in once and the agent reports this computer, its graphics card and its AI tools to Loki (a stand-in for it); the key is in one file only they can read, on no command line and in no log; pairing keeps the machine id and key in `~/.loki`, mode 0600; without the option there is none of it. The screen helper's user unit exists only with `tlonix.loki.screenHelper` | `tlonix-loki status` | `loki` |
 | After a yes a printer on the network is found and prints; the computer announces nothing; before the yes there is none of it | `lpstat -e` | `printing`, `options` |
 | Three places open a connection: the sky's and the clock's weather, to one address, and the news feeds you add to the clock | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
@@ -1584,7 +1613,8 @@ distro/pkgs/shell/        what the shell in a terminal gets: history search,
                           folders by a few letters, the prompt
 distro/modules/loki.nix   this computer on a Loki account (tlonix.loki)
 distro/pkgs/loki/         Loki's agent, built from the commit in source.json
-                          (update.mjs moves it), and `tlonix-loki`
+                          (update.mjs moves it), Loki Desktop for the screen
+                          helper (desktop.nix, the same commit), and `tlonix-loki`
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           the terminals' colours (terminal.json, tlonix-colours.py),

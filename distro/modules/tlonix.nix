@@ -1023,6 +1023,28 @@ in
         # a flake's shell is kept and not built again at every `cd`).
         programs.direnv.enable = lib.mkIf cfg.shell.comfort (lib.mkDefault true);
 
+        # Firefox on this computer names Tlonix in its user agent, so that
+        # loki.orangecat.ch/download can tell it from another Linux. The stock
+        # Firefox string stays; the token is appended. The version is the
+        # module's (site/data/claims.json). Status "default" lets a person
+        # override it.
+        environment.etc."firefox/policies/policies.json".text =
+          let
+            # The module version (site/data/claims.json facts.moduleVersion).
+            # Read from there would pull the website into a machine built from
+            # GitHub's archive, which leaves site/ out.
+            version = "0.1";
+            major = lib.versions.major pkgs.firefox.unwrapped.version;
+            arch = if pkgs.stdenv.hostPlatform.isx86_64 then "x86_64" else "aarch64";
+            ua = "Mozilla/5.0 (X11; Linux ${arch}; rv:${major}.0) Gecko/20100101 Firefox/${major}.0 Tlonix/${version}";
+          in
+          builtins.toJSON {
+            policies.Preferences."general.useragent.override" = {
+              Value = ua;
+              Status = "default";
+            };
+          };
+
         # Where the machine's flake is, for `tlonix update` and `tlonix status`:
         # the same folder and configuration the automatic updates use.
         environment.etc."tlonix/cli.conf".text = ''

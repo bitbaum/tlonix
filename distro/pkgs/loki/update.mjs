@@ -57,7 +57,25 @@ try {
   const hash = execFileSync("nix", ["--extra-experimental-features", "nix-command", "hash", "path", dir], {
     encoding: "utf8",
   }).trim();
-  writeFileSync(file, `${JSON.stringify({ version, rev, hash, sparseCheckout, packages }, null, 2)}\n`);
+  const prefetch = JSON.parse(
+    execFileSync(
+      "nix",
+      [
+        "--extra-experimental-features",
+        "nix-command flakes",
+        "flake",
+        "prefetch",
+        "--json",
+        `github:bitbaum/loki/${rev}`,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  const desktopHash = prefetch.hash;
+  writeFileSync(
+    file,
+    `${JSON.stringify({ version, rev, hash, desktopHash, sparseCheckout, packages }, null, 2)}\n`,
+  );
   console.log(`Loki agent ${version} at ${rev}`);
 } finally {
   rmSync(dir, { recursive: true, force: true });

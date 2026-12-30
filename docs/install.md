@@ -322,6 +322,9 @@ All of these are optional, and each has a commented line in `flake.nix`.
   "connect this computer to my Loki" and say yes in Loki. Remove the line and
   Loki's part, up to 200 MB, goes. Work you send to this computer then runs
   here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
+- `tlonix.loki.screenHelper = true;` lets Loki view and control this computer
+  from Compute, after pairing. It is off until that line. A computer already
+  running Tlonix gets it with a Tlonix update.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
   system itself, for a machine that must hear without ever downloading

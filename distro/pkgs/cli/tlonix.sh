@@ -185,6 +185,9 @@ once more before they are used. "No" there is fine: the next start uses them.
 
 --yes answers both for you.
 
+After they are used, Loki's agent is restarted if it reports no running
+task. If it is at work, it is left until the next login, and this says so.
+
 Where the automatic updates are switched off (tlonix.updates.enable = false),
 it does the same by hand, prints both commands first, and asks once:
 
@@ -842,6 +845,26 @@ update_by_service() {
   (confirm "$yes" "" "The next start uses it.") || return 0
   systemctl start tlonix-update-apply.service || die "it could not be used now; the next start uses it"
   echo "In use."
+  restart_loki_if_idle
+}
+
+# After a switch the Loki agent still runs the version from login
+# (X-RestartIfChanged=false): a restart ends the sessions that work in it.
+# Restart it only when it reports no running task.
+restart_loki_if_idle() {
+  local tabs="${HOME}/.loki/open-tabs.json"
+  have systemctl || return 0
+  systemctl --user cat loki-agent.service >/dev/null 2>&1 || return 0
+  systemctl --user is-active --quiet loki-agent.service || return 0
+  if [ -s "$tabs" ] && jq -e 'map(select(.working == true)) | length > 0' "$tabs" >/dev/null 2>&1; then
+    echo "Loki's agent is at work: it is not restarted. The new version is used at the next login."
+    return 0
+  fi
+  if systemctl --user restart loki-agent.service; then
+    echo "Loki's agent was idle and is restarted, so this update is the one it runs."
+  else
+    echo "Loki's agent was idle, but it did not restart: journalctl --user -u loki-agent"
+  fi
 }
 
 cmd_update() {
@@ -884,6 +907,7 @@ cmd_update() {
 
   "${update_cmd[@]}" || die "updating the flake's inputs failed; the system was not changed"
   "${rebuild_cmd[@]}" || die "nixos-rebuild failed; the system that runs is unchanged"
+  restart_loki_if_idle
 }
 
 cmd_rollback() {
