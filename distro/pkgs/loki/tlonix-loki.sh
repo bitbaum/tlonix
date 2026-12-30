@@ -14,6 +14,9 @@
 service=loki-agent.service
 dir="$HOME/.config/loki"
 key_file="$dir/fleet-runner-token"
+loki_dir="$HOME/.loki"
+machine_id_file="$loki_dir/machine-id"
+machine_key_file="$loki_dir/machine-key"
 keys_page="$LOKI_URL/settings#agent"
 code_page="$LOKI_URL/compute?add=code"
 
@@ -51,10 +54,10 @@ post() {
   curl --silent --max-time 20 --header 'Content-Type: application/json' --data-binary @- "$LOKI_URL$1" || true
 }
 
-# Shows a code, waits for the yes in Loki and sets $key.
+# Shows a code, waits for the yes in Loki and sets $key, $machine_id, $machine_key.
 key_by_code() {
   local answer code secret every until
-  answer=$(jq -n --arg name "$(uname -n)" '{name: $name}' | post /api/agent/pair)
+  answer=$(jq -n --arg name "$(uname -n)" '{name: $name, pair: true}' | post /api/agent/pair)
   code=$(jq -r '.code // empty' <<<"$answer" 2>/dev/null || true)
   secret=$(jq -r '.secret // empty' <<<"$answer" 2>/dev/null || true)
   [ -n "$code" ] && [ -n "$secret" ] ||
@@ -75,6 +78,8 @@ SAY
     case "$(jq -r '.state // empty' <<<"$answer" 2>/dev/null || true)" in
       added)
         key=$(jq -r .token <<<"$answer")
+        machine_id=$(jq -r '.machineId // empty' <<<"$answer" 2>/dev/null || true)
+        machine_key=$(jq -r '.machineKey // empty' <<<"$answer" 2>/dev/null || true)
         return
         ;;
       over) break ;;
@@ -83,8 +88,19 @@ SAY
   die "the code is over. Nothing was changed. For a new one: tlonix-loki sign-in"
 }
 
+keep_secret() {
+  local file="$1" value="$2" trailing="${3:-}" tmp
+  tmp=$(mktemp "$file.XXXXXX") # (readable by its owner alone)
+  if [ "$trailing" = newline ]; then
+    printf '%s\n' "$value" >"$tmp"
+  else
+    printf '%s' "$value" >"$tmp"
+  fi
+  mv -f "$tmp" "$file"
+}
+
 sign_in() {
-  local key="" new window=no
+  local key="" machine_id="" machine_key="" window=no
   case "${1:-}" in
     "" | --key) ;;
     --window) window=yes ;; # (started by `tlonix account link`, with no terminal of its own)
@@ -119,9 +135,13 @@ SAY
   esac
 
   mkdir -p "$dir"
-  new=$(mktemp "$key_file.XXXXXX") # (readable by its owner alone)
-  printf '%s' "$key" >"$new"
-  mv -f "$new" "$key_file"
+  keep_secret "$key_file" "$key"
+  if [[ "$machine_id" =~ ^[a-z0-9][a-z0-9-]{7,63}$ && "$machine_key" =~ ^mk_[0-9a-f]{64}$ ]]; then
+    mkdir -p "$loki_dir"
+    chmod 700 "$loki_dir"
+    keep_secret "$machine_id_file" "$machine_id" newline
+    keep_secret "$machine_key_file" "$machine_key" newline
+  fi
 
   systemctl --user restart "$service" || die "the key is kept, but the agent did not start: journalctl --user -u loki-agent"
   echo "Signed in${name:+ as $name}. This computer appears in about a minute: $LOKI_URL/compute"
@@ -153,7 +173,7 @@ status() {
 
 sign_out() {
   systemctl --user stop "$service" 2>/dev/null || true
-  rm -f "$key_file"
+  rm -f "$key_file" "$machine_key_file"
   echo "Signed out: the agent is stopped and the key is gone from this computer."
   echo "To make the key worthless everywhere, revoke it: $keys_page"
 }

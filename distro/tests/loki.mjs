@@ -11,6 +11,8 @@ import os from "node:os";
 import path from "node:path";
 
 const KEY = "ck_good0123456789abcdef";
+const MACHINE_ID = "11111111-2222-4333-8444-555555555555";
+const MACHINE_KEY = `mk_${"a1b2c3d4".repeat(8)}`;
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "tlonix-loki-"));
 const home = path.join(work, "home");
 const bin = path.join(work, "bin");
@@ -25,13 +27,16 @@ standIn("claude", "echo '2.1.0 (Claude Code)'");
 
 const env = { PATH: `${bin}:${process.env.PATH}`, HOME: home, SHELL: process.env.shell };
 const keyFile = path.join(home, ".config/loki/fleet-runner-token");
+const machineIdFile = path.join(home, ".loki/machine-id");
+const machineKeyFile = path.join(home, ".loki/machine-key");
 
 // Every program's command line, as anybody on the computer can read it.
 const shownToOthers = () =>
   fs.readdirSync("/proc").some((pid) => {
     if (!/^\d+$/.test(pid)) return false;
     try {
-      return fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").includes(KEY);
+      const cmd = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8");
+      return cmd.includes(KEY) || cmd.includes(MACHINE_KEY);
     } catch {
       return false;
     }
@@ -52,17 +57,29 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(value));
   };
   if (url.pathname === "/api/agent/pair") {
-    assert.ok(JSON.parse(text).name, "it says which computer asks");
+    const reqBody = JSON.parse(text);
+    assert.ok(reqBody.name, "it says which computer asks");
+    assert.equal(reqBody.pair, true, "it asks the server to pair this machine");
     return json(200, { code: "BCDF-2345", secret: "pair_x", everySeconds: 0.2, forSeconds: 20 });
   }
   if (url.pathname === "/api/agent/pair/claim") {
     assert.deepEqual(JSON.parse(text), { secret: "pair_x" });
     if (++claims % 2) return json(200, { state: "waiting" });
-    return json(200, pairing === "added" ? { state: "added", token: KEY } : { state: "over" });
+    return json(
+      200,
+      pairing === "added"
+        ? { state: "added", token: KEY, machineId: MACHINE_ID, machineKey: MACHINE_KEY }
+        : { state: "over" },
+    );
   }
   if (!known || req.headers.authorization !== `Bearer ${KEY}`) return json(401, {});
   if (url.pathname === "/api/agent/register") return json(200, { ok: true, user: { name: "Anna" } });
-  seen.push({ path: url.pathname, query: url.searchParams, body: text ? JSON.parse(text) : {} });
+  seen.push({
+    path: url.pathname,
+    query: url.searchParams,
+    headers: req.headers,
+    body: text ? JSON.parse(text) : {},
+  });
   json(200, { ok: true, command: null });
 });
 await new Promise((done) => server.listen(8799, "127.0.0.1", done));
@@ -77,11 +94,11 @@ const loki = (args, input = "") =>
     child.stdin.on("error", () => {}); // (it may end without reading)
     child.stdin.end(input);
   });
-// The kept key and who may read it, from one open file; null when there is none.
-const kept = () => {
+// A kept secret file and who may read it, from one open file; null when there is none.
+const readSecret = (file) => {
   let fd;
   try {
-    fd = fs.openSync(keyFile, "r");
+    fd = fs.openSync(file, "r");
   } catch {
     return null;
   }
@@ -89,6 +106,7 @@ const kept = () => {
   fs.closeSync(fd);
   return found;
 };
+const kept = () => readSecret(keyFile);
 const ok = (what) => console.log(`ok    ${what}`);
 
 let child;
@@ -117,10 +135,12 @@ try {
   r = await loki(["sign-in"]);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /Signed in as Anna/);
-  assert.ok(!/ck_|pair_/.test(r.out), "neither the key nor the secret is shown");
+  assert.ok(!/ck_|pair_|mk_/.test(r.out), "neither the keys nor the secret are shown");
   assert.deepEqual(kept(), { key: KEY, mode: 0o600 });
+  assert.deepEqual(readSecret(machineIdFile), { key: `${MACHINE_ID}\n`, mode: 0o600 });
+  assert.deepEqual(readSecret(machineKeyFile), { key: `${MACHINE_KEY}\n`, mode: 0o600 });
   fs.rmSync(keyFile);
-  ok("a code typed in Loki signs this computer in, and one nobody answers changes nothing");
+  ok("a code typed in Loki signs this computer in, keeps its paired id and key, and one nobody answers changes nothing");
 
   r = await loki(["sign-in", "--key"], `  ${KEY}\n`);
   assert.equal(r.code, 0, r.out);
@@ -139,21 +159,25 @@ try {
   });
   child.stdout.on("data", (d) => (log += d));
   child.stderr.on("data", (d) => (log += d));
-  const beat = () => seen.find((s) => s.path === "/api/control/runtime-state")?.body;
-  const poll = () => seen.find((s) => s.path === "/api/control/commands")?.query;
+  const beatReq = () => seen.find((s) => s.path === "/api/control/runtime-state");
+  const pollReq = () => seen.find((s) => s.path === "/api/control/commands");
+  const beat = () => beatReq()?.body;
+  const poll = () => pollReq()?.query;
   while (Date.now() - began < 90_000 && !(beat() && poll()) && child.exitCode === null)
     await new Promise((r) => setTimeout(r, 200));
   assert.ok(beat() && poll(), `the agent reports and asks for work:\n${log.slice(-3000)}`);
   const seconds = ((Date.now() - began) / 1000).toFixed(1);
   assert.equal(beat().role, "server");
   assert.equal(poll().get("role"), "server");
-  assert.equal(poll().get("machine"), beat().machineId);
+  assert.equal(beat().machineId, MACHINE_ID);
+  assert.equal(poll().get("machine"), MACHINE_ID);
+  assert.equal(pollReq().headers["x-loki-machine-key"], MACHINE_KEY);
   assert.deepEqual(beat().machine.gpus, [{ name: "NVIDIA GeForce RTX 4070", memoryMb: 12282 }]);
   assert.equal(beat().providerInventory.find((p) => p.id === "claude")?.installed, true);
   ok(`the agent reports this computer, its graphics card and its AI tool (after ${seconds} s)`);
-  assert.ok(!log.includes(KEY), "the key is not in the log");
-  assert.equal(shown, false, "the key is on nobody's command line");
-  ok("the key is in no log and on no command line");
+  assert.ok(!log.includes(KEY) && !log.includes(MACHINE_KEY), "neither key is in the log");
+  assert.equal(shown, false, "neither key is on anyone's command line");
+  ok("the keys are in no log and on no command line");
 
   r = await loki(["status"]);
   assert.equal(r.code, 0, r.out);
@@ -167,8 +191,9 @@ try {
   r = await loki(["sign-out"]);
   assert.equal(r.code, 0, r.out);
   assert.equal(kept(), null);
+  assert.equal(readSecret(machineKeyFile), null);
   assert.match(fs.readFileSync(asked, "utf8"), /--user stop loki-agent\.service/);
-  ok("signing out stops the agent and removes the key");
+  ok("signing out stops the agent and removes the keys");
 } finally {
   child?.kill("SIGKILL");
   server.close();
