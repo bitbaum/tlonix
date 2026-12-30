@@ -22,7 +22,7 @@
     "ical.js": "^2.2.1"
   },
   "devDependencies": {
-    "@bitbaum/chatkit": "^0.71.0",
+    "@bitbaum/chatkit": "^0.71.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
