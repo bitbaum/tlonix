@@ -4,9 +4,16 @@
   # The package set Tlonix is built and tested against. The Nix code lives in
   # distro/; the rest of this repository is the website.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  # Loki Desktop, for the screen helper. The same commit as the agent
+  # (distro/pkgs/loki/source.json). flake = false: only the source is used,
+  # so evaluating the helper does not import-from-derivation a fetch.
+  inputs.loki = {
+    url = "github:bitbaum/loki/293911d803b76a95235e9a8875fe419369477b83";
+    flake = false;
+  };
 
   outputs =
-    { self, nixpkgs }:
+    { self, nixpkgs, loki }:
     let
       inherit (nixpkgs) lib;
       systems = [
@@ -17,7 +24,10 @@
     in
     {
       # imports = [ tlonix.nixosModules.tlonix ];  tlonix.enable = true;
-      nixosModules.tlonix = ./distro/modules/tlonix.nix;
+      nixosModules.tlonix = {
+        _module.args.tlonixLokiSrc = loki;
+        imports = [ ./distro/modules/tlonix.nix ];
+      };
       nixosModules.default = self.nixosModules.tlonix;
 
       # Virgil, the guide, for Home Manager:
@@ -61,8 +71,8 @@
         # nix build .#iso         as it is released
         # nix build .#iso-quick   the same, packed fast, for the checks
         // lib.optionalAttrs (system == "x86_64-linux") {
-          inherit (import ./distro/iso { inherit self nixpkgs system; }) iso installer;
-          iso-quick = (import ./distro/iso { inherit self nixpkgs system; }).isoQuick;
+          inherit (import ./distro/iso { inherit self nixpkgs loki system; }) iso installer;
+          iso-quick = (import ./distro/iso { inherit self nixpkgs loki system; }).isoQuick;
         }
       );
 
@@ -110,6 +120,7 @@
             system
             self
             nixpkgs
+            loki
             ;
           packages = self.packages.${system};
           module = self.nixosModules.tlonix;

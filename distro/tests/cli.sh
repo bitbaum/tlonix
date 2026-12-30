@@ -112,6 +112,9 @@ case "$*" in
   "--user --failed "*) cat "$WORK/failed-user" 2>/dev/null; exit 0 ;;
   "--failed "*) cat "$WORK/failed" 2>/dev/null; exit 0 ;;
   "show -p ActiveState "*) echo inactive ;;
+  "--user cat loki-agent.service") test -e "$WORK/units/loki-agent.service" ;;
+  "--user is-active --quiet loki-agent.service") test -e "$WORK/loki-running" ;;
+  "--user restart loki-agent.service") exit 0 ;;
   *) exit 1 ;;
 esac
 STUB
@@ -314,6 +317,28 @@ if grep -qx "systemctl start tlonix-update-apply.service" "$work/log" && ! grep 
 else
   fail "update --yes ran: $(cat "$work/log")"
 fi
+# Loki's agent waits for the next login unless it is idle.
+touch "$work/units/loki-agent.service" "$work/loki-running"
+mkdir -p "$work/home/.loki"
+printf '[{"tab":"work","dir":"/tmp","working":true}]\n' >"$work/home/.loki/open-tabs.json"
+printf 'cp %s %s\n' "$work/ready.json" "$work/pending.json" >"$work/units/tlonix-update-now.service"
+waits "$work/store/aaa-nixos-system" && mv "$work/pending.json" "$work/ready.json"
+expect "update: a busy Loki agent is not restarted" 0 "Loki's agent is at work: it is not restarted" -- "$tlonix" update --yes
+if grep -q -- "--user restart loki-agent.service" "$work/log"; then
+  fail "update restarted a busy Loki agent"
+else
+  pass "update: a busy Loki agent is left until the next login"
+fi
+printf '[{"tab":"work","dir":"/tmp","working":false}]\n' >"$work/home/.loki/open-tabs.json"
+printf 'cp %s %s\n' "$work/ready.json" "$work/pending.json" >"$work/units/tlonix-update-now.service"
+waits "$work/store/aaa-nixos-system" && mv "$work/pending.json" "$work/ready.json"
+expect "update: an idle Loki agent is restarted" 0 "Loki's agent was idle and is restarted" -- "$tlonix" update --yes
+if grep -q -- "--user restart loki-agent.service" "$work/log"; then
+  pass "update: the idle agent was asked to restart"
+else
+  fail "update did not restart an idle Loki agent: $(cat "$work/log")"
+fi
+rm -f "$work/units/loki-agent.service" "$work/loki-running" "$work/home/.loki/open-tabs.json"
 rm -f "$work/pending.json"
 state failed build 0 ""
 echo "exit 1" >"$work/units/tlonix-update-now.service"

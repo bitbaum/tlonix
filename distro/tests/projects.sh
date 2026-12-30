@@ -57,7 +57,8 @@ echo '{ }' >"$work/flake/flake.nix"
 export WORK=$work HOME="$work/home" PATH="$work/bin:$PATH" TLONIX_FLAKE_DIR="$work/flake" TLONIX_CLI_CONF=/nonexistent
 export TLONIX_DEV="$work/dev" TLONIX_LOADER="$work/loader" TLONIX_DOCKER_SOCKET="$work/docker.sock"
 unset XDG_CONFIG_HOME TLONIX_CODE DIRENV_DIR GIT_CONFIG_GLOBAL || true
-rev=$(sed -n 's/.*"rev": "\([0-9a-f]*\)".*/\1/p' "$lock" | head -1)
+# The Nixpkgs pin. The lock also names Loki, and that commit is written first.
+rev=$(sed -n '/"nixpkgs": {/,/^    },$/s/.*"rev": "\([0-9a-f]*\)".*/\1/p' "$lock" | head -1)
 
 begin() { # begin <name> [file...]: a folder with these empty files, and into it
   mkdir -p "$work/p/$1"

@@ -13,11 +13,12 @@
   lib,
   self,
   nixpkgs,
+  loki,
   system,
 }:
 
 let
-  image = import ../iso { inherit self nixpkgs system; };
+  image = import ../iso { inherit self nixpkgs loki system; };
   inherit (image) installer;
 
   python = pkgs.python3;
@@ -272,8 +273,9 @@ in
         grep -q "nixpkgs.url = \"github:$(jq -r '.nodes.nixpkgs.original | "\(.owner)/\(.repo)/\(.ref)"' $lock)\";" $template
         grep -q "tlonix.url = \"github:$(jq -r '.nodes.tlonix.original | "\(.owner)/\(.repo)/\(.ref)"' $lock)\";" $template
         test "$(jq -r '.nodes.tlonix.inputs.nixpkgs[0]' $lock)" = nixpkgs
+        test "$(jq -r '.nodes.tlonix.inputs.loki' $lock)" = loki
         grep -q 'tlonix.inputs.nixpkgs.follows = "nixpkgs";' $template
-        jq -e '.nodes.nixpkgs.locked.narHash and .nodes.tlonix.locked.narHash' $lock > /dev/null
+        jq -e '.nodes.nixpkgs.locked.narHash and .nodes.tlonix.locked.narHash and .nodes.loki.locked.narHash and .nodes.loki.flake == false' $lock > /dev/null
 
         # The job, with stand-ins for the commands that would touch a disk.
         mkdir -p bin root/etc/nixos
@@ -400,6 +402,7 @@ in
       with subtest("what an installed machine is built from is on the stick"):
           stick.succeed("test -e ${nixpkgs.outPath}/flake.nix")
           stick.succeed("test -e ${self.outPath}/flake.nix")
+          stick.succeed("test -e ${loki.outPath}/nix/desktop.nix")
           stick.succeed("cmp ${installer.settings}/share/tlonix-installer/flake.nix ${self.outPath}/distro/template/flake.nix")
 
       # Plasma draws its panel a while after it starts, and Virgil's welcome

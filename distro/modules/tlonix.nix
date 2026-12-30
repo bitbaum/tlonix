@@ -1023,6 +1023,31 @@ in
         # a flake's shell is kept and not built again at every `cd`).
         programs.direnv.enable = lib.mkIf cfg.shell.comfort (lib.mkDefault true);
 
+        # Firefox on this computer names Tlonix in its user agent, so that
+        # loki.orangecat.ch/download can tell it from another Linux. The stock
+        # Firefox string stays; the token is appended. Status "default" lets a
+        # person override it. When programs.firefox is on, NixOS writes
+        # policies.json itself from programs.firefox.policies; writing the
+        # same /etc file here would conflict (the image does that).
+        programs.firefox.policies.Preferences."general.useragent.override" = {
+          Value =
+            let
+              # The module version (site/data/claims.json facts.moduleVersion).
+              # Read from there would pull the website into a machine built from
+              # GitHub's archive, which leaves site/ out.
+              version = "0.1";
+              major = lib.versions.major pkgs.firefox.unwrapped.version;
+              arch = if pkgs.stdenv.hostPlatform.isx86_64 then "x86_64" else "aarch64";
+            in
+            "Mozilla/5.0 (X11; Linux ${arch}; rv:${major}.0) Gecko/20100101 Firefox/${major}.0 Tlonix/${version}";
+          Status = "default";
+        };
+        environment.etc."firefox/policies/policies.json" = lib.mkIf (!config.programs.firefox.enable) {
+          text = builtins.toJSON {
+            policies.Preferences = config.programs.firefox.policies.Preferences;
+          };
+        };
+
         # Where the machine's flake is, for `tlonix update` and `tlonix status`:
         # the same folder and configuration the automatic updates use.
         environment.etc."tlonix/cli.conf".text = ''

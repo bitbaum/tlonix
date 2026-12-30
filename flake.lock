@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "loki": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798633480,
+        "narHash": "sha256-LTm23lQ89P34G/RUS+Q3k5T10AZcR1VmlfGFAnhKVTw=",
+        "owner": "bitbaum",
+        "repo": "loki",
+        "rev": "293911d803b76a95235e9a8875fe419369477b83",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bitbaum",
+        "repo": "loki",
+        "rev": "293911d803b76a95235e9a8875fe419369477b83",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797538450,
@@ -18,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "loki": "loki",
         "nixpkgs": "nixpkgs"
       }
     }

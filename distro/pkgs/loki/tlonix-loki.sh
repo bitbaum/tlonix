@@ -6,14 +6,23 @@
 #
 # Signing in shows a short code; you type it in Loki and say yes there, and the
 # computer collects its own key. That key is kept in one file in your home
-# folder that only you can read, where the agent looks for it. It is never
-# shown, and never an argument of a program (others could read it there).
+# folder that only you can read, where the agent looks for it. Pairing also
+# keeps the machine id and the machine key Loki issues, in ~/.loki, where the
+# 0.8.110 agent reads them. None of these is shown, and none is an argument of
+# a program (others could read it there).
 # `sign-in --key` takes a key you made in Loki instead.
+# `sign-in --repair` asks for a new machine key by code, for a computer that
+# is already connected (the same path as the agent's --repair).
 # LOKI_URL is set by the package (tlonix.loki.url).
+
+umask 077
 
 service=loki-agent.service
 dir="$HOME/.config/loki"
 key_file="$dir/fleet-runner-token"
+loki_dir="$HOME/.loki"
+machine_id_file="$loki_dir/machine-id"
+machine_key_file="$loki_dir/machine-key"
 keys_page="$LOKI_URL/settings#agent"
 code_page="$LOKI_URL/compute?add=code"
 
@@ -24,11 +33,13 @@ die() {
 
 usage() {
   cat <<HELP
-Usage: tlonix-loki sign-in [--key] | status | sign-out
+Usage: tlonix-loki sign-in [--key | --repair] | status | sign-out
 
   sign-in    puts this computer on your Loki account ($LOKI_URL).
              It shows a code: type it in Loki and say yes.
              With --key it asks for a key you made in Loki instead.
+             With --repair it asks for a new machine key by code, for a
+             computer that is already connected.
   status     whether this computer is on your account
   sign-out   stops the agent and removes the key from this computer
 
@@ -51,30 +62,67 @@ post() {
   curl --silent --max-time 20 --header 'Content-Type: application/json' --data-binary @- "$LOKI_URL$1" || true
 }
 
-# Shows a code, waits for the yes in Loki and sets $key.
+# Writes $2 to $1 so that only this person can read it: a neighbour file,
+# then a rename, so a crash leaves either the old file or the new one.
+keep_secret() {
+  local dest=$1 value=$2 parent new
+  parent=$(dirname "$dest")
+  mkdir -p "$parent"
+  chmod 700 "$parent"
+  new=$(mktemp "$dest.XXXXXX")
+  printf '%s\n' "$value" >"$new"
+  chmod 600 "$new"
+  mv -f "$new" "$dest"
+}
+
+# The token file has no trailing newline: the agent trims, and the tests
+# hold the file to the key alone.
+keep_token() {
+  local dest=$1 value=$2 parent new
+  parent=$(dirname "$dest")
+  mkdir -p "$parent"
+  chmod 700 "$parent"
+  new=$(mktemp "$dest.XXXXXX")
+  printf '%s' "$value" >"$new"
+  chmod 600 "$new"
+  mv -f "$new" "$dest"
+}
+
+id_ok() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]{7,63}$ ]]
+}
+
+machine_key_ok() {
+  [[ "$1" =~ ^mk_[0-9a-f]{64}$ ]]
+}
+
+# Shows a code, waits for the yes in Loki and sets $key, $machine_id and
+# $machine_key. Pairing asks Loki for a host key (pair: true).
 key_by_code() {
-  local answer code secret every until
-  answer=$(jq -n --arg name "$(uname -n)" '{name: $name}' | post /api/agent/pair)
-  code=$(jq -r '.code // empty' <<<"$answer" 2>/dev/null || true)
+  local answer pair_code secret every until
+  answer=$(jq -n --arg name "$(uname -n)" '{name: $name, pair: true}' | post /api/agent/pair)
+  pair_code=$(jq -r '.code // empty' <<<"$answer" 2>/dev/null || true)
   secret=$(jq -r '.secret // empty' <<<"$answer" 2>/dev/null || true)
-  [ -n "$code" ] && [ -n "$secret" ] ||
+  [ -n "$pair_code" ] && [ -n "$secret" ] ||
     die "Loki gave no code ($(jq -r '.error // empty' <<<"$answer" 2>/dev/null || true)$LOKI_URL). Nothing was changed."
   every=$(jq -r '.everySeconds // 3' <<<"$answer")
   until=$(($(date +%s) + $(jq -r '.forSeconds // 600 | floor' <<<"$answer")))
   cat <<SAY
 
-  Code: $code
+  Code: $pair_code
 
-Type it in Loki and say yes: $code_page#$code
+Type it in Loki and say yes: $code_page#$pair_code
 SAY
   # Behind the "#" the code stays in the browser: Loki's page asks at once, and nobody types it.
-  if [ -t 1 ] || [ "$window" = yes ]; then xdg-open "$code_page#$code" >/dev/null 2>&1 || true; fi
+  if [ -t 1 ] || [ "$window" = yes ]; then xdg-open "$code_page#$pair_code" >/dev/null 2>&1 || true; fi
   while [ "$(date +%s)" -lt "$until" ]; do
     sleep "$every"
     answer=$(jq -n --rawfile secret <(printf '%s' "$secret") '{secret: $secret}' | post /api/agent/pair/claim)
     case "$(jq -r '.state // empty' <<<"$answer" 2>/dev/null || true)" in
       added)
-        key=$(jq -r .token <<<"$answer")
+        key=$(jq -r '.token // empty' <<<"$answer")
+        machine_id=$(jq -r '.machineId // empty' <<<"$answer")
+        machine_key=$(jq -r '.machineKey // empty' <<<"$answer")
         return
         ;;
       over) break ;;
@@ -83,16 +131,33 @@ SAY
   die "the code is over. Nothing was changed. For a new one: tlonix-loki sign-in"
 }
 
+keep_pairing() {
+  keep_token "$key_file" "$key"
+  if [ -n "${machine_id:-}" ] && [ -n "${machine_key:-}" ]; then
+    if ! id_ok "$machine_id" || ! machine_key_ok "$machine_key"; then
+      die "Loki issued a machine identity this computer cannot keep. Nothing more was changed."
+    fi
+    keep_secret "$machine_id_file" "$machine_id"
+    keep_secret "$machine_key_file" "$machine_key"
+  elif [ "${repair:-no}" = yes ]; then
+    die "Loki issued no machine key. Nothing more was changed."
+  fi
+}
+
 sign_in() {
-  local key="" new window=no
+  local key="" new window=no repair=no machine_id="" machine_key=""
   case "${1:-}" in
     "" | --key) ;;
+    --repair) repair=yes ;;
     --window) window=yes ;; # (started by `tlonix account link`, with no terminal of its own)
-    *) die "sign-in takes --key or nothing" ;;
+    *) die "sign-in takes --key, --repair or nothing" ;;
   esac
   [ "$(id -u)" -ne 0 ] || die "sign in as yourself, not as root: the agent runs as you"
   systemctl --user cat "$service" >/dev/null 2>&1 ||
     die "the agent is not on this computer yet (tlonix.loki.enable = true;)"
+  if [ "$repair" = yes ] && [ ! -s "$key_file" ]; then
+    die "this computer is not signed in. To put it on your Loki account: tlonix-loki sign-in"
+  fi
   if [ "${1:-}" != --key ]; then
     key_by_code
   elif [ -t 0 ]; then
@@ -118,10 +183,7 @@ SAY
     *) die "Loki did not accept the check (HTTP $code). Nothing was changed." ;;
   esac
 
-  mkdir -p "$dir"
-  new=$(mktemp "$key_file.XXXXXX") # (readable by its owner alone)
-  printf '%s' "$key" >"$new"
-  mv -f "$new" "$key_file"
+  keep_pairing
 
   systemctl --user restart "$service" || die "the key is kept, but the agent did not start: journalctl --user -u loki-agent"
   echo "Signed in${name:+ as $name}. This computer appears in about a minute: $LOKI_URL/compute"
@@ -143,6 +205,11 @@ status() {
       ;;
     *) echo "Signed in, but Loki does not answer now ($LOKI_URL)." ;;
   esac
+  if [ -s "$machine_key_file" ]; then
+    echo "This computer has a machine key, for viewing and control from Loki."
+  else
+    echo "This computer has no machine key yet. Pair it again: tlonix-loki sign-in --repair"
+  fi
   if [ "$running" = yes ]; then
     echo "The agent is running."
   else
@@ -153,7 +220,7 @@ status() {
 
 sign_out() {
   systemctl --user stop "$service" 2>/dev/null || true
-  rm -f "$key_file"
+  rm -f "$key_file" "$machine_id_file" "$machine_key_file"
   echo "Signed out: the agent is stopped and the key is gone from this computer."
   echo "To make the key worthless everywhere, revoke it: $keys_page"
 }

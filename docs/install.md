@@ -196,7 +196,8 @@ NixOS, with Tlonix switched on, described by four files in `/etc/nixos`:
   zone, language, keyboard and user.
 - `hardware-configuration.nix` describes the disk, and how it is unlocked.
 - `flake.lock` names the exact version of NixOS and of Tlonix the image was
-  built from.
+  built from, and the Loki source that Tlonix pins. The stick carries all
+  three, so the first install needs no network for them.
 
 From there it is a Tlonix like any other, and the rest of this page applies:
 "Check it", "Network calls", "Undo".
@@ -322,6 +323,9 @@ All of these are optional, and each has a commented line in `flake.nix`.
   "connect this computer to my Loki" and say yes in Loki. Remove the line and
   Loki's part, up to 200 MB, goes. Work you send to this computer then runs
   here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
+- `tlonix.loki.screenHelper = true;` lets Loki view and control this computer
+  from Compute, after pairing. It is off until that line. A computer already
+  running Tlonix gets it with a Tlonix update.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
   system itself, for a machine that must hear without ever downloading

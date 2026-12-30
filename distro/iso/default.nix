@@ -13,6 +13,9 @@
 {
   self,
   nixpkgs,
+  # Loki's source, which this flake's lock pins: the stick carries it so an
+  # install with no network can evaluate Tlonix.
+  loki,
   system,
 }:
 
@@ -25,7 +28,7 @@ let
   installer = pkgs.callPackage ./installer {
     inherit art;
     template = ../template/flake.nix;
-    lock = import ./lock.nix { inherit self nixpkgs; };
+    lock = import ./lock.nix { inherit self nixpkgs loki; };
     emblem = ../pkgs/sky/package/contents/art/emblem.svg;
   };
 
@@ -56,6 +59,7 @@ let
         inherit
           self
           nixpkgs
+          loki
           installer
           installed
           installedNewest

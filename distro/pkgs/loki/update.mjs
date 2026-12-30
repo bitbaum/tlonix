@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Moves the Loki agent Tlonix carries to a commit of Loki (default: its
-// newest). Needs git and nix; writes source.json beside this file.
+// newest). A release tag is loki-desktop-v<version>; the earlier tags were
+// fleet-runner-v<version>. Needs git and nix; writes source.json beside
+// this file.
 //
-//   node distro/pkgs/loki/update.mjs [commit]
+//   node distro/pkgs/loki/update.mjs [commit|loki-desktop-v<version>]
 //   nix build .#loki-agent -L        # then: does it build and start?
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +21,10 @@ try {
   git("init", "--quiet");
   git("remote", "add", "origin", "https://github.com/bitbaum/loki");
   git("sparse-checkout", "set", "--cone", ...sparseCheckout);
-  git("fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", process.argv[2] ?? "main");
+  const asked = process.argv[2] ?? "main";
+  // A version alone means that release's tag.
+  const ref = /^\d+\.\d+\.\d+$/.test(asked) ? `loki-desktop-v${asked}` : asked;
+  git("fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", ref);
   git("checkout", "--quiet", "FETCH_HEAD");
   const rev = git("rev-parse", "HEAD");
   rmSync(join(dir, ".git"), { recursive: true });
@@ -57,7 +62,25 @@ try {
   const hash = execFileSync("nix", ["--extra-experimental-features", "nix-command", "hash", "path", dir], {
     encoding: "utf8",
   }).trim();
-  writeFileSync(file, `${JSON.stringify({ version, rev, hash, sparseCheckout, packages }, null, 2)}\n`);
+  const prefetch = JSON.parse(
+    execFileSync(
+      "nix",
+      [
+        "--extra-experimental-features",
+        "nix-command flakes",
+        "flake",
+        "prefetch",
+        "--json",
+        `github:bitbaum/loki/${rev}`,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  const desktopHash = prefetch.hash;
+  writeFileSync(
+    file,
+    `${JSON.stringify({ version, rev, hash, desktopHash, sparseCheckout, packages }, null, 2)}\n`,
+  );
   console.log(`Loki agent ${version} at ${rev}`);
 } finally {
   rmSync(dir, { recursive: true, force: true });

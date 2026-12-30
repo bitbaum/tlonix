@@ -1,14 +1,19 @@
 # The flake.lock the installer writes beside flake.nix: the NixOS and the
-# Tlonix this image was built from, by their hashes. The image carries both,
-# so the first build of the installed machine fetches neither.
+# Tlonix this image was built from, by their hashes, and the Loki source
+# that Tlonix's own lock names. The image carries all three, so the first
+# build of the installed machine fetches none of them.
 #
-# Its "original" entries must say what distro/template/flake.nix says, or Nix
-# would write the lock again (and need the network for it); the installer
-# passes --no-update-lock-file, so a difference stops the install test.
+# Its "original" entries must say what distro/template/flake.nix and
+# Tlonix's flake.nix say, or Nix would write the lock again (and need the
+# network for it); the installer passes --no-update-lock-file, so a
+# difference stops the install test. Tlonix's outputs take `loki`, so the
+# lock must record that input: without it Nix calls those outputs without
+# `loki` and the flake appears to have no `nixosConfigurations.tlonix`.
 {
-  # This flake, and the nixpkgs it is locked to.
+  # This flake, the nixpkgs it is locked to, and Loki's source.
   self,
   nixpkgs,
+  loki,
 }:
 
 let
@@ -42,6 +47,12 @@ let
     owner = "bitbaum";
     repo = "tlonix";
   };
+  # The same address as inputs.loki in this repository's flake.nix.
+  lokiSource = {
+    owner = "bitbaum";
+    repo = "loki";
+    inherit (loki) rev;
+  };
 in
 {
   version = 7;
@@ -59,11 +70,21 @@ in
       };
     };
     tlonix = {
-      inputs.nixpkgs = [ "nixpkgs" ];
+      inputs = {
+        nixpkgs = [ "nixpkgs" ];
+        loki = "loki";
+      };
       locked = locked self tlonix;
       original = tlonix // {
         type = "github";
         ref = "stable";
+      };
+    };
+    loki = {
+      flake = false;
+      locked = locked loki lokiSource;
+      original = lokiSource // {
+        type = "github";
       };
     };
   };

@@ -15,6 +15,7 @@
   # the documented commands inside a machine.
   self,
   nixpkgs,
+  loki,
 }:
 
 let
@@ -1244,6 +1245,8 @@ in
       )
     );
     assert lib.hasPrefix "flake=/etc/nixos\nconfiguration=tlonix\nweb_window=/nix/store/" plain.environment.etc."tlonix/cli.conf".text;
+    assert lib.hasInfix "Tlonix/0.1" plain.environment.etc."firefox/policies/policies.json".text;
+    assert lib.hasInfix "Mozilla/5.0" plain.environment.etc."firefox/policies/policies.json".text;
     assert lib.hasPrefix "flake=/home/alice/nixos-config\nconfiguration=mine\n" moved.environment.etc."tlonix/cli.conf".text;
     pkgs.runCommand "tlonix-cli-check"
       {
@@ -1693,6 +1696,7 @@ in
         tlonix.loki.url = url;
       };
       unit = on.systemd.user.services.loki-agent;
+      helperOff = on;
     in
     assert !(off.systemd.user.services ? loki-agent) && !hasCli off;
     assert hasCli on;
@@ -1705,6 +1709,28 @@ in
     # It never tidies the folder a person works in (see loki.nix).
     assert !(unit.environment ? LOKI_BOX_PREPARE);
     assert other.systemd.user.services.loki-agent.environment.LOKI_WEB_URL == url;
+    # The screen helper is a user unit only when the one switch is on, and
+    # it is never a second agent. Loki Desktop's Nix package is x86_64 only.
+    assert !(helperOff.systemd.user.services ? loki-screen-helper);
+    assert
+      !pkgs.stdenv.hostPlatform.isx86_64
+      || (
+        let
+          helperOn = eval {
+            tlonix.loki.enable = true;
+            tlonix.loki.screenHelper = true;
+          };
+          helperUnit = helperOn.systemd.user.services.loki-screen-helper;
+        in
+        helperUnit.wantedBy == [ "graphical-session.target" ]
+        && helperUnit.partOf == [ "graphical-session.target" ]
+        && lib.hasInfix "--screen-helper" helperUnit.serviceConfig.ExecStart
+        && !(lib.hasInfix "safety-start" helperUnit.serviceConfig.ExecStart)
+        && helperUnit.environment.LOKI_WEB_URL == "https://loki.orangecat.ch"
+        && helperOn.systemd.user.services.loki-agent.serviceConfig.ExecStart == unit.serviceConfig.ExecStart
+      );
+    assert lib.hasInfix "Tlonix/0.1" on.environment.etc."firefox/policies/policies.json".text;
+    assert lib.hasInfix "Firefox/" on.environment.etc."firefox/policies/policies.json".text;
     pkgs.runCommand "tlonix-loki-check"
       {
         nativeBuildInputs = [
@@ -1718,6 +1744,21 @@ in
       }
       ''
         node ${./loki.mjs} | tee $out
+        # The files the agent reads stay in the person's home: neither the
+        # command nor the agent package carries a machine key, and the Nix
+        # store holds no such file.
+        cli_pkg=${pkgs.callPackage ../pkgs/loki/cli.nix { inherit url; }}
+        agent_pkg=${packages.loki-agent}
+        if grep -R --binary-files=without-match -E 'mk_[0-9a-f]{64}' "$cli_pkg" "$agent_pkg"; then
+          echo "a machine key is in the Nix store"
+          exit 1
+        fi
+        found=$(find "$cli_pkg" "$agent_pkg" \( -name machine-key -o -name machine-id -o -name fleet-runner-token \) -print)
+        if [ -n "$found" ]; then
+          echo "a key file is in the Nix store"
+          echo "$found"
+          exit 1
+        fi
       '';
 
   login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
@@ -1986,7 +2027,7 @@ in
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
-  becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
+  becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self loki packages; });
 }
 # The image: `installer` needs no machine; `live` and `install` start the
 # image in one (image.nix).
@@ -1997,6 +2038,7 @@ in
       lib
       self
       nixpkgs
+      loki
       system
       ;
   }

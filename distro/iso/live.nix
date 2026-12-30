@@ -9,9 +9,11 @@
   pkgs,
   config,
   modulesPath,
-  # This flake and the NixOS it is locked to; the installer (installer/).
+  # This flake, the NixOS it is locked to, and Loki's source that Tlonix's
+  # lock names; the installer (installer/).
   self,
   nixpkgs,
+  loki,
   installer,
   # A machine as the installer leaves it (installed.nix), evaluated; and the
   # same with the newest Linux, as it is left from the menu's second line.
@@ -218,11 +220,13 @@ in
   system.installer.channel.enable = false;
 
   # ── What an installed machine is built from ─────────────────────────────
-  # The installer writes a flake that names this NixOS and this Tlonix by
-  # their hashes (lock.nix). Both are on the stick.
+  # The installer writes a flake that names this NixOS, this Tlonix and the
+  # Loki source Tlonix pins, by their hashes (lock.nix). All three are on
+  # the stick, so an install with no network fetches none of them.
   system.extraDependencies = [
     nixpkgs.outPath
     self.outPath
+    loki.outPath
   ]
   ++ lib.concatMap builtFrom [
     installed
