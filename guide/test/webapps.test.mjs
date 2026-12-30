@@ -6,7 +6,7 @@ import { access, chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WEB_APPS } from "../server/apps.mjs";
-import { addedWebApps, addStandardApps, addWebApp, desktopEntry, nameWindow, removeWebApp, webLaunch, windowName } from "../server/webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, appPage, desktopEntry, localClient, nameWindow, ownWindow, removeWebApp, webLaunch, windowName } from "../server/webapps.mjs";
 
 test("every web app has a page of its own and says who makes it", () => {
   assert.ok(WEB_APPS.length >= 5);
@@ -42,13 +42,13 @@ test("opened as an app window by a Chromium-family browser, else Virgil's own wi
   const bin = await mkdtemp(join(tmpdir(), "bin-"));
   const none = await webLaunch("loki", { PATH: bin, TLONIX_GUIDE_SHELL: "/x/tlonix-guide-shell" });
   assert.equal(none.cmd, "/x/tlonix-guide-shell");
-  assert.deepEqual(none.args.slice(0, 3), ["--web", "https://loki.orangecat.ch", "tlonix-web-loki"]);
+  assert.deepEqual(none.args.slice(0, 3), ["--web", "https://loki.orangecat.ch/loki", "tlonix-web-loki"]);
   assert.equal((await webLaunch("loki", { PATH: bin })).cmd, "xdg-open");
   await writeFile(join(bin, "chromium"), "#!/bin/sh\n");
   await chmod(join(bin, "chromium"), 0o755);
   const chromium = await webLaunch("loki", { PATH: bin });
   assert.equal(chromium.cmd, join(bin, "chromium"));
-  assert.deepEqual(chromium.args, ["--app=https://loki.orangecat.ch", "--class=tlonix-web-loki"]);
+  assert.deepEqual(chromium.args, ["--app=https://loki.orangecat.ch/loki", "--class=tlonix-web-loki"]);
 });
 
 test("our own apps arrive once, with their own icons, and one that was removed stays removed", async () => {
@@ -59,6 +59,14 @@ test("our own apps arrive once, with their own icons, and one that was removed s
   assert.deepEqual(await addStandardApps(file, dir), ours);
   assert.deepEqual((await addedWebApps(dir)).sort(), [...ours].sort());
   for (const id of ours) assert.match(await readFile(join(dir, `tlonix-web-${id}.desktop`), "utf8"), new RegExp(`^Icon=tlonix-web-${id}$`, "m"), `${id} has no icon in guide/icons`);
+  const shortcut = join(dir, "tlonix-web-loki.desktop");
+  const generated = await readFile(shortcut, "utf8");
+  await writeFile(shortcut, generated.split("Actions=")[0].replace(/^(Comment=.*)\.$/m, "$1"));
+  await addStandardApps(file, dir);
+  assert.equal(await readFile(shortcut, "utf8"), generated);
+  await writeFile(shortcut, "custom");
+  await addStandardApps(file, dir);
+  assert.equal(await readFile(shortcut, "utf8"), "custom");
   await removeWebApp("loki", dir);
   await assert.rejects(access(join(home, "icons/hicolor/scalable/apps/tlonix-web-loki.svg")));
   assert.deepEqual(await addStandardApps(file, dir), []);
@@ -87,7 +95,7 @@ test("a browser's own name for the window leads to the app's icon, stays out of 
   await addWebApp("loki", dir);
   await nameWindow("loki", "/x/bin/brave", dir);
   await nameWindow("loki", "/x/bin/brave", dir, "https://loki.orangecat.ch/compute?add=code");
-  for (const f of ["brave-loki.orangecat.ch__-Default.desktop", "brave-loki.orangecat.ch__compute-Default.desktop"]) {
+  for (const f of ["brave-loki.orangecat.ch__loki-Default.desktop", "brave-loki.orangecat.ch__compute-Default.desktop"]) {
     const text = await readFile(join(dir, f), "utf8");
     assert.match(text, /^Icon=tlonix-web-loki$/m);
     assert.match(text, /^NoDisplay=true$/m);
@@ -96,5 +104,24 @@ test("a browser's own name for the window leads to the app's icon, stays out of 
   await nameWindow("loki", "/x/tlonix-guide-shell", dir);
   await removeWebApp("loki", dir);
   await assert.rejects(access(join(dir, "brave-loki.orangecat.ch__compute-Default.desktop")));
-  await assert.rejects(access(join(dir, "brave-loki.orangecat.ch__-Default.desktop")));
+  await assert.rejects(access(join(dir, "brave-loki.orangecat.ch__loki-Default.desktop")));
+});
+
+test("Loki opens the full workspace even with the local guide running", async () => {
+  const bin = await mkdtemp(join(tmpdir(), "loki-window-"));
+  await writeFile(join(bin, "brave"), "#!/bin/sh\n", { mode: 0o755 });
+  const env = { PATH: bin, TLONIX_GUIDE_SHELL: "/x/shell" };
+  assert.equal(ownWindow("loki", env), null);
+  assert.equal(localClient("loki"), false);
+  assert.equal(localClient("loki", "local"), true);
+  assert.equal(localClient("orangecat"), true);
+  assert.equal(appPage("loki", "https://example.com"), undefined);
+  const home = await webLaunch("loki", env);
+  assert.equal(home.cmd, join(bin, "brave"));
+  assert.deepEqual(home.args, ["--app=https://loki.orangecat.ch/loki", "--class=tlonix-web-loki"]);
+  const compute = await webLaunch("loki", env, appPage("loki", "compute"));
+  assert.equal(compute.args[0], "--app=https://loki.orangecat.ch/compute");
+  const entry = desktopEntry(WEB_APPS.find((a) => a.id === "loki"));
+  assert.match(entry, /^Exec=tlonix-guide web loki local$/m);
+  assert.match(entry, /^Exec=tlonix-guide web loki compute$/m);
 });
