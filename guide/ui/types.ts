@@ -123,6 +123,7 @@ export type ThinkView = {
 export type Priced = { id: string; name: string; maker: string; reads: number | null; input: number; output: number; pictures: boolean; since: number | null };
 export type Offer = { id: string; text: string; ask: string; open?: "apps" | "speech" | "setup"; action?: "update" | "fetch" };
 export type App = {
+  keywords?: string[];
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
   attr?: string;
   id?: string;

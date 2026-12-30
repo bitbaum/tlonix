@@ -139,7 +139,7 @@ export function shelves(installed = []) {
   return SHELVES.map(([id, title]) => ({
     id,
     title,
-    apps: ALL.filter((a) => a.category === id).map((a) => ({ ...card(a), installed: have.has(key(a)) })),
+    apps: ALL.filter((a) => a.category === id).map((a) => ({ ...card(a), keywords: [...(a.aliases || []), ...(a.tags || [])], installed: have.has(key(a)) })),
   })).filter((s) => s.apps.length);
 }
 

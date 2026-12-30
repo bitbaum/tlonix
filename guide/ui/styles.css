@@ -80,8 +80,7 @@
   --ck-measure: 48rem;
   color-scheme: light dark;
 }
-@media (prefers-color-scheme: light) {
-  :root {
+:root[data-theme="light"] {
     --ground: #fcfcfc;
     --surface-1: #fcfcfc;
     --surface-2: #ffffff;
@@ -100,7 +99,6 @@
     --select-bg: #b4d5fe;
     --select-ink: #0d0d0d;
     --color-danger: #c0392b;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -529,8 +527,8 @@ html[data-mode="app"] .is-empty .g-stage > .g-quiet { text-align: center; }
 .g-rail .ck-history-line:hover .ck-history-more, .g-rail .ck-history-more:focus-visible, .g-rail .ck-history-more[aria-expanded="true"] { opacity: 1; }
 @media (hover: none) { .g-rail .ck-history-more { opacity: 1; } }
 .g-pages { display: flex; flex-direction: column; }
-.g-pages button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--color-text); font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
-.g-pages button:hover, .g-pages button[aria-current] { background: var(--color-hover); }
+.g-pages a, .g-pages button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--color-text); font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.g-pages a:hover, .g-pages button:hover, .g-pages button[aria-current] { background: var(--color-hover); }
 .g-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: inherit; }
 .g-icon-button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--color-text-faint); cursor: pointer; }
 .g-icon-button:hover { background: var(--color-hover); color: var(--color-text); }
@@ -719,3 +717,31 @@ math { font-family: "DejaVu Math TeX Gyre", "STIX Two Math", "Noto Sans Math", m
 .g-foot .g-link { white-space: nowrap; }
 .g-foot > span:first-child { order: 2; flex-basis: 100%; text-align: center; }
 .g-foot > .g-spacer { display: none; }
+
+.g-rail .ck-history { reading-flow: flex-visual; }
+.g-rail .ck-history-new { order: -2; }
+.g-rail .ck-history-slot { order: -1; max-height: 40vh; overflow: auto; }
+.g-pages a { text-decoration: none; }
+.g-pages small { margin-inline-start: auto; color: var(--color-text-faint); }
+.g-rail .ck-history-search { margin-block-start: 8px; border-top: 1px solid var(--color-line); }
+.g-appearance { padding: 0 0 1rem; margin-block-end: 1rem; border-bottom: 1px solid var(--color-line); }
+.g-appearance h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.g-appearance label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0; }
+.g-appearance select, .g-apps select { border: 1px solid var(--color-line-strong); border-radius: 0.65rem; font: inherit; color: inherit; background: var(--surface-3); padding: 0.4rem 0.65rem; }
+:root[data-text="large"] { font-size: 112.5%; }
+:root[data-density="compact"] .g-rail { --ck-target: 30px; }
+:root[data-density="compact"] .g-rail .ck-history-line { min-height: 30px; }
+.g-apps h2 { font-size: 1.4rem; margin: 0 0 1rem; }
+.g-apps h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+.g-store-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0; }
+.g-store-tools select { max-width: 100%; min-width: 0; flex: 1 1 8rem; font-size: 0.875rem; }
+.g-store-count { display: flex; justify-content: space-between; align-items: center; color: var(--color-text-faint); font-size: 0.875rem; }
+.g-app details { margin-top: 0.2rem; color: var(--color-text-faint); font-size: 0.82rem; }
+.g-app summary { cursor: pointer; }
+.g-app details small { display: block; margin-top: 0.3rem; overflow-wrap: anywhere; }
+.g-apps .g-app { padding: 1rem 0; }
+@media (max-width: 520px) {
+  .g-apps .g-app { flex-direction: column; gap: 0.6rem; }
+  .g-apps .g-app-do { align-self: end; }
+  .g-worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

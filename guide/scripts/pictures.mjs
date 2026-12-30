@@ -495,7 +495,7 @@ const PDF = (words) => `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 
 const pick = (name, type, body) => (c) => c.js(`(() => { const d = new DataTransfer(); d.items.add(new File([${lit(body)}], ${lit(name)}, { type: ${lit(type)} })); const i = [...document.querySelectorAll('input[type="file"]')].at(-1); i.files = d.files; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
 // Worlds and Apps stand in the side bar; the rest is in the menu at its foot.
 const page = (name) => async (c) => {
-  if (!["Worlds", "Apps"].includes(name)) await click(".g-me > button")(c);
+  if (!["Worlds", "Apps", "Models", "Settings"].includes(name)) await click(".g-me > button")(c);
   await sleep(200);
   await pressWhenThere(named(".g-pages button, .g-me [role=menuitem]", name))(c);
 };
@@ -560,6 +560,19 @@ const STATES = [
   { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.
+  { name: "20v-rail", app: true, has: "Compute", yes: (c) => c.js(`(() => {
+    const box = s => document.querySelector(s).getBoundingClientRect();
+    return box(".g-pages").bottom <= box(".ck-history-search").top &&
+      box(".ck-history-search").bottom <= box(".ck-history-list").top &&
+      document.querySelector(".g-pages a").href === "https://loki.orangecat.ch/compute";
+  })()`) },
+  { name: "20v-store", app: true, do: [page("Apps")], has: "App store", sees: ".g-store-tools" },
+  { name: "20v-search", app: { width: 390, height: 844 }, do: [type("apps"), enter, pause(600), async c => {
+    await c.js(`document.querySelector('.g-apps input').focus()`);
+    await c.send("Input.insertText", { text: "telegram" });
+  }], has: "Telegram", yes: c => c.js(`document.querySelector(".g-apps .g-app b").textContent.includes("Telegram") && document.querySelector(".g-apps").scrollWidth <= document.querySelector(".g-apps").clientWidth`) },
+  { name: "20v-filter", app: true, do: [page("Apps"), pause(500), async c => c.js(`const picker = document.querySelector('[aria-label="App type"]'); picker.value = "installed"; picker.dispatchEvent(new Event("change", { bubbles: true }))`)], has: "Telegram", yes: c => c.js(`document.querySelectorAll(".g-apps .g-app").length === 1`) },
+  { name: "20v-theme", app: true, do: [page("Settings"), pause(400), async c => c.js(`const theme = document.querySelector(".g-appearance select"); theme.value = "Light"; theme.dispatchEvent(new Event("change", { bubbles: true }))`)], has: "Virgil appearance", yes: c => c.js(`document.documentElement.dataset.theme === "light" && localStorage.getItem("virgil-theme") === "Light"`) },
   { name: "20-app-empty", app: true },
   { name: "20d-app-empty-by-day", app: true, day: true, has: "What can I help with?" },
   { name: "site-01-welcome", app: SITE, has: "What can I help with?" },

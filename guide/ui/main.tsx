@@ -17,6 +17,7 @@ import { OFF, ON, direction, match, normalise, typedNumber } from "../shared/mat
 import { LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { ago, api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
+import { useAppearance } from "./appearance";
 import { AppRow, Apps } from "./apps";
 import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
@@ -209,6 +210,7 @@ const FORGET_AFTER = 30 * 60 * 1000;
 const DONE_AFTER_MS = 2000;
 
 function App() {
+  const appearance = useAppearance();
   const [settings, setSettings] = useState<Setting[]>([]);
   const [moods, setMoods] = useState<Mood[]>([]);
   const [values, setValues] = useState<Record<string, Value>>({});
@@ -661,7 +663,8 @@ function App() {
       setValues((v) => ({ ...v, [id]: { ...(v[id] || {}), value } }));
       try {
         const t0 = performance.now();
-        await api("/api/preview", { id, value });
+        const result = await api<{ card: Card }>("/api/preview", { id, value });
+        if (result.card) setCard(result.card);
         (window as any).__lastApplyMs = Math.round(performance.now() - t0);
         setNote(null);
       } catch (e) {
@@ -1059,7 +1062,11 @@ function App() {
   // Only the settings the words are clearly about get a "→ value" chip.
   const lead = hits[0]?.score ?? 0;
   const aimed = new Set(hits.filter((h) => h.score >= lead - 0.12).map((h) => h.setting.id));
+  const [allWorlds, setAllWorlds] = useState(false);
   const world = byId.get("world");
+  const builtIn = (world?.options || []).filter((o) => o.value !== "auto" && o.value !== "drawn" && !isOwn(o.value));
+  const featured = todaysSix(builtIn);
+  const shownWorlds = allWorlds ? builtIn : builtIn.filter((o) => featured.includes(o) || o.value === values.world?.value);
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
@@ -1626,7 +1633,7 @@ function App() {
                   {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} mail={mail} calendars={calendars} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (
-                <SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />
+                <>{appearance}<SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} /></>
               )
             ) : null}
 
@@ -1637,14 +1644,18 @@ function App() {
 
             {panel === "worlds" && world ? (
               <div className="g-group">
+                <p className="g-quiet">Worlds change your desktop wallpaper. Minimize Virgil to see the preview, then choose Keep or Undo.</p>
                 <div className="g-worlds">
-                  {[...world.options!.filter((o) => isOwn(o.value)).reverse(), ...todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn" && !isOwn(o.value)))].map((o) => (
+                  {[...world.options!.filter((o) => isOwn(o.value)).reverse(), ...shownWorlds].map((o) => (
                     <button key={String(o.value)} type="button" aria-pressed={values.world?.value === o.value} onClick={() => change("world", o.value)}>
                       <img src={`worlds/${o.value}.jpg`} alt="" loading="lazy" />
                       <span>{o.label}</span>
                     </button>
                   ))}
                 </div>
+                {builtIn.length > 6 ? <button type="button" className="g-link" aria-expanded={allWorlds} onClick={() => setAllWorlds(!allWorlds)}>
+                  {allWorlds ? "Show fewer Worlds" : "See all Worlds"}
+                </button> : null}
                 {model.name !== "none" ? (
                   <div className="g-world-more">
                     <button
