@@ -557,6 +557,10 @@ export class SystemChanges {
    */
   async compile(p, flake) {
     p.lock = await this.lockSum();
+    // Kept with the build log: a failed offline build is otherwise only "Cannot build".
+    const names = await readdir(flake).catch(() => []);
+    const lockHere = await readOr(join(flake, "flake.lock"), "");
+    const head = `flake ${flake}\nfiles ${names.sort().join(" ")}\nlock ${lockHere ? sha256(lockHere) : "MISSING"}\n`;
     await new Promise((resolve, reject) => {
       // The out-link is a GC root: the approved path cannot be collected before the switch.
       const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
@@ -580,10 +584,17 @@ export class SystemChanges {
       child.on("error", reject);
       child.on("close", (code) => {
         p.child = null;
-        p.buildLog = logText;
-        if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
-        else if (code === 0) resolve();
-        else {
+        p.buildLog = head + logText;
+        if (p.cancelled) {
+          reject(Object.assign(new Error("stopped"), { stopped: true }));
+          return;
+        }
+        if (code === 0) {
+          resolve();
+          return;
+        }
+        // Which inputs this copy actually resolved. Only on failure: metadata evaluates the flake.
+        const fail = () => {
           // The last lines are only "Cannot build …". The reason is earlier.
           const why = logText
             .split("\n")
@@ -592,7 +603,15 @@ export class SystemChanges {
             .slice(-12)
             .join("\n");
           reject(new Error(why || `build failed (${code})`));
-        }
+        };
+        exec("nix", ["flake", "metadata", "--json", flake], { timeout: 120000 })
+          .then((meta) => {
+            p.buildLog = `${head}${meta}\n${logText}`;
+          })
+          .catch((e) => {
+            p.buildLog = `${head}${String(e.message || e)}\n${logText}`;
+          })
+          .finally(fail);
       });
     });
     p.storePath = await readlink(p.link);

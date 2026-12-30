@@ -234,8 +234,9 @@ assert same;
         assert copied == same, copied
         # Virgil makes that copy writable and edits the time zone. Do the same
         # from alice's shell, so a later failure is the service and not the copy.
+        # The pipe in the sed pattern keeps the slashes in the zone names.
         fresh.succeed(
-            "${asAlice "chmod -R u+w /tmp/flake-copy && sed -i s/Europe\\\\/Lisbon/Europe\\\\/Madrid/ /tmp/flake-copy/configuration.nix && grep -q Europe/Madrid /tmp/flake-copy/configuration.nix && nix build --no-link /tmp/flake-copy#nixosConfigurations.tlonix.config.system.build.toplevel"}"
+            "${asAlice "chmod -R u+w /tmp/flake-copy && sed -i \\\"s|Europe/Lisbon|Europe/Madrid|\\\" /tmp/flake-copy/configuration.nix && grep -q Europe/Madrid /tmp/flake-copy/configuration.nix && nix build --no-link --print-build-logs /tmp/flake-copy#nixosConfigurations.tlonix.config.system.build.toplevel"}"
         )
         proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")
         print(proposed)

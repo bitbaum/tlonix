@@ -23,7 +23,7 @@ test("a build can be stopped: the file is as it was and nothing waits for a pass
     await mkdir(bin);
     await mkdir(flake);
     // A nix that builds until it is told to stop.
-    await writeFile(join(bin, "nix"), "#!/bin/sh\necho building >&2\nexec sleep 20\n");
+    await writeFile(join(bin, "nix"), "#!/bin/sh\n[ \"$1\" = build ] || exit 0\necho building >&2\nexec sleep 20\n");
     await chmod(join(bin, "nix"), 0o755);
     process.env.PATH = `${bin}:${path}`;
     await writeFile(join(flake, "flake.nix"), "{ }\n");
