@@ -1614,7 +1614,8 @@ distro/pkgs/shell/        what the shell in a terminal gets: history search,
 distro/modules/loki.nix   this computer on a Loki account (tlonix.loki)
 distro/pkgs/loki/         Loki's agent, built from the commit in source.json
                           (update.mjs moves it), Loki Desktop for the screen
-                          helper (desktop.nix, the same commit), and `tlonix-loki`
+                          helper (desktop.nix, the flake input `loki` at that
+                          commit), and `tlonix-loki`
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           the terminals' colours (terminal.json, tlonix-colours.py),

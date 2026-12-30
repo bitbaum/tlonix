@@ -4,9 +4,16 @@
   # The package set Tlonix is built and tested against. The Nix code lives in
   # distro/; the rest of this repository is the website.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  # Loki Desktop, for the screen helper. The same commit as the agent
+  # (distro/pkgs/loki/source.json). flake = false: only the source is used,
+  # so evaluating the helper does not import-from-derivation a fetch.
+  inputs.loki = {
+    url = "github:bitbaum/loki/ce700c9fdf6fe4e6835bca19622860a293efc0a0";
+    flake = false;
+  };
 
   outputs =
-    { self, nixpkgs }:
+    { self, nixpkgs, loki }:
     let
       inherit (nixpkgs) lib;
       systems = [
@@ -17,7 +24,10 @@
     in
     {
       # imports = [ tlonix.nixosModules.tlonix ];  tlonix.enable = true;
-      nixosModules.tlonix = ./distro/modules/tlonix.nix;
+      nixosModules.tlonix = {
+        _module.args.tlonixLokiSrc = loki;
+        imports = [ ./distro/modules/tlonix.nix ];
+      };
       nixosModules.default = self.nixosModules.tlonix;
 
       # Virgil, the guide, for Home Manager:

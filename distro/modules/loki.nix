@@ -19,6 +19,7 @@
   config,
   lib,
   pkgs,
+  tlonixLokiSrc,
   ...
 }:
 
@@ -27,7 +28,7 @@ let
   agent = pkgs.callPackage ../pkgs/loki { };
   helpers = pkgs.callPackage ../pkgs/agents { };
   cli = pkgs.callPackage ../pkgs/loki/cli.nix { inherit (cfg) url; };
-  desktop = pkgs.callPackage ../pkgs/loki/desktop.nix { };
+  desktop = pkgs.callPackage ../pkgs/loki/desktop.nix { lokiSrc = tlonixLokiSrc; };
   helperOn = cfg.enable && cfg.screenHelper;
 in
 {
