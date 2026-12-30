@@ -1,0 +1,79 @@
+{
+  "id": "he-remembers",
+  "at": "2026-12-24T15:36:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "He remembers what you tell him",
+      "body": [
+        "<p>Tell Virgil “Remember that I'm vegetarian”, and you need not say it again. He keeps your own words and uses them in every later chat, when you ask what to cook, for example. This works even without an AI model behind him.</p>",
+        "<p>He can also keep something you mention on the way, like a move in May. Then his answer begins with what he remembered, and one press on Undo takes it back. A model can only point at words you really said; a web page he reads cannot put anything there.</p>",
+        "<p>“What do you know about me?” shows every line. You can make him forget it, switch remembering off, or mark a line so that only a model on your own computer is told. The lines are stored on your computer; the ones you did not mark go along with your questions to the model you chose. Tried with tests and a stand-in model, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Er merkt sich, was Sie ihm sagen",
+      "body": [
+        "<p>Sagen Sie Virgil „Merk dir, dass ich vegetarisch esse“, und Sie müssen es nicht noch einmal sagen. Er behält Ihre eigenen Worte und nutzt sie in jedem späteren Chat, zum Beispiel wenn Sie fragen, was Sie kochen sollen. Das geht auch ohne KI-Modell dahinter.</p>",
+        "<p>Er kann auch behalten, was Sie nebenbei erwähnen, etwa einen Umzug im Mai. Dann beginnt seine Antwort mit dem, was er sich gemerkt hat, und ein Druck auf Undo nimmt es zurück. Ein Modell kann nur auf Worte zeigen, die Sie wirklich gesagt haben; eine Webseite, die er liest, kann dort nichts hineinschreiben.</p>",
+        "<p>„Was weisst du über mich?“ zeigt jede Zeile. Sie können sie vergessen lassen, das Merken ausschalten oder eine Zeile so markieren, dass nur ein Modell auf Ihrem eigenen Computer sie erfährt. Die Zeilen liegen auf Ihrem Computer; die nicht markierten gehen mit Ihren Fragen an das Modell, das Sie gewählt haben. Geprüft mit Tests und einem Ersatzmodell, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Recuerda lo que le cuentas",
+      "body": [
+        "<p>Dile a Virgil «Recuerda que soy vegetariano» y no tendrás que repetirlo. Guarda tus propias palabras y las usa en cada chat posterior, por ejemplo cuando preguntas qué cocinar. Funciona incluso sin un modelo de IA detrás.</p>",
+        "<p>También puede guardar algo que menciones de paso, como una mudanza en mayo. Entonces su respuesta empieza con lo que ha recordado, y una pulsación en Undo lo retira. Un modelo solo puede señalar palabras que has dicho de verdad; una página web que él lea no puede poner nada ahí.</p>",
+        "<p>«¿Qué sabes de mí?» muestra cada línea. Puedes hacer que la olvide, desactivar los recuerdos o marcar una línea para que solo la conozca un modelo en tu propio ordenador. Las líneas se guardan en tu ordenador; las que no marcaste van con tus preguntas al modelo que elegiste. Probado con tests y un modelo de sustitución, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Il se souvient de ce que vous lui dites",
+      "body": [
+        "<p>Dites à Virgil « Retiens que je suis végétarien », et vous n'aurez pas à le redire. Il garde vos propres mots et s'en sert dans chaque discussion suivante, par exemple quand vous demandez quoi cuisiner. Cela marche même sans modèle d'IA derrière lui.</p>",
+        "<p>Il peut aussi garder une chose dite en passant, comme un déménagement en mai. Sa réponse commence alors par ce qu'il a retenu, et une pression sur Undo la retire. Un modèle ne peut que désigner des mots que vous avez vraiment dits ; une page web qu'il lit ne peut rien y mettre.</p>",
+        "<p>« Que sais-tu de moi ? » montre chaque ligne. Vous pouvez la faire oublier, couper la mémoire, ou marquer une ligne pour que seul un modèle sur votre propre ordinateur la connaisse. Les lignes sont enregistrées sur votre ordinateur ; celles que vous n'avez pas marquées accompagnent vos questions vers le modèle que vous avez choisi. Essayé avec des tests et un modèle de remplacement, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Ele lembra o que você conta",
+      "body": [
+        "<p>Diga ao Virgil “Lembra que eu sou vegetariano” e não precisa repetir. Ele guarda as suas próprias palavras e as usa em cada conversa seguinte, por exemplo quando você pergunta o que cozinhar. Isso funciona mesmo sem um modelo de IA por trás.</p>",
+        "<p>Ele também pode guardar algo que você mencione de passagem, como uma mudança em maio. Aí a resposta começa com o que ele guardou, e um toque em Undo retira. Um modelo só pode apontar para palavras que você realmente disse; uma página da web que ele leia não consegue colocar nada ali.</p>",
+        "<p>“O que você sabe sobre mim?” mostra cada linha. Você pode mandar esquecer, desligar a memória ou marcar uma linha para que só um modelo no seu próprio computador saiba. As linhas ficam guardadas no seu computador; as que você não marcou vão com as suas perguntas para o modelo que você escolheu. Testado com testes e um modelo substituto, ainda não no uso diário.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Он помнит то, что вы ему говорите",
+      "body": [
+        "<p>Скажите Virgil «Запомни, что я не ем мяса», и повторять это не придётся. Он сохраняет ваши собственные слова и использует их во всех следующих чатах, например когда вы спрашиваете, что приготовить. Это работает даже без ИИ-модели за ним.</p>",
+        "<p>Он может сохранить и то, что вы упомянули мимоходом, например переезд в мае. Тогда его ответ начинается с того, что он запомнил, и одно нажатие «Отменить» это убирает. Модель может лишь указать на слова, которые вы действительно сказали; веб-страница, которую он читает, ничего туда поместить не может.</p>",
+        "<p>Вопрос «Что ты обо мне знаешь?» показывает каждую строку. Можно заставить его забыть, отключить запоминание или пометить строку так, чтобы о ней сообщалось только модели на вашем компьютере. Строки хранятся на вашем компьютере; непомеченные отправляются вместе с вашими вопросами выбранной вами модели. Проверено тестами и с заменой модели, ещё не в повседневном использовании.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilは伝えたことを覚えます",
+      "body": [
+        "<p>Virgilに「私はベジタリアンだと覚えておいて」と言えば、二度と言う必要はありません。あなたの言葉そのものを保存し、たとえば何を料理するか尋ねたときなど、以後のすべてのチャットで使います。背後にAIモデルがなくても機能します。</p>",
+        "<p>5月の引っ越しのように、ついでに触れたことも保存できます。その場合、回答は覚えた内容から始まり、「元に戻す」を一度押せば取り消せます。モデルが指せるのはあなたが実際に言った言葉だけで、読んだウェブページがそこに何かを入れることはできません。</p>",
+        "<p>「私について何を知っている？」で、すべての行が表示されます。忘れさせる、記憶をオフにする、ある行を自分のコンピューター上のモデルにだけ伝えるように指定することもできます。行はコンピューターに保存され、指定していない行は、質問と一緒に選んだモデルへ送られます。テストと代役のモデルで試したもので、日常的にはまだ使っていません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "他记得你告诉他的事",
+      "body": [
+        "<p>告诉 Virgil“记住我吃素”，就不必再说第二遍。他保存你的原话，并在以后的每次聊天中使用，比如你问做什么饭时。即使背后没有 AI 模型也能做到。</p>",
+        "<p>他也能记下你顺口提到的事，比如五月要搬家。这时他的回答会先说他记住了什么，按一下“撤销”即可收回。模型只能指向你确实说过的话；他读到的网页无法往里塞任何东西。</p>",
+        "<p>“你知道我什么？”会显示每一行。你可以让他忘掉、关闭记忆，或标记某一行，使它只告诉你自己电脑上的模型。这些行保存在你的电脑上；未标记的会随你的问题发给你选的模型。用测试和替身模型试过，尚未在日常中使用。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil은 당신이 말해 준 것을 기억합니다",
+      "body": [
+        "<p>Virgil에게 “내가 채식주의자라는 걸 기억해”라고 말하면 다시 말할 필요가 없습니다. 당신의 말을 그대로 보관해, 예를 들어 무엇을 요리할지 물을 때처럼 이후의 모든 대화에서 사용합니다. 뒤에 AI 모델이 없어도 작동합니다.</p>",
+        "<p>5월의 이사처럼 지나가며 말한 것도 보관할 수 있습니다. 그러면 답변이 기억한 내용으로 시작하며, 실행 취소를 한 번 누르면 되돌립니다. 모델은 당신이 실제로 한 말만 가리킬 수 있습니다. Virgil이 읽는 웹 페이지는 거기에 아무것도 넣을 수 없습니다.</p>",
+        "<p>“나에 대해 뭘 알고 있어?”라고 물으면 모든 줄을 보여 줍니다. 잊게 하거나, 기억하기를 끄거나, 어떤 줄은 당신의 컴퓨터에 있는 모델에게만 알려 주도록 표시할 수 있습니다. 줄들은 당신의 컴퓨터에 저장됩니다. 표시하지 않은 줄은 질문과 함께 당신이 고른 모델로 갑니다. 테스트와 대용 모델로 시험했으며, 아직 일상적으로 써 보지는 않았습니다.</p>"
+      ]
+    }
+  }
+}

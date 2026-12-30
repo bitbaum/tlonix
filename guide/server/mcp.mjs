@@ -4,12 +4,15 @@
 // own: each call is passed to the running guide service over its private
 // socket ($XDG_RUNTIME_DIR, mode 0600), which validates it like any other.
 
+import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { createInterface } from "node:readline";
 import { TOOLS } from "./model/tools.mjs";
 
 const SOCKET = process.env.TLONIX_GUIDE_SOCKET;
-const TOKEN = process.env.TLONIX_GUIDE_TOKEN;
+// Read from its file (mode 0600): what is said to Claude Code about this server
+// stands on a command line, and those can be read by everyone on the computer.
+const TOKEN = readFileSync(process.env.TLONIX_GUIDE_TOKEN_FILE, "utf8").trim();
 
 function send(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
@@ -54,12 +57,12 @@ rl.on("line", async (line) => {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
     } else if (method === "tools/call") {
       const r = await callService(params.name, params.arguments || {});
-      // A picture (look_at_screen) goes to the model as an image, the rest as text.
+      // A picture (look_at_screen), or several, goes to the model as an image, the rest as text.
       const out = r.result ?? { error: r.error };
       const content = [];
       if (out?.image) {
         const { image, ...rest } = out;
-        content.push({ type: "image", data: image.data, mimeType: image.mimeType }, { type: "text", text: JSON.stringify(rest) });
+        content.push(...[image].flat().map((i) => ({ type: "image", data: i.data, mimeType: i.mimeType })), { type: "text", text: JSON.stringify(rest) });
       } else content.push({ type: "text", text: JSON.stringify(out) });
       send({ jsonrpc: "2.0", id, result: { content, isError: Boolean(r.error) } });
     } else if (method === "ping") {

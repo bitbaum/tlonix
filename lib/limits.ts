@@ -46,11 +46,27 @@ export interface Limits {
   askDaily: Limiter;
   /** Model answers a day, for everybody together: the cap on cost. */
   askGlobal: Limiter;
+  /** Connecting, checking or changing a key of one's own. */
+  ownKey: Limiter;
   transcribeBurst: Limiter;
   transcribeDaily: Limiter;
   transcribeGlobal: Limiter;
   /** Portal writes (profile, a saved work) by one signed-in person. */
   portalWrite: Limiter;
+  /** A computer asking to be linked, by where it asks from; and all of them together. */
+  linkStart: Limiter;
+  linkStartGlobal: Limiter;
+  /** A waiting computer asking whether it was answered (it asks every few seconds). */
+  linkClaim: Limiter;
+  /** Codes one person may try: what keeps a code from being guessed. */
+  linkApprove: Limiter;
+  /** What one linked computer may send: it reports hourly and keeps a setup now and then. */
+  computerReport: Limiter;
+  computerSetup: Limiter;
+  /** A listening computer asks again every 25 seconds, and at once after a wish. */
+  computerListen: Limiter;
+  /** What a person may ask of their computers. */
+  computerWish: Limiter;
 }
 
 export function createLimits(env: Env = process.env): Limits {
@@ -70,10 +86,19 @@ export function createLimits(env: Env = process.env): Limits {
       limit: envLimit("ASK_DAILY_LIMIT", ASK_DAILY_LIMIT, env),
       windowMs: DAY,
     }),
+    ownKey: slidingWindow({ limit: 40, windowMs: 10 * MINUTE }),
     transcribeBurst: slidingWindow({ limit: 6, windowMs: MINUTE }),
     transcribeDaily: slidingWindow({ limit: 40, windowMs: DAY }),
     transcribeGlobal: fixedWindow({ limit: 300, windowMs: DAY }),
     portalWrite: slidingWindow({ limit: 60, windowMs: MINUTE }),
+    linkStart: slidingWindow({ limit: 10, windowMs: HOUR }),
+    linkStartGlobal: fixedWindow({ limit: 2000, windowMs: DAY }),
+    linkClaim: slidingWindow({ limit: 300, windowMs: 10 * MINUTE }),
+    linkApprove: slidingWindow({ limit: 10, windowMs: 10 * MINUTE }),
+    computerReport: slidingWindow({ limit: 30, windowMs: HOUR }),
+    computerSetup: slidingWindow({ limit: 40, windowMs: DAY }),
+    computerListen: slidingWindow({ limit: 60, windowMs: 5 * MINUTE }),
+    computerWish: slidingWindow({ limit: 40, windowMs: 5 * MINUTE }),
   };
 }
 

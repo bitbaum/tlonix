@@ -23,6 +23,27 @@ type Message =
   | { type: "navigate"; href: string }
   | { type: "signed-out" };
 
+/**
+ * The small drawn signs of the site's own menu (site/js/common.js GLYPH): the
+ * same box, the same thin line, so this menu reads as part of that one.
+ */
+function Sign({ d }: { d: string }) {
+  return (
+    <svg className="tx-account-sign" viewBox="0 0 20 20" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+const SIGNS = {
+  saved: "M10 3.5l2 4.2 4.6.6-3.4 3.1.9 4.6-4.1-2.3L5.9 16l.9-4.6L3.4 8.3 8 7.7z",
+  settings:
+    "M3.5 6h8M15 6h1.5M3.5 14H5M8.5 14h8M13.2 7.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM6.8 15.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z",
+  machine: "M3.5 4.5h13v9h-13zM7.5 16.5h5M10 13.5v3",
+  models:
+    "M10 3.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5 3.6-.6 5.9-2.9 6.5-6.5z",
+  manage: "M10 3.5 17 7l-7 3.5L3 7zM3 10.5 10 14l7-3.5M3 14l7 3.5 7-3.5",
+} as const;
+
 function tell(message: Message) {
   if (window.parent === window) return;
   window.parent.postMessage({ ...message, source: "tlonix-account" }, window.location.origin);
@@ -128,11 +149,25 @@ export function MenuEmbed({
           {
             id: "you",
             items: [
-              { id: "profile", label: "My profile", href: "/me" },
-              { id: "machine", label: "My machine", href: "/me#machine" },
-              { id: "library", label: "My library", href: "/me#library" },
-              { id: "ai", label: "AI & Models", href: "/ai" },
-              ...(manages ? [{ id: "manage", label: "Manage Tlonix", href: "/manage" }] : []),
+              { id: "ai", label: "AI", href: "/ai", icon: <Sign d={SIGNS.models} /> },
+              {
+                id: "computers",
+                label: "Your computers",
+                href: "/me/computers",
+                icon: <Sign d={SIGNS.machine} />,
+              },
+              { id: "saved", label: "Saved", href: "/me/saved", icon: <Sign d={SIGNS.saved} /> },
+              { id: "settings", label: "Settings", href: "/me", icon: <Sign d={SIGNS.settings} /> },
+              ...(manages
+                ? [
+                    {
+                      id: "manage",
+                      label: "Manage Tlonix",
+                      href: "/manage",
+                      icon: <Sign d={SIGNS.manage} />,
+                    },
+                  ]
+                : []),
             ],
           },
         ]}

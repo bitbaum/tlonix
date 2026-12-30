@@ -33,7 +33,12 @@ vec4 world(vec2 uv) {
     float dark = uNight * (1.0 - 0.9 * uFog);
     if (dark > 0.01) {
         float ext = smoothstep(0.0, 0.16, rd.y);
+        // A host that draws the catalogue's real stars over this (the desktop) builds it with HOST_STARS: no invented ones.
+#ifdef HOST_STARS
+        float s = 0.0;
+#else
         float s = starLayer(c, 70.0, 0.05, 0.11) * 1.3 + starLayer(c, 150.0, 0.08, 0.13) * 0.8 + starLayer(c, 330.0, 0.16, 0.16) * 0.45 + starLayer(c, 520.0, 0.3, 0.2) * 0.22;
+#endif
         vec3 tint = mix(vec3(0.82, 0.88, 1.0), vec3(1.0, 0.9, 0.78), hash13(floor(c * 150.0) + 9.0));
         const vec3 GPOLE = vec3(-0.8677, -0.1981, 0.4560), GCEN = vec3(-0.0549, -0.8734, -0.4839);
         float b = asin(clamp(dot(c, GPOLE), -1.0, 1.0));
@@ -57,11 +62,11 @@ vec4 world(vec2 uv) {
 
     // the Moon: a lit ball, bright limb toward the sun, maria of our own
     float R = 0.021;
-    vec3 mz = uMoonDir, mx = normalize(cross(vec3(0.0, 1.0, 0.0), mz)), my = cross(mz, mx);
-    vec2 m = vec2(dot(rd, mx), dot(rd, my)) / R;
+    // measured on the picture, not on the sky: a round Moon stays round near the edge, where a wide view stretches things
+    vec3 ms = camProject(uMoonDir), ss = camProject(uSunDir);
+    vec2 m = (uv - ms.xy) * vec2(uAspect, 1.0) * 2.0 * uFov / R;
     float mr = length(m);
     if (mr < 1.3 && uMoonDir.y > -0.05 && below < 0.5) {
-        vec3 ms = camProject(uMoonDir), ss = camProject(uSunDir);
         vec2 toSun = normalize((ss.xy - ms.xy) * vec2(uAspect, 1.0) * (ss.z > 0.0 ? 1.0 : -1.0) + vec2(1e-4, 0.0));
         float psi = uMoonPhase * 6.2831853;
         vec3 L = normalize(vec3(toSun * abs(sin(psi)), -cos(psi)));

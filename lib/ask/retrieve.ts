@@ -1,4 +1,5 @@
 import generated from "./index.generated.json";
+import { pageKey } from "./starters";
 
 /**
  * Finding the passages a question is about.
@@ -93,13 +94,16 @@ for (const [said, written] of [
     "compare macos windows ubuntu",
   ],
   [
-    "model models llm openai claude gemini ollama local provider api key",
+    "model models llm openai claude gemini ollama local provider api",
     "model local ollama key provider",
   ],
   [
     "safety safetyism guardrail guardrails singularity alignment optimist",
     "safety answer singularity",
   ],
+  // A key is one on the keyboard until somebody says "API key".
+  ["key keys keyboard shortcut shortcuts hotkey press", "key meta"],
+  ["check checks diagnose compatible supported", "check doctor"],
   ["iso usb flash image installer install", "install iso image"],
 ] as const) {
   for (const word of said.split(" ")) ALSO[stem(word)] = written.split(" ").map(stem);
@@ -180,22 +184,56 @@ export type Search = (query: string, limit?: number) => Hit[];
 /** Search over what this build was made with. */
 export const search: Search = createRetriever(INDEX.chunks);
 
-/** Top passages from the page the visitor is currently reading (for conversational follow-ups). */
-export function passagesForRoute(route: string | null | undefined, limit = 3): Hit[] {
-  if (!route) return [];
-  const cleaned = route
-    .replace(/^\/(ru|de|fr|es|pt-BR|ja|zh|ko|ar)(?:\/|$)/, "/")
-    .replace(/^\/+/, "")
-    .split(/[?#]/)[0];
-  const page = cleaned || "index.html";
-  const out: Hit[] = [];
-  for (const chunk of INDEX.chunks) {
-    if (chunk.page === page) {
-      out.push({ ...chunk, score: 0.1 });
-      if (out.length >= limit) break;
-    }
+const ofPage = new Map<string, { chunks: Passage[]; search: Search }>();
+function onPage(page: string) {
+  let held = ofPage.get(page);
+  if (!held) {
+    const chunks = INDEX.chunks.filter((chunk) => chunk.page === page);
+    if (chunks.length === 0) return null; // not a page of the site: nothing to keep
+    held = { chunks, search: createRetriever(chunks) };
+    ofPage.set(page, held);
   }
-  return out;
+  return held;
+}
+
+/** The passages of the page the visitor is reading that fit the question; without a question, its first ones. */
+export function passagesForRoute(
+  route: string | null | undefined,
+  limit = 3,
+  question = "",
+): Hit[] {
+  const held = route ? onPage(pageKey(route)) : null;
+  if (!held) return [];
+  if (question) return held.search(question, limit);
+  return held.chunks.slice(0, limit).map((chunk) => ({ ...chunk, score: 0.1 }));
+}
+
+/** How many passages an answer is written from. */
+const HITS = 5;
+
+/**
+ * What an answer is written from: the best of the whole site, and among it the
+ * two best of the page the visitor is on. "What data leaves my computer?" asked
+ * on the sky's page is about the sky.
+ */
+export function passagesFor(question: string, route: string | undefined, find: Search): Hit[] {
+  const hits = find(question, HITS);
+  if (!route) return hits;
+  const page = pageKey(route);
+  const missing = 2 - hits.filter((hit) => hit.page === page).length;
+  if (missing > 0) {
+    const have = new Set(hits.map((hit) => hit.id));
+    const own = passagesForRoute(route, 2, question).filter((hit) => !have.has(hit.id));
+    const add = own.slice(0, missing);
+    // They take the places of the weakest from elsewhere, never of the page's own.
+    for (let i = hits.length - 1; i >= 0 && hits.length + add.length > HITS; i--) {
+      if (hits[i]?.page !== page) hits.splice(i, 1);
+    }
+    hits.push(...add);
+  }
+  if (hits.length > 2) return hits;
+  const have = new Set(hits.map((hit) => hit.id));
+  return [...hits, ...passagesForRoute(route, 3).filter((hit) => !have.has(hit.id))].slice(0, 3);
 }
 
 /** Where a passage is on the site: the exact page and anchor. null for a repo document. */

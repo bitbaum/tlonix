@@ -8,7 +8,7 @@
 //                                               directory) against SPEC.md, and change nothing
 //   node worlds/tools/build.mjs --dist DIR --no-registry   the shaders only: nothing in worlds/ is
 //                                               rewritten (for tools that build while others edit)
-//   node worlds/tools/build.mjs --qml           rewrite only qml/SkyState.js and qml/WorldEffect.qml
+//   node worlds/tools/build.mjs --qml           rewrite only what is in qml/
 //
 // Also derived, for the desktop (SPEC.md, "The desktop port"): qml/SkyState.js, the light model of
 // lib/skystate.js as a QML library, and qml/WorldEffect.qml, a ShaderEffect with one property per
@@ -20,6 +20,7 @@ import { readFile, writeFile, readdir, mkdir, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, resolve, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ANYWHERE, KINDS } from "../lib/visitors.js";
 import { assemble, includesOf, UNIFORMS, SAMPLERS, LIB_CHUNKS } from "../lib/assemble.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,6 +57,11 @@ function checkSource(src, name, entry, errs) {
     const n = bound && (/^\d+$/.test(bound[1]) ? Number(bound[1]) : Number((new RegExp(`const\\s+int\\s+${bound[1]}\\s*=\\s*(\\d+)`).exec(bare) || new RegExp(`#define\\s+${bound[1]}\\s+(\\d+)`).exec(bare) || [])[1]));
     if (bound && Number.isFinite(n) && n > LIMITS.loopBound) errs.push(`${name}: a loop runs ${n} times; the limit is ${LIMITS.loopBound}`);
   }
+  // a structure chosen with ?: compiles for the desktop, and a browser refuses the whole World
+  for (const [, type] of bare.matchAll(/\bstruct\s+(\w+)/g)) {
+    const makes = [type, ...[...bare.matchAll(new RegExp(`\\b${type}\\s+(\\w+)\\s*\\(`, "g"))].map((m) => m[1])];
+    if (new RegExp(`[?:]\\s*(${makes.join("|")})\\s*\\(`).test(bare)) errs.push(`${name}: chooses a ${type} with ?:, which browsers refuse; use if and else`);
+  }
   for (const inc of includesOf(src)) if (!(inc in chunks)) errs.push(`${name}: unknown include <${inc}>`);
 }
 
@@ -71,6 +77,9 @@ export async function readWorld(dir) {
   try { m = JSON.parse(await read(join(dir, "manifest.json"))); } catch (e) { errs.push(`manifest.json: ${e.message}`); return { errors: errs }; }
   if (m.id !== id || !/^[a-z][a-z0-9-]{1,31}$/.test(m.id || "")) errs.push(`manifest.id must equal the directory name and match [a-z][a-z0-9-]{1,31}`);
   for (const k of ["name", "description", "prompt"]) if (typeof m[k] !== "string" || !m[k].trim()) errs.push(`manifest.${k} is missing`);
+  if (m.tagline != null && (typeof m.tagline !== "string" || !m.tagline.trim() || m.tagline.length > 60)) errs.push("manifest.tagline must be one short line, at most 60 characters");
+  if (m.haiku != null && (!Array.isArray(m.haiku) || m.haiku.length !== 3 || m.haiku.some((l) => typeof l !== "string" || !l.trim()))) errs.push("manifest.haiku must be three lines");
+  if (m.status === "registered" && !(m.tagline && m.haiku)) errs.push("a registered World has a tagline and a haiku");
   if (!Array.isArray(m.music) || m.music.length < 2 || m.music.length > 3 || m.music.some((x) => !MOODS.includes(x))) errs.push(`manifest.music must list two or three of: ${MOODS.join(", ")}`);
   for (const o of ["landscape", "portrait"]) {
     const c = m.composition?.[o];
@@ -80,10 +89,13 @@ export async function readWorld(dir) {
     if (!Array.isArray(c.safe) || !c.safe.length || c.safe.some((p) => !(p?.length === 2 && p.every((v) => v >= 0 && v <= 1)))) errs.push(`composition.${o}.safe must list at least one [x, y] where words may stand`);
   }
   if (m.calmFps != null && !(m.calmFps >= 0.2 && m.calmFps <= 30)) errs.push("manifest.calmFps must be 0.2..30: frames a second the World needs when nothing falls");
+  if (m.visitors != null && (!Array.isArray(m.visitors) || !m.visitors.length || m.visitors.some((v) => !KINDS.includes(v?.kind) || (["cat", "fox"].includes(v.kind) && !(v.z >= 2 && v.z <= 60 && v.eye >= 0.3 && v.eye <= 20)) || (v.back != null && !["left", "right"].includes(v.back)) || (v.lamp != null && !(v.lamp >= 0 && v.lamp <= 1))))) errs.push(`manifest.visitors must list who may pass by (${KINDS.join(", ")}); one that walks says how far away (z, 2..60 m) and how high the eye stands (eye)`);
   const world = await read(join(dir, "world.frag")).catch(() => null);
   if (world == null) errs.push("world.frag is missing"); else checkSource(world, "world.frag", "world", errs);
   let bake = null;
-  if (m.bake) {
+  if (m.bake === "frame") { // kept once for every pixel of the frame, by the World's own keep(uv)
+    if (world != null) checkSource(world, "world.frag", "keep", errs);
+  } else if (m.bake) {
     const [bw, bh] = m.bake.size || [];
     if (!(bw >= 16 && bw <= LIMITS.bakeSide && bh >= 16 && bh <= LIMITS.bakeSide)) errs.push(`manifest.bake.size must be [w, h], each 16..${LIMITS.bakeSide}`);
     bake = await read(join(dir, "bake.frag")).catch(() => null);
@@ -148,6 +160,8 @@ async function derived() {
   return {
     "SkyState.js": qmlLibrary(await read(join(root, "lib", "skystate.js")), "lib/skystate.js",
       `// import "SkyState.js" as SkyState;  worldEffect.apply(SkyState.uniformsFrom(state, { aspect: width / height, fov, horizon }))\n// state: { sunAlt, sunHa | sunX, moonAlt, moonHa | moonX, moonFrac, moonPhase, cloud, rain, snow, fog, wind, wet, snowCover, seed, lat, lst }`),
+    "passersby.js": qmlLibrary(await read(join(root, "lib", "visitors.js")), "lib/visitors.js",
+      `// import "passersby.js" as Passersby;  Passersby.drawVisit(context, visit, seconds, { sunElev, calm })`),
     "WorldEffect.qml": qmlWorldEffect(),
   };
 }
@@ -189,7 +203,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const reg = worlds.filter((w) => w.manifest.status === "registered" && !w.errors.length);
   const REGISTRY = {
     spec: 1,
-    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
+    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, tagline: m.tagline, haiku: m.haiku, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, visitors: m.visitors ?? ANYWHERE, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
   };
   const json = JSON.stringify(REGISTRY, null, 2) + "\n";
   if (!flag("--no-registry")) {
@@ -203,6 +217,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const d of ["web", "qt"]) await mkdir(join(resolve(dist), d), { recursive: true });
     for (const w of worlds.filter((x) => !x.errors.length)) for (const dialect of ["web", "qt"]) {
       await writeFile(join(resolve(dist), dialect, `${w.id}.frag`), assemble({ source: w.world, lib, dialect, entry: "world" }));
+      if (w.manifest.bake === "frame") await writeFile(join(resolve(dist), dialect, `${w.id}.bake.frag`), assemble({ source: w.world, lib, dialect, entry: "keep" }));
       if (w.bake) await writeFile(join(resolve(dist), dialect, `${w.id}.bake.frag`), assemble({ source: w.bake, lib, dialect, entry: "bake" }));
     }
     for (const name of ["backdrop", "veil"]) { // the engine's own two passes, for hosts that have no sky of their own

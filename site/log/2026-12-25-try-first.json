@@ -1,0 +1,88 @@
+{
+  "id": "try-first",
+  "at": "2026-12-25T10:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Try a program without installing it, and music in the bar",
+      "body": [
+        "<p>“Let me try Blender” opens Blender without installing it. When you close it, it is gone, and Virgil asks if you want to keep it. The files you saved stay. Before a large download, or a program whose code is closed, he asks first.</p>",
+        "<p>The bar and your keyboard's music keys now work for what Virgil plays: title, artist, pause and next. A song you paused goes on where it stopped.</p>",
+        "<p>Fixed: Virgil's radio said that it was playing, but no sound came out. It plays now, and he only says so when the sound program really runs.</p>",
+        "<p>Tried with tests, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ein Programm ausprobieren, ohne es zu installieren, und Musik in der Leiste",
+      "body": [
+        "<p>„Ich möchte Blender ausprobieren“ öffnet Blender, ohne es zu installieren. Schliessen Sie es, ist es wieder weg, und Virgil fragt, ob Sie es behalten wollen. Was Sie gespeichert haben, bleibt. Vor einem grossen Download oder einem Programm mit geheimem Code fragt er zuerst.</p>",
+        "<p>Die Leiste und die Musiktasten Ihrer Tastatur funktionieren jetzt für das, was Virgil spielt: Titel, Künstler, Pause und Weiter. Ein angehaltenes Lied geht dort weiter, wo es aufgehört hat.</p>",
+        "<p>Behoben: Virgils Radio sagte, dass es spielt, aber es kam kein Ton. Jetzt spielt es, und er sagt das nur noch, wenn das Tonprogramm wirklich läuft.</p>",
+        "<p>Geprüft mit Tests, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Probar un programa sin instalarlo, y la música en la barra",
+      "body": [
+        "<p>«Quiero probar Blender» abre Blender sin instalarlo. Al cerrarlo desaparece, y Virgil pregunta si quieres quedártelo. Los archivos que guardaste se quedan. Antes de una descarga grande, o de un programa de código cerrado, pregunta primero.</p>",
+        "<p>La barra y las teclas de música del teclado ya funcionan con lo que pone Virgil: título, artista, pausa y siguiente. Una canción en pausa sigue donde se quedó.</p>",
+        "<p>Corregido: la radio de Virgil decía que sonaba, pero no se oía nada. Ahora suena, y solo lo dice cuando el programa de sonido funciona de verdad.</p>",
+        "<p>Probado con tests, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Essayer un programme sans l'installer, et la musique dans la barre",
+      "body": [
+        "<p>« Je voudrais essayer Blender » ouvre Blender sans l'installer. Fermez-le, et il disparaît ; Virgil vous demande alors si vous voulez le garder. Les fichiers enregistrés restent. Avant un gros téléchargement, ou un programme au code fermé, il demande d'abord.</p>",
+        "<p>La barre et les touches de musique de votre clavier fonctionnent maintenant pour ce que joue Virgil : titre, artiste, pause et suivant. Un morceau mis en pause reprend là où il s'était arrêté.</p>",
+        "<p>Corrigé : la radio de Virgil disait qu'elle jouait, mais aucun son ne sortait. Elle joue maintenant, et il ne le dit que si le programme de son tourne vraiment.</p>",
+        "<p>Essayé avec des tests, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Testar um programa sem instalar, e a música na barra",
+      "body": [
+        "<p>“Quero testar Blender” abre o Blender sem instalar. Ao fechar, ele some, e o Virgil pergunta se você quer ficar com ele. Os arquivos que você salvou ficam. Antes de um download grande, ou de um programa de código fechado, ele pergunta primeiro.</p>",
+        "<p>A barra e as teclas de música do teclado agora funcionam com o que o Virgil toca: título, artista, pausa e próxima. Uma música pausada continua de onde parou.</p>",
+        "<p>Corrigido: a rádio do Virgil dizia que estava tocando, mas não saía som. Agora ela toca, e ele só diz isso quando o programa de som está mesmo funcionando.</p>",
+        "<p>Testado com testes, ainda não no uso diário.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Попробовать программу без установки, и музыка на панели",
+      "body": [
+        "<p>«Дай мне попробовать Blender» открывает Blender без установки. Когда вы его закрываете, он исчезает, и Virgil спрашивает, хотите ли вы его оставить. Сохранённые вами файлы остаются. Перед большой загрузкой или программой с закрытым кодом он сначала спрашивает.</p>",
+        "<p>Панель и музыкальные клавиши клавиатуры теперь работают с тем, что играет Virgil: название, исполнитель, пауза и следующий трек. Поставленная на паузу песня продолжается с того места, где остановилась.</p>",
+        "<p>Исправлено: радио Virgil сообщало, что играет, но звука не было. Теперь оно играет, и он говорит об этом, только когда звуковая программа действительно запущена.</p>",
+        "<p>Проверено тестами, ещё не в повседневном использовании.</p>"
+      ]
+    },
+    "ja": {
+      "title": "インストールせずに試す、バーに音楽",
+      "body": [
+        "<p>「Blenderを試させて」と言うと、インストールせずにBlenderが開きます。閉じると消え、Virgilは残すかどうか尋ねます。保存したファイルは残ります。大きなダウンロードや、ソースが非公開のプログラムの前には、先に確認します。</p>",
+        "<p>Virgilが再生するものに、バーとキーボードの音楽キーが使えるようになりました。曲名、アーティスト、一時停止、次へです。一時停止した曲は、止めた場所から再開します。</p>",
+        "<p>修正：Virgilのラジオは再生中と言いながら、音が出ていませんでした。今は再生され、音声プログラムが実際に動いているときにだけそう言います。</p>",
+        "<p>テストで試したもので、日常的にはまだ使っていません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "不安装先试用程序，音乐进了任务栏",
+      "body": [
+        "<p>“让我试试 Blender”即可不安装打开 Blender。关掉后它就没了，Virgil 会问你要不要保留。你保存的文件仍在。下载量大或闭源的程序，他会先问。</p>",
+        "<p>任务栏和键盘上的音乐键现在对 Virgil 播放的内容生效：曲名、艺人、暂停和下一首。暂停的歌从停下处继续。</p>",
+        "<p>已修复：Virgil 的电台显示正在播放，却没有声音。现在能播放了，而且只有当声音程序确实运行时他才这么说。</p>",
+        "<p>用测试试过，尚未在日常中使用。</p>"
+      ]
+    },
+    "ko": {
+      "title": "설치 없이 프로그램 써 보기, 그리고 바의 음악",
+      "body": [
+        "<p>“Blender 한번 써 볼게”라고 하면 설치 없이 Blender가 열립니다. 닫으면 사라지고, Virgil이 계속 둘지 묻습니다. 저장한 파일은 남습니다. 큰 다운로드나 소스가 비공개인 프로그램은 먼저 묻습니다.</p>",
+        "<p>바와 키보드의 음악 키가 이제 Virgil이 재생하는 것에도 작동합니다. 제목, 아티스트, 일시 정지, 다음입니다. 일시 정지한 곡은 멈춘 곳에서 이어집니다.</p>",
+        "<p>수정: Virgil의 라디오가 재생 중이라고 말했지만 소리가 나지 않았습니다. 이제 재생되며, 소리 프로그램이 실제로 실행될 때에만 그렇게 말합니다.</p>",
+        "<p>테스트로 확인했으며, 아직 일상적으로 써 보지는 않았습니다.</p>"
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "packages": ["docker", "hello", "no-longer-in-nixos", "python2Packages.gone"]
+}

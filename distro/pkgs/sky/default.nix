@@ -36,6 +36,7 @@ assert lib.assertOneOf "defaultLook" defaultLook [
 ];
 
 let
+  words = (import ../desktop/shared/words.nix { inherit lib; }).tool;
   meta' = (lib.importJSON ./package/metadata.json).KPlugin;
   bool = b: if b then "true" else "false";
   entry = name: type: value: ''<entry name="${name}" type="${type}"><default>${value}</default></entry>'';
@@ -67,12 +68,17 @@ stdenvNoCC.mkDerivation {
         -o "contents/worlds/$(basename "$source").qsb" "$source"
     done
     # The sky is the Worlds' own: the pass they are all drawn against.
-    mv contents/worlds/_backdrop.frag.qsb contents/shaders/sky.frag.qsb
-    # The rings between two Worlds are the wallpaper's own.
-    qsb --glsl "300es,150" --hlsl 50 --msl 12 \
-      -o contents/shaders/portal.frag.qsb ${./shaders/portal.frag}
+    # Its scattered stars are left out: Heavens.qml draws the real ones.
+    qsb --glsl "300es,150" --hlsl 50 --msl 12 -D HOST_STARS=1 \
+      -o contents/shaders/sky.frag.qsb built/qt/_backdrop.frag
+    rm contents/worlds/_backdrop.frag.qsb
+    # The rings between two Worlds, and the soft enlarging, are the wallpaper's own.
+    for own in portal soft; do
+      qsb --glsl "300es,150" --hlsl 50 --msl 12 \
+        -o contents/shaders/$own.frag.qsb ${./shaders}/$own.frag
+    done
 
-    cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/today.js contents/ui/
+    cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/passersby.js built/qml/today.js contents/ui/
     {
       echo ".pragma library"
       echo "// The Worlds this wallpaper holds: made by the build from each World's manifest."
@@ -80,6 +86,9 @@ stdenvNoCC.mkDerivation {
       cat built/qml/registry.json
       echo ";"
     } > contents/ui/registry.js
+    # What it says, and the names of the Worlds, in the person's language.
+    python3 ${words}/words.py qml contents/ui built/qml/registry.json
+    python3 ${words}/words.py entries metadata.json
     # Each World's picture, for the settings page.
     for manifest in ${../../worlds}/*/manifest.json; do
       world=$(basename "$(dirname "$manifest")")
@@ -136,6 +145,7 @@ stdenvNoCC.mkDerivation {
     StartupNotify=false
     X-KDE-Shortcuts=Meta+Shift+W
     EOF
+    python3 ${words}/words.py entries $out/share/kglobalaccel/${meta'.Id}.desktop
 
     runHook postInstall
   '';

@@ -38,7 +38,9 @@ from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineS
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
 
-URL = sys.argv[1]
+# Virgil's own address holds the token of the service, so it comes through the
+# environment: a command line can be read by everyone on the computer.
+URL = os.environ.pop("TLONIX_GUIDE_URL", "") or sys.argv[1]
 ORIGIN = QUrl(URL).adjusted(QUrl.UrlFormattingOption.RemovePath | QUrl.UrlFormattingOption.RemoveFragment | QUrl.UrlFormattingOption.RemoveQuery)
 WIDTH = int(os.environ.get("TLONIX_GUIDE_WIDTH", "720"))
 # The height before the page has said its own: the one line and its margin.
@@ -101,6 +103,9 @@ class Window(QWidget):
         s = page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.ShowScrollBars, False)
         s.setAttribute(QWebEngineSettings.WebAttribute.LocalStorageEnabled, True)
+        # The speaking key is not a click in the page. Without this the page may
+        # record but not hear how loud it is, so never when the talking stops.
+        s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
         if hasattr(page, "permissionRequested"):
             page.permissionRequested.connect(self.on_permission)
         else:
@@ -121,6 +126,7 @@ class Window(QWidget):
         # Whatever else ends the page, it comes back rather than leaving a
         # transparent window.
         page.renderProcessTerminated.connect(self.on_page_ended)
+        page.loadFinished.connect(self.on_loaded)
         self.view.setPage(page)
         self.view.setUrl(QUrl(URL))
         lay.addWidget(self.view)
@@ -206,6 +212,21 @@ class Window(QWidget):
     def js(self, code):
         self.view.page().runJavaScript(code)
 
+    def tell(self, code):
+        """The same, for a page that may still be loading: said once it can
+        hear, for at most a minute."""
+        self.js(f"(function say(n) {{ if (window.__guide) {{ {code} }} else if (n) setTimeout(say, 50, n - 1); }})(1200)")
+
+    def on_loaded(self, ok):
+        """A page that came after the window, as at the first login on a slow
+        computer, or came again: it does not know its form yet."""
+        if ok and self.isVisible():
+            self.tell(self.form() + " window.__guide.shown();")
+
+    def form(self):
+        # The card may grow to what this screen allows, less the window's own margin.
+        return f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide.mode('{self.mode}');"
+
     def show_now(self, mode="popup"):
         self.shape(mode)
         self.shown_at = time.monotonic()
@@ -215,8 +236,7 @@ class Window(QWidget):
         self.raise_()
         self.activateWindow()
         self.view.setFocus()
-        # The card may grow to what this screen allows, less the window's own margin.
-        self.js(f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide && window.__guide.mode && window.__guide.mode('{self.mode}'); window.__guide && window.__guide.shown()")
+        self.tell(self.form() + " window.__guide.shown();")
         # Said once the event loop has mapped the window, so the service's
         # "shown in N ms" measures what a person waits for.
         QTimer.singleShot(0, lambda: say("shown"))
@@ -300,7 +320,52 @@ def web_app(url, app_id, name):
     sys.exit(app.exec())
 
 
+class Plain:
+    """What Page asks of its window, for a window that never hides by itself."""
+
+    picking = False
+
+    def activateWindow(self):
+        pass
+
+
+def own_app(app_id, name):
+    """Loki or OrangeCat (`--own APP_ID NAME`): a page of Virgil's own service
+    in an ordinary window, with the app's own name and icon. Nothing is kept:
+    the address, with the token in it, came through the environment."""
+    QApplication.setDesktopFileName(app_id)
+    app = QApplication(sys.argv[:1] + ["--name", app_id])
+    app.setApplicationName(app_id)
+    app.setWindowIcon(QIcon.fromTheme(app_id))
+    profile = QWebEngineProfile()
+    view = QWebEngineView()
+    page = Page(profile, view, Plain())
+    page.setBackgroundColor(QColor("#0b0b0e"))
+    view.setPage(page)
+    view.setWindowTitle(name)
+    view.setMinimumSize(380, 480)
+    view.resize(1100, 780)
+    # A page that ended is loaded again; not over and over when it ends at once.
+    ended = []
+
+    def again(status, code):
+        ended.append(code)
+        if len(ended) <= 3:
+            QTimer.singleShot(500, lambda: view.setUrl(QUrl(URL)))
+
+    page.renderProcessTerminated.connect(again)
+    view.setUrl(QUrl(URL))
+    view.show()
+    code = app.exec()
+    # The page goes before its profile, or the engine complains at the end.
+    view.setPage(None)
+    page.deleteLater()
+    sys.exit(code)
+
+
 def main():
+    if len(sys.argv) >= 4 and sys.argv[1] == "--own":
+        return own_app(sys.argv[2], sys.argv[3])
     if len(sys.argv) >= 5 and sys.argv[1] == "--web":
         return web_app(sys.argv[2], sys.argv[3], sys.argv[4])
     QApplication.setDesktopFileName("tlonix-guide")

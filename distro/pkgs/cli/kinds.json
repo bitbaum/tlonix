@@ -1,0 +1,28 @@
+{
+  "about": "What `tlonix env` puts into a project's shell.nix, by kind. The check `projects` proves that every package exists and is free software. next is the first thing to type afterwards in an empty folder.",
+  "kinds": {
+    "node": { "about": "Node, for the web and for JavaScript", "packages": ["nodejs", "pnpm"], "next": "pnpm init" },
+    "bun": { "about": "Bun, for JavaScript and TypeScript", "packages": ["bun"], "next": "bun init" },
+    "deno": { "about": "Deno, for JavaScript and TypeScript", "packages": ["deno"], "next": "deno init" },
+    "python": { "about": "Python, through uv, which fetches the version a project asks for", "packages": ["uv"], "next": "uv init" },
+    "rust": { "about": "Rust, with its formatter and checker", "packages": ["cargo", "rustc", "clippy", "rustfmt", "rust-analyzer"], "next": "cargo init" },
+    "go": { "about": "Go", "packages": ["go", "gopls"], "next": "go mod init NAME" },
+    "zig": { "about": "Zig", "packages": ["zig", "zls"], "next": "zig init" },
+    "c": { "about": "C and C++, with make, CMake and a debugger", "packages": ["gnumake", "cmake", "pkg-config", "gdb"], "next": "" },
+    "java": { "about": "Java, with Maven", "packages": ["jdk", "maven"], "next": "" },
+    "ruby": { "about": "Ruby, with Bundler", "packages": ["ruby", "bundler"], "next": "bundle init" },
+    "postgres": { "about": "a PostgreSQL database of the project's own: db start", "packages": ["postgresql.out"], "next": "db start" }
+  },
+  "aliases": {
+    "web": "node",
+    "js": "node",
+    "javascript": "node",
+    "typescript": "node",
+    "nodejs": "node",
+    "py": "python",
+    "golang": "go",
+    "cpp": "c",
+    "c++": "c",
+    "postgresql": "postgres"
+  }
+}

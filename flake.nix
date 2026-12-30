@@ -45,16 +45,24 @@
               inherit system;
               config.allowUnfreePredicate = p: lib.getName p == "claude-code";
             }).callPackage ./distro/pkgs/claude-code { };
-          # The Listening Room: music in a window of its own.
+          # Klangy: music in a window of its own.
           music = pkgs.callPackage ./music/nix/package.nix { };
           # tlonix: one command for a Tlonix machine.
           cli = pkgs.callPackage ./distro/pkgs/cli { };
+          # What coding agents get: an MCP server, and the text that tells them of this computer.
+          agents = pkgs.callPackage ./distro/pkgs/agents { };
+          # Tlonix in the terminal: history search, folders by a few letters, a prompt.
+          shell = pkgs.callPackage ./distro/pkgs/shell { };
+          # Loki's agent without a window (tlonix.loki.enable).
+          loki-agent = pkgs.callPackage ./distro/pkgs/loki { };
           default = sky;
         }
         # The image a computer is started from, and the installer on it.
-        # nix build .#iso
+        # nix build .#iso         as it is released
+        # nix build .#iso-quick   the same, packed fast, for the checks
         // lib.optionalAttrs (system == "x86_64-linux") {
           inherit (import ./distro/iso { inherit self nixpkgs system; }) iso installer;
+          iso-quick = (import ./distro/iso { inherit self nixpkgs system; }).isoQuick;
         }
       );
 

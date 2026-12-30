@@ -5,7 +5,7 @@ const L = (t, u) => ({ t, u });
 const ROWS = [
   {
     k: t("Rebuild an identical machine on new hardware"),
-    check: t("{cmd}; flake.lock pins every input", { cmd: t("nix flake check github:bitbaum/tlonix --all-systems --no-build") }),
+    check: t("{cmd}; flake.lock pins every input", { cmd: t("nixos-rebuild build --flake github:bitbaum/tlonix#tlonix") }),
     src: [L("nix.dev: flakes", "https://nix.dev/concepts/flakes"), L("Tlonix CI", "https://github.com/bitbaum/tlonix/actions")],
     c: [
       ["part", t("Rebuilt from one pinned flake in automated NixOS VM tests on every commit; real-world testing across diverse laptops is still early.")],
@@ -32,11 +32,11 @@ const ROWS = [
     ],
   },
   {
-    k: t("An AI agent can change the system, reversibly (as of 2026-12-20)"),
-    check: t("Virgil (Meta+Space) applies 58 typed settings with Keep/Undo and run0 approval; full flake edits build before switching"),
+    k: t("An AI agent can change the system, reversibly (as of 2026-12-24)"),
+    check: t("Virgil (Meta+Space) changes 59 settings with Keep and Undo; a change to the system is built first and switched with your password (run0)"),
     src: [L(t("Tlonix guide"), "https://github.com/bitbaum/tlonix/tree/main/guide"), L("Omarchy", "https://omarchy.org/"), L("Apple Intelligence", "https://www.apple.com/apple-intelligence/")],
     c: [
-      ["part", t("Virgil's window (Meta+Space) changes 58 typed settings with Keep/Undo and system password approval today; arbitrary NixOS module edits still go through the flake loop by hand.")],
+      ["part", t("Virgil (Meta+Space) changes 59 settings with Keep and Undo. He can propose any other change to the system: it is built first, switched with your password, and earlier versions stay in the start menu. Not personal files.")],
       ["part", t("Any agent can edit the Nix configuration and rollback catches mistakes, with no guide built in.")],
       ["part", t("Image rollback helps recover from bad updates; no system agent is included.")],
       ["part", t("Omarchy includes developer and AI tools; system edits are mutable unless snapshotted.")],
@@ -78,7 +78,7 @@ const ROWS = [
     check: "tlonix.profile = \"light\"; · nix.distributedBuilds = true;",
     src: [L("Tlonix Light + Looks", "https://github.com/bitbaum/tlonix/tree/main/distro"), L("Nix: distributed builds", "https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds"), L("Windows 11", "https://www.microsoft.com/en-us/windows/windows-11-specifications")],
     c: [
-      ["yes", t("Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.")],
+      ["yes", t("Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.")],
       ["yes", t("Minimal installs run lean on old hardware, and Nix remote builders can be configured by hand.")],
       ["part", t("Runs well on modest hardware; remote build offloading requires your own setup.")],
       ["part", t("Lean by default on older hardware; build offloading requires your own setup.")],
@@ -148,7 +148,7 @@ const ROWS = [
     check: t("nix develop · nix profile list"),
     src: [L("nix.dev", "https://nix.dev/"), L("nix-ros-overlay", "https://github.com/lopsided98/nix-ros-overlay"), L("REP 2000", "https://www.ros.org/reps/rep-2000.html")],
     c: [
-      ["yes", t("Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via community overlays. Coding agents are not bundled in 0.1; any agent adds cleanly in one flake line.")],
+      ["yes", t("Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via community overlays. Claude Code, Codex or OpenCode come after one yes to Virgil.")],
       ["yes", t("Same Nix developer tooling, assembled yourself.")],
       ["part", t("Toolbox and Distrobox containers for development environments.")],
       ["yes", t("Strong developer defaults out of the box.")],

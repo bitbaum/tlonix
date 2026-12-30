@@ -21,6 +21,10 @@
 <link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
 <link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
 <link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/manual.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/manual.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/manual.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/manual.html">
 <link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
 <meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -48,7 +52,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Overview</a> · <a href="pt-BR/sky.html">The sky</a> · <a href="pt-BR/worlds.html">Worlds</a> · <a href="pt-BR/music.html">Music</a> · <a href="pt-BR/spiral.html">The spiral</a> · <a href="pt-BR/start.html">Primeiros passos</a> · <a href="pt-BR/install.html">Install</a> · <a href="pt-BR/apps.html">Apps &amp; switching</a> · <a href="pt-BR/guide.html">Virgil, the guide</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Mission and roadmap</a> · <a href="pt-BR/technology.html">How it works</a> · <a href="pt-BR/sovereignty.html">Technologies of freedom</a> · <a href="pt-BR/thesis.html">Where this is going</a> · <a href="pt-BR/orbis.html">The Orbis</a> · <a href="pt-BR/library.html">Library</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribute</a> · <a href="pt-BR/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/music.html">Música</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/start.html">Primeiros passos</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/apps.html">Aplicativos e migração</a> · <a href="pt-BR/guide.html">Virgil, o guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Missão e roteiro</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/sovereignty.html">Tecnologias da liberdade</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/frontier.html">Fronteira</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -74,7 +78,7 @@
       <li><a href="pt-BR/manual.html#troubleshooting">Solução de problemas</a></li>
       <li><a href="pt-BR/manual.html#ledger">O registro de rede</a></li>
       <li><a href="pt-BR/manual.html#sky">Por dentro do céu vivo</a></li>
-      <li><a href="pt-BR/manual.html#worlds">Como uma pintura se torna um Mundo</a></li>
+      <li><a href="pt-BR/manual.html#worlds">Como se faz um Mundo</a></li>
       <li><a href="pt-BR/manual.html#compute">Pegar emprestada uma máquina mais forte</a></li>
       <li><a href="pt-BR/manual.html#reincarnation">Segredos e reencarnação</a></li>
       <li><a href="pt-BR/manual.html#scenarios">Quando as coisas acontecem</a></li>
@@ -89,7 +93,7 @@
 
 <section id="install" data-index="Instalar" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">funciona hoje, no NixOS</span></span>Instalar o Tlonix 0.1</h2>
-  <p class="lead">A primeira versão que qualquer pessoa pode instalar. É um visual, uma base e o Virgil, o guia, sobre o NixOS. Há também uma imagem de instalação em prévia, <span data-os></span> 0.2.0-preview, testada até agora só em máquinas virtuais, ainda não em um computador real. A página passo a passo é <a href="pt-BR/install.html">Instalar</a>; o caminho curto é <a href="pt-BR/start.html">Primeiros passos</a>.</p>
+  <p class="lead">A primeira versão que qualquer pessoa pode instalar. É um visual, uma base e o Virgil, o guia, sobre o NixOS. Há também uma imagem de instalação em prévia, <span data-os></span> 0.3.0-preview, testada até agora só em máquinas virtuais, ainda não em um computador real. A página passo a passo é <a href="pt-BR/install.html">Instalar</a>; o caminho curto é <a href="pt-BR/start.html">Primeiros passos</a>.</p>
   <h3>No NixOS</h3>
   <p>Instale o NixOS 26.11 a partir da <a href="https://nixos.org/download/">imagem oficial</a> e então:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -98,7 +102,7 @@
   <p>Saia da sessão e entre de novo.</p>
   <h3>Só o céu, em qualquer área de trabalho Plasma 6 com Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Faz duas chamadas de rede, cada uma com um ajuste para desligar: as atualizações de hora em hora e o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1°. O céu precisa de uma placa de vídeo com aceleração: desenhado pelo processador, custa de 1,6 a 2,8 núcleos. O custo em uma placa de vídeo ainda não foi medido.</p>
+  <p>Por conta própria faz dois tipos de chamada de rede, cada um com um ajuste para desligar: as atualizações de hora em hora e o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1° (o céu enquanto está à mostra, o relógio quando você o abre). Sem placa de vídeo com aceleração, o céu fica parado e é redesenhado a cada dois minutos; no nosso teste de 19 de dezembro de 2026 (o teste <code>desktop</code>: quatro processadores virtuais, 60 segundos, duas execuções) isso custou menos de um por cento de um núcleo do processador. O custo em uma placa de vídeo ainda não foi medido <a class="st st-plan" href="pt-BR/mission.html#rm-measured">planejado</a>.</p>
   <p>Como conferir cada afirmação, e como desfazer: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Mude qualquer coisa e depois reconstrua</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -110,13 +114,19 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Ou escolha uma entrada mais antiga no menu de inicialização. O laptop de referência mantém quinze (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) e, toda semana, faz a coleta de lixo das gerações com mais de catorze dias.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Gerações do sistema"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">A geração <span data-gen-now>43</span> está em execução.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Reconstruir</button> <button type="button" class="btn" data-gen="back">Voltar</button></p>
+    <figcaption>Experimente. Cada reconstrução adiciona uma geração e troca para ela. Voltar troca para a anterior e não apaga nada.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Aplicativos" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">funciona hoje</span></span>Instalar e remover aplicativos</h2>
   <p class="lead">O software faz parte da descrição. Para adicionar um aplicativo, acrescente uma linha e reconstrua; para removê-lo, apague a linha. Os arquivos dele na sua pasta pessoal ficam até você apagá-los; o próprio pacote sai do disco na próxima coleta de lixo.</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
@@ -128,12 +138,50 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
   <p>Ele é baixado para o store, roda e some do seu ambiente quando o shell fecha; a próxima coleta de lixo o remove do disco.</p>
   <h3>Flatpak, AppImage e programas da web</h3>
-  <p>O Discover instala Flatpaks do Flathub, como em qualquer área de trabalho Plasma. AppImages rodam diretamente: o laptop de referência ativa o <code>programs.appimage</code> com binfmt. Binários Linux comuns baixados da web esperam bibliotecas do sistema em lugares fixos; ele também ativa o <code>nix-ld</code>, então a maioria deles simplesmente roda.</p>
+  <p>O Flatpak vem desligado; uma linha no seu flake o liga, e o Discover vem junto. AppImages rodam diretamente: o Tlonix ativa o <code>programs.appimage</code> com binfmt. Binários Linux comuns baixados da web esperam bibliotecas do sistema em lugares fixos; ele também ativa o <code>nix-ld</code>, então a maioria deles simplesmente roda.</p>
 </section>
 
 <section id="keys" data-index="Atalhos" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funciona hoje</span></span>Atalhos</h2>
-  <p class="lead">A área de trabalho é o KDE Plasma 6 com os seus atalhos padrão; nada foi remapeado. Estes são os que valem a pena aprender primeiro, lidos do próprio arquivo de atalhos do laptop de referência. <kbd>Meta</kbd> é a tecla com o logotipo do Windows.</p>
+  <p class="lead">Meta abre o lançador, Meta+Space abre o Virgil, e Meta+K mostra todas as teclas como estão no seu computador. As teclas do Plasma continuam iguais, menos uma: Meta+Shift+S abre as configurações, e Print Screen tira uma imagem da tela. <kbd>Meta</kbd> é a tecla com o logotipo do Windows. Você pode mudar qualquer tecla nas Configurações do Sistema, Atalhos.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Encontrar uma tecla" placeholder="Encontrar uma tecla: digite o que você quer fazer" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>Nenhuma tecla aqui faz isso. Tente outra palavra.</p>
+  <h3>Virgil, e o que se abre sempre</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>abrir o Virgil, e fechá-lo</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>falar com ele: segure as teclas, fale e solte; ou aperte uma vez, fale e pare</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>mostrar todas as teclas, como estão agora no seu computador</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>um terminal</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>um terminal que desce por cima de tudo; as mesmas teclas o escondem, e o que roda nele continua</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>o seu navegador</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>a música</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>os seus arquivos</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>as configurações</td></tr>
+      <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>outro Mundo</td></tr>
+      <tr data-tlonix-key="colour"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd></th><td>capturar uma cor da tela e copiá-la</td></tr>
+      <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>mosaico ligado e desligado: as janelas encontram seu lugar sozinhas</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>tela cheia, e voltar</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>manter a janela por cima e em todas as áreas de trabalho; as mesmas teclas encerram isso</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>ir para a área de trabalho 1, 2, 3 ou 4</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>enviar a janela para essa área de trabalho, e ficar aqui</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>ir para a janela nessa direção</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: trocar de lugar com essa janela</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: deixar esta janela mais larga, estreita, alta ou baixa</td></tr>
+    </tbody>
+  </table></div>
+  <p>No começo há quatro áreas de trabalho em uma fila. Se você acrescentar uma nas Configurações do Sistema, ou pedir ao Virgil, ela recebe o número seguinte. Onde os números precisam de Shift, como em um teclado francês, segure Shift também.</p>
+  <h3>Imagens e filmes da tela</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>tirar uma imagem: contorne uma parte, ou escolha; “Extrair o texto” copia as palavras que estão nela</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>uma imagem da parte que você contorna</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>uma imagem desta janela</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>filmar a parte que você contorna; as mesmas teclas param</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>filmar uma janela; as mesmas teclas param</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>filmar a tela inteira; as mesmas teclas param</td></tr>
+    </tbody>
+  </table></div>
   <h3>A área de trabalho</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -167,7 +215,7 @@ home.packages = with pkgs; [
       <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>travar os atalhos do zellij, para que um programa lá dentro receba todos</td></tr>
     </tbody>
   </table></div>
-  <p>Selecionar texto no terminal o copia.</p>
+  <p>Selecionar texto no terminal o copia. Selecionado com Shift pressionada, ele é copiado por <kbd>Ctrl</kbd> <kbd>C</kbd>; se nada estiver selecionado assim, <kbd>Ctrl</kbd> <kbd>C</kbd> para o que está rodando, como sempre. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> cola.</p>
 </section>
 
 <section id="update" data-index="Atualização" aria-labelledby="update-title">
@@ -175,38 +223,40 @@ home.packages = with pkgs; [
   <p class="lead">Uma atualização é uma mudança como qualquer outra: um arquivo de lock novo, um build de teste, uma troca e uma geração da qual você pode voltar.</p>
 <pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
-<span class="p">$ </span>nixos-rebuild build --flake .#tlonix               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
-<span class="p">$ </span>sudo nixos-rebuild switch --flake .#tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
 <span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
   <p>O laptop de referência segue o canal estável, <code>nixos-26.11</code>, que recebe correções de segurança sem surpresas. As atualizações de firmware chegam separadamente, pelo fwupd e pelo Discover.</p>
 </section>
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funciona hoje</span></span>O flake, arquivo por arquivo</h2>
-  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eleven Worlds, the Virgil guide and the preview ISO.</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eleven painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 58 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
-  <h3>Using the module</h3>
-  <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
+  <p class="lead">O flake público da distribuição, em <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>, expõe o módulo NixOS, o papel de parede do céu, quatorze Mundos, o guia Virgil e a ISO em prévia.</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>fourteen painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <h3>Usar o módulo</h3>
+  <p>Importe <code>tlonix.nixosModules.tlonix</code> no flake do seu sistema (ou instale pela ISO em prévia). Os padrões do sistema continuam mínimos: Plasma 6 no Wayland, <code>systemd-boot</code> (quinze gerações mantidas), PipeWire, <code>com.tlonix.sky</code> e Virgil. Daemons propensos a telemetria, como <code>fwupd</code> e <code>geoclue2</code>, vêm desligados por padrão; navegadores, editores e agentes de IA extras são opcionais e entram de forma limpa no seu próprio flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
 </section>
 
 <section id="change-loop" data-index="Ciclo de mudança" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoje, à mão</span></span>O ciclo de mudança, em comandos</h2>
-  <p class="lead">O Virgil executa estes passos para apps e para o fuso horário. Para qualquer outra mudança, um agente num terminal os executa no laptop de referência. Estes são os passos, e o que cada um roda.</p>
-  <ol>
-    <li><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
-    <li><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
-    <li><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
+  <p class="lead">O Virgil executa estes passos para apps e para o fuso horário e, com um modelo que você escolheu, para qualquer outra mudança que ele propõe. Estes são os passos, e o que cada um roda.</p>
+  <ol class="loop-rail" aria-label="Os oito passos"><li><a href="pt-BR/manual.html#loop-intent">Intenção</a></li><li><a href="pt-BR/manual.html#loop-plan">Plano</a></li><li><a href="pt-BR/manual.html#loop-build">Build</a></li><li><a href="pt-BR/manual.html#loop-explain">Explicação</a></li><li><a href="pt-BR/manual.html#loop-approve">Aprovação</a></li><li class="touch"><a href="pt-BR/manual.html#loop-switch">Troca</a></li><li><a href="pt-BR/manual.html#loop-check">Verificação</a></li><li class="touch"><a href="pt-BR/manual.html#loop-undo">Desfazer</a></li></ol>
+  <ul class="loop-key"><li>O sistema em execução não é tocado</li><li class="touch">O sistema em execução muda</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
+    <li id="loop-plan"><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Explicação.</strong> Uma ou duas frases simples sobre o que vai mudar; o diff e a diferença de closure a um clique de distância.</li>
-    <li><strong>Aprovação.</strong> Virgil: a senha da pessoa, pedida pelo sistema por meio do <code>run0</code>; ele nunca tem root. Um agente num terminal: <code>sudo</code>, digitado pela pessoa. <span class="st st-plan">planejado</span>: o guia com o seu próprio id de usuário, para que nenhum processo dele possa responder à caixa de diálogo, e uma política que a pessoa escreve para mudanças pequenas e reversíveis.</li>
-    <li><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
-    <li><strong>Verificação.</strong> No laptop de referência, o agente então confere o resultado do jeito que uma pessoa faria: olha uma captura de tela.</li>
-    <li><strong>Desfazer.</strong> Um passo, enquanto a geração anterior existir (o laptop de referência guarda duas semanas). Ele restaura o sistema, não os seus arquivos, os dados dos aplicativos nem nada que tenha sido enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>Explicação.</strong> Uma ou duas frases simples sobre o que vai mudar; o diff e a diferença de closure a um clique de distância.</li>
+    <li id="loop-approve"><strong>Aprovação.</strong> Virgil: a senha da pessoa, pedida pelo sistema por meio do <code>run0</code>; ele nunca tem root. Um agente num terminal: <code>sudo</code>, digitado pela pessoa. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a>: o guia com o seu próprio id de usuário, para que nenhum processo dele possa responder à caixa de diálogo, e uma política que a pessoa escreve para mudanças pequenas e reversíveis.</li>
+    <li id="loop-switch"><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
+    <li id="loop-check"><strong>Verificação.</strong> No laptop de referência, o agente então confere o resultado do jeito que uma pessoa faria: olha uma captura de tela.</li>
+    <li id="loop-undo"><strong>Desfazer.</strong> Um passo, enquanto a geração anterior existir (o laptop de referência guarda duas semanas). Ele restaura o sistema, não os seus arquivos, os dados dos aplicativos nem nada que tenha sido enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>O que nenhuma política pode pré-aprovar</h3>
-  <p>Apagar dados, gastar dinheiro, enviar mensagens ou publicar em nome da pessoa, movimentar fundos ou chaves. Cada uma precisa de um sim explícito, todas as vezes. Parta do princípio de que o guia pode ser enganado pelo que lê (páginas web, e-mails, arquivos, a saída de programas). O objetivo do projeto é que um guia enganado só possa propor: uma proposta que vem de algo que ele leu é marcada, sempre precisa de um sim e não pode tocar em dados, dinheiro ou mensagens. <span class="st st-plan">planejado</span></p>
+  <p>Apagar dados, gastar dinheiro, enviar mensagens ou publicar em nome da pessoa, movimentar fundos ou chaves. Cada uma precisa de um sim explícito, todas as vezes. Parta do princípio de que o guia pode ser enganado pelo que lê (páginas web, e-mails, arquivos, a saída de programas). O objetivo do projeto é que um guia enganado só possa propor: uma proposta que vem de algo que ele leu é marcada, sempre precisa de um sim e não pode tocar em dados, dinheiro ou mensagens. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></p>
   <p>A janela do Virgil, com voz, <span class="st st-today">funciona hoje</span> para as configurações, os climas, os apps e o fuso horário que ele conhece. A simulação na <a href="pt-BR/guide.html#try">página do guia</a> percorre os mesmos passos para outras mudanças.</p>
 </section>
 
@@ -235,17 +285,18 @@ home.packages = with pkgs; [
 
 <section id="ledger" data-index="Registro" aria-labelledby="ledger-title">
   <h2 id="ledger-title"><span class="n">08</span>O registro de rede</h2>
-  <p class="lead">Não existe conta. O nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O que mais passa pela rede, até onde encontramos, está listado aqui, separado conforme você pediu ou não. A lista ainda não está completa, e um teste que captura o tráfego real está planejado.</p>
+  <p class="lead">Não é preciso ter conta. O nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O que mais passa pela rede, até onde encontramos, está listado aqui, separado conforme você pediu ou não. A lista ainda não está completa, e um teste que captura o tráfego real está planejado.</p>
   <h3>Por conta própria</h3>
   <div class="apps-wrap">
     <table class="ledger">
       <thead><tr><th scope="col">Quem</th><th scope="col">Para onde</th><th scope="col">O que envia</th><th scope="col">Quando</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>a cada 15 minutos enquanto a área de trabalho mostra o céu vivo</td></tr>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude e longitude arredondadas para uma casa decimal (cerca de 11 km), e os quatro valores que ele pede: temperatura, código do tempo, cobertura de nuvens, vento</td><td>a cada 15 minutos enquanto a área de trabalho mostra o céu vivo</td></tr>
+        <tr><th scope="row">O relógio da barra</th><td><code>api.open-meteo.com</code>, e os feeds de notícias que você adiciona a ele (no começo, nenhum)</td><td>latitude e longitude arredondadas a uma casa decimal, e quais valores quer; a um feed, só a requisição</td><td>quando você o abre: o tempo, no máximo a cada 15 minutos; os feeds, a cada 30</td></tr>
         <tr><th scope="row">Sincronização de horário (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>uma requisição de horário</td><td>periodicamente; um padrão do NixOS</td></tr>
-        <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
-        <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
-        <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo e as atualizações acima, e nenhum outro lugar</td><td>nenhuma telemetria, nenhuma conta</td><td>veja a primeira linha</td></tr>
+        <tr><th scope="row">Atualizações de firmware (fwupd) e geoclue2</th><td>desligado por padrão no módulo do Tlonix (versão 0.1)</td><td>nada é enviado, a menos que você os ative explicitamente no seu flake</td><td>desativado por padrão</td></tr>
+        <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
+        <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo, as atualizações e os feeds acima, e nenhum outro lugar</td><td>nenhuma telemetria, e nenhuma conta necessária</td><td>veja a primeira linha</td></tr>
       </tbody>
     </table>
   </div>
@@ -260,21 +311,27 @@ home.packages = with pkgs; [
       <tbody>
         <tr><th scope="row">Nix</th><td>o cache binário do NixOS, e o GitHub para as entradas do flake</td><td>quando você reconstrói com pacotes novos, ou atualiza o arquivo de lock</td></tr>
         <tr><th scope="row">Os aplicativos de IA</th><td>os seus próprios fornecedores</td><td>quando você os usa; eles enviam o que você digita, como em qualquer sistema</td></tr>
-        <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está na Listening Room</td></tr>
-        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
+        <tr><th scope="row">Virgil, para os modelos</th><td>a biblioteca do Ollama, para um modelo neste computador; a lista pública de preços do OpenRouter; a empresa cuja chave você deu</td><td>quando você aperta Get; quando abre a comparação; quando a chave é verificada e quando o Virgil pensa com ela</td></tr>
+        <tr><th scope="row">Virgil, para o Mundo de uma noite passada</th><td>Open-Meteo: o dia, e o lugar da cidade arredondado para uma casa decimal</td><td>quando você pede um Mundo assim e não diz como estava o tempo</td></tr>
+        <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
+        <tr><th scope="row">A sua conta neste site, se você vincular o computador a ela</th><td><code>tlonix.com</code></td><td>uma vez por hora enquanto a sua sessão está aberta: a versão do Tlonix, como vão as atualizações e desde quando ela roda; e a sua configuração, criptografada, quando você a guarda lá</td></tr>
+        <tr><th scope="row">Sua página neste site, se você permitir no computador</th><td><code>tlonix.com</code></td><td>que ele está ligado e quais de algumas coisas você permitiu; e o resultado do que você pediu pela sua página</td><td>a cada meio minuto enquanto você está com a sessão aberta, só depois de <code>tlonix account steer on</code></td></tr>
+        <tr><th scope="row">Um site que você transforma em aplicativo</th><td>o endereço que você informa</td><td>um pedido da página e da imagem dele, e nada sobre você; como qualquer site, ele vê o seu endereço de internet</td><td>uma vez, quando você digita <code>tlonix web add</code>; depois só quando você o abre</td></tr>
+        <tr><th scope="row">Impressão</th><td>a rede ao redor do computador, depois a impressora que você escolheu</td><td>só depois do seu sim ao Virgil: quando você procura impressoras e quando imprime</td></tr>
+        <tr><th scope="row">Flatpak, Discover (desligados por padrão)</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Este é o registro do laptop de referência, lido da sua configuração, dos seus timers em execução e das suas entradas de inicialização automática; os padrões upstream do NixOS e do KDE Plasma estão listados como são, não escondidos. Uma auditoria completa de cada serviço padrão da distribuição, com um teste que falha quando aparece um novo, está <span class="st st-plan">planejada</span>.</p>
+  <p>Este é o registro do laptop de referência, lido da sua configuração, dos seus timers em execução e das suas entradas de inicialização automática; os padrões upstream do NixOS e do KDE Plasma estão listados como são, não escondidos. Uma auditoria completa de cada serviço padrão da distribuição, com um teste que falha quando aparece um novo, está <a class="st st-plan" href="pt-BR/mission.html#rm-network-test">planejada</a>.</p>
   <p>Este site não faz nenhuma requisição a terceiros: fontes, imagens e música são servidas da sua própria pasta, e o céu é calculado na página. O tempo vem do próprio servidor deste site, que pede ao <a href="https://open-meteo.com/">Open-Meteo</a> uma célula de cerca de 11 km, o seu lugar estimado arredondado a uma casa decimal, e guarda a resposta por dez minutos. Abra o painel de rede e veja.</p>
 </section>
 
 <section id="sky" data-index="Céu" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">funciona hoje</span></span>Por dentro do céu vivo</h2>
-  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eleven Worlds.</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>fifteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eleven shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
-  <h3>The sun and moon</h3>
-  <p>The desktop sky uses low-precision Astronomical Almanac solar coordinates and Meeus ch. 47 lunar parallax (checked within 0.03° against PyEphem in CI), reading your place from your time zone or <code>tlonix.sky.location</code>. On machines without GPU acceleration, or when set to Calm or Still look, the shader redraws only when the sky changes (under 1% CPU in Still mode).</p>
+  <p class="lead">O <span data-brand></span> Sky é um plugin de papel de parede do Plasma 6, <code>com.tlonix.sky</code>: QML, um fragment shader, um catálogo de estrelas e quatorze Mundos.</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the fourteen shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <h3>O sol e a lua</h3>
+  <p>O céu da área de trabalho usa coordenadas solares de baixa precisão do Astronomical Almanac e a paralaxe lunar de Meeus cap. 47 (conferida em CI com o PyEphem, com diferença de até 0,03°), e lê o seu lugar do seu fuso horário ou de <code>tlonix.sky.location</code>. Em máquinas sem aceleração por GPU, ou com o visual Calm ou Still, o shader só redesenha quando o céu muda (menos de 1% de CPU no modo Still).</p>
   <h3>As estrelas</h3>
   <p>A ascensão reta e a declinação de cada estrela viram altitude e azimute por meio do tempo sideral local; o plano galáctico é traçado do mesmo jeito a partir do polo norte galáctico (AR 192,859°, Dec 27,128°). A área de trabalho é um panorama voltado para o sul, do azimute 70° ao 290°, então o leste fica à esquerda e o oeste à direita, como por uma janela que dá para o sul.</p>
 <pre><span class="c">// stars.js: equatorial → horizontal</span>
@@ -287,12 +344,12 @@ az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
 cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
 sidereal, latRad                       <span class="c">// the turning of the stars</span>
 world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
-  <p>It is compiled at Nix build time with <code>qsb</code> (GLSL 300es and 150, HLSL 5.0, Metal 1.2) so translation happens at build time. The frame clock adapts between 2 and 30 fps while motion is active, and holds still in Still mode or when animations are reduced.</p>
+  <p>Ele é compilado durante o build do Nix com <code>qsb</code> (GLSL 300es e 150, HLSL 5.0, Metal 1.2), então a tradução acontece no momento do build. O relógio de quadros se adapta entre 2 e 30 fps enquanto há movimento, e fica parado no modo Still ou quando as animações são reduzidas.</p>
   <h3>Dia e noite, em todo o resto</h3>
-  <p><code>tlonix-look</code> is a systemd user timer that wakes periodically, checks where the sun is, and switches between the <code>TlonixDay</code> and <code>TlonixNight</code> colour schemes, derived from Breeze and checked for contrast.</p>
+  <p><code>tlonix-look</code> é um timer de usuário do systemd que acorda periodicamente, verifica onde está o sol e alterna entre os esquemas de cores <code>TlonixDay</code> e <code>TlonixNight</code>, derivados do Breeze e com o contraste conferido.</p>
   <code class="check">systemctl --user list-timers tlonix-look.timer</code>
   <h3>Renderizar qualquer momento</h3>
-  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="pt-BR/sky.html#desktop">Sky page</a> were made this way.</p>
+  <p>A própria ferramenta de pré-visualização do plugin renderiza uma imagem estática, fora da tela, para qualquer hora e qualquer tempo. As imagens da <a href="pt-BR/sky.html#desktop">página do céu</a> foram feitas assim.</p>
 <pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
@@ -302,19 +359,19 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Mundos" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">works today</span></span>How a painting becomes a World</h2>
-  <p class="lead">Um Mundo é uma pintura cujo céu foi removido, para que o céu real apareça através dela.</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">funciona hoje</span></span>Como se faz um Mundo</h2>
+  <p class="lead">Um Mundo é um pequeno programa. Ele não contém nenhuma imagem: desenha cada quadro de novo, sob o céu real.</p>
   <ol>
-    <li><strong>Pinte</strong> com o bloco de estilo compartilhado, numa luz do dia suave, com um céu branco e liso (veja <a href="pt-BR/worlds.html#making">Como se faz um Mundo</a>).</li>
-    <li><strong>Recorte</strong> o céu: <code>make-world.py</code> preenche a região quase branca ligada à borda de cima, de modo que as coisas brancas dentro da terra (uma lua, uma janela) permanecem; suaviza a borda e remove a franja branca para que nenhum halo pálido apareça contra um céu noturno; descarta uma faixa fina embaixo, onde os geradores assinam. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>Reilumine</strong>: o shader faz a transição entre as luzes de dia, de crepúsculo e de noite do Mundo pelo sol real, e põe chuva, neve e neblina por cima.</li>
-    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eleven shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
+    <li><strong>Escrever</strong>: um arquivo de código de shader, e outro com o nome, o horizonte e onde ele deixa espaço para o relógio. As regras estão em <code>guide/server/model/world.md</code>, a biblioteca em <code>distro/worlds/lib</code>.</li>
+    <li><strong>Verificar</strong>: um programa recusa o que poderia travar uma placa de vídeo, como um laço sem fim. <pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>Iluminar</strong>: o Mundo sabe onde estão o sol e a lua, e se lá fora há chuva, neve ou neblina, e responde a isso.</li>
+    <li><strong>Escolher</strong>: com a configuração World em <code>auto</code>, vem outro a cada dia; ou escolha um nas configurações do papel de parede, ou peça ao Virgil.</li>
+    <li><strong>O seu</strong>: o Virgil escreve um a partir das suas palavras ou imagens. Ele é desenhado primeiro em uma caixa fechada, sem rede, e medido ao lado do mais pesado dos nossos. As imagens vão para o modelo que você escolheu e ficam guardadas com o Mundo no seu computador. Cada rascunho também é visto por uma segunda sessão desse modelo, que não o desenhou. O que tudo isso usou aparece abaixo da resposta e, por mês, em Models.</li>
   </ol>
-  <p>De onde os Mundos vão vir em grande escala está em aberto: um gerador hospedado usado à mão, um modelo local (FLUX.2-klein-4B pelo stable-diffusion.cpp, lento na CPU de um laptop) ou um modelo hospedado, que é opcional. Cada Mundo incluído vai trazer o seu prompt, o seu modelo e a sua licença ao lado da imagem.</p>
 </section>
 
 <section id="compute" data-index="Computação" aria-labelledby="compute-title">
-  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">guiado: planejado</span></span>Pegar emprestada uma máquina mais forte</h2>
+  <h2 id="compute-title"><span class="n">11 · <a class="st st-plan" href="pt-BR/mission.html#rm-distributed">guiado: planejado</a></span>Pegar emprestada uma máquina mais forte</h2>
   <p class="lead">Um laptop fraco pode passar os seus builds para um computador mais forte que é seu, via SSH. Isso é o Nix upstream, e funciona à mão hoje; a versão guiada, e emprestar para máquinas que não são suas, é <a href="pt-BR/orbis.html">o Orbis</a>.</p>
 <pre>nix.distributedBuilds = true;
 nix.buildMachines = [{
@@ -330,13 +387,13 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
 </section>
 
 <section id="reincarnation" data-index="Reencarnação" aria-labelledby="reincarnation-title">
-  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">planejado</span></span>Segredos e reencarnação</h2>
+  <h2 id="reincarnation-title"><span class="n">12 · <a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">planejado</a></span>Segredos e reencarnação</h2>
   <p class="lead">Um laptop novo se torna a mesma máquina a partir de três coisas: o flake, os segredos e os arquivos.</p>
   <dl class="kv">
     <dt>configuração</dt><dd>o flake, de onde quer que você o guarde. <span class="st st-today">funciona hoje, em princípio</span></dd>
-    <dt>segredos</dt><dd>criptografados dentro do flake, descriptografados só numa máquina que tem a chave: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> ou <a href="https://github.com/ryantm/agenix">agenix</a>, ainda não escolhido. <span class="st st-plan">planejado</span></dd>
-    <dt>arquivos</dt><dd>um backup com criptografia de ponta a ponta para um destino que você escolhe: um disco, o seu próprio servidor, qualquer S3. <span class="st st-plan">planejado</span></dd>
-    <dt>disco</dt><dd>criptografia de disco completo ativada por padrão, configurada pelo instalador. <span class="st st-plan">planejado</span></dd>
+    <dt>segredos</dt><dd>criptografados dentro do flake, descriptografados só numa máquina que tem a chave: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> ou <a href="https://github.com/ryantm/agenix">agenix</a>, ainda não escolhido. <a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">planejado</a></dd>
+    <dt>arquivos</dt><dd>um backup criptografado em um disco que você conecta, com <code>tlonix backup</code>: <span class="st st-today">funciona hoje</span> Para o seu próprio servidor ou qualquer S3: <a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">planejado</a></dd>
+    <dt>disco</dt><dd>criptografia de disco completo ativada por padrão, configurada pelo instalador. <span class="st st-dev">prévia</span></dd>
   </dl>
   <p>O teste que vai decidir quando isso é verdade: instalar num terceiro computador a partir do flake, restaurar e rodar três verificações. (Fazer o hash das listas de caminhos dos dois closures não provaria nada: o arquivo de hardware de cada máquina é uma entrada, então as listas diferem por construção.)</p>
   <ol>
@@ -350,12 +407,12 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <h2 id="scenarios-title"><span class="n">13</span>Quando as coisas acontecem</h2>
   <p class="lead">Seis situações, e onde cada uma está.</p>
   <dl class="kv">
-    <dt>o laptop é perdido ou roubado</dt><dd>O disco é criptografado e as suas chaves podem ser revogadas de outro lugar; qualquer laptop novo se torna a mesma máquina a partir do flake, com segredos e arquivos vindos de backups com criptografia de ponta a ponta guardados onde você escolher. <span class="st st-today">criptografia de disco: funciona hoje</span> <span class="st st-plan">segredos, backup, revogação: planejado</span></dd>
-    <dt>o laptop é fraco</dt><dd>O trabalho pesado vai para as suas máquinas maiores por meio dos remote builders do Nix (<a href="pt-BR/manual.html#compute">abaixo</a>). <span class="st st-plan">guiado: planejado</span></dd>
+    <dt>o laptop é perdido ou roubado</dt><dd>O disco é criptografado e as suas chaves podem ser revogadas de outro lugar; qualquer laptop novo se torna a mesma máquina a partir do flake, com segredos e arquivos vindos de backups com criptografia de ponta a ponta guardados onde você escolher. <span class="st st-today">criptografia de disco: funciona hoje</span> <a class="st st-plan" href="pt-BR/mission.html#rm-secrets-backup">segredos, backup, revogação: planejado</a></dd>
+    <dt>o laptop é fraco</dt><dd>O trabalho pesado vai para as suas máquinas maiores por meio dos remote builders do Nix (<a href="pt-BR/manual.html#compute">abaixo</a>). <a class="st st-plan" href="pt-BR/mission.html#rm-distributed">guiado: planejado</a></dd>
     <dt>você não é da área técnica</dt><dd>Aperte Meta+Space e peça ao Virgil em palavras simples; a configuração muda enquanto você olha, e Undo a desfaz. Uma mudança no sistema também pode ser desfeita (os seus arquivos e os dados dos aplicativos não fazem parte disso). <span class="st st-today">funciona hoje</span></dd>
-    <dt>você desenvolve software</dt><dd>Todos os principais agentes de programação pré-instalados; <code>nix develop</code> dá a cada projeto a sua toolchain exata; a sua máquina é um repositório que você pode comparar, revisar e compartilhar. <span class="st st-today">funciona hoje</span></dd>
-    <dt>você constrói robôs</dt><dd>ROS 2 por meio do <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, fixado e reproduzido como o laptop. O ROS 2 tem o Ubuntu como alvo principal (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">perfil: planejado</span></dd>
-    <dt>você tem Bitcoin</dt><dd>As chaves nunca saem de uma máquina que você controla, e nada se comunica com a matriz. O <a href="https://bitcoincore.org/">Bitcoin Core</a> pode ser declarado no flake hoje; um perfil pronto de nó e carteira é <span class="st st-idea">ideia</span>.</dd>
+    <dt>você desenvolve software</dt><dd>Claude Code, Codex ou OpenCode com um sim ao Virgil, e depois <code>tlonix code</code> no seu projeto; <code>nix develop</code> dá a cada projeto a sua toolchain exata; a sua máquina é um repositório que você pode comparar, revisar e compartilhar. <span class="st st-today">funciona hoje</span></dd>
+    <dt>você constrói robôs</dt><dd>ROS 2 por meio do <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, fixado e reproduzido como o laptop. O ROS 2 tem o Ubuntu como alvo principal (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <a class="st st-plan" href="pt-BR/mission.html#rm-profiles">perfil: planejado</a></dd>
+    <dt>você tem Bitcoin</dt><dd>As chaves nunca saem de uma máquina que você controla, e nada se comunica com a matriz. O <a href="https://bitcoincore.org/">Bitcoin Core</a> pode ser declarado no flake hoje; um perfil pronto de nó e carteira está <a class="st st-plan" href="pt-BR/mission.html#rm-profiles">planejado</a>.</dd>
   </dl>
 </section>
 
@@ -383,7 +440,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>Eu preciso saber Nix?</summary>
-          <div><p>Para usar, não. Para instalar a versão 0.1, só três comandos no NixOS, copiados de <a href="pt-BR/install.html">Instalar</a>. Para um computador vazio, há a imagem de instalação em prévia, 0.2.0-preview, testada até agora só em máquinas virtuais (<a href="pt-BR/start.html">Primeiros passos</a>). O guia está sendo construído justamente para que ninguém precise aprender Nix para mudar o próprio computador.</p></div></details>
+          <div><p>Para usar, não. Para instalar a versão 0.1, só três comandos no NixOS, copiados de <a href="pt-BR/install.html">Instalar</a>. Para um computador vazio, há a imagem de instalação em prévia, 0.3.0-preview, testada até agora só em máquinas virtuais (<a href="pt-BR/start.html">Primeiros passos</a>). O guia está sendo construído justamente para que ninguém precise aprender Nix para mudar o próprio computador.</p></div></details>
         <details><summary>Qual a diferença em relação ao NixOS puro?</summary>
           <div><p>O NixOS é a base e não entrega nada pronto: você escreve tudo sozinho. Isto é um sistema pronto e com opinião própria por cima dele: área de trabalho, visual, aplicativos, agentes e IA local já decididos, com o guia e a reencarnação a caminho. Você continua podendo ler e mudar cada linha.</p></div></details>
         <details><summary>E em relação ao Omarchy?</summary>
@@ -397,25 +454,25 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Em que hardware ele roda?</summary>
           <div><p>A máquina de referência é um Dell Latitude 5420. O alvo são laptops x86-64 comuns; ainda não existe uma lista de modelos testados, e não vamos publicar uma até que cada item tenha sido conferido. O <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> traz perfis ajustados para muitos modelos.</p></div></details>
         <details><summary>Quando eu posso instalar?</summary>
-          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Para um computador vazio, há a imagem de instalação em prévia, 0.2.0-preview <span class="st st-dev">prévia</span>, testada até agora só em máquinas virtuais e ainda não em um computador real: <a href="pt-BR/start.html">Primeiros passos</a>.</p></div></details>
+          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Para um computador vazio, há a imagem de instalação em prévia, 0.3.0-preview <span class="st st-dev">prévia</span>, testada até agora só em máquinas virtuais e ainda não em um computador real: <a href="pt-BR/start.html">Primeiros passos</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Que IA ele usa? Ele envia os meus dados para algum lugar?</summary>
-          <div><p>A que você escolher. Os aplicativos de IA instalados falam com as suas próprias empresas quando você os usa, como fariam em qualquer lugar. Modelos locais de pesos abertos rodam no seu hardware e não enviam nada. O próprio sistema não tem conta, e o nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O <a href="pt-BR/manual.html#ledger">registro</a> lista as chamadas de rede que encontramos no laptop de referência, e por que elas acontecem; ele ainda não está completo.</p></div></details>
+          <div><p>A que você escolher. Os aplicativos de IA que você adicionar falam com as suas próprias empresas quando você os usa, como fariam em qualquer lugar. Modelos locais de pesos abertos rodam no seu hardware e não enviam nada. O próprio sistema não tem conta, e o nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O <a href="pt-BR/manual.html#ledger">registro</a> lista as chamadas de rede que encontramos no laptop de referência, e por que elas acontecem; ele ainda não está completo.</p></div></details>
         <details><summary>E se eu não quiser IA nenhuma?</summary>
           <div><p>Então não use. Sem chave e sem modelo hospedado (os modelos hospedados são opcionais), o sistema é totalmente utilizável sem IA: por baixo é NixOS e KDE Plasma, e cada aplicativo funciona sozinho.</p></div></details>
         <details><summary>É seguro dar a uma IA poder real sobre o meu computador?</summary>
           <div><p>É para isso que se constrói sobre o Nix. Ainda não, e dizemos isso. O projeto: o guia só muda o sistema editando um arquivo de texto, faz o build da mudança, explica e espera o seu sim. O Virgil só faz a troca depois da senha do dono, pedida pela própria caixa de diálogo do sistema; um agente num terminal, só depois do <code>sudo</code>. Rodar o guia com o seu próprio ID de usuário, para que nada dele possa responder a essa caixa de diálogo, está planejado, e a conta do laptop de referência tem dois outros caminhos para o root que precisam ser fechados primeiro. Uma mudança no sistema pode ser desfeita enquanto a geração anterior existir; arquivos, mensagens e pagamentos não podem, e precisam do seu sim explícito todas as vezes.</p></div></details>
         <details><summary>É gratuito? Vai continuar gratuito?</summary>
-          <div><p>O sistema é de código aberto sob a licença MIT. Ele é totalmente utilizável sem pagar. A camada paga proposta são serviços que custam dinheiro para rodar: inferência, armazenamento criptografado, computação, suporte. Cinco regras a mantêm honesta, a começar por esta: nada no sistema é limitado para vender esses serviços. Os preços não estão decididos.</p></div></details>
+          <div><p>O sistema é de código aberto, sob a licença MIT. Ele é totalmente utilizável sem pagar. A camada paga planejada são serviços que custam dinheiro para rodar: inferência, armazenamento criptografado, computação, suporte. Cinco regras a mantêm honesta, a começar por esta: nada no sistema é limitado para vender esses serviços. Os preços não estão decididos.</p></div></details>
         <details><summary>Por que há aplicativos proprietários num sistema livre?</summary>
-          <div><p>Porque são o que muita gente usa: Claude, ChatGPT, Cursor e outros. Cada um está identificado, cada um é produto do fornecedor e escolha sua, e uma linha o remove. Se um perfil totalmente livre, sem eles, vai ser oferecido como opção é uma questão em aberto.</p></div></details>
+          <div><p>Nenhum é instalado por você. Programas fechados, como o driver gráfico da NVIDIA ou o Claude Code, só vêm quando você os escolhe, e cada um precisa ser permitido pelo nome na sua descrição (<code>nixpkgs.config.allowUnfreePackages</code>); remover o nome remove o programa. Um sistema sem nenhum deles é o que você recebe por padrão.</p></div></details>
         <details><summary>Sob qual licença está a distribuição?</summary>
-          <div><p>A licença MIT. Leia-a, faça um fork, distribua-a e mantenha o aviso de copyright.</p></div></details>
+          <div><p>MIT, como o nixpkgs. O texto é o arquivo <code>LICENSE</code> do repositório.</p></div></details>
         <details><summary>Por que “reencarnação”?</summary>
           <div><p>Porque um laptop é um corpo e a configuração é o resto. Perca o corpo, pegue um novo, e ele acorda sendo ele mesmo: a configuração vem do flake, os segredos criptografados e um backup criptografado dos seus arquivos, guardados onde você decidir. Reconstruir a partir do flake funciona hoje, em princípio; segredos e backup estão planejados.</p></div></details>
         <details><summary>De onde o site tira as fontes, o céu e a música?</summary>
-          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu pelo seu relógio e fuso horário, o tempo do próprio servidor e 111 gravações que só tocam se você apertar play. Sem pedidos a terceiros, sem rastreadores, sem cookies. O site pratica o que diz.</p></div></details>
+          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu pelo seu relógio e fuso horário, o tempo do próprio servidor e música que só toca se você apertar play. Sem pedidos a terceiros, sem rastreadores, sem cookies. O site pratica o que diz.</p></div></details>
         <details><summary>Quem está construindo isto?</summary>
           <div><p>Uma pessoa, com agentes de IA fazendo boa parte do trabalho no laptop de referência, exatamente do jeito que o guia vai fazer. Cada decisão fica escrita, com a data e com quem a tomou.</p></div></details>
       </div>
@@ -432,7 +489,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>o céu real, com figuras e moléculas nomeadas</dd>
     <dt>js/bio.js</dt><dd>os desenhos: osso, cromo e silício, desenhados no seu navegador</dd>
     <dt>js/demos.js</dt><dd>as gerações e o guia, simulados</dd>
-    <dt>js/music.js</dt><dd>138 gravações, por sentimento e clima, em ordem diferente a cada dia, só a pedido; créditos em <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>gravações por sentimento e clima, em ordem diferente a cada dia, só a pedido; créditos em <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>imagens estáticas renderizadas pela própria ferramenta de pré-visualização do papel de parede</dd>
     <dt>scripts/check-assets.mjs</dt><dd>falha se alguma página aponta para um arquivo ou uma âncora que não existe</dd>
   </dl>

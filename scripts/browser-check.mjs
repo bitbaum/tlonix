@@ -10,18 +10,15 @@
 // no key, so the answer is the guide resting, which is the whole path short
 // of a model. Screenshots at phone and desktop width land in browser-check/.
 //
-// Chrome is driven over its own debugging protocol (a WebSocket; Node has the
-// client built in), so this needs no dependency.
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Whether every page fits every screen is any-screen.mjs, the other half of
+// `pnpm run check:browser`.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, startBuiltServer } from "./lib/built-server.mjs";
+import { openTab, sleep, startChrome } from "./lib/chrome.mjs";
 
-const CHROME = process.env.CHROME_BIN || "google-chrome";
 const OUT = join(ROOT, "browser-check");
 const QUESTION = "What happens when an update breaks something?";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const failures = [];
 let checks = 0;
@@ -30,78 +27,15 @@ function expect(what, ok, detail = "") {
   if (!ok) failures.push(detail ? `${what}: ${detail}` : what);
 }
 
-function launchChrome(profile) {
-  const child = spawn(
-    CHROME,
-    [
-      "--headless=new",
-      "--no-sandbox",
-      "--disable-gpu",
-      "--disable-dev-shm-usage",
-      "--hide-scrollbars",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  const endpoint = new Promise((resolve, reject) => {
-    let seen = "";
-    const timer = setTimeout(() => reject(new Error(`Chrome did not start\n${seen}`)), 20_000);
-    child.once("error", (error) => reject(new Error(`cannot run ${CHROME}: ${error.message}`)));
-    child.stderr.on("data", (chunk) => {
-      seen += chunk;
-      const match = /DevTools listening on (ws:\/\/\S+)/.exec(seen);
-      if (match) {
-        clearTimeout(timer);
-        resolve(match[1]);
-      }
-    });
-  });
-  return { child, endpoint };
-}
-
-async function connect(url) {
-  const socket = new WebSocket(url);
-  const waiting = new Map();
-  const listeners = [];
-  let next = 0;
-  socket.addEventListener("message", (message) => {
-    const data = JSON.parse(message.data);
-    if (data.id) {
-      const call = waiting.get(data.id);
-      waiting.delete(data.id);
-      if (data.error) call?.reject(new Error(data.error.message));
-      else call?.resolve(data.result);
-    } else for (const listener of listeners) listener(data);
-  });
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve);
-    socket.addEventListener("error", () => reject(new Error("cannot reach the browser")));
-  });
-  return {
-    send(method, params = {}, sessionId) {
-      const id = ++next;
-      socket.send(JSON.stringify({ id, method, params, sessionId }));
-      return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
-    },
-    on: (listener) => listeners.push(listener),
-    close: () => socket.close(),
-  };
-}
-
 // Only what the app's own code says: the site's pages are not this check's.
 const OURS = /\/ask\/|\/_next\/|\/api\/|Content Security Policy|Permissions policy/i;
 
 async function run(origin, browser) {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
-  const page = (method, params) => browser.send(method, params, sessionId);
+  const { send: page, evaluate, until, on } = await openTab(browser);
 
   const problems = [];
   const notes = [];
-  browser.on((event) => {
-    if (event.sessionId !== sessionId) return;
+  on((event) => {
     let said = null;
     if (event.method === "Runtime.exceptionThrown") {
       const details = event.params.exceptionDetails;
@@ -118,26 +52,6 @@ async function run(origin, browser) {
   await page("Runtime.enable");
   await page("Log.enable");
 
-  async function evaluate(expression) {
-    const { result, exceptionDetails } = await page("Runtime.evaluate", {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (exceptionDetails) {
-      throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
-    }
-    return result.value;
-  }
-  async function until(what, expression, ms = 20_000) {
-    const end = Date.now() + ms;
-    for (;;) {
-      const value = await evaluate(expression).catch(() => null);
-      if (value) return value;
-      if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
-      await sleep(200);
-    }
-  }
   const size = (width, height, mobile) =>
     page("Emulation.setDeviceMetricsOverride", {
       width,
@@ -251,6 +165,14 @@ async function run(origin, browser) {
     await evaluate('!document.documentElement.classList.contains("ask-open")'),
   );
 
+  // ---- so does a tap on the page that shows above the sheet
+  await evaluate("window.tlonixAskPanel(); true");
+  await evaluate("document.elementFromPoint(195, 20).click(); true");
+  expect(
+    "a tap above the sheet puts it away",
+    await evaluate('document.querySelector(".ask-panel").hidden'),
+  );
+
   // ---- at desktop width it is a panel in the corner, and it kept the conversation
   await size(1280, 800, false);
   await evaluate("window.tlonixAskPanel(); true");
@@ -271,6 +193,26 @@ async function run(origin, browser) {
   expect("reopening keeps the conversation", wide.kept);
   await shot("ask-1280.png");
 
+  // ---- a link the chat package writes itself is handed to the page too: those
+  // pages refuse to be framed, and the panel would be lost
+  const handed = await evaluate(`new Promise((resolve) => {
+    const said = (event) => {
+      event.stopImmediatePropagation();
+      resolve(event.data.href);
+    };
+    window.addEventListener("message", said, { capture: true, once: true });
+    setTimeout(() => {
+      window.removeEventListener("message", said, true);
+      resolve("nothing");
+    }, 3000);
+    const link = (${FRAME}).createElement("a");
+    link.href = "/manual.html";
+    (${FRAME}).body.append(link);
+    link.click();
+    link.remove();
+  })`);
+  expect("a plain link in the panel is for the page", handed === "/manual.html", String(handed));
+
   // ---- a link in the answer opens in the page, not in the frame
   const href = seen.links.find((link) => /^\/[a-z-]+\.html#/.test(link));
   if (href) {
@@ -285,6 +227,39 @@ async function run(origin, browser) {
     ).catch(() => false);
     expect("a link in an answer opens in the page", Boolean(arrived), href);
   }
+
+  // ---- the questions fit the page: the Library's own, and the Frontier's papers
+  await size(390, 844, true);
+  for (const [page, wanted] of [
+    ["/library.html", '"Girard"'],
+    [
+      "/frontier.html",
+      'document.querySelector(".fr-entry h3, .fr-entry h2").textContent.trim().slice(0, 30)',
+    ],
+  ]) {
+    await go(page);
+    const offered = await until(
+      `the questions on ${page}`,
+      `(() => {
+        if (typeof window.tlonixAskPanel !== "function") return false;
+        if (page.startsWith("/frontier") && !document.querySelector(".fr-entry")) return false;
+        if (!document.querySelector(".ask-panel")) window.tlonixAskPanel();
+        const chat = document.querySelector(".ask-panel iframe")?.contentDocument?.body;
+        return Boolean(chat?.innerText.includes(${wanted}));
+      })()`.replace("page.startsWith", `${JSON.stringify(page)}.startsWith`),
+      15_000,
+    ).catch(() => false);
+    expect(`the guide offers questions about ${page}`, Boolean(offered));
+  }
+  await evaluate(
+    `[...document.querySelector(".ask-panel iframe").contentDocument.querySelectorAll("button")].find((b) => b.textContent.includes("Explain “")).click()`,
+  );
+  const about = await until(
+    "the paper that was picked",
+    `document.querySelector(".ask-panel iframe").contentDocument.querySelector(".tx-ask-paper-t")?.textContent`,
+    8_000,
+  ).catch(() => "");
+  expect("a paper picked from the questions is the one asked about", Boolean(about), about);
 
   // ---- alone, by day, on a phone
   await size(390, 844, true);
@@ -322,19 +297,98 @@ async function run(origin, browser) {
     [390, 844],
   ]) {
     await size(mw, mh, true);
-    await go("/ai");
-    await until("/ai heading", 'Boolean(document.querySelector("h1"))');
-    const aiLayout = await evaluate(`({
-      vw: window.innerWidth,
-      sw: document.documentElement.scrollWidth,
-      h1: document.querySelector("h1")?.textContent?.trim() || "",
-    })`);
+    // A person's own screens (components/portal/shell.tsx) are pages of this
+    // site like any other: the same header, menu and footer, the screens as a
+    // row under the title. Nothing scrolls sideways, and every choice is big
+    // enough for a finger.
+    for (const [path, title] of [
+      ["/ai", "AI"],
+      ["/machine", "Set up a computer"],
+    ]) {
+      await go(path);
+      await until(`${path} heading`, 'Boolean(document.querySelector(".tx-app-title"))');
+      await sleep(300);
+      const screen = await evaluate(`(() => {
+        const tabs = document.querySelector(".tx-set-nav");
+        const touch = [...document.querySelectorAll(".tx-set-link, .tx-option, .tx-switch, .tx-btn, .tx-links a")];
+        return {
+          vw: window.innerWidth,
+          vh: window.innerHeight,
+          sw: document.documentElement.scrollWidth,
+          h1: document.querySelector(".tx-app-title")?.textContent?.trim() || "",
+          tabsFixed: tabs ? getComputedStyle(tabs).position === "fixed" : true,
+          header: Boolean(document.querySelector(".top .brand")?.checkVisibility() && document.querySelector(".menu-btn")?.checkVisibility()),
+          footer: Boolean(document.querySelector("footer a")),
+          current: document.querySelector('.tx-set-link[aria-current="page"]')?.textContent?.trim() || "",
+          small: touch.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent.trim().slice(0, 30)),
+          text: document.body.innerText,
+        };
+      })()`);
+      expect(`${path} at ${mw}px is the ${title} screen`, screen.h1 === title, screen.h1);
+      expect(
+        `${path} at ${mw}px does not scroll sideways`,
+        screen.vw === mw && screen.sw <= mw,
+        `vw=${screen.vw} sw=${screen.sw}`,
+      );
+      expect(
+        `${path} at ${mw}px has the site's header, menu and footer, and its screens in the page`,
+        screen.header && screen.footer && !screen.tabsFixed,
+        `header=${screen.header} footer=${screen.footer} fixed=${screen.tabsFixed}`,
+      );
+      expect(
+        `${path} at ${mw}px marks ${title} among the screens`,
+        screen.current === title,
+        screen.current,
+      );
+      expect(
+        `${path} at ${mw}px: everything to touch is 44px or more`,
+        screen.small.length === 0,
+        screen.small.join(", "),
+      );
+      expect(
+        `${path} names no option the system lacks`,
+        !/baseUrl|backup|sent directly/i.test(screen.text),
+      );
+      if (mw === 390) await shot(`${title.toLowerCase()}-390.png`);
+    }
+
+    // On /machine a choice changes the lines at once.
+    await go("/machine");
+    await until("/machine lines", 'Boolean(document.querySelector("[data-testid=machine-lines]"))');
+    const lines = () =>
+      evaluate('document.querySelector("[data-testid=machine-lines]").textContent');
+    const before = await lines();
     expect(
-      `/ai at ${mw}px keeps exact viewport width (no grid/pre blow-up)`,
-      aiLayout.vw === mw && aiLayout.sw <= mw,
-      `vw=${aiLayout.vw} sw=${aiLayout.sw}`,
+      "the lines start with what Tlonix needs",
+      before.includes("tlonix.enable = true;"),
+      before,
     );
-    if (mw === 390) await shot("ai-390.png");
+    expect(
+      "nothing is written that was not chosen",
+      !/sky\.look|light|ai\.local/.test(before),
+      before,
+    );
+    await evaluate(`(() => {
+      for (const label of document.querySelectorAll(".tx-option, .tx-switch")) {
+        if (/^Still|A model on this computer/.test(label.textContent.trim())) label.querySelector("input").click();
+      }
+    })()`);
+    await sleep(200);
+    const after = await lines();
+    expect("choosing Still writes the look", after.includes('tlonix.sky.look = "still";'), after);
+    expect(
+      "choosing a local model writes it",
+      after.includes("tlonix.ai.local.enable = true;"),
+      after,
+    );
+    if (mw === 390) {
+      await evaluate(
+        'document.querySelector("[data-testid=machine-lines]").scrollIntoView({ block: "center" })',
+      );
+      await sleep(200);
+      await shot("machine-lines-390.png");
+    }
+    await evaluate('localStorage.removeItem("tlonix-machine-v1")');
 
     await go("/");
     await until("home mobile chrome", 'Boolean(document.querySelector(".menu-btn"))');
@@ -377,6 +431,23 @@ async function run(origin, browser) {
     expect(`home at ${mw}px keeps .ask-fab clear of .sky-real caption`, !homeMobile.fabOverlapsSky);
     expect(`home at ${mw}px keeps Menu button inside viewport`, !homeMobile.menuClipped);
 
+    // On a page to read, Ask Virgil stands in the bar along the bottom, on nothing the page says
+    await go("/library.html");
+    await until("the Ask button", 'Boolean(document.querySelector(".ask-fab"))');
+    await sleep(300);
+    const askBar = await evaluate(`(() => {
+      const b = document.querySelector(".ask-fab").getBoundingClientRect();
+      return { top: Math.round(innerHeight - b.top), pad: parseFloat(getComputedStyle(document.body).paddingBottom) };
+    })()`);
+    expect(
+      `library at ${mw}px keeps .ask-fab inside the bottom bar, which the page ends above`,
+      askBar.top > 0 && askBar.top <= askBar.pad,
+      `top=${askBar.top} pad=${askBar.pad}`,
+    );
+    await go("/");
+    await until("home again", 'Boolean(document.querySelector(".menu-btn"))');
+    await sleep(300);
+
     // Open mobile menu and verify top clearance below header + hidden .ask-fab
     await evaluate('document.querySelector(".menu-btn")?.click(); true');
     await until("mobile menu open", 'document.documentElement.classList.contains("menu-open")');
@@ -406,30 +477,49 @@ async function run(origin, browser) {
     await evaluate('document.querySelector(".menu-btn")?.click(); true');
   }
 
+  // ---- the same screens on a computer: the site's own header, and the
+  // sections in a list beside the page.
+  await size(1280, 800, false);
+  for (const [path, title] of [
+    ["/ai", "AI"],
+    ["/machine", "Set up a computer"],
+  ]) {
+    await go(path);
+    await until(`${path} heading, wide`, 'Boolean(document.querySelector(".tx-app-title"))');
+    await sleep(300);
+    const wide = await evaluate(`({
+      tabs: getComputedStyle(document.querySelector(".tx-set-nav")).position,
+      site: Boolean(document.querySelector(".top .nav-g")?.checkVisibility()),
+      sw: document.documentElement.scrollWidth,
+    })`);
+    expect(
+      `${path} on a computer has its sections in a list beside the page`,
+      wide.tabs === "sticky",
+      wide.tabs,
+    );
+    expect(`${path} on a computer shows the site's links`, wide.site, String(wide.site));
+    expect(`${path} on a computer does not scroll sideways`, wide.sw <= 1280, String(wide.sw));
+    await shot(`${title.toLowerCase()}-1280.png`);
+  }
+
   for (const note of notes) console.info(`note (not the app's): ${note.slice(0, 200)}`);
   for (const problem of problems) expect("no error in the browser's console", false, problem);
   expect("the app's own code logged no error", problems.length === 0);
 }
 
 mkdirSync(OUT, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), "tlonix-chrome-"));
 let server = null;
 let chrome = null;
-let browser = null;
 let error = null;
 try {
   server = await startBuiltServer();
-  chrome = launchChrome(profile);
-  browser = await connect(await chrome.endpoint);
-  await run(server.origin, browser);
+  chrome = await startChrome();
+  await run(server.origin, chrome.browser);
 } catch (caught) {
   error = caught;
 } finally {
-  browser?.close();
-  chrome?.child.kill("SIGKILL");
+  await chrome?.stop();
   server?.stop();
-  await sleep(200);
-  rmSync(profile, { recursive: true, force: true });
 }
 
 if (error || failures.length) {

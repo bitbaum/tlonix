@@ -6,6 +6,7 @@
 // what a mood, a feeling, a genre, a region or an instrument is called on the page (the names in data/music.json are the data's)
 const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), Deep: t("Deep"), Classical: t("Classical"), Ambient: t("Ambient"),
   Piano: t("Piano"), Opera: t("Opera"), Choral: t("Choral"), Electronic: t("Electronic"), "Early music": t("Early music"), World: t("World"),
+  Techno: t("Techno"), House: t("House"), "Drum & Bass": t("Drum & Bass"), Dubstep: t("Dubstep"), IDM: t("IDM"),
   Europe: t("Europe"), "Eastern Europe": t("Eastern Europe"), Caucasus: t("Caucasus"), "Middle East": t("Middle East"), "North Africa": t("North Africa"),
   "Sub-Saharan Africa": t("Sub-Saharan Africa"), "Central Asia": t("Central Asia"), "South Asia": t("South Asia"), "East Asia": t("East Asia"),
   "Southeast Asia": t("Southeast Asia"), "North America": t("North America"), "Latin America": t("Latin America"), Caribbean: t("Caribbean"), Oceania: t("Oceania"),
@@ -13,7 +14,7 @@ const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), 
   Medieval: t("Medieval"), Renaissance: t("Renaissance"), Baroque: t("Baroque"), Romantic: t("Romantic"), Modern: t("Modern"), Contemporary: t("Contemporary"), Traditional: t("Traditional"),
   piano: t("piano"), synthesizer: t("synthesizer"), orchestra: t("orchestra"), choir: t("choir"), "string orchestra": t("string orchestra"), "string quartet": t("string quartet"), cello: t("cello"), voice: t("voice"), harp: t("harp"), organ: t("organ"), harpsichord: t("harpsichord"), celesta: t("celesta"), "wind band": t("wind band"), guqin: t("guqin"), erhu: t("erhu"), duduk: t("duduk"), viola: t("viola"), "bamboo flute": t("bamboo flute"), violin: t("violin"), sarod: t("sarod"), sitar: t("sitar"), veena: t("veena"), gamelan: t("gamelan"), "bamboo xylophone": t("bamboo xylophone"), setar: t("setar"), "low whistle": t("low whistle"), qin: t("qin"), shakuhachi: t("shakuhachi"), koto: t("koto"), kora: t("kora") };
 // what each World asks of the music (after the "music" words in its manifest, worlds/<id>/manifest.json):
-// the moods it favours and the genres it favours
+// the moods it favours and the genres it favours; own: the piece written for it, which the first press of play there starts (press())
 const WORLD_MUSIC = {
   lake: { name: t("the Lake of stars"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
   neurons: { name: t("the Neuron forest"), moods: ["Night"], genres: ["Electronic", "Ambient"] },
@@ -21,11 +22,14 @@ const WORLD_MUSIC = {
   garden: { name: t("the Molecule garden"), moods: ["Morning", "Deep"], genres: ["Piano", "Ambient"] },
   forking: { name: t("the garden of forking paths"), moods: ["Night", "Deep"], genres: ["Piano", "Classical"] },
   playa: { name: "Uqbar", moods: ["Morning", "Deep"], genres: ["Ambient", "World"] },
+  playground: { name: t("the playground"), moods: ["Deep", "Night"], genres: ["Ambient", "Electronic"] },
   rotorelief: { name: t("the wheel over the sea"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   babel: { name: t("the Library of Babel"), moods: ["Night", "Deep"], genres: ["Early music", "Classical"] },
   foundry: { name: t("the steam works"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   brutalist: { name: t("Rain quarter"), moods: ["Rain", "Night"], genres: ["Ambient", "Electronic"] },
   village: { name: t("Hearth lane"), moods: ["Morning", "Night"], genres: ["Piano", "Classical"] },
+  doorway: { name: t("the lit doorway"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
+  cyclical: { name: t("the cyclical night"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"], own: "tlonix-the-cyclical-night" },
 };
 
 // One player for the whole visit. Soft navigation keeps this script and its <audio> alive from page to page;
@@ -60,7 +64,9 @@ const WORLD_MUSIC = {
     if (c.season === "winter") { mood("Deep", 1.3); mood("Night", 1.2); }
     if (c.season === "autumn") mood("Rain", 1.3);
     if (c.season === "spring" || c.season === "summer") mood("Morning", 1.25);
-    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; }
+    // whoever is here reads: music to dance to seldom comes by chance, only when it is picked
+    if (tk.genres?.some((g) => ["Techno", "House", "Drum & Bass", "Dubstep"].includes(g))) w *= 0.1;
+    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; if (c.world.own === tk.id) w *= 60; }
     return w;
   }
   // the quiet reason, in a few words, naming only what tilted the odds toward this piece
@@ -78,20 +84,20 @@ const WORLD_MUSIC = {
     return t("by chance");
   }
 
-  // ---- the pill: a corner of every page holds play, the library and next, with a hairline of progress.
+  // ---- the pill: a corner of every page holds play, next and the library, with a hairline of progress.
   // Drawn at once (the Worlds bar moves it into its slot as it loads); filled when the catalogue arrives.
   document.body.insertAdjacentHTML("beforeend", `
 <div class="mpill" data-fc-avoid hidden>
   <button type="button" class="mp-play" aria-pressed="false"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg><span class="sr">${esc(t("Music"))}</span></button>
-  <button type="button" class="mp-name" aria-expanded="false" aria-controls="music-lib"><svg class="ic i-lib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 12h10M5 17h6M18 6v9.5"/><circle cx="16.3" cy="16" r="1.8"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mp-title"></span></button>
   <button type="button" class="mp-next" aria-label="${esc(t("Next piece (N)"))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
+  <button type="button" class="mp-name" aria-expanded="false" aria-controls="music-lib"><svg class="ic i-lib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 12h10M5 17h6M18 6v9.5"/><circle cx="16.3" cy="16" r="1.8"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mp-title"></span></button>
   <i class="mp-prog" aria-hidden="true"></i>
 </div>
 <div class="mlib" id="music-lib" role="dialog" aria-label="${esc(t("Music"))}" hidden>
   <div class="ml-head">
     <div class="ml-row">
       <button type="button" class="ml-play" aria-pressed="false" aria-label="${esc(t("Play (M)"))}"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
-      <p class="ml-now"><span class="ml-line"><span class="ml-run"><b class="ml-title"></b><span class="ml-by"></span></span></span></p>
+      <p class="ml-now"><b class="ml-title"></b></p>
       <span class="ml-time" aria-hidden="true">0:00 / 0:00</span>
     </div>
     <div class="ml-bar" role="slider" tabindex="0" aria-label="${esc(t("Position in the piece"))}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div>
@@ -119,14 +125,6 @@ const WORLD_MUSIC = {
   const licence = (tk) => `<a href="${esc(sk.licenceUrl(tk.licence))}">${esc(rightsLabel(tk))}</a>`;
   const credit = (tk) => `${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? `, ${esc(t("played by {name}", { name: tk.performer }))}` : ""} · ${licence(tk)} · <a href="${esc(tk.source)}">${esc(t("source"))}</a>`;
   const by = (tk) => tk.performer || tk.composer || "";
-  // a title too long for its row stays on one line; hovering it lets it run past, once, slowly
-  function fit() {
-    const line = $(".ml-line", lib), run = $(".ml-run", lib);
-    const over = Math.max(0, run.scrollWidth - line.clientWidth);
-    line.classList.toggle("long", over > 2);
-    line.style.setProperty("--over", `${-over}px`);
-    line.style.setProperty("--run", `${Math.max(4, over / 28)}s`);
-  }
   // the listener's narrowing, in words: "Night, East Asia" or "Surprise me"
   function summary(sel) {
     const parts = [...(sel.vibe || []), ...(sel.mood || []), ...(sel.region || []), ...(sel.genre || [])].map(word);
@@ -135,7 +133,8 @@ const WORLD_MUSIC = {
   }
   function paint() {
     if (!P) return;
-    const tk = P.track(), on = P.playing(), q = P.queue(), sel = P.selection(), why = q.why, manual = q.manual;
+    const tk = P.track(), on = P.playing(), q = P.queue(), sel = P.selection(), given = P.list().length === 1 && tk.id === ownPiece();
+    const why = given ? reason(tk, context()) : q.why, manual = q.manual && !given;
     $$("[data-player]").forEach((p) => {
       p.hidden = false;
       const play = $(".pl-play", p), name = $(".pl-name", p), cr = $(".pl-credit", p);
@@ -152,12 +151,10 @@ const WORLD_MUSIC = {
     $(".mp-title", pill).textContent = by(tk) ? `${tk.title} · ${by(tk)}` : tk.title;
     $(".mp-name", pill).setAttribute("aria-label", why && !manual ? t("All the music. Now: {title}, {why}", { title: tk.title, why }) : t("All the music. Now: {title}", tk));
     $(".ml-title", lib).textContent = tk.title;
-    $(".ml-by", lib).textContent = by(tk) ? ` · ${by(tk)}` : "";
     $(".ml-credit", lib).innerHTML = credit(tk) + (manual ? ` · ${esc(t("your choice"))}` : why ? ` · ${esc(why)}` : "") + ` · <button type="button" class="ml-hide">${esc(t("Not for me"))}</button>`;
     $(".ml-play", lib).setAttribute("aria-label", on ? t("Pause (M): {title}", tk) : t("Play (M): {title}", tk));
     $(".ml-play", lib).setAttribute("aria-pressed", String(on));
     $(".ml-gsel", lib).textContent = summary(sel);
-    if (!lib.hidden) fit();
     // each choice says how many pieces it would leave; one that would leave none is shown but cannot be pressed
     const counts = sk.selectionCounts(cat, sel);
     $$("[data-f]", filters).forEach((b) => {
@@ -180,13 +177,27 @@ const WORLD_MUSIC = {
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: tk.title, artist: tk.composer, album: tk.performer || "" });
   }
 
+  // Play or pause. In a World with a piece of its own, the first press starts that piece, whatever was paused before;
+  // after it the draw goes on as ever. Music already playing is left alone, and so is a listener who sent the piece
+  // away, narrowed it out, or has already pressed play in this World.
+  let met = false;
+  document.addEventListener("tlonix:world", () => { met = !!P?.playing(); });
+  const ownPiece = () => WORLD_MUSIC[document.documentElement.dataset.world]?.own;
+  function press() {
+    const own = ownPiece();
+    if (own && !met && !P.playing() && !P.queue().hidden.includes(own) && P.pool().some((tk) => tk.id === own)) {
+      if (P.track().id === own) P.play(); else P.setList([own]);
+    } else P.toggle();
+    met = true;
+  }
+
   // every player on every page, now and after soft navigation, through one listener
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("button");
     if (!b || !P) return;
-    if (b.matches("[data-player] .pl-play, .mp-play, .ml-play")) P.toggle();
+    if (b.matches("[data-player] .pl-play, .mp-play, .ml-play")) press();
     else if (b.matches("[data-player] .pl-next, .mp-next")) P.next();
-    else if (b.matches("[data-track]")) { if (P.queue().hidden.includes(b.dataset.track)) P.unhide(b.dataset.track); P.pick(b.dataset.track); }
+    else if (b.matches("[data-track]")) { met = true; if (P.queue().hidden.includes(b.dataset.track)) P.unhide(b.dataset.track); P.pick(b.dataset.track); }
     else if (b.matches("[data-f]")) P.setSelection(sk.toggle(P.selection(), b.dataset.f, b.dataset.v));
     else if (b.matches(".ml-surprise")) { P.setSelection({}); P.surprise(); }
     else if (b.matches(".ml-hide")) P.hide();
@@ -223,7 +234,7 @@ const WORLD_MUSIC = {
   // M plays or pauses, N skips, wherever the reader is, unless they are typing
   document.addEventListener("keydown", (e) => {
     if (!P || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "m" || e.key === "M") { e.preventDefault(); P.toggle(); }
+    if (e.key === "m" || e.key === "M") { e.preventDefault(); press(); }
     else if ((e.key === "n" || e.key === "N") && P.started()) { e.preventDefault(); P.next(); }
   });
 
@@ -254,7 +265,8 @@ const WORLD_MUSIC = {
       const items = cat.tracks.filter((tk) => tk.mood === m);
       return `<section><h3 class="label">${esc(word(m))}</h3><ul>${items.map((tk) => `<li><button type="button" data-track="${esc(tk.id)}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(tk.title)}</b><small>${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? ` · ${esc(tk.performer)}` : ""}</small></button></li>`).join("")}</ul></section>`;
     }).join("");
-    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Listening room"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" });
+    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Klangy"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" })
+      .replace(/<\/a>\.\s+(.+)$/s, `</a>. <span class="ml-keys">$1</span>`); // the keys: only where there are some (style.css)
   }
   let resolveReady;
   window.TlonixSound = { ready: new Promise((r) => { resolveReady = r; }) };
@@ -266,16 +278,32 @@ const WORLD_MUSIC = {
     const now = () => { const n = performance.now(); if (!ctx || n - ctxAt > 1000) { ctx = context(); ctxAt = n; } return ctx; };
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
+    // what this listener likes: learned from what is played, kept in this browser, sent nowhere
+    const taste = sk.tasteStore(local, "tlonix:taste"), rec = sk.recommender(cat.tracks);
+    let odds = null, oddsAt = -1;
+    const likes = (tk) => { const n = performance.now(); if (!odds || n - oddsAt > 1000) { const q = P?.queue(); odds = rec.odds(taste.all(), { liked: q?.liked, hidden: q?.hidden }); oddsAt = n; } return odds(tk); };
     P = sk.createPlayer({
       catalogue: cat, audio, key: "tlonix", session, local,
       src: (tk) => `audio/${tk.id}.mp3`,
       now: () => siteMoment().date,
-      weight: (tk) => weigh(tk, now()),
+      weight: (tk) => weigh(tk, now()) * likes(tk),
       reason: (tk) => reason(tk, now()),
       order: () => $$("[data-track]", lib).map((b) => b.dataset.track),
     });
+    P.cue(); // the piece named at first is the one the first press plays
     build();
-    resolveReady({ P, sk, cat, audio, word, rightsLabel, licence, credit, clock, seek });
+    resolveReady({ P, sk, cat, audio, word, rightsLabel, licence, credit, clock, seek, taste, rec, moment: (tk) => weigh(tk, now()) });
+    // a piece counts when it is left: how much of it was really heard, jumps not included
+    let on = null;
+    const listen = (e) => {
+      const tk = P.track(), at = P.position();
+      if (on && on.id !== tk.id) { if (!on.told) tell(); on = null; }
+      on ??= { id: tk.id, of: tk.seconds, heard: 0, at, chosen: P.queue().manual && !P.list().length };
+      if (e === "time") { const d = at - on.at; if (d > 0 && d < 1.5) on.heard += d; on.at = at; }
+    };
+    const tell = () => { taste.played(on.id, { heard: on.heard, of: on.of, chosen: on.chosen && on.heard >= 5, day: sk.dayNumber(siteMoment().date) }); on.told = true; };
+    addEventListener("pagehide", () => { if (on && !on.told && on.heard > 0.7 * on.of) tell(); });
+    P.subscribe(listen);
     P.subscribe((e) => {
       if (e === "time") { if (!dragging) paintTime(); }
       else if (e === "loading") pill.classList.add("loading");

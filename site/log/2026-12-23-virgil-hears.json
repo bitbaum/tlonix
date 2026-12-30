@@ -1,0 +1,97 @@
+{
+  "id": "virgil-hears",
+  "at": "2026-12-23T14:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil hears you at once, and you choose with what",
+      "body": [
+        "<p>Hold Meta+Alt+Space, speak, and let go; or use the microphone in his window. On our laptop from 2021 the words are there about a quarter of a second after you stop; before, it took four or five seconds. That is with the small English model. A larger one hears 25 European languages and took about a second while the computer was busy; for most others there is the slower one from before.</p>",
+        "<p>No speech model comes with the system. The first press of the microphone shows the choices, how much each one downloads and how much space it takes, and which suits your computer. If the disk is nearly full or the memory small, you can use a key of your own from Groq or OpenAI instead; then what you say is sent to them. With a model on your computer, it never leaves it. This was measured with recorded voices, not yet with many people.</p>",
+        "<p>Virgil also looks at the computer and says what would suit it: a lighter desktop for an old one, a speech model that fits, a small AI model, a limit on charging the battery. You tick what you want and press one button. Fixed rules decide, not an AI, and what they read stays on the computer.</p>",
+        "<p>More keys: Meta+K shows them all, Meta+Enter opens a terminal, Meta+Shift+Enter your browser, Meta+Shift+M the music, Meta+Shift+F your files and Meta+Shift+S the settings. You can change any of them.</p>",
+        "<p>You can also tap the keys once and just talk. When you have spoken and then been quiet for two seconds, he stops listening and does what you said. While you hold the keys, a pause is only a pause.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil hört dich sofort, und du wählst, womit",
+      "body": [
+        "<p>Halte Meta+Alt+Space gedrückt, sprich, und lass los; oder nimm das Mikrofon in seinem Fenster. Auf unserem Laptop von 2021 stehen die Worte etwa eine Viertelsekunde nach dem letzten da; vorher dauerte es vier bis fünf Sekunden. Das gilt für das kleine englische Modell. Ein größeres versteht 25 europäische Sprachen und brauchte etwa eine Sekunde, während der Computer beschäftigt war; für die meisten anderen gibt es das langsamere von vorher.</p>",
+        "<p>Mit dem System kommt kein Sprachmodell zum Hören. Der erste Druck auf das Mikrofon zeigt die Auswahl: wie viel jedes herunterlädt, wie viel Platz es braucht und welches zu deinem Computer passt. Ist die Festplatte fast voll oder der Arbeitsspeicher klein, geht es auch mit einem eigenen Schlüssel von Groq oder OpenAI; dann wird an sie gesendet, was du sagst. Mit einem Modell auf deinem Computer verlässt es ihn nie. Gemessen ist das mit aufgenommenen Stimmen, noch nicht mit vielen Menschen.</p>",
+        "<p>Virgil sieht sich auch den Computer an und sagt, was zu ihm passt: ein leichterer Desktop für einen alten, ein Modell zum Hören, das hineinpasst, ein kleines KI-Modell, eine Grenze beim Laden des Akkus. Du hakst an, was du willst, und drückst einen Knopf. Feste Regeln entscheiden, keine KI, und was sie lesen, bleibt auf dem Computer.</p>",
+        "<p>Mehr Tasten: Meta+K zeigt alle, Meta+Enter öffnet ein Terminal, Meta+Shift+Enter deinen Browser, Meta+Shift+M die Musik, Meta+Shift+F deine Dateien und Meta+Shift+S die Einstellungen. Du kannst jede davon ändern.</p>",
+        "<p>Du kannst die Tasten auch nur einmal antippen und einfach sprechen. Wenn du gesprochen hast und dann zwei Sekunden still bist, hört er auf zuzuhören und tut, was du gesagt hast. Solange du die Tasten hältst, ist eine Pause nur eine Pause.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil te oye al instante, y tú eliges con qué",
+      "body": [
+        "<p>Mantén pulsado Meta+Alt+Space, habla y suelta; o usa el micrófono de su ventana. En nuestro portátil de 2021 las palabras aparecen alrededor de un cuarto de segundo después de que terminas; antes tardaban cuatro o cinco segundos. Eso es con el modelo pequeño, en inglés. Uno más grande oye 25 lenguas europeas y tardó cerca de un segundo con la computadora ocupada; para la mayoría de las demás queda el de antes, más lento.</p>",
+        "<p>El sistema no trae ningún modelo de voz. Al pulsar el micrófono por primera vez ves las opciones: cuánto descarga cada una, cuánto espacio ocupa y cuál le va bien a tu computadora. Si el disco está casi lleno o la memoria es poca, puedes usar una clave propia de Groq o de OpenAI; entonces lo que dices se les envía. Con un modelo en tu computadora, nunca sale de ella. Está medido con voces grabadas, todavía no con mucha gente.</p>",
+        "<p>Virgil también mira la computadora y dice qué le vendría bien: un escritorio más ligero para una antigua, un modelo de voz que quepa, un pequeño modelo de IA, un límite a la carga de la batería. Marcas lo que quieres y pulsas un botón. Deciden reglas fijas, no una IA, y lo que leen se queda en la computadora.</p>",
+        "<p>Más teclas: Meta+K las muestra todas, Meta+Intro abre una terminal, Meta+Mayús+Intro tu navegador, Meta+Mayús+M la música, Meta+Mayús+F tus archivos y Meta+Mayús+S las preferencias. Puedes cambiar cualquiera.</p>",
+        "<p>También puedes pulsar las teclas una sola vez y simplemente hablar. Cuando has hablado y luego callas dos segundos, deja de escuchar y hace lo que dijiste. Mientras mantienes las teclas, una pausa es solo una pausa.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil vous entend aussitôt, et vous choisissez avec quoi",
+      "body": [
+        "<p>Maintenez Meta+Alt+Space, parlez, puis relâchez ; ou utilisez le micro dans sa fenêtre. Sur notre portable de 2021, les mots sont là environ un quart de seconde après la fin ; avant, il fallait quatre à cinq secondes. C'est avec le petit modèle anglais. Un plus grand entend 25 langues européennes et a mis environ une seconde pendant que l'ordinateur était occupé ; pour la plupart des autres, il reste le plus lent, celui d'avant.</p>",
+        "<p>Aucun modèle de reconnaissance vocale n'est livré avec le système. Le premier appui sur le micro montre les choix : ce que chacun télécharge, la place qu'il prend, et lequel convient à votre ordinateur. Si le disque est presque plein ou la mémoire petite, vous pouvez utiliser votre propre clé, de Groq ou d'OpenAI ; ce que vous dites leur est alors envoyé. Avec un modèle sur votre ordinateur, rien n'en sort. C'est mesuré avec des voix enregistrées, pas encore avec beaucoup de personnes.</p>",
+        "<p>Virgil regarde aussi l'ordinateur et dit ce qui lui conviendrait : un bureau plus léger pour un ancien, un modèle de reconnaissance vocale qui tient dessus, un petit modèle d'IA, une limite à la charge de la batterie. Vous cochez ce que vous voulez et appuyez sur un seul bouton. Ce sont des règles fixes qui décident, pas une IA, et ce qu'elles lisent reste sur l'ordinateur.</p>",
+        "<p>D'autres touches : Meta+K les montre toutes, Meta+Entrée ouvre un terminal, Meta+Maj+Entrée votre navigateur, Meta+Maj+M la musique, Meta+Maj+F vos fichiers et Meta+Maj+S les réglages. Vous pouvez toutes les changer.</p>",
+        "<p>Vous pouvez aussi appuyer une seule fois et simplement parler. Quand vous avez parlé puis gardé le silence deux secondes, il cesse d'écouter et fait ce que vous avez dit. Tant que vous maintenez les touches, une pause n'est qu'une pause.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O Virgil ouve você na hora, e você escolhe com o quê",
+      "body": [
+        "<p>Segure Meta+Alt+Space, fale e solte; ou use o microfone na janela dele. No nosso notebook de 2021, as palavras aparecem cerca de um quarto de segundo depois que você termina; antes levava de quatro a cinco segundos. Isso com o modelo pequeno, em inglês. Um maior ouve 25 línguas europeias e levou cerca de um segundo com o computador ocupado; para a maioria das outras, fica o de antes, mais lento.</p>",
+        "<p>Nenhum modelo de fala vem com o sistema. O primeiro toque no microfone mostra as opções: quanto cada uma baixa, quanto espaço ocupa e qual combina com o seu computador. Se o disco está quase cheio ou a memória é pequena, dá para usar uma chave sua, da Groq ou da OpenAI; aí o que você diz é enviado a elas. Com um modelo no seu computador, nada sai dele. Isso foi medido com vozes gravadas, ainda não com muita gente.</p>",
+        "<p>O Virgil também olha o computador e diz o que combina com ele: uma área de trabalho mais leve para um antigo, um modelo de fala que caiba, um pequeno modelo de IA, um limite para a carga da bateria. Você marca o que quer e aperta um botão. Quem decide são regras fixas, não uma IA, e o que elas leem fica no computador.</p>",
+        "<p>Mais teclas: Meta+K mostra todas, Meta+Enter abre um terminal, Meta+Shift+Enter o seu navegador, Meta+Shift+M a música, Meta+Shift+F os seus arquivos e Meta+Shift+S as configurações. Você pode mudar qualquer uma.</p>",
+        "<p>Você também pode apertar as teclas uma vez e simplesmente falar. Quando você falou e depois ficou dois segundos em silêncio, ele para de ouvir e faz o que você disse. Enquanto você segura as teclas, uma pausa é só uma pausa.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Virgil слышит вас сразу, а чем слушать, выбираете вы",
+      "body": [
+        "<p>Удерживайте Meta+Alt+Space, говорите и отпустите; или воспользуйтесь микрофоном в его окне. На нашем ноутбуке 2021 года слова появляются примерно через четверть секунды после того, как вы замолчали; раньше на это уходило четыре-пять секунд. Это с небольшой английской моделью. Модель побольше понимает 25 европейских языков и тратила около секунды, пока компьютер был занят; для большинства остальных есть прежняя, более медленная.</p>",
+        "<p>Речевая модель с системой не поставляется. При первом нажатии на микрофон показываются варианты, сколько каждый скачивает и сколько места занимает и какой подходит вашему компьютеру. Если диск почти заполнен или памяти мало, можно вместо этого использовать свой ключ Groq или OpenAI; тогда сказанное вами отправляется им. С моделью на вашем компьютере оно его не покидает. Измерено на записанных голосах, пока не на множестве людей.</p>",
+        "<p>Virgil также смотрит на компьютер и говорит, что ему подошло бы: облегчённый рабочий стол для старого, подходящая речевая модель, небольшая ИИ-модель, ограничение заряда батареи. Вы отмечаете нужное и нажимаете одну кнопку. Решают жёсткие правила, а не ИИ, и прочитанное ими остаётся на компьютере.</p>",
+        "<p>Ещё клавиши: Meta+K показывает все, Meta+Enter открывает терминал, Meta+Shift+Enter — браузер, Meta+Shift+M — музыку, Meta+Shift+F — ваши файлы, а Meta+Shift+S — настройки. Любые из них можно изменить.</p>",
+        "<p>Можно также нажать клавиши один раз и просто говорить. Когда вы высказались и две секунды молчите, он перестаёт слушать и делает то, что вы сказали. Пока вы удерживаете клавиши, пауза остаётся просто паузой.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilはすぐに聞き取り、何で聞くかは自分で選べます",
+      "body": [
+        "<p>Meta+Alt+Spaceを押したまま話して離すか、Virgilのウィンドウのマイクを使います。2021年製のノートパソコンでは、話し終えて約4分の1秒で言葉が表示されます。以前は4、5秒かかりました。これは小さな英語モデルの場合です。大きいモデルは25のヨーロッパ言語を聞き取り、コンピューターが忙しいときは約1秒でした。その他の多くの言語には、以前からの遅いモデルがあります。</p>",
+        "<p>システムに音声モデルは付属しません。マイクを初めて押すと、選択肢、それぞれのダウンロード量と必要な容量、コンピューターに合うものが表示されます。ディスクがほぼ満杯だったりメモリーが少なかったりする場合は、代わりにGroqやOpenAIの自分の鍵を使えます。その場合、話した内容はそれらに送られます。コンピューター上のモデルなら、外へ出ることはありません。これは録音した声で測定したもので、まだ多くの人では試していません。</p>",
+        "<p>Virgilはコンピューターも調べ、合うものを提案します。古いマシンには軽いデスクトップ、合う音声モデル、小さなAIモデル、バッテリー充電の上限などです。欲しいものにチェックを入れて、ボタンを1つ押します。判断するのはAIではなく固定の規則で、読み取った内容はコンピューターに残ります。</p>",
+        "<p>キーも増えました。Meta+Kですべて表示し、Meta+Enterで端末、Meta+Shift+Enterでブラウザー、Meta+Shift+Mで音楽、Meta+Shift+Fでファイル、Meta+Shift+Sで設定を開きます。どれも変更できます。</p>",
+        "<p>キーを一度押すだけで、そのまま話すこともできます。話し終えて2秒間静かになると、聞くのをやめて、言われたことを実行します。キーを押し続けている間は、間が空いてもただの間です。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 立刻听到你，用什么听由你选",
+      "body": [
+        "<p>按住 Meta+Alt+Space，说话，然后松开；或使用他窗口里的麦克风。在我们 2021 年的笔记本上，停止说话约四分之一秒后文字就出来了；以前要四五秒。这是用小型英语模型。更大的模型能听懂 25 种欧洲语言，在电脑繁忙时约需一秒；其他大多数语言用此前那个较慢的模型。</p>",
+        "<p>系统不附带语音模型。第一次按麦克风时会显示各个选项、各自的下载量和占用空间，以及哪个适合你的电脑。如果磁盘快满或内存较小，也可以改用你自己的 Groq 或 OpenAI 密钥；这样你说的话会发给它们。使用本机模型时，话语永远不离开电脑。以上是用录制的语音测量的，尚未经过很多人使用。</p>",
+        "<p>Virgil 还会查看电脑，说出什么适合它：给旧电脑换更轻的桌面、合适的语音模型、一个小型 AI 模型、给电池充电设上限。你勾选想要的，按一个按钮。由固定规则而不是 AI 决定，读取的内容留在电脑上。</p>",
+        "<p>更多快捷键：Meta+K 显示全部，Meta+Enter 打开终端，Meta+Shift+Enter 打开浏览器，Meta+Shift+M 打开音乐，Meta+Shift+F 打开文件，Meta+Shift+S 打开设置。每一个都可以更改。</p>",
+        "<p>也可以轻按一下快捷键，然后直接说话。你说完并安静两秒后，他停止聆听并照你说的做。按住按键时，停顿只是停顿。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil은 바로 알아듣고, 무엇으로 들을지는 당신이 고릅니다",
+      "body": [
+        "<p>Meta+Alt+Space를 누른 채 말하고 떼십시오. 또는 Virgil 창의 마이크를 사용하십시오. 2021년에 나온 우리 노트북에서는 말을 멈춘 뒤 약 0.25초면 글자가 나타납니다. 전에는 4~5초가 걸렸습니다. 작은 영어 모델 기준입니다. 더 큰 모델은 유럽 언어 25개를 알아듣고 컴퓨터가 바쁠 때 약 1초가 걸렸습니다. 그 밖의 대부분 언어에는 이전의 더 느린 모델이 있습니다.</p>",
+        "<p>음성 모델은 시스템에 포함되어 있지 않습니다. 마이크를 처음 누르면 선택지, 각각의 다운로드 크기와 차지하는 공간, 그리고 당신의 컴퓨터에 맞는 것이 표시됩니다. 디스크가 거의 찼거나 메모리가 적으면 대신 Groq나 OpenAI의 자기 키를 쓸 수 있으며, 이 경우 말한 내용이 해당 업체로 전송됩니다. 컴퓨터에 모델이 있으면 말은 컴퓨터를 벗어나지 않습니다. 녹음된 목소리로 측정했으며, 아직 많은 사람을 대상으로 하지는 않았습니다.</p>",
+        "<p>Virgil은 컴퓨터를 살펴보고 무엇이 맞을지도 알려 줍니다. 오래된 컴퓨터에는 더 가벼운 데스크톱, 맞는 음성 모델, 작은 AI 모델, 배터리 충전 제한 같은 것입니다. 원하는 것에 표시하고 버튼 하나를 누르십시오. AI가 아니라 고정된 규칙이 판단하며, 읽은 내용은 컴퓨터에 남습니다.</p>",
+        "<p>단축키가 늘었습니다. Meta+K는 모든 키를 보여 주고, Meta+Enter는 터미널, Meta+Shift+Enter는 브라우저, Meta+Shift+M은 음악, Meta+Shift+F는 파일, Meta+Shift+S는 설정을 엽니다. 모두 바꿀 수 있습니다.</p>",
+        "<p>키를 한 번 톡 누르고 그냥 말해도 됩니다. 말을 마치고 2초 동안 조용하면 Virgil은 듣기를 멈추고 말한 것을 실행합니다. 키를 누르고 있는 동안의 쉼은 그냥 쉼입니다.</p>"
+      ]
+    }
+  }
+}

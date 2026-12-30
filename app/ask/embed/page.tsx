@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: `Ask ${SITE.guide} · ${SITE.name}` }
  *
  *   ?theme=day|night   the ground to start on (the page keeps it in step after)
  *   ?name=...          what the visitor calls the guide
+ *   ?route=...         the page it is opened on, for the questions it offers
  *   ?q=...             a question to ask at once
  */
 type Query = Promise<Record<string, string | string[] | undefined>>;
@@ -17,5 +18,11 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 
 export default async function AskEmbedPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
-  return <AskPanel initialName={one(query.name)} initialQuestion={one(query.q)} />;
+  return (
+    <AskPanel
+      initialName={one(query.name)}
+      initialQuestion={one(query.q)}
+      initialRoute={one(query.route)}
+    />
+  );
 }

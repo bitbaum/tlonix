@@ -1,0 +1,70 @@
+{
+  "id": "truth-decided",
+  "at": "2026-12-26T21:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "What was still undecided on these pages",
+      "body": [
+        "<p>Seven places stayed open after the last correction, because the pages disagreed with each other and we had not decided. They are decided now, from what the code does. Virgil's change loop for any other change, with a model you chose, is marked as working: he edits up to four files of the description, never its secrets, and nothing switches before your password. Paid services are planned everywhere, no longer an idea in one place and a plan in another; the system is free today, and we no longer write \"forever\". The answer about proprietary apps now says what is true: none is installed for you.</p>",
+        "<p>A measured figure may stand on a page only with the day and the way it was measured, and a test checks that. The labels are five, not four, and the same test counts them.</p>"
+      ]
+    },
+    "de": {
+      "title": "Was auf diesen Seiten noch unentschieden war",
+      "body": [
+        "<p>Sieben Stellen blieben nach der letzten Korrektur offen, weil die Seiten einander widersprachen und wir nicht entschieden hatten. Jetzt sind sie entschieden, nach dem, was der Code tut. Virgils Änderungsschleife für jede andere Änderung, mit einem Modell deiner Wahl, ist als funktionierend markiert: Er ändert bis zu vier Dateien der Beschreibung, nie ihre Geheimnisse, und nichts wird vor deinem Passwort umgeschaltet. Bezahlte Dienste sind überall geplant, nicht mehr an einer Stelle eine Idee und an einer anderen ein Plan; das System ist heute kostenlos, und wir schreiben nicht mehr «für immer». Die Antwort zu proprietären Apps sagt jetzt, was stimmt: Keine wird für dich installiert.</p>",
+        "<p>Eine gemessene Zahl darf nur mit dem Tag und der Art der Messung auf einer Seite stehen, und ein Test prüft das. Es sind fünf Kennzeichnungen, nicht vier, und derselbe Test zählt sie.</p>"
+      ]
+    },
+    "es": {
+      "title": "Lo que aún estaba sin decidir en estas páginas",
+      "body": [
+        "<p>Siete puntos quedaron abiertos tras la última corrección, porque las páginas se contradecían y no habíamos decidido. Ahora están decididos, según lo que hace el código. El ciclo de cambio de Virgil para cualquier otro cambio, con un modelo que elegiste, figura como algo que funciona: edita hasta cuatro archivos de la descripción, nunca sus secretos, y nada cambia antes de tu contraseña. Los servicios de pago están planeados en todas partes, ya no son una idea en un sitio y un plan en otro; el sistema es gratuito hoy, y ya no escribimos «para siempre». La respuesta sobre las aplicaciones privativas dice ahora lo que es cierto: ninguna se instala por ti.</p>",
+        "<p>Una cifra medida solo puede estar en una página con el día y la forma en que se midió, y una prueba lo comprueba. Las etiquetas son cinco, no cuatro, y la misma prueba las cuenta.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Ce qui restait indécis sur ces pages",
+      "body": [
+        "<p>Sept points étaient restés ouverts après la dernière correction, parce que les pages se contredisaient et que nous n'avions pas tranché. Ils sont tranchés, d'après ce que fait le code. La boucle de modification de Virgil pour toute autre modification, avec un modèle que vous avez choisi, est marquée comme fonctionnant : il modifie quatre fichiers au plus de la description, jamais ses secrets, et rien ne bascule avant votre mot de passe. Les services payants sont prévus partout, et non plus une idée à un endroit et un plan à un autre ; le système est gratuit aujourd'hui, et nous n'écrivons plus « pour toujours ». La réponse sur les applications propriétaires dit maintenant ce qui est vrai : aucune n'est installée à votre place.</p>",
+        "<p>Un chiffre mesuré ne peut figurer sur une page qu'avec le jour et la manière dont il a été mesuré, et un test le vérifie. Les étiquettes sont cinq, pas quatre, et le même test les compte.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O que ainda estava sem decisão nestas páginas",
+      "body": [
+        "<p>Sete pontos ficaram abertos depois da última correção, porque as páginas se contradiziam e não tínhamos decidido. Agora estão decididos, pelo que o código faz. O ciclo de mudança do Virgil para qualquer outra mudança, com um modelo que você escolheu, está marcado como funcionando: ele edita até quatro arquivos da descrição, nunca os seus segredos, e nada troca antes da sua senha. Os serviços pagos estão planejados em todo lugar, e não mais uma ideia num ponto e um plano em outro; o sistema é gratuito hoje, e não escrevemos mais \"para sempre\". A resposta sobre aplicativos proprietários agora diz o que é verdade: nenhum é instalado por você.</p>",
+        "<p>Um número medido só pode estar numa página com o dia e o modo como foi medido, e um teste confere isso. Os rótulos são cinco, não quatro, e o mesmo teste os conta.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Что на этих страницах оставалось нерешённым",
+      "body": [
+        "<p>После прошлой правки семь мест остались открытыми: страницы противоречили друг другу, а мы не приняли решения. Теперь они решены — по тому, что делает код. Цикл изменений Virgil для любого другого изменения, с выбранной вами моделью, отмечен как работающий: он правит до четырёх файлов описания, никогда его секреты, и ничего не переключается до вашего пароля. Платные услуги везде в планах, а не идея в одном месте и план в другом; сегодня система бесплатна, и мы больше не пишем «навсегда». Ответ о проприетарных приложениях теперь говорит правду: ни одно не ставится за вас.</p>",
+        "<p>Измеренное число может стоять на странице только с датой и способом измерения, и это проверяет тест. Меток пять, а не четыре, и тот же тест их считает.</p>"
+      ]
+    },
+    "ja": {
+      "title": "これらのページで未決だったこと",
+      "body": [
+        "<p>前回の訂正のあとも、七か所が未決のまま残っていました。ページ同士が食い違い、私たちが決めていなかったためです。今回、コードが実際に行うことに基づいて決めました。自分で選んだモデルによる、そのほかの変更のためのVirgilの変更の流れは「現在動作」としました。記述のファイル4つまでを編集し、秘密には触れず、パスワードの入力前には何も切り替わりません。有料サービスは、ある場所では構想、別の場所では計画という状態をやめ、どこでも「計画中」です。システムは現在無料で、「永久に」とはもう書きません。プロプライエタリなアプリについての回答は、事実を述べるようになりました。勝手にインストールされるものはありません。</p>",
+        "<p>計測した数値は、計測した日と方法を添えたときだけページに載せられ、テストがそれを確かめます。表示は四つではなく五つで、同じテストが数えます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "这些页面上尚未决定的事",
+      "body": [
+        "<p>上次更正之后，还有七处悬而未决，因为页面之间互相矛盾，而我们没有做出决定。现在已根据代码的实际行为决定。Virgil 使用你选择的模型进行任何其他改动的改动循环，标为现已可用：他最多修改描述中的四个文件，绝不碰其中的机密，在你输入密码之前什么都不会切换。付费服务在各处都是计划中，不再是一处写构想、另一处写计划；系统目前免费，我们不再写“永远”。关于专有应用的回答现在说的是实情：没有任何一个会替你装上。</p>",
+        "<p>实测数字只有连同测量日期和方法才能出现在页面上，并由一项测试检查。标签是五个，不是四个，同一项测试会数。</p>"
+      ]
+    },
+    "ko": {
+      "title": "이 페이지들에서 아직 정해지지 않았던 것",
+      "body": [
+        "<p>지난 수정 뒤에도 일곱 곳이 열린 채 남아 있었습니다. 페이지끼리 서로 달랐고 우리가 결정하지 않았기 때문입니다. 이제 코드가 실제로 하는 일에 따라 결정했습니다. 직접 고른 모델로 하는 그 밖의 모든 변경을 위한 Virgil의 변경 루프는 현재 작동으로 표시했습니다. 설명의 파일을 최대 네 개까지 수정하고 비밀은 건드리지 않으며, 비밀번호를 입력하기 전에는 아무것도 전환되지 않습니다. 유료 서비스는 한 곳에서는 구상, 다른 곳에서는 계획이던 것을 모두 계획 중으로 맞췄습니다. 시스템은 현재 무료이며, 더는 \"영원히\"라고 쓰지 않습니다. 독점 앱에 관한 답은 이제 사실을 말합니다. 알아서 설치되는 것은 없습니다.</p>",
+        "<p>측정한 수치는 측정한 날짜와 방법이 함께 있을 때만 페이지에 실을 수 있고, 테스트가 이를 확인합니다. 표시는 네 가지가 아니라 다섯 가지이며, 같은 테스트가 셉니다.</p>"
+      ]
+    }
+  }
+}

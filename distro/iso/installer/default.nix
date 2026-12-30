@@ -16,6 +16,10 @@
   glibcLocales,
   writeText,
   runtimeShell,
+  python3,
+  # For its lrelease, which packs the translations of our own page; and lsblk.
+  qt6,
+  util-linux,
   # distro/template/flake.nix
   template,
   # distro/template/home/settings.json
@@ -29,15 +33,19 @@
 }:
 
 let
+  words = (import ../../pkgs/desktop/shared/words.nix { inherit lib; }).tool;
+
   settings = stdenv.mkDerivation {
     pname = "tlonix-installer-settings";
-    version = "0.2.0";
+    version = "0.3.0";
 
     src = ./.;
     upstream = calamares-nixos-extensions.src;
     lockFile = writeText "flake.lock" (builtins.toJSON lock);
     inherit template keptSettings emblem;
 
+    nativeBuildInputs = [ qt6.qttools ];
+    dontWrapQtApps = true;
     dontConfigure = true;
     dontBuild = true;
 
@@ -69,9 +77,17 @@ let
       substituteInPlace $out/etc/calamares/settings.conf --replace-fail @out@ $out
       substituteInPlace $out/etc/calamares/modules/locale.conf --replace-fail @glibcLocales@ ${glibcLocales}
 
+      # The same, for a computer with a disk locked by BitLocker: the page
+      # before the disk page says so.
+      mkdir -p $out/share/tlonix-installer/locked/calamares/modules
+      sed 's/^qmlFilename: BeforeTheDisk$/qmlFilename: BeforeTheDiskLocked/' modules/disk.conf \
+        > $out/share/tlonix-installer/locked/calamares/modules/disk.conf
+      grep -q BeforeTheDiskLocked $out/share/tlonix-installer/locked/calamares/modules/disk.conf
+
       # The look: the emblem beside the list of steps and turning while the
       # disk is written; the emblem over the logo on the first page.
       cp -r branding/tlonix $out/share/calamares/branding/
+      ( cd $out/share/calamares/branding/tlonix/lang && lrelease *.ts && rm *.ts )
       install -m644 $emblem $out/share/calamares/branding/tlonix/emblem.svg
       install -m644 ${art}/emblem.png ${art}/wordmark.png $out/share/calamares/branding/tlonix/
       install -m644 ${art}/lockup.png $out/share/calamares/branding/tlonix/welcome.png
@@ -104,6 +120,7 @@ in
 stdenv.mkDerivation {
   pname = "tlonix-installer";
   inherit (settings) version;
+  nativeBuildInputs = [ python3 ];
 
   dontUnpack = true;
   dontConfigure = true;
@@ -117,6 +134,10 @@ stdenv.mkDerivation {
     #!${runtimeShell}
     export XDG_DATA_DIRS="${settings}/share\''${XDG_DATA_DIRS:+:\$XDG_DATA_DIRS}"
     export XDG_CONFIG_DIRS="${settings}/etc\''${XDG_CONFIG_DIRS:+:\$XDG_CONFIG_DIRS}"
+    # A Windows locked with BitLocker cannot be made smaller: say so in time.
+    if [[ "\$(${lib.getBin util-linux}/bin/lsblk --noheadings --output FSTYPE 2>/dev/null)" == *BitLocker* ]]; then
+      export XDG_CONFIG_DIRS="${settings}/share/tlonix-installer/locked:\$XDG_CONFIG_DIRS"
+    fi
     exec ${calamares}/bin/calamares --xdg-config "\$@"
     EOF
     chmod +x $out/bin/tlonix-installer
@@ -137,6 +158,7 @@ stdenv.mkDerivation {
     Categories=Qt;System;
     Keywords=install;installer;disk;
     EOF
+    python3 ${words}/words.py entries $out/share/applications/tlonix-installer.desktop
 
     cat > $out/share/polkit-1/actions/${action}.policy <<EOF
     <?xml version="1.0" encoding="UTF-8"?>

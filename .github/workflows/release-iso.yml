@@ -13,9 +13,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "The release's tag and name"
+        description: "The release's tag and name: v and the version in distro/iso/live.nix"
         required: true
-        default: "v0.2.0-preview"
 
 concurrency:
   group: release-iso
@@ -33,9 +32,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Before two hours of building: the site must already link this tag's image.
-      - name: The site's download links name this release
-        run: node scripts/download-links.mjs "${{ inputs.tag }}"
+      # Before two hours of building. An image the website offers is never
+      # written over: its page gives the checksum. So a new image has a new
+      # version, and the website's links follow in a change of their own, which
+      # the job `try` then starts from the very address (docs: distro/README.md).
+      - name: A new version, not the one the website offers
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          node scripts/download-links.mjs --new "$TAG"
+          grep -qF "version = \"${TAG#v}\";" distro/iso/live.nix || { echo "distro/iso/live.nix has another version than $TAG"; exit 1; }
 
       - name: Install Nix, with room on the disk
         run: bash distro/ci/install-nix.sh image

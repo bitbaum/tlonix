@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
+import { logPage, readEntries } from "./lib/log.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -70,13 +71,19 @@ const LANDMARK = new Set(["SECTION", "ARTICLE", "DETAILS", "DT", "LI", "H2", "H3
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 
-/** An element's words, with a space where one element ends and the next begins ("8" "Threat model"). */
-function textOf(node) {
+/**
+ * An element's words, with a space where one element ends and the next begins ("8" "Threat model").
+ * In a heading a button counts: a Library entry's title is the button that opens it.
+ */
+function textOf(node, inHeading = false) {
   if (!node) return "";
   const parts = [];
   const visit = (n) => {
     if (n.nodeType === 3) parts.push(n.textContent);
-    else if (n.nodeType === 1 && !DROP.has(n.tagName.toUpperCase())) {
+    else if (n.nodeType === 1) {
+      const tag = n.tagName.toUpperCase();
+      if (DROP.has(tag) && !(inHeading && tag === "BUTTON")) return;
+      if (n.classList.contains("lib-id")) return; // a shelf mark, not a word
       for (const child of n.childNodes) visit(child);
       parts.push(" ");
     }
@@ -154,7 +161,7 @@ export function pageChunks(html, page) {
       // A heading opens a passage; its words lead it, so a question that uses
       // them finds it.
       if (!(id && LANDMARK.has(tag) && !sectionOwnsIt)) endChunk();
-      heading = textOf(node);
+      heading = textOf(node, true);
       lines.push(heading);
       return;
     }
@@ -209,8 +216,12 @@ export function buildIndex(root = ROOT) {
   const pages = readdirSync(site)
     .filter((f) => f.endsWith(".html") && f !== "404.html")
     .sort();
-  for (const page of pages)
-    chunks.push(...pageChunks(readFileSync(join(site, page), "utf8"), page));
+  for (const page of pages) {
+    const html = readFileSync(join(site, page), "utf8");
+    chunks.push(
+      ...pageChunks(page === "log.html" ? logPage(page, html, readEntries(site)) : html, page),
+    );
+  }
   const docsDir = join(root, "docs");
   const docs = existsSync(docsDir)
     ? readdirSync(docsDir)

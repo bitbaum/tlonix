@@ -1,8 +1,8 @@
 # Install Tlonix
 
 created_date: 2026-12-18
-last_modified_date: 2026-12-23
-last_modified_summary: The becomes test lets Virgil build from the unsigned paths already in the machine store.
+last_modified_date: 2026-12-30
+last_modified_summary: Fourteen Worlds, matching the registry. The becomes test still builds a time-zone change from the copies already in the machine.
 
 There are two ways to get Tlonix, and this page gives both, with the exact
 commands, how to check each thing it claims, and how to undo it.
@@ -34,6 +34,11 @@ The image is a preview, and this is what has and has not been done with it:
   looked at in pictures of the screen, and the test stops before the button
   that installs.
 
+- One way of installing has been tried: "Erase disk", which gives Tlonix the
+  whole disk. Beside Windows or another system, in place of one partition, or
+  by hand are the installer's own choices, and nobody has tried them with
+  Tlonix.
+
 Install it on a computer whose disk you can afford to lose, or try it without
 installing.
 
@@ -42,8 +47,8 @@ installing.
 - A computer with a 64-bit Intel or AMD processor that starts with UEFI. That
   is nearly every one made since about 2012. Installing on an older computer
   that starts with BIOS is untried: the stick starts there and says so.
-- Secure Boot switched off in the computer's firmware settings. See "Secure
-  Boot" below.
+- Secure Boot switched off in the computer's firmware settings. If Windows is
+  on this computer, read "Secure Boot" below before you change it.
 - A USB stick of 8 GB or more. Everything on it is erased.
 - To install: a disk with 20 GiB or more, and 3 GiB of memory. The installer
   checks both. The test machines have 6 GiB of memory while installing and 4
@@ -53,9 +58,9 @@ installing.
 
 ### 1. Download
 
-The image is one file of about 4.3 GiB (4.6 GB):
-[tlonix-0.2.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso), with its checksum
-[tlonix-0.2.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256). Download both into
+The image is one file of about 4.5 GiB (4.8 GB):
+[tlonix-0.3.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso), with its checksum
+[tlonix-0.3.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256). Download both into
 one folder.
 
 ### 2. Check it
@@ -63,23 +68,23 @@ one folder.
 In a terminal, in that folder:
 
 ```sh
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.sha256
 ```
 
-It says `tlonix-0.2.0-preview-x86_64.iso: OK`: the image is, byte for byte,
+It says `tlonix-0.3.0-preview-x86_64.iso: OK`: the image is, byte for byte,
 the one that was built. If it says `FAILED`, download the image again.
 (On a Mac: `shasum -a 256 -c …`. On Windows, `Get-FileHash` prints the hash
 to compare with the one in the `.sha256` file.)
 
-The same image is also attached to the release named `v0.2.0-preview` on
+The same image is also attached to the release named `v0.3.0-preview` on
 [the releases page](https://github.com/bitbaum/tlonix/releases). GitHub takes
 no file of 2 GiB or more, so there it comes in parts: download every file of
 the release into one empty folder, then
 
 ```sh
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.parts.sha256
-cat tlonix-0.2.0-preview-x86_64.iso.part-* > tlonix-0.2.0-preview-x86_64.iso
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.parts.sha256
+cat tlonix-0.3.0-preview-x86_64.iso.part-* > tlonix-0.3.0-preview-x86_64.iso
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.sha256
 ```
 
 The checksum tells you the download is intact. It comes from the same place
@@ -98,7 +103,7 @@ The stick is the line that says `usb` and has the stick's size, for example
 replaced by that name:
 
 ```sh
-sudo dd if=tlonix-0.2.0-preview-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=tlonix-0.3.0-preview-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 On Windows or macOS, any program that writes an image to a USB stick as it
@@ -109,8 +114,25 @@ is does the same. We have tried none of them.
 Leave the stick in and restart. Most computers start from their own disk
 unless told otherwise: press the key the computer shows while starting (often
 F12, F9, Esc or F2) and choose the stick. A menu appears, and the first line
-starts Tlonix. If the computer refuses the stick, Secure Boot is probably
-still on.
+starts Tlonix.
+
+**If it does not start:**
+
+- _The stick is not in the list._ Switch the computer off, plug the stick into
+  another USB port and try again. If it is still missing, write it once more.
+- _It says "Security Violation", or Windows starts instead._ Secure Boot is
+  still on. See "Secure Boot" below, before you change it.
+- _The menu comes, then the screen stays black._ Start again and choose the
+  line that says "plain graphics": the processor draws the picture, slowly,
+  without the graphics card's own driver. It is for trying and installing.
+- _It starts, but Wi-Fi, sound or the touchpad is missing, on a computer from
+  this year._ Choose the line that says "newest Linux". What you install from
+  there keeps the newest Linux. The first line uses the one NixOS looks after
+  for longer.
+- _An installed Tlonix stops and asks for a passphrase._ That is the one you
+  chose for the disk, not your password.
+
+If your menu does not have those two lines, your image is older than they are.
 
 ### 5. Try it
 
@@ -126,6 +148,15 @@ Two things differ from an installed Tlonix:
   installed machine's sky follows it.
 - What you change is gone when you shut down.
 
+**What works on this computer?** Open a terminal and type `tlonix doctor`. Under
+"This computer" it says what it found (Wi-Fi, sound, graphics, camera,
+fingerprint reader, sleep and more) and what it could not find.
+`tlonix doctor --report` writes the same into a text file in your home folder,
+without serial numbers, addresses or names, and sends nothing. Read it, and if
+you like, put it into an [issue](https://github.com/bitbaum/tlonix/issues): it
+helps the next person with the same computer. (On the stick, copy the file
+somewhere else before you shut down.)
+
 ### 6. Install it
 
 Open "Install Tlonix", the one icon on the desktop. It asks five things, one page each, and
@@ -138,8 +169,12 @@ changes nothing before the last:
 4. **You**: your name, a name for the computer, and one password. The name
    you log in with and the computer's name are suggested from your name.
    There is no separate administrator account: you use your own password
-   for changes to the system.
-5. **The disk.** Choose "Erase disk" to give Tlonix the whole disk.
+   for changes to the system. If you tick "log in automatically", that
+   happens only on an encrypted disk, whose passphrase was asked just before.
+5. **The disk.** A page first says what has been tried. If it sees a disk
+   locked with BitLocker, it says so: Tlonix cannot be put beside a Windows on
+   it, and to keep that you stop there. Then choose "Erase disk" to give
+   Tlonix the whole disk; everything on it is deleted.
    "Encrypt system" is already ticked. Choose a passphrase and type it
    twice.
 
@@ -174,8 +209,16 @@ From there it is a Tlonix like any other, and the rest of this page applies:
 
 Secure Boot is a setting of the computer's firmware that only starts systems
 signed with a key it knows. The image and the installed system are not
-signed, so it has to be off, both to start the stick and afterwards. Signing
-the installed system with your own keys (the NixOS project for that is
+signed, so it has to be off, both to start the stick and afterwards.
+
+**If Windows is on this computer**, do one of these two things before you
+switch Secure Boot off: find your BitLocker recovery key (Windows usually
+keeps it in the Microsoft account of whoever set the computer up), or switch
+device encryption off in Windows and wait until it has finished. Otherwise
+Windows may ask for that key and not start without it. Switch Secure Boot on
+again before you start Windows.
+
+Signing the installed system with your own keys (the NixOS project for that is
 called lanzaboote) is planned and is not in this preview.
 
 ### Build the image yourself
@@ -187,7 +230,7 @@ With [Nix](https://nixos.org/download/) and a copy of
 nix build .#iso
 ```
 
-The image is then `result/iso/tlonix-0.2.0-preview-x86_64.iso`. Building it
+The image is then `result/iso/tlonix-0.3.0-preview-x86_64.iso`. Building it
 downloads the whole desktop, about 11 GiB, and took 18 GiB of disk and about
 twenty minutes on the machine GitHub lends us to build it.
 
@@ -200,25 +243,24 @@ today:
   it into Tlonix: the KDE Plasma 6 desktop, the sky as its wallpaper, and
   colours that are light by day and dark by night, switched by the sun.
 - **Virgil, the guide.** On Tlonix, Meta+Space opens a small window where
-  you type what you want ("bigger text", "warmer in the evening"), and
-  Meta+Alt+Space opens the same window already listening. The computer
-  changes while you watch. See "Virgil" below.
+  you say or touch what you want ("bigger text", "warmer in the evening"),
+  and the computer changes while you watch. See "Virgil" below.
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
   place you are in, and under them a World: a place that does not exist,
-  lit by your sky. There are eleven, and each day has its own.
+  lit by your sky. There are fourteen, and each day has its own.
 
 ## What 0.1 is not
 
 - It is not the image. 0.1 is added to a NixOS that is already installed;
   the image above, which installs Tlonix on an empty computer, is a preview
   of the version after it.
-- Virgil changes the settings he knows (58 of them, from text size to the
+- Virgil changes the settings he knows (59 of them, from text size to the
   World, the battery and a second screen) and installs apps, and nothing
   else. He does nothing you did not
   ask for, and nothing to the system without your password.
-- It brings no applications beyond what Plasma brings.
-- The licence is the MIT Licence. See LICENSE in the repository.
+- Beyond what Plasma brings it adds a video player, a calculator and a clock.
+- The licence is MIT: the file `LICENSE` in the repository.
 
 ## Before you start
 
@@ -278,29 +320,45 @@ All of these are optional, and each has a commented line in `flake.nix`.
   machine (Ollama with `tlonix.ai.local.model`), for Virgil's wishes in your
   own words. It is off by default. Switching it on downloads the model,
   about a gigabyte, once.
+- `tlonix.loki.enable = true;` is there from the start on a new computer, and
+  asleep: nothing of it runs and nothing is sent until you put the computer on
+  your [Loki](https://loki.orangecat.ch) account. For that, tell Virgil
+  "connect this computer to my Loki" and say yes in Loki. Remove the line and
+  Loki's part, up to 200 MB, goes. Work you send to this computer then runs
+  here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
 - `tlonix.guide.enable = false;` removes Virgil.
-- Speaking to Virgil is on by default. Speech is turned into text on your
-  machine; building it downloads the speech model (148 MB) once.
-  `tlonix.guide.voice.enable = false;` turns speaking off. He listens in
-  the system's language: English uses an English-only model, any other
-  language a multilingual one of the same size.
-  `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to hear
-  which language it is) chooses another. A cloud transcription service is
-  optional (`tlonix.guide.voice.cloud.enable`); it stays off unless you
-  turn it on with your own key.
+- `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
+  system itself, for a machine that must hear without ever downloading
+  later. Otherwise the first press of the microphone in Virgil's window
+  shows what there is to choose from. That model listens in the system's
+  language: English uses an English-only one, any other language a
+  multilingual one of the same size. `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to
+  hear which language it is) chooses another.
 
 ## Virgil
 
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
-desktop to type, or **Meta+Alt+Space** to speak. A small window opens.
-Type or say what you want, or touch one of the settings it shows: the
-change happens at once, so you see it before you decide. When a wish has
-more than one honest way, he asks, with a few choices and "Something
-else". **Stop**, or Esc, cancels what he is doing. **Keep** writes it
-down, and so does closing the window; **Undo** puts it back exactly as it
-was, and **Recently** lists what was kept, each with its own Undo. A
-change to the system still waits for your password. The first time, he
-says which keys type and which keys speak.
+desktop. A small window opens. Hold **Meta+Alt+Space** and
+talk; let go, and he does what you said. Or tap it for a conversation: he
+answers on the screen and listens again, until you say "that is all", press the
+keys once more, or nobody speaks for half a minute. No window opens for that: your words stand on the screen, white
+while they are only heard, gold once it is done. With a speech model on this
+computer that happens while you are still speaking. While you hold the keys, Esc throws the words away
+and takes back what they did. What
+needs a choice, a page or your yes opens his window; questions need a model. **Meta+K** shows every key; the list is in
+[`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want ("darker, and a timer for twenty minutes"): it is
+done and kept at once, and he answers with what is now so. "Undo" takes back
+the newest thing, then the one before. Or touch one of the settings the
+window shows: the change happens at once, **Keep** writes it down, and so
+does closing the window; **Undo** puts it back exactly as it was. **Changes**
+lists what was kept, each with its own Undo. The first time,
+he says hello with three things to try; one tap and that card is gone for
+good.
+
+Virgil also looks at the computer itself and says what would suit it: a
+lighter desktop for an old one, a speech model that fits, a limit on
+charging. You tick what you want and press "Do it". Type "set up" to see it
+again. What he finds out stays on the computer.
 
 Settings of the desktop are yours alone: kept in
 `/etc/nixos/home/settings.json`, inside the machine's flake, and applied
@@ -321,14 +379,15 @@ been tried in those tests.
 He finds the settings by their everyday names on his own, and about forty
 moods: "autumn", "cosy evening", "focus", "movie night", "rainy day", "night
 owl", "my eyes are tired" and more, each a few settings at once (the accent,
-the World, the night light, the brightness). A mood shows as one card,
-"Autumn: moon gold accent, The garden of forking paths, warm evening light",
-with Keep, Undo, "a bit less" and "a bit more". Moods also answer in German,
+the World, the night light, the brightness). Said, a mood is kept and told in
+one line; touched in the list, it shows as one card, "Autumn: moon gold
+accent, The garden of forking paths, warm evening light", with Keep, Undo,
+"a bit less" and "a bit more". Moods also answer in German,
 French, Spanish and Portuguese ("herbst", "noche de cine"), and so do the
 settings ("Schrift größer", "mode sombre"). Settings and moods need no
-model and change within a fraction of a second. **What can I say?**, at the
-top of the window, lists every setting and mood this computer has, by
-group, with words for each, and searches them.
+model and change within a fraction of a second. **Settings**, in the
+side bar of his window, has every setting of this computer in eight areas
+and searches them, with KDE's own pages beside them.
 
 Besides the look, the sound and the connections, he knows:
 
@@ -365,10 +424,50 @@ language model, and he takes the first of these that is there:
 2. **Your own API key**, if you put one in your keyring
    (`secret-tool store --label "Virgil" service tlonix-guide provider anthropic`)
    and name a model (`tlonix.guide.provider.model`). Then what you say to
-   him, and the names and values of the settings he reads, go to that
-   provider's servers.
+   him, and what he reads to answer, go to that provider's servers: settings,
+   how the computer is doing with the last error lines of its log, its
+   configuration without secrets, and a picture of the screen when you ask
+   about what is on it.
 3. **Your own Claude Code**, if you set `tlonix.guide.provider.command`.
    The same goes to Anthropic, under your own account.
+
+With 2 or 3 he can also look things up on the web and write a report into
+your Documents, in the folder Virgil. His search words go to the company of
+the model (with your own Anthropic key a search costs a cent), or to Wikipedia
+and the GDELT news archive; your computer opens the pages itself, signed in
+nowhere.
+
+A question about the law in Switzerland, Liechtenstein or Luxembourg he looks
+up in [Solon](https://solon.orangecat.ch), without an account. The words he
+searches for go there.
+
+Pages that must be used, not only read, he opens in a browser on a desktop of
+his own. You see it in his window and can stop it; your mouse and your
+programs stay yours, and he is signed in nowhere there. Pictures of that
+desktop go to the model that answers you. This needs Firefox installed.
+
+If you have an OrangeCat account, you can sign Virgil in (Settings, Virgil and
+models). He then knows your calendar and to-dos, gives work to your bots, and
+sees your projects and websites in Loki. What he reads there goes on to the
+model that answers you. Anything that reaches others waits for your yes. You
+can sign out there, or remove this computer in OrangeCat's settings.
+
+### Your mail
+
+Settings, "Virgil and models", "Your mail" connects your mailbox. Gmail,
+iCloud and Fastmail make a password just for Virgil; for most others you type
+the two servers your mail company names. Outlook and Hotmail do not work yet.
+Then ask: "anything new?", "what did Anna write?", "answer that I am coming".
+He shows you every mail before it goes and sends nothing without your yes. He
+deletes, moves and marks nothing.
+
+### Your calendar
+
+Settings, "Virgil and models", "Your calendar" takes the private link of a
+calendar. In Google Calendar it is under Settings, your calendar, "Secret
+address in iCal format". Then ask: "what is on tomorrow?", "am I free on
+Friday?", "put the dentist in on Tuesday at two". For a new appointment he
+opens Google Calendar with everything filled in, and you press Save there.
 
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
@@ -453,29 +552,42 @@ sudo nixos-rebuild list-generations
 
 ## Network calls
 
-Tlonix's own code makes two, and each has a switch.
+Tlonix's own code makes these, and each has a switch.
 
 **The weather.** The sky asks `api.open-meteo.com` for the weather every 15
 minutes while it is shown. It sends the place rounded to 0.1 degree and
 nothing else. As with any connection, that server sees the address the
 request comes from. Switch it off with `tlonix.sky.weather.enable = false;`,
-or with "Show the real weather" in the wallpaper's settings. The Sun, the
+or, for the sky and the clock at once, with "Weather from the internet" on
+Virgil's Privacy page. The clock in the bar asks the same server the same way,
+only when you open it; "Turn off" is beside it, and news is read there only
+from papers and feeds you add yourself. The Sun, the
 Moon and the stars are computed on your machine and need no network.
 
 **Updates.** Every hour the machine asks GitHub for the newest NixOS and
 Tlonix and, if either moved, downloads what changed from `cache.nixos.org`
-(and Claude Code from Anthropic, if you installed it) and builds the new
-version in the background. Nothing changes while you work: Virgil tells you
+(the parts of Virgil from `registry.npmjs.org`, NVIDIA's driver from
+`download.nvidia.com` and Claude Code from Anthropic, if you installed those)
+and builds the new version in the background. Nothing changes while you work: Virgil tells you
 once that an update is ready and what is in it, with "Use it now" and "At
 next restart". Tlonix comes from its `stable` channel, which only moves after
 Tlonix's own checks passed. It waits while the laptop is on battery or the
-connection is metered. A failed build changes nothing, and the version
-before is always in the boot menu. Switch it off with
+connection is metered. A failed build changes nothing and is tried again
+after a day, and the version before is always in the boot menu. If a new
+version does not start three times, the one before runs again by itself (with
+systemd-boot). When updates stop going on, a notice says so once, and
+`tlonix status` says why. Switch them off with
 `tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what
 it did.
 
+**Loki, if you switched it on and signed in.** Loki's agent asks
+`loki.orangecat.ch` for work every few seconds and reports the computer's
+name and size, its graphics cards, its programs and AI tools, the AI sessions
+open on it and the state of its projects. Switch it off with
+`tlonix-loki sign-out`.
+
 This is a statement about Tlonix's own code: the module, the wallpaper, the
-program that switches the colours, and the installer. It is not a statement
+clock, the program that switches the colours, and the installer. It is not a statement
 about every program on a NixOS machine. NixOS sets the clock over the
 network, Nix downloads packages when you tell it to build, and the programs
 you install make their own connections.
@@ -484,8 +596,11 @@ Two things that a plain NixOS with Plasma switches on are left off by
 Tlonix, because they use the network without being asked each time: the
 location service (`services.geoclue2`) and the firmware updater
 (`services.fwupd`), which fetches a list of firmware once a day. If you want
-firmware updates from inside the system, add `services.fwupd.enable = true;`
-to your configuration.
+updates for the computer's own firmware, add `tlonix.firmware.enable = true;`
+to your configuration. Nothing is fetched by itself then either:
+`fwupdmgr refresh` asks `cdn.fwupd.org` for the list, `fwupdmgr get-updates`
+shows what there is for this computer, and `fwupdmgr update` installs it after
+your yes. Keep the charger plugged in for that.
 
 To check it:
 
@@ -496,14 +611,19 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"
 ```
 
 The first two list every address written in Tlonix's own code and every
-place that opens a connection: there is one, and Virgil's, which are this
-computer (`127.0.0.1`) and, only with your own key, the provider's. The
+place that opens a connection: the sky's weather, the clock's weather, the news
+feeds you add to the clock, and Virgil's, which are this
+computer (`127.0.0.1`), the provider's only with your own key, and
+OrangeCat's and Loki's only when you signed in. The web pages he looks up
+when you ask are in no list, because they depend on the question. The
 third prints nothing.
 
 ## Who is allowed what
 
-Tlonix creates no user, adds nobody to any group and gives nobody new
-rights. In particular it does not make your account trusted by Nix, and it
+Tlonix creates no person's account, adds nobody to any group and gives nobody
+new rights. (One service, `rtkit`, runs under an account of its own: it lets
+the sound go first, so that it does not stutter when the computer is busy.) In
+particular it does not make your account trusted by Nix, and it
 does not switch Docker on. Either of those would make an ordinary account
 equal to root: a trusted user can have Nix run anything as root, and a
 member of the `docker` group can give a container the whole disk. A desktop

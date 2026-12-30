@@ -59,7 +59,7 @@ onPage((signal) => {
     <button type="button" class="btn small quiet place-forget">${esc(t("Forget my place"))}</button>
   </div>
   <p class="place-note">${esc(t("Kept only in this browser, rounded to about 10 km. To ask the weather, only that rounded cell goes to this site's own server."))}</p>
-  <p class="place-say sr" aria-live="polite"></p>
+  <p class="place-say" role="status"></p>
 </div>`;
     const q = $(".place-q", host), res = $(".place-res", host), say = $(".place-say", host);
     const btn = $(".place-btn", host), pop = $(".place-pop", host);
@@ -70,7 +70,7 @@ onPage((signal) => {
     q.addEventListener("input", async () => {
       const list = await load(), hits = search(list, q.value);
       res.innerHTML = hits.map((c) => `<li><button type="button" role="option" data-c='${esc(JSON.stringify(c.slice(0, 5)))}'><b>${esc(c[0])}</b> <span>${esc(c[1])}</span></button></li>`).join("");
-      say.textContent = q.value.trim() ? `${hits.length} ${hits.length === 1 ? "city" : "cities"}` : "";
+      say.textContent = !q.value.trim() || hits.length ? "" : t("No city by that name here. Try a larger one near you.");
     });
     q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("button", res)?.click(); } else if (e.key === "ArrowDown") { e.preventDefault(); $("button", res)?.focus(); } });
     res.addEventListener("click", (e) => {
@@ -86,9 +86,12 @@ onPage((signal) => {
       say.textContent = t("Asking the browser…");
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const lat = round(pos.coords.latitude), lon = round(pos.coords.longitude), near = nearest(await load(), lat, lon);
-        choose({ name: near ? `Near ${near[0]}` : "Here", country: near?.[1], lat, lon, tz: browserTz() });
+        choose({ name: near ? t("Near {city}", { city: near[0] }) : t("Here"), country: near?.[1], lat, lon, tz: browserTz() });
         say.textContent = t("The sky over where you are.");
-      }, () => { say.textContent = t("The browser did not say. Nothing changed."); }, { maximumAge: 6e5, timeout: 15000 });
+      }, (e) => {
+        // 1: the visitor or the browser said no; 2 and 3: it was allowed, and found nothing
+        say.textContent = e.code === 1 ? t("Your browser does not let this site see where you are. You can allow it next to the address bar, or type a city.") : t("Your browser could not find out where you are. Type a city instead.");
+      }, { maximumAge: 6e5, timeout: 15000 });
     });
     $(".place-forget", host).addEventListener("click", () => { choose(null); say.textContent = t("Forgotten. The sky is guessed from your time zone again."); });
   });

@@ -16,10 +16,13 @@ It also makes the sky the wallpaper: of each desktop once, the first time it
 meets that desktop, and only if the desktop still shows Plasma's default
 picture. It asks the running Plasma to do that. Nothing is put into a folder
 of Plasma's for it: a file of ours in there once kept the lock screen from
-loading.
+loading. A screen plugged in later gets the sky and a bar the same way, and a
+computer with a touch screen gets keys to tap, once.
 
     tlonix-look                  switch if needed, print what was decided
     tlonix-look --dry-run        decide and print, change nothing
+    tlonix-look --screens        only the sky and the bar for a screen that is new
+                                 (KWin asks for it when the screens change)
     tlonix-look --leave          give this desktop back to Plasma's defaults
                                  (wallpaper, colours, panel) and stay out of it
     tlonix-look --join           the opposite: the sky and the sun's colours again
@@ -34,6 +37,7 @@ import os
 import re
 import shutil
 import fcntl
+import glob
 import subprocess
 import sys
 import time
@@ -47,6 +51,7 @@ STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.
 LEFT = os.path.join(STATE, "left")  # exists: this person asked Tlonix to stay out of their desktop
 SKY = "com.tlonix.sky"
 GLASS = "com.tlonix.glass"  # the style of the panel and of what opens from it
+KEYS = "/run/current-system/sw/share/applications/org.kde.plasma.keyboard.desktop"  # Plasma's keys to tap
 
 
 def elevation(now_utc, lat, lon):
@@ -182,15 +187,28 @@ TO_THE_SKY = ('if (d.wallpaperPlugin === "org.kde.image") { '
               f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
 
 
-def parts(menu, notices):
-    """Plasma's scripting that puts one pair of menu and notices where the other was."""
+CLOCKS = ("com.tlonix.clock", "org.kde.plasma.digitalclock")
+
+
+def parts(menu, notices, clock):
+    """Plasma's scripting that puts one set of menu, clock and notices where the other was."""
     pairs = (("com.tlonix.launcher", "org.kde.plasma.kickoff"), ("com.tlonix.notices", "org.kde.plasma.notifications"))
     return """
-var MENUS = %s, MENU = "%s", TOLD = %s, TELLS = "%s";
+var CLOCKS = %s, CLOCK = "%s", MENUS = %s, MENU = "%s", TOLD = %s, TELLS = "%s";
 var but = function (s) { return String(s || "").split(",").filter(function (x) { return x && TOLD.indexOf(x) < 0; }); };
-if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widgets().forEach(function (w) {
+if (knownWidgetTypes.indexOf(MENU) >= 0 && knownWidgetTypes.indexOf(CLOCK) >= 0) panels().forEach(function (p) { p.widgets().forEach(function (w) {
   if (MENUS.indexOf(w.type) >= 0 && w.type !== MENU) {
     var at = w.index; w.remove(); var k = p.addWidget(MENU); k.index = at;
+  } else if (CLOCKS.indexOf(w.type) >= 0 && w.type !== CLOCK) {
+    var ours = w.type === CLOCKS[0], place = w.index;
+    w.currentConfigGroup = [ours ? "General" : "Appearance"];
+    var cities = String(w.readConfig(ours ? "cities" : "selectedTimeZones", "")).split(",").filter(function (z) { return z.indexOf("/") > 0; });
+    w.remove(); var c = p.addWidget(CLOCK); c.index = place;
+    c.currentConfigGroup = [ours ? "Appearance" : "General"];
+    if (cities.length) c.writeConfig(ours ? "selectedTimeZones" : "cities", ours ? ["Local"].concat(cities) : cities.slice(0, 6));
+    c.reloadConfig();
+  } else if (w.type === "com.tlonix.playing" && CLOCK !== CLOCKS[0]) {
+    w.remove();
   } else if (w.type === "org.kde.plasma.systemtray") {
     w.currentConfigGroup = ["General"];
     w.writeConfig("knownItems", but(w.readConfig("knownItems", "")).concat(TOLD));
@@ -198,11 +216,11 @@ if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widge
     w.reloadConfig();
   }
 }); });
-""" % (json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
+""" % (json.dumps(CLOCKS), clock, json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
 
 
-TO_PLASMAS_PARTS = parts("org.kde.plasma.kickoff", "org.kde.plasma.notifications")
-TO_OUR_PARTS = parts("com.tlonix.launcher", "com.tlonix.notices")
+TO_PLASMAS_PARTS = parts("org.kde.plasma.kickoff", "org.kde.plasma.notifications", CLOCKS[1])
+TO_OUR_PARTS = parts("com.tlonix.launcher", "com.tlonix.notices", CLOCKS[0])
 
 
 def sky_once(wait=90):
@@ -238,6 +256,143 @@ def sky_once(wait=90):
             f.write(" ".join(str(n) for n in sorted(met | now)) + "\n")
 
 
+# A bar like the one that is there (Virgil may have given the desktop another
+# shape), on each screen named in `wanted` that has none. A bar is known as in
+# the first layout: by its role, or by its status corner. A dock is not copied:
+# there is one. It answers with what it has seen: where Plasma's screens are (a
+# new one can be KWin's before it is Plasma's), and which have a bar now.
+A_BAR = """
+(function (wanted) {
+  var read = function (o, group, key) { o.currentConfigGroup = [group]; return String(o.readConfig(key, "")); };
+  var bars = panels().filter(function (p) {
+    // (A panel of a screen that is gone: asked for its height, Plasma falls.)
+    if (p.screen < 0 || p.screen >= screenCount) return false;
+    var role = read(p, "General", "TlonixRole");
+    return role === "bar" || (role === "" && p.widgets().some(function (w) { return w.type === "org.kde.plasma.systemtray"; }));
+  });
+  if (!bars.length) return;
+  var like = bars[0];
+  for (var s = 0; s < screenCount; s++) {
+    var at = screenGeometry(s).x + "," + screenGeometry(s).y;
+    var has = bars.some(function (p) { return p.screen === s; }), give = !has && wanted.indexOf(at) >= 0;
+    print("screen " + at + (has || give ? " bar;" : " bare;"));
+    if (!give) continue;
+    var bar = new Panel();
+    // (Asked for the first screen, Plasma takes it as done already: see the first layout.)
+    if (s === 0 && screenCount > 1) bar.screen = 1;
+    bar.screen = s;
+    bar.currentConfigGroup = ["General"];
+    bar.writeConfig("TlonixRole", "bar");
+    ["location", "lengthMode", "alignment", "height", "floating", "hiding", "opacity"].forEach(function (k) { bar[k] = like[k]; });
+    // (Plasma lists them as they were added, not as they stand.)
+    like.widgets().sort(function (a, b) { return a.index - b.index; }).forEach(function (w) {
+      var made = bar.addWidget(w.type);
+      if (!made) return;
+      if (w.type === "org.kde.plasma.systemtray") {
+        // Its settings name a panel inside it, which is its own.
+        if (knownWidgetTypes.indexOf("com.tlonix.notices") >= 0) {
+          made.currentConfigGroup = ["General"];
+          made.writeConfig("knownItems", ["org.kde.plasma.notifications"]);
+        }
+      } else ["General", "Appearance"].forEach(function (group) {
+        w.currentConfigGroup = [group]; made.currentConfigGroup = [group];
+        w.configKeys.forEach(function (key) {
+          // (A list is read as one text, and written as one it would be one entry.)
+          var value = w.readConfig(key), list = typeof value === "string" && value.indexOf(",") >= 0;
+          made.writeConfig(key, list ? value.split(",") : value);
+        });
+      });
+      made.reloadConfig();
+    });
+  }
+})(%s);
+"""
+
+
+def screens_now():
+    """The screens in use, {name: "x,y"}: Plasma counts them, only KWin has names for them."""
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return {}  # from a console or a remote login the tool would crash (see apply)
+    r = subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True)
+    try:
+        outputs = json.loads(r.stdout)["outputs"]
+        return {o["name"]: f"{o['pos']['x']},{o['pos']['y']}" for o in outputs if o["enabled"] and o["connected"]}
+    except (ValueError, KeyError, TypeError):
+        return {}
+
+
+def bar_once():
+    """A bar on a screen that was plugged in later, offered once per screen.
+
+    Plasma lays a new person's bars out once, on the screens of that moment.
+    The screens met are written down by name, with whether they had a bar: one
+    without, that nobody plugged in just now, had it taken away, and stays so.
+    When a screen comes, the others are looked at too: Plasma counts screens,
+    and if the new one becomes the first, the bar goes there and leaves the
+    old one bare. The first time, everything is only written down.
+    """
+    mark = os.path.join(STATE, "screens-offered-a-bar")
+    try:
+        with open(mark) as f:
+            met = json.load(f)
+    except (OSError, ValueError):
+        met = {}
+    now = screens_now()
+    came = met and any(name not in met for name in now)
+    said = []
+    if not now or not plasma(A_BAR % json.dumps([at for name, at in now.items() if came and met.get(name, True)]), said):
+        return  # Plasma is not up yet: the next run asks again
+    seen = dict(re.findall(r"screen (-?\d+,-?\d+) (bar|bare);", said[0]))
+    looked = {name: seen[at] == "bar" for name, at in now.items() if at in seen}
+    # (Nothing seen: there is no bar yet to be like, or none is wanted.)
+    if looked and {**met, **looked} != met:
+        os.makedirs(STATE, exist_ok=True)
+        with open(mark, "w") as f:
+            json.dump({**met, **looked}, f)
+
+
+def new_screens(looks=6):
+    """The sky and the bar for a screen that just came. Plasma needs a moment to
+    make its desktop, and a second screen of a dock comes after the first. The
+    bar waits that moment too: Plasma may be about to bring back one of its own
+    (a screen it knows, now in another socket), and then there would be two."""
+    for _ in range(looks):
+        sky_once(wait=0)
+        time.sleep(2)
+        bar_once()
+
+
+def touch_screen():
+    """Whether this computer has a touch screen, as udev knows it."""
+    for file in glob.glob("/run/udev/data/c13:*"):  # 13: the kernel's number for what one types and points with
+        try:
+            with open(file) as f:
+                if "E:ID_INPUT_TOUCHSCREEN=1\n" in f:
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def keys_to_tap_once():
+    """Keys to tap, where a finger can: Plasma's own, brought up when a finger
+    touches a field. KWin keeps their program running, so a computer without a
+    touch screen is not given them. Set once per person; what is chosen
+    afterwards in System Settings (Virtual Keyboard) stays.
+    """
+    mark = os.path.join(STATE, "keys-to-tap-set")
+    if os.path.exists(mark) or not os.path.exists(KEYS) or not touch_screen():
+        return
+    if not read("kwinrc", "Wayland", "InputMethod"):
+        # (--notify: KWin starts them at once.)
+        r = subprocess.run(["kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "Wayland",
+                            "--key", "InputMethod", KEYS], capture_output=True)
+        if r.returncode:
+            return  # not marked: the next run tries again
+    os.makedirs(STATE, exist_ok=True)
+    open(mark, "w").close()
+
+
 def leave():
     """Undo, for the person running this, what Tlonix set on their desktop.
 
@@ -253,12 +408,12 @@ def leave():
         done.append("the wallpaper is Plasma's own again wherever it was the sky")
     else:
         failed.append("the wallpaper (is Plasma running? Otherwise: right-click the desktop, Desktop and Wallpaper)")
-    # The launcher and the notices are Tlonix's own; without Tlonix they would be
-    # two holes in the panel. Plasma's stand in their places.
+    # The menu, the clock and the notices are Tlonix's own; without Tlonix they
+    # would be holes in the panel. Plasma's stand in their places.
     if plasma(TO_PLASMAS_PARTS):
-        done.append("the menu and the notifications are Plasma's again")
+        done.append("the menu, the clock and the notifications are Plasma's again")
     else:
-        failed.append("the menu and the notifications")
+        failed.append("the menu, the clock and the notifications")
     if read("kdeglobals", "General", "ColorScheme") in (DAY, NIGHT):
         if apply("plasma-apply-colorscheme", "BreezeLight") and read("kdeglobals", "General", "ColorScheme") == "BreezeLight":
             done.append("the colours are Breeze Light")
@@ -269,6 +424,10 @@ def leave():
             done.append("the panel follows the colours again")
         else:
             failed.append("the panel's style (System Settings, Plasma Style)")
+    if read("kwinrc", "Wayland", "InputMethod") == KEYS and os.path.exists(os.path.join(STATE, "keys-to-tap-set")):
+        subprocess.run(["kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "Wayland",
+                        "--key", "InputMethod", ""], capture_output=True)
+        done.append("a finger brings up no keys to tap")
     # Plasma files a person's panels under its shell's name, and Tlonix's
     # shell has its own. So that the same panels are there under Plasma's own
     # shell, should Tlonix go: file them there too, once the sky is out of them.
@@ -278,7 +437,7 @@ def leave():
         for _ in range(20):
             with open(ours) as f:
                 text = f.read()
-                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix.launcher" not in text
+                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix." not in text
             if clean:
                 shutil.copyfile(ours, os.path.join(cfg, "plasma-org.kde.plasma.desktop-appletsrc"))
                 break
@@ -295,7 +454,7 @@ def join():
     """The opposite of leave(): the sky wherever Plasma's default picture shows, and the sun's colours."""
     if os.path.exists(LEFT):
         os.remove(LEFT)
-    for mark in ("panel-style-set", "panel-style-glass"):
+    for mark in ("panel-style-set", "panel-style-glass", "keys-to-tap-set"):
         if os.path.exists(os.path.join(STATE, mark)):
             os.remove(os.path.join(STATE, mark))
     plasma(TO_OUR_PARTS)
@@ -312,6 +471,7 @@ def main():
     ap.add_argument("--check-against", metavar="FILE", help="compare the sun formula with stored ephemeris values")
     ap.add_argument("--leave", action="store_true", help="give this desktop back to Plasma's defaults and stay out of it")
     ap.add_argument("--join", action="store_true", help="undo --leave: the sky and the sun's colours again")
+    ap.add_argument("--screens", action="store_true", help="only the sky and the bar for a screen that is new")
     a = ap.parse_args()
     if a.check_against:
         return check_against(a.check_against)
@@ -324,11 +484,16 @@ def main():
     elif os.path.exists(LEFT) and not a.dry_run:
         print("This desktop left the Tlonix look (tlonix-look --leave); nothing changed. To come back: tlonix-look --join")
         return 0
+    if a.screens and not a.dry_run:
+        new_screens()
+        return 0
     if (a.latitude is None) != (a.longitude is None):
         ap.error("give both --latitude and --longitude, or neither")
     done = colours(a)
     if not a.dry_run and shutil.which("plasma-apply-colorscheme"):
         sky_once()
+        bar_once()
+        keys_to_tap_once()
     return done
 
 

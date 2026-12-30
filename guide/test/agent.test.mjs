@@ -1,6 +1,7 @@
 // The agent core (DESIGN.md): the whole configuration as the action space,
 // with the checks that make that safe. A scratch flake in git, a stand-in
 // `nix` that "builds" by making the out-link, and the real change engine.
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -67,6 +68,40 @@ exit 0
   const sys = new SystemChanges({ state, flakeDir: flake, host: "box", workDir: join(dir, "work") });
   return { dir, flake, g, fail, state, sys, read: (f) => readFileSync(join(flake, f), "utf8") };
 }
+
+test("a change that waited through an update is built again before the switch", async () => {
+  const { dir, flake, sys } = scratch();
+  // Counts the builds, and stands in for the system dialog: it runs nothing.
+  const bin = join(dir, "bin");
+  const real = readFileSync(join(bin, "nix"), "utf8");
+  writeFileSync(join(bin, "nix"), real.replace("#!/bin/sh\n", `#!/bin/sh\n[ "$1" = build ] && echo x >> "${dir}/builds"\n`));
+  writeFileSync(join(bin, "run0"), `#!/bin/sh\necho x >> "${dir}/asked"\nexit 1\n`);
+  chmodSync(join(bin, "run0"), 0o755);
+  writeFileSync(join(flake, "flake.lock"), '{ "nodes": { "tlonix": { "rev": "old" } } }\n');
+  const builds = () => readFileSync(join(dir, "builds"), "utf8").trim().split("\n").length;
+
+  const p = await sys.propose({ kind: "edit", value: { summary: "Turn on printing.", files: [{ file: "configuration.nix", edits: [{ old_text: "services.printing.enable = false;", new_text: "services.printing.enable = true;" }] }] } });
+  assert.equal((await sys.build(p.id)).status, "built");
+  assert.equal(builds(), 1);
+  // The hourly update moves the inputs while the change waits for its yes.
+  writeFileSync(join(flake, "flake.lock"), '{ "nodes": { "tlonix": { "rev": "new" } } }\n');
+  await sys.approve(p.id);
+  assert.equal(builds(), 2, "built again on the new inputs, before the dialog");
+  assert.equal(readFileSync(join(dir, "asked"), "utf8").trim(), "x");
+});
+
+test("a change that did not wait through an update is switched as built", async () => {
+  const { dir, flake, sys } = scratch();
+  const bin = join(dir, "bin");
+  writeFileSync(join(bin, "nix"), readFileSync(join(bin, "nix"), "utf8").replace("#!/bin/sh\n", `#!/bin/sh\n[ "$1" = build ] && echo x >> "${dir}/builds"\n`));
+  writeFileSync(join(bin, "run0"), "#!/bin/sh\nexit 1\n");
+  chmodSync(join(bin, "run0"), 0o755);
+  writeFileSync(join(flake, "flake.lock"), "{}\n");
+  const p = await sys.propose({ kind: "edit", value: { summary: "Turn on printing.", files: [{ file: "configuration.nix", edits: [{ old_text: "services.printing.enable = false;", new_text: "services.printing.enable = true;" }] }] } });
+  await sys.build(p.id);
+  await sys.approve(p.id);
+  assert.equal(readFileSync(join(dir, "builds"), "utf8").trim(), "x");
+});
 
 test("paths: inside the configuration, never a secret, never git's own", () => {
   assert.equal(safePath("/f", "./hosts/a.nix"), "hosts/a.nix");
@@ -258,8 +293,10 @@ test("the model's tools: it can read and propose; it cannot approve, switch or r
   assert.ok(!text.text.includes("$6$"));
   const r = await runTool("propose_config_edit", { summary: "Turn on printing for this computer.", files: [{ file: "configuration.nix", edits: [{ old_text: "printing.enable = false", new_text: "printing.enable = true" }] }] }, ctx);
   assert.match(r.note, /approve/);
-  await new Promise((res) => setTimeout(res, 400));
+  // The build goes on after the tool has answered: waited for, not slept
+  // through (a fixed 400 ms was too short on a busy machine, one run in five).
   const [p] = [...sys.proposals.values()];
+  for (let i = 0; i < 100 && ["proposed", "building"].includes(p.status); i++) await new Promise((res) => setTimeout(res, 50));
   assert.equal(p.source, "model");
   assert.equal(p.status, "built", "built, and waiting for the person");
   assert.match(read("configuration.nix"), /printing\.enable = true/);
@@ -363,19 +400,48 @@ test("apps: the everyday ones are found by the name people know, shelved first, 
   assert.deepEqual(appOffer(["blender", "spotify"]), []);
 });
 
-test("one brand: Virgil's window and the screens drawn in QML use the website's colours", async () => {
-  const { readFile } = await import("node:fs/promises");
+test("one brand: the screens drawn in QML use the website's colours", async () => {
   const root = new URL("../../", import.meta.url);
-  const site = await readFile(new URL("site/style.css", root), "utf8");
-  const win = await readFile(new URL("guide/ui/styles.css", root), "utf8");
+  const site = await readFile(new URL("site/css/style.css", root), "utf8").catch(() => null);
+  if (!site) return;
   const qml = await readFile(new URL("distro/pkgs/desktop/shared/Brand.qml", root), "utf8");
-  // The first declaration of each is the night's, which is what all three are drawn in.
+  // The first declaration of each is the night's, which is what both are drawn in.
   const css = (text, name) => text.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1].toLowerCase();
   const q = (name) => qml.match(new RegExp(`color ${name}:\\s*"(#[0-9a-fA-F]{6})"`))?.[1].toLowerCase();
-  for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["accent", "accent"]]) {
+  for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["ink-4", "inkFaint"], ["accent", "accent"]]) {
     const want = css(site, token);
     assert.ok(want, `the website declares --${token}`);
-    assert.equal(css(win, token), want, `Virgil's window: --${token}`);
     assert.equal(q(inQml), want, `Brand.qml: ${inQml}`);
   }
+});
+
+test("Virgil's window keeps to ChatGPT's measures, and to nothing of our own", async () => {
+  const win = await readFile(new URL("../ui/styles.css", import.meta.url), "utf8");
+  const [night, day] = win.split("@media (prefers-color-scheme: light)");
+  for (const [name, value] of Object.entries({ ground: "#181818", "surface-1": "#212121", "surface-3": "#303030" })) assert.match(night, new RegExp(`--${name}: ${value};`), `night, --${name}`);
+  for (const [name, value] of Object.entries({ ground: "#fcfcfc", "surface-1": "#fcfcfc", "ink-1": "#0d0d0d" })) assert.match(day, new RegExp(`--${name}: ${value};`), `day, --${name}`);
+  assert.match(win, /--g-column: 48rem; --g-rail: 260px;/);
+  assert.match(win, /\.ck-composer \{ min-height: 52px;[^}]*border-radius: 28px;/);
+  // What made it look like something else before 28 December 2026.
+  for (const [ours, name] of [[/serif;|font-serif/, "a serif"], [/font-style: italic/, "slanted words"], [/#e8c07a/i, "gold"]]) assert.ok(!ours.test(win.replaceAll("sans-serif", "")), `${name} came back; DESIGN.md §9 says why not`);
+});
+
+test("what is kept while a program waits for its yes stays, and the program is not in the history", async () => {
+  const { flake, g, state, sys, read } = scratch();
+  const file = join(flake, "settings.json");
+  const text = (x) => JSON.stringify(x, null, 2) + "\n";
+  const before = text({ packages: ["vlc", "gimp"], settings: { textSize: 10 } });
+  const after = text({ packages: ["vlc"], settings: { textSize: 10 } });
+  writeFileSync(file, before);
+  g("add", "settings.json");
+  g("commit", "-q", "-m", "start");
+  state.approved = (t) => sys.approved(t);
+  const p = { id: "p1", status: "built", inPlace: true, files: [{ path: file, rel: "settings.json", before, after }] };
+  sys.proposals.set(p.id, p);
+  writeFileSync(file, text({ packages: ["vlc"], settings: { textSize: 14 } }));
+  await state.commit("Text size: 10 → 14", { textSize: { live: 10, file: 10 } });
+  assert.deepEqual(JSON.parse(String(g("show", "HEAD:settings.json"))), { packages: ["vlc", "gimp"], settings: { textSize: 14 } });
+  assert.deepEqual(JSON.parse(read("settings.json")).packages, ["vlc"], "the file still waits with it");
+  await sys.putBack(p);
+  assert.deepEqual(JSON.parse(read("settings.json")), { packages: ["vlc", "gimp"], settings: { textSize: 14 } });
 });

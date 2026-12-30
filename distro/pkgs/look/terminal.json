@@ -1,0 +1,29 @@
+{
+  "//": "The terminals' colours: night, which is Tlonix's own, and day. Every one is a text on its ground at 4.5:1 or better (terminal.nix's check refuses the build), except the night's black, which is a ground itself. Colour 179 of the 256, a gold in every terminal, is the accent in ours: the prompt, fzf and zellij name it by that number.",
+  "night": {
+    "ground": "#080a0f",
+    "surface": "#1a1d26",
+    "marked": "#2a3140",
+    "ink": "#ece8df",
+    "quiet": "#b9b6ae",
+    "faint": "#878993",
+    "accent": "#e8c07a",
+    "colours": [
+      "#1a1d26", "#e06c75", "#9cc08a", "#ddb765", "#7aa5dc", "#c294d0", "#79bdbd", "#cfcbc2",
+      "#8c8e99", "#ee8a91", "#b5d6a4", "#f0d08f", "#9bbfee", "#d6b0e2", "#98d6d6", "#f7f4ec"
+    ]
+  },
+  "day": {
+    "ground": "#fbfaf7",
+    "surface": "#ece9e1",
+    "marked": "#e6dcc4",
+    "ink": "#1f1e1b",
+    "quiet": "#4d4b46",
+    "faint": "#66645d",
+    "accent": "#8c5f1a",
+    "colours": [
+      "#0b0b0a", "#b83227", "#3c722b", "#835e00", "#2563ab", "#8e429a", "#0f6e73", "#66645d",
+      "#6f6d66", "#a82a20", "#346524", "#725200", "#1d569a", "#7f3790", "#0b6065", "#3b3a35"
+    ]
+  }
+}

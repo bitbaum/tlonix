@@ -26,6 +26,11 @@ Window {
             item.cfg_Quality = -1;
             item.cfg_Look = "auto";
             item.cfg_Emblem = true;
+            // A place west of Greenwich is read back as it was written, whatever signs the country writes.
+            for (const country of ["en_US", "de_DE", "sv_SE", "ar_EG", "fa_IR"]) {
+                const said = item.tenths(-9.1, Qt.locale(country)), read = item.typed(said, Qt.locale(country));
+                if (read !== -91) { console.error("settings page: " + said + " is read as " + read + " in " + country); Qt.exit(1); }
+            }
         }
     }
     Timer {

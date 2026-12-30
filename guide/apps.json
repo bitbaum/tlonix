@@ -1,5 +1,5 @@
 {
- "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. need groups the apps that answer the same wish, so one wish shows the choices side by side.",
+ "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. closed names every closed package an app is made of, where that is more than its own (the yes to the app allows these and no other). command is what a coding helper is started with (tlonix code reads it here). need groups the apps that answer the same wish, so one wish shows the choices side by side. An app that needs more than its package (a service, an open port, a part of the kernel) tells of it in its summary, which is what the person says yes to; distro/modules/app-needs.nix switches it on. Sizes are what an app adds to a Tlonix computer's disk, measured with distro/ci/app-size.py.",
  "apps": [
   {
    "web": "https://web.whatsapp.com",
@@ -95,6 +95,7 @@
    "summary": "Voice and text chat in communities",
    "maker": "Discord",
    "openSource": false,
+   "closed": ["discord", "discord-unwrapped"],
    "home": "https://discord.com",
    "aliases": [],
    "tags": [
@@ -162,7 +163,7 @@
    "attr": "localsend",
    "name": "LocalSend",
    "category": "everyday",
-   "summary": "Send files to a phone or computer nearby, like AirDrop",
+   "summary": "Sends files to a phone or computer nearby, like AirDrop. It opens port 53317, so that devices on your network can reach it",
    "maker": "LocalSend",
    "openSource": true,
    "home": "https://localsend.org",
@@ -348,10 +349,11 @@
    "attr": "tailscale",
    "name": "Tailscale",
    "category": "privacy",
-   "summary": "Zero-config WireGuard mesh VPN",
+   "summary": "Joins your own computers into one private network. It adds a service that runs whenever the computer does",
    "maker": "Tailscale",
    "openSource": true,
    "home": "https://tailscale.com",
+   "tradeoff": "To sign in, once, in a terminal: sudo tailscale up. Tailscale's own servers, which are not open source, introduce your computers to each other. Its reports to its maker are switched off here, so their support cannot look into them.",
    "aliases": [
     "tailscale vpn"
    ],
@@ -684,7 +686,7 @@
    "attr": "obs-studio",
    "name": "OBS Studio",
    "category": "creative",
-   "summary": "Live streaming and screen recording studio",
+   "summary": "Records the screen and streams live. It adds a virtual camera for video calls, a part of the kernel (v4l2loopback), there after a restart",
    "maker": "The OBS Project",
    "openSource": true,
    "home": "https://obsproject.com",
@@ -704,10 +706,11 @@
    "attr": "ardour",
    "name": "Ardour",
    "category": "creative",
-   "summary": "Digital audio workstation (DAW) for recording and mixing",
+   "summary": "Records and mixes music, many tracks at once. With it comes qpwgraph, which shows and changes where each sound goes",
    "maker": "The Ardour project",
    "openSource": true,
    "home": "https://ardour.org",
+   "tradeoff": "Opened from the menu it has JACK, from the sound system that is here already, and asks for a delay of about 5 milliseconds while it runs.",
    "aliases": [
     "daw"
    ],
@@ -737,6 +740,148 @@
     "sound",
     "editing",
     "creator"
+   ]
+  },
+  {
+   "attr": "kicad-small",
+   "name": "KiCad",
+   "category": "creative",
+   "summary": "Draws circuits and circuit boards, up to the files a factory needs. About 1.8 GB",
+   "maker": "The KiCad project",
+   "openSource": true,
+   "home": "https://www.kicad.org",
+   "tradeoff": "Without the 3D models of the parts; the larger one has them.",
+   "need": [
+    "circuits"
+   ],
+   "aliases": [
+    "kicad",
+    "eda"
+   ],
+   "tags": [
+    "electronics",
+    "circuit",
+    "pcb",
+    "board",
+    "schematic",
+    "maker"
+   ]
+  },
+  {
+   "attr": "kicad",
+   "name": "KiCad with 3D models",
+   "category": "creative",
+   "summary": "KiCad, with 3D models of the parts, to look at the finished board. About 2.3 GB",
+   "maker": "The KiCad project",
+   "openSource": true,
+   "home": "https://www.kicad.org",
+   "tradeoff": "More than twice the download of KiCad without them.",
+   "need": [
+    "circuits"
+   ],
+   "aliases": [
+    "kicad 3d"
+   ],
+   "tags": [
+    "electronics",
+    "circuit",
+    "pcb",
+    "board",
+    "schematic",
+    "maker"
+   ]
+  },
+  {
+   "attr": "freecad",
+   "name": "FreeCAD",
+   "category": "creative",
+   "summary": "Builds parts and machines in 3D, from measurements you can change later. About 4.1 GB",
+   "maker": "The FreeCAD project",
+   "openSource": true,
+   "home": "https://www.freecad.org",
+   "tradeoff": "Made for parts that have to fit; for shapes and pictures Blender is the better tool.",
+   "need": [
+    "cad"
+   ],
+   "aliases": [
+    "cad"
+   ],
+   "tags": [
+    "3d",
+    "design",
+    "engineering",
+    "3d printing",
+    "maker"
+   ]
+  },
+  {
+   "attr": "openscad",
+   "name": "OpenSCAD",
+   "category": "creative",
+   "summary": "Describes a 3D part as a short program. About 40 MB",
+   "maker": "The OpenSCAD project",
+   "openSource": true,
+   "home": "https://openscad.org",
+   "tradeoff": "The last finished version is from 2021. The newer one goes by the name openscad-unstable.",
+   "need": [
+    "cad"
+   ],
+   "aliases": [
+    "scad"
+   ],
+   "tags": [
+    "3d",
+    "design",
+    "code",
+    "3d printing",
+    "maker"
+   ]
+  },
+  {
+   "attr": "prusa-slicer",
+   "name": "PrusaSlicer",
+   "category": "creative",
+   "summary": "Turns a 3D model into the steps a 3D printer takes. About 0.8 GB",
+   "maker": "Prusa Research",
+   "openSource": true,
+   "home": "https://www.prusa3d.com/prusaslicer/",
+   "tradeoff": "Made by Prusa for its own printers, and has profiles for many others.",
+   "need": [
+    "3d printing"
+   ],
+   "aliases": [
+    "prusaslicer",
+    "slicer"
+   ],
+   "tags": [
+    "3d",
+    "printer",
+    "slicer",
+    "maker"
+   ]
+  },
+  {
+   "attr": "orca-slicer",
+   "name": "OrcaSlicer",
+   "category": "creative",
+   "summary": "Turns a 3D model into the steps a 3D printer takes: Bambu, Prusa, Voron, Creality and more. About 1 GB",
+   "maker": "The OrcaSlicer project",
+   "openSource": true,
+   "home": "https://github.com/OrcaSlicer/OrcaSlicer",
+   "tradeoff": "Grew out of the programs of Bambu and Prusa, and belongs to neither.",
+   "need": [
+    "3d printing"
+   ],
+   "aliases": [
+    "orcaslicer",
+    "orca"
+   ],
+   "tags": [
+    "3d",
+    "printer",
+    "slicer",
+    "bambu",
+    "maker"
    ]
   },
   {
@@ -947,6 +1092,7 @@
     "excel"
    ],
    "tags": [
+    "write",
     "documents",
     "spreadsheets",
     "slides",
@@ -976,10 +1122,11 @@
    "attr": "syncthing",
    "name": "Syncthing",
    "category": "office",
-   "summary": "Continuous peer-to-peer file synchronization without cloud servers",
+   "summary": "Keeps folders the same on your own devices, without a cloud. It starts when you log in, and opens ports 22000 and 21027 for your other devices",
    "maker": "The Syncthing Foundation",
    "openSource": true,
    "home": "https://syncthing.net",
+   "tradeoff": "Unless you change it, it asks the project's public servers where your devices are, and goes through their relays, encrypted, when there is no direct way.",
    "aliases": [
     "sync"
    ],
@@ -994,9 +1141,10 @@
    "attr": "steam",
    "name": "Steam",
    "category": "gaming",
-   "summary": "PC gaming store, launcher, and Proton compatibility layer",
+   "summary": "Valve's store and launcher for games, also many made for Windows. It adds 32-bit graphics drivers and the rules for game controllers",
    "maker": "Valve",
    "openSource": false,
+   "closed": ["steam", "steam-unwrapped"],
    "home": "https://store.steampowered.com",
    "aliases": [
     "games"
@@ -1011,7 +1159,7 @@
    "attr": "lutris",
    "name": "Lutris",
    "category": "gaming",
-   "summary": "Open gaming platform for Linux and Windows games",
+   "summary": "Starts games for Linux and for Windows, from many stores. It adds 32-bit graphics drivers",
    "maker": "The Lutris project",
    "openSource": true,
    "home": "https://lutris.net",
@@ -1021,6 +1169,226 @@
    "tags": [
     "gaming",
     "games"
+   ]
+  },
+  {
+   "attr": "claude-code",
+   "command": "claude",
+   "name": "Claude Code",
+   "category": "dev",
+   "summary": "A coding helper in the terminal: say what to build, and it works in your project's folder",
+   "maker": "Anthropic",
+   "openSource": false,
+   "home": "https://claude.com/product/claude-code",
+   "tradeoff": "You sign in with Anthropic, and what it reads of your project goes to them. Tlonix carries its newest release.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "claude",
+    "claude code"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "codex",
+   "command": "codex",
+   "name": "Codex",
+   "category": "dev",
+   "summary": "A coding helper in the terminal, from the makers of ChatGPT",
+   "maker": "OpenAI",
+   "openSource": true,
+   "home": "https://github.com/openai/codex",
+   "tradeoff": "You sign in with OpenAI, and what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "openai codex",
+    "codex cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "opencode",
+   "command": "opencode",
+   "name": "OpenCode",
+   "category": "dev",
+   "summary": "A coding helper in the terminal that works with the model you choose",
+   "maker": "The OpenCode project",
+   "openSource": true,
+   "home": "https://opencode.ai",
+   "tradeoff": "Works with many companies' models and with one on this computer; which one it asks is yours to set.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "open code"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "antigravity-cli",
+   "command": "agy",
+   "name": "Antigravity CLI",
+   "category": "dev",
+   "summary": "Google's coding helper in the terminal",
+   "maker": "Google",
+   "openSource": false,
+   "home": "https://antigravity.google",
+   "tradeoff": "You sign in with Google, and what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "antigravity",
+    "agy"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "gemini-cli",
+   "command": "gemini",
+   "name": "Gemini CLI",
+   "category": "dev",
+   "summary": "Google's earlier coding helper in the terminal, for organisations and paid keys",
+   "maker": "Google",
+   "openSource": true,
+   "home": "https://github.com/google-gemini/gemini-cli",
+   "tradeoff": "Needs a company's Gemini Code Assist licence or a paid key: Google moved personal accounts to Antigravity CLI. What it reads of your project goes to Google.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "gemini cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "aider-chat",
+   "command": "aider",
+   "name": "Aider",
+   "category": "dev",
+   "summary": "A coding helper in the terminal that saves each change in git",
+   "maker": "The Aider project",
+   "openSource": true,
+   "home": "https://github.com/Aider-AI/aider",
+   "tradeoff": "You bring a key for a company's model, or a model on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "aider chat"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "goose-cli",
+   "command": "goose",
+   "name": "Goose",
+   "category": "dev",
+   "summary": "A helper in the terminal that writes code and runs tasks",
+   "maker": "The Agentic AI Foundation (Linux Foundation)",
+   "openSource": true,
+   "home": "https://github.com/aaif-goose/goose",
+   "tradeoff": "Works with many companies' models and with one on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "goose cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "qwen-code",
+   "command": "qwen",
+   "name": "Qwen Code",
+   "category": "dev",
+   "summary": "A coding helper in the terminal, from the makers of the Qwen models",
+   "maker": "The Qwen team",
+   "openSource": true,
+   "home": "https://github.com/QwenLM/qwen-code",
+   "tradeoff": "You sign in with a Qwen subscription, or bring a key or a model on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "qwen"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "github-copilot-cli",
+   "command": "copilot",
+   "name": "GitHub Copilot CLI",
+   "category": "dev",
+   "summary": "GitHub's coding helper in the terminal",
+   "maker": "GitHub (Microsoft)",
+   "openSource": false,
+   "home": "https://github.com/github/copilot-cli",
+   "tradeoff": "You sign in with GitHub and need a Copilot plan; what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "copilot",
+    "github copilot"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
    ]
   },
   {
@@ -1152,7 +1520,7 @@
    "attr": "docker",
    "name": "Docker",
    "category": "dev",
-   "summary": "Container platform CLI and tooling",
+   "summary": "Runs containers. Here Podman does it, under the same docker commands and without root",
    "maker": "Docker",
    "openSource": true,
    "home": "https://www.docker.com",
@@ -1169,7 +1537,7 @@
    "attr": "podman",
    "name": "Podman",
    "category": "dev",
-   "summary": "Daemonless, rootless OCI container engine",
+   "summary": "Runs containers without root; docker and docker compose work too",
    "maker": "The Podman project (Red Hat)",
    "openSource": true,
    "home": "https://podman.io",
@@ -1243,6 +1611,188 @@
     "cli",
     "json",
     "dev"
+   ]
+  },
+  {
+   "attr": "arduino-ide",
+   "name": "Arduino IDE",
+   "category": "dev",
+   "summary": "Writes programs for Arduino and other small boards, and puts them on the board. About 0.6 GB",
+   "maker": "Arduino",
+   "openSource": true,
+   "home": "https://www.arduino.cc/en/software",
+   "tradeoff": "A board on a USB cable works at once. The tools for each kind of board are fetched from its maker when you choose it.",
+   "need": [
+    "boards"
+   ],
+   "aliases": [
+    "arduino"
+   ],
+   "tags": [
+    "electronics",
+    "microcontroller",
+    "esp32",
+    "maker"
+   ]
+  },
+  {
+   "attr": "platformio-core",
+   "name": "PlatformIO and tools for boards",
+   "category": "dev",
+   "summary": "Programs for small boards (ESP32, Arduino, Raspberry Pi Pico, STM32) from the terminal: PlatformIO, arduino-cli, esptool, OpenOCD and others, with their probes. About 0.2 GB",
+   "maker": "PlatformIO, Arduino, Espressif and others",
+   "openSource": true,
+   "home": "https://platformio.org",
+   "tradeoff": "For the terminal; the Arduino IDE has windows. PlatformIO's reports to its maker are switched off here.",
+   "need": [
+    "boards"
+   ],
+   "aliases": [
+    "platformio",
+    "pio",
+    "arduino-cli",
+    "esptool",
+    "openocd",
+    "esp32"
+   ],
+   "tags": [
+    "electronics",
+    "microcontroller",
+    "embedded",
+    "stm32",
+    "pico",
+    "maker"
+   ]
+  },
+  {
+   "attr": "pulseview",
+   "name": "PulseView",
+   "category": "dev",
+   "summary": "Shows what a logic analyser measures. It adds the rules that make the instrument yours to use. About 25 MB",
+   "maker": "The sigrok project",
+   "openSource": true,
+   "home": "https://sigrok.org/wiki/PulseView",
+   "aliases": [
+    "logic analyser",
+    "logic analyzer",
+    "sigrok"
+   ],
+   "tags": [
+    "electronics",
+    "measure",
+    "signal",
+    "maker"
+   ]
+  },
+  {
+   "attr": "gqrx",
+   "name": "Gqrx",
+   "category": "dev",
+   "summary": "Listens to radio with a receiver on USB. An RTL-SDR stick will then no longer be a television receiver on this computer. About 2.5 GB",
+   "maker": "Alexandru Csete and others",
+   "openSource": true,
+   "home": "https://www.gqrx.dk",
+   "need": [
+    "radio receiver"
+   ],
+   "aliases": [
+    "sdr",
+    "rtl-sdr"
+   ],
+   "tags": [
+    "radio",
+    "receiver",
+    "spectrum",
+    "maker"
+   ]
+  },
+  {
+   "attr": "sdrpp",
+   "name": "SDR++",
+   "category": "dev",
+   "summary": "Listens to radio with a receiver on USB, and shows the whole band. An RTL-SDR stick will then no longer be a television receiver on this computer. About 1.5 GB",
+   "maker": "Alexandre Rouma",
+   "openSource": true,
+   "home": "https://www.sdrpp.org",
+   "need": [
+    "radio receiver"
+   ],
+   "aliases": [
+    "sdr++",
+    "sdrplusplus"
+   ],
+   "tags": [
+    "radio",
+    "receiver",
+    "spectrum",
+    "maker"
+   ]
+  },
+  {
+   "attr": "android-tools",
+   "name": "Android tools",
+   "category": "dev",
+   "summary": "adb and fastboot, to work on an Android phone over its cable. About 40 MB",
+   "maker": "Google",
+   "openSource": true,
+   "home": "https://developer.android.com/tools/releases/platform-tools",
+   "tradeoff": "For the terminal. The phone asks on its own screen before it lets the computer in.",
+   "aliases": [
+    "adb",
+    "fastboot"
+   ],
+   "tags": [
+    "android",
+    "phone",
+    "maker"
+   ]
+  },
+  {
+   "attr": "quickgui",
+   "name": "Quickemu",
+   "category": "dev",
+   "summary": "Runs Windows or another Linux in a window: you choose one, and it fetches and starts it. About 1.2 GB, and what you choose comes on top",
+   "maker": "The Quickemu project",
+   "openSource": true,
+   "home": "https://github.com/quickemu-project/quickgui",
+   "tradeoff": "The quick way, with little to set. Windows comes from Microsoft and is under its licence.",
+   "need": [
+    "virtual machine"
+   ],
+   "aliases": [
+    "quickemu",
+    "quickgui",
+    "windows",
+    "virtual machine"
+   ],
+   "tags": [
+    "vm",
+    "windows",
+    "linux",
+    "emulator"
+   ]
+  },
+  {
+   "attr": "virt-manager",
+   "name": "Virtual Machine Manager",
+   "category": "dev",
+   "summary": "Runs other systems in windows, with everything about them to set. It adds a service that runs them as root, and it asks for your password. About 1.3 GB",
+   "maker": "The virt-manager project (Red Hat)",
+   "openSource": true,
+   "home": "https://virt-manager.org",
+   "need": [
+    "virtual machine"
+   ],
+   "aliases": [
+    "virt manager",
+    "libvirt"
+   ],
+   "tags": [
+    "vm",
+    "windows",
+    "linux",
+    "qemu",
+    "kvm"
    ]
   },
   {
@@ -1349,7 +1899,7 @@
    "id": "loki",
    "name": "Loki",
    "category": "bitbaum",
-   "summary": "Say what you want built; AI agents build the site or app, put it online and keep improving it",
+   "summary": "Say what you want built; AI agents build the site or app, put it online and keep improving it.",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://loki.orangecat.ch",
@@ -1366,16 +1916,35 @@
    "id": "orangecat",
    "name": "OrangeCat",
    "category": "bitbaum",
-   "summary": "Turn who you are into income",
+   "summary": "Offer, fund, buy and get paid in any currency and any way of paying; with an assistant, the Cat, and bots of your own",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://orangecat.ch",
    "aliases": [
-    "orangecat"
+    "orangecat",
+    "orange cat"
    ],
    "tags": [
-    "income",
-    "creator"
+    "bitcoin",
+    "pay link",
+    "income"
+   ]
+  },
+  {
+   "web": "https://orangecat.ch/catbot?app=catbot",
+   "id": "catbot",
+   "name": "Catbot",
+   "category": "bitbaum",
+   "summary": "Talk to your bots, to people and in groups, in one list; for the same account as OrangeCat",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://orangecat.ch/catbot",
+   "aliases": [
+    "catbot",
+    "cat bot"
+   ],
+   "tags": [
+    "messenger for bots"
    ]
   },
   {
@@ -1391,8 +1960,8 @@
     "kivvi"
    ],
    "tags": [
-    "repair",
-    "reuse"
+    "repair shop",
+    "second-hand shop"
    ]
   },
   {
@@ -1400,7 +1969,7 @@
    "id": "datacat",
    "name": "DataCat",
    "category": "bitbaum",
-   "summary": "Forms built with AI",
+   "summary": "Build a form by describing it, and collect the answers",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://datacat.orangecat.ch",
@@ -1408,7 +1977,9 @@
     "datacat"
    ],
    "tags": [
-    "forms"
+    "form builder",
+    "survey",
+    "questionnaire"
    ]
   },
   {
@@ -1424,7 +1995,9 @@
     "petvity"
    ],
    "tags": [
-    "pets"
+    "pet",
+    "pets",
+    "vet"
    ]
   },
   {
@@ -1432,16 +2005,19 @@
    "id": "diplodoctor",
    "name": "Diplodoctor",
    "category": "bitbaum",
-   "summary": "Understand your medical reports",
+   "summary": "Explains lab reports and symptoms in plain words, and helps find care nearby",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://diplodoctor.orangecat.ch",
    "aliases": [
-    "diplodoctor"
+    "diplodoctor",
+    "diplo doctor"
    ],
    "tags": [
-    "medical",
-    "health"
+    "lab report",
+    "blood test",
+    "medical report",
+    "symptoms"
    ]
   },
   {
@@ -1466,16 +2042,18 @@
    "id": "causius",
    "name": "Causius",
    "category": "bitbaum",
-   "summary": "Help resolving disputes",
+   "summary": "Legal help: understand a claim or a contract, see the deadline and draft the reply",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://causius.orangecat.ch",
    "aliases": [
-    "causius"
+    "causius",
+    "cassius"
    ],
    "tags": [
-    "disputes",
-    "legal"
+    "legal help",
+    "legal advice",
+    "lawyer"
    ]
   },
   {
@@ -1491,8 +2069,9 @@
     "evig"
    ],
    "tags": [
-    "computers",
-    "repair"
+    "used computer",
+    "second-hand computer",
+    "computer repair"
    ]
   },
   {
@@ -1500,7 +2079,7 @@
    "id": "hirnli",
    "name": "Hirnli",
    "category": "bitbaum",
-   "summary": "A fundraising platform",
+   "summary": "Helps organisations find Swiss foundations and write the application",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://hirnli.orangecat.ch",
@@ -1508,7 +2087,9 @@
     "hirnli"
    ],
    "tags": [
-    "learning"
+    "fundraising",
+    "foundations",
+    "grants"
    ]
   },
   {
@@ -1516,7 +2097,7 @@
    "id": "substrata",
    "name": "Substrata",
    "category": "bitbaum",
-   "summary": "The bottlenecks between here and much faster technology",
+   "summary": "The physical bottlenecks that slow technology down, with sources",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://substrata.orangecat.ch",
@@ -1524,8 +2105,78 @@
     "substrata"
    ],
    "tags": [
-    "research",
-    "technology"
+    "bottlenecks"
+   ]
+  },
+  {
+   "web": "https://solon.orangecat.ch",
+   "id": "solon",
+   "name": "Solon",
+   "category": "bitbaum",
+   "summary": "Propose, vote and decide as a group; find and ask Swiss and Liechtenstein law",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://solon.orangecat.ch",
+   "aliases": [
+    "solon"
+   ],
+   "tags": [
+    "voting",
+    "swiss law"
+   ]
+  },
+  {
+   "web": "https://biaslens.orangecat.ch",
+   "id": "biaslens",
+   "name": "BiasLens",
+   "category": "bitbaum",
+   "summary": "Shows how an article argues, and what its claims rest on",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://biaslens.orangecat.ch",
+   "aliases": [
+    "biaslens",
+    "bias lens"
+   ],
+   "tags": [
+    "media bias",
+    "propaganda"
+   ]
+  },
+  {
+   "web": "https://skif.orangecat.ch",
+   "id": "skif",
+   "name": "Skif",
+   "category": "bitbaum",
+   "summary": "Stay safe: a plan, alerts, help after theft or a scam",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://skif.orangecat.ch",
+   "aliases": [
+    "skif",
+    "skiff"
+   ],
+   "tags": [
+    "scam",
+    "stolen",
+    "theft",
+    "burglary"
+   ]
+  },
+  {
+   "web": "https://botsmann.orangecat.ch",
+   "id": "botsmann",
+   "name": "Botsmann",
+   "category": "bitbaum",
+   "summary": "Chat with AI specialists for law, health and research",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://botsmann.orangecat.ch",
+   "aliases": [
+    "botsmann"
+   ],
+   "tags": [
+    "ai specialists"
    ]
   }
  ]

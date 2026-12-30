@@ -1,0 +1,79 @@
+{
+  "id": "clock",
+  "at": "2026-12-24T03:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A clock with more behind it: month, weather, alarms, timers",
+      "body": [
+        "<p>Click the time in the bar and a panel opens: the month, the weather for today and the next four days, alarms, timers, and the time in other cities. An alarm also rings with the panel closed. It does not ring while the computer is asleep or off; one that was due while it slept rings as soon as it wakes. While a timer runs, the computer does not go to sleep by itself.</p>",
+        "<p>The weather comes from Open-Meteo, asked only when you open the panel. It is for the city your time zone is named after, until you set your own, and the place is sent to about ten kilometres. “Turn off” is right beside it. There is no news in the panel unless you want some: you type the address of a paper or of its feed, and nothing else is read.</p>",
+        "<p>Alarms and timers were tested with the service that rings them, and rang. The panel was tried on a virtual screen, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine Uhr, hinter der mehr steckt: Monat, Wetter, Wecker, Timer",
+      "body": [
+        "<p>Klicke auf die Zeit in der Leiste, und ein Feld geht auf: der Monat, das Wetter für heute und die nächsten vier Tage, Wecker, Timer und die Zeit in anderen Städten. Ein Wecker klingelt auch, wenn das Feld zu ist. Er klingelt nicht, während der Computer schläft oder aus ist; war er im Schlaf fällig, klingelt er, sobald der Computer aufwacht. Solange ein Timer läuft, schläft der Computer nicht von selbst ein.</p>",
+        "<p>Das Wetter kommt von Open-Meteo. Gefragt wird nur, wenn du das Feld öffnest. Es gilt für die Stadt, nach der deine Zeitzone heisst, bis du deinen Ort einstellst, und der Ort geht auf etwa zehn Kilometer genau mit. “Turn off” steht gleich daneben. Nachrichten gibt es nur, wenn du welche willst: Du tippst die Adresse einer Zeitung oder ihres Feeds ein, und nichts anderes wird gelesen.</p>",
+        "<p>Wecker und Timer sind mit dem Dienst geprüft, der sie klingeln lässt, und haben geklingelt. Das Feld ist auf einem virtuellen Bildschirm geprüft, noch nicht im Alltag.</p>"
+      ]
+    },
+    "es": {
+      "title": "Un reloj con más detrás: mes, clima, alarmas, temporizadores",
+      "body": [
+        "<p>Haz clic en la hora de la barra y se abre un panel: el mes, el clima de hoy y de los próximos cuatro días, alarmas, temporizadores y la hora en otras ciudades. Una alarma suena también con el panel cerrado. No suena mientras la computadora está suspendida o apagada; si le tocaba durante la suspensión, suena en cuanto la computadora despierta. Mientras corre un temporizador, la computadora no se suspende sola.</p>",
+        "<p>El clima viene de Open-Meteo. Solo se pregunta cuando abres el panel. Es el de la ciudad que da nombre a tu zona horaria, hasta que pongas la tuya, y el lugar se envía con una precisión de unos diez kilómetros. “Turn off” está justo al lado. No hay noticias en el panel, salvo que las quieras: escribes la dirección de un periódico o de su feed, y no se lee nada más.</p>",
+        "<p>Las alarmas y los temporizadores se probaron con el servicio que los hace sonar, y sonaron. El panel se probó en una pantalla virtual, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Une horloge qui en dit plus : mois, météo, réveils, minuteurs",
+      "body": [
+        "<p>Cliquez sur l'heure dans la barre et un panneau s'ouvre : le mois, la météo d'aujourd'hui et des quatre jours suivants, les réveils, les minuteurs et l'heure dans d'autres villes. Un réveil sonne aussi quand le panneau est fermé. Il ne sonne pas quand l'ordinateur est en veille ou éteint ; s'il devait sonner pendant la veille, il sonne dès que l'ordinateur se réveille. Tant qu'un minuteur tourne, l'ordinateur ne se met pas en veille de lui-même.</p>",
+        "<p>La météo vient d'Open-Meteo. Elle n'est demandée que lorsque vous ouvrez le panneau. C'est celle de la ville qui donne son nom à votre fuseau horaire, tant que vous n'avez pas indiqué la vôtre, et le lieu est envoyé à dix kilomètres près environ. “Turn off” est juste à côté. Il n'y a pas d'actualités, sauf si vous en voulez : vous tapez l'adresse d'un journal ou de son flux, et rien d'autre n'est lu.</p>",
+        "<p>Les réveils et les minuteurs ont été testés avec le service qui les fait sonner, et ils ont sonné. Le panneau a été testé sur un écran virtuel, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Um relógio com mais por trás: mês, tempo, alarmes, timers",
+      "body": [
+        "<p>Clique na hora na barra e um painel se abre: o mês, a previsão do tempo para hoje e os próximos quatro dias, alarmes, timers e a hora em outras cidades. Um alarme toca também com o painel fechado. Ele não toca enquanto o computador está suspenso ou desligado; se era para tocar durante a suspensão, toca assim que o computador acorda. Enquanto um timer corre, o computador não se suspende sozinho.</p>",
+        "<p>A previsão vem do Open-Meteo. Ela só é pedida quando você abre o painel. É a da cidade que dá nome ao seu fuso horário, até você definir a sua, e o lugar é enviado com precisão de uns dez quilômetros. “Turn off” fica logo ao lado. Não há notícias no painel, a não ser que você queira: você digita o endereço de um jornal ou do feed dele, e nada mais é lido.</p>",
+        "<p>Os alarmes e os timers foram testados com o serviço que os faz tocar, e tocaram. O painel foi testado em uma tela virtual, ainda não no dia a dia.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Часы, за которыми больше: месяц, погода, будильники, таймеры",
+      "body": [
+        "<p>Щёлкните по времени на панели, и откроется окошко: месяц, погода на сегодня и следующие четыре дня, будильники, таймеры и время в других городах. Будильник звонит и при закрытом окошке. Пока компьютер спит или выключен, он не звонит; тот, что должен был сработать во время сна, зазвонит сразу после пробуждения. Пока идёт таймер, компьютер сам не засыпает.</p>",
+        "<p>Погода берётся из Open-Meteo и запрашивается только тогда, когда вы открываете окошко. Это погода для города, по которому назван ваш часовой пояс, пока вы не зададите свой, а место передаётся с точностью около десяти километров. «Отключить» — прямо рядом. Новостей в окошке нет, если вы их сами не захотите: вы вводите адрес газеты или её ленты, и ничего другого не читается.</p>",
+        "<p>Будильники и таймеры проверены вместе со службой, которая ими звонит, и звонили. Само окошко опробовано на виртуальном экране, ещё не в повседневном использовании.</p>"
+      ]
+    },
+    "ja": {
+      "title": "できることが増えた時計：カレンダー、天気、アラーム、タイマー",
+      "body": [
+        "<p>バーの時刻をクリックするとパネルが開き、今月のカレンダー、今日と今後4日間の天気、アラーム、タイマー、他の都市の時刻が表示されます。アラームはパネルを閉じていても鳴ります。コンピューターがスリープ中や電源オフの間は鳴らず、スリープ中に時刻を迎えたものは、復帰後すぐに鳴ります。タイマーの動作中は、コンピューターが自動でスリープすることはありません。</p>",
+        "<p>天気はOpen-Meteoから取得し、パネルを開いたときにだけ問い合わせます。自分で設定するまではタイムゾーンの名前になっている都市の天気で、場所は約10キロメートル単位で送ります。「オフにする」はすぐ横にあります。ニュースは、望まない限りパネルに表示しません。新聞やそのフィードのアドレスを入力すると、それだけを読み込みます。</p>",
+        "<p>アラームとタイマーは、鳴らすサービスを使ってテストし、実際に鳴りました。パネルは仮想画面で試したもので、日常的にはまだ使っていません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "背后内容更多的时钟：月历、天气、闹钟、计时器",
+      "body": [
+        "<p>点击任务栏上的时间，会打开一个面板：本月月历、今天及未来四天的天气、闹钟、计时器，以及其他城市的时间。面板关闭时闹钟照样响。电脑睡眠或关机时不响；睡眠期间到点的闹钟，一唤醒就响。计时器运行时，电脑不会自行睡眠。</p>",
+        "<p>天气来自 Open-Meteo，只在你打开面板时请求。在你自行设置之前，用的是时区命名所用的城市，地点精确到约十公里后发送。旁边就是“关闭”。面板中没有新闻，除非你想要：输入某家报纸或其订阅源的地址，其他什么都不读取。</p>",
+        "<p>闹钟和计时器已与负责响铃的服务一起测试过，确实响了。面板在虚拟屏幕上试过，尚未在日常中使用。</p>"
+      ]
+    },
+    "ko": {
+      "title": "더 많은 것이 담긴 시계: 달력, 날씨, 알람, 타이머",
+      "body": [
+        "<p>바의 시각을 클릭하면 패널이 열립니다. 이번 달, 오늘과 이후 나흘의 날씨, 알람, 타이머, 다른 도시의 시각입니다. 알람은 패널이 닫혀 있어도 울립니다. 컴퓨터가 절전 중이거나 꺼져 있으면 울리지 않으며, 절전 중에 지나간 알람은 깨어나자마자 울립니다. 타이머가 도는 동안에는 컴퓨터가 스스로 절전에 들어가지 않습니다.</p>",
+        "<p>날씨는 Open-Meteo에서 가져오며, 패널을 열 때에만 요청합니다. 직접 설정하기 전에는 시간대 이름의 도시가 기준이며, 위치는 약 10킬로미터 단위로 전송됩니다. “끄기”가 바로 옆에 있습니다. 원하지 않는 한 패널에 뉴스는 없습니다. 신문이나 그 피드의 주소를 입력하면, 그 밖의 것은 읽지 않습니다.</p>",
+        "<p>알람과 타이머는 이를 울리는 서비스로 테스트했고 실제로 울렸습니다. 패널은 가상 화면에서 시험했으며, 아직 일상적으로 써 보지는 않았습니다.</p>"
+      ]
+    }
+  }
+}

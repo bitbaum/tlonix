@@ -45,7 +45,7 @@ function moonRaDec(J) { // geocentric, of date; dist in Earth radii
 function moonTopo(J, latDeg, lstDeg) {
   const m = moonRaDec(J), g = eqVec(m.ra, m.dec).map((c) => c * m.dist);
   const o = [cosd(latDeg) * cosd(lstDeg), cosd(latDeg) * sind(lstDeg), sind(latDeg)]; // the observer, one Earth radius out
-  return { ...vecToRaDec([g[0] - o[0], g[1] - o[1], g[2] - o[2]]), geo: m };
+  return Object.assign(vecToRaDec([g[0] - o[0], g[1] - o[1], g[2] - o[2]]), { geo: m }); // (no object spread here: Qt runs this too)
 }
 const PLANETS = {
   Mercury: (d) => ({ N: 48.3313 + 3.24587e-5 * d, i: 7.0047 + 5e-8 * d, w: 29.1241 + 1.01444e-5 * d, a: 0.387098, e: 0.205635 + 5.59e-10 * d, M: 168.6562 + 4.0923344368 * d }),
@@ -78,7 +78,7 @@ function planets(J) {
       const B = Math.asin(sind(glat) * cosd(ir) - cosd(glat) * sind(ir) * sind(glon - Nr));
       mag += -2.6 * Math.sin(Math.abs(B)) + 1.2 * Math.sin(B) ** 2;
     }
-    return { name, ...vecToRaDec(eclToEq(xg, yg, zg, d)), mag };
+    return Object.assign({ name, mag }, vecToRaDec(eclToEq(xg, yg, zg, d)));
   });
 }
 // Precession: the stars' places are for the equinox of J2000; sidereal time, the Sun, the Moon and the planets are for the

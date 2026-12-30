@@ -5,6 +5,12 @@ export const REGISTRY = {
     {
       "id": "babel",
       "name": "The Library of Babel",
+      "tagline": "Every book, except the one you want.",
+      "haiku": [
+        "All that can be said",
+        "is already on a shelf",
+        "Nobody has looked"
+      ],
       "description": "A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.",
       "prompt": "The Library, seen from its highest gallery: a hexagonal well without a floor, arch upon arch of books going down into gold mist, a lamp breathing in every bay, a stair wound round each corner, one bridge without a railing across the void, and above the rim the real sky.",
       "music": [
@@ -14,6 +20,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -46,13 +60,19 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "22cc9ee83e2bc382dd994a2d483793d1c8ab9f0c46d7f17f3e295ceabb9e6f89"
+      "hash": "f52cdd16a26a61f13184e0a272280ecdce8d36a4d750e42cb14788fa05cf1cd8"
     },
     {
       "id": "brutalist",
       "name": "Rain quarter",
-      "description": "Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.",
-      "prompt": "gloomy nocturnal brutalist city skyline under the real sky, stepped raw concrete apartment blocks, solitary warm lit windows, rain-slicked wet avenue reflecting sodium streetlamps and stars",
+      "tagline": "Concrete learns to be gentle.",
+      "haiku": [
+        "Rain on raw concrete",
+        "Every tower has a twin",
+        "asleep in the pool"
+      ],
+      "description": "Raw concrete towers with deep balconies and a bridge on stilts, held upside down by a basin of black water; by day the boards and the rain show in the concrete, and at night some windows stay lit into the small hours.",
+      "prompt": "a brutalist square under the real sky, a stepped tower of raw board-marked concrete with deep balconies, slabs behind it, a raised walkway, a still basin of black water that mirrors it all, solitary warm windows at night",
       "music": [
         "nocturnal",
         "rain",
@@ -60,7 +80,17 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.32,
@@ -92,11 +122,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "90264c03de96953ccbbe566b2f61f87b04b10287a3413e9d9a3f22c1b6b4ec09"
+      "hash": "6bbec957d59a956f1f2543b02f0a686fde4f11f433105409ff74d02013d62844"
     },
     {
       "id": "cathedral",
       "name": "Biomechanical cathedral",
+      "tagline": "Something enormous prayed here.",
+      "haiku": [
+        "Ribs without a heart",
+        "hold up the whole of the night",
+        "Black water listens"
+      ],
       "description": "The ribbed carcass of a nave, standing in still black water under the real sky: bone worn to ivory on its backs, dark and polished within. One lamp after dark.",
       "prompt": "a cathedral grown from bone and chrome, its ribs open to the sky",
       "music": [
@@ -106,6 +142,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -138,11 +182,144 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "62098740f55829205cd62c29ee6bbbe0e7e0d5b6dd20d5b7eac2ab84079d8841"
+      "hash": "0cf693e627afa86445575ec8922b5d56783b73f944966a7a5ef437407e7d3d14"
+    },
+    {
+      "id": "cyclical",
+      "name": "The cyclical night",
+      "tagline": "You have been here before.",
+      "haiku": [
+        "The wheel comes around",
+        "The candle is lit again",
+        "by the same small flame"
+      ],
+      "description": "A night that comes round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.",
+      "prompt": "A night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, a carved wooden horse in a red hat before a warm lit window, a hexagon of cracked gold leaf on scratched grey and black blocks splashed with red, and below them a slow sea of amber cloud under a drifting field of stars.",
+      "music": [
+        "warm",
+        "strange",
+        "nocturnal"
+      ],
+      "tier": 1,
+      "calmFps": 12,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.34,
+          "fov": 0.44,
+          "safe": [
+            [
+              0.06,
+              0.12
+            ],
+            [
+              0.7,
+              0.12
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.36,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.07
+            ],
+            [
+              0.08,
+              0.74
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "76660cc8fc31523b0f2304cd9841df0896b0ac6a3bc4a260f7b40e6c561d0439"
+    },
+    {
+      "id": "doorway",
+      "name": "The lit doorway",
+      "tagline": "Somebody is still up.",
+      "haiku": [
+        "Cold van, frosted glass",
+        "across the road one white door",
+        "keeps its light for you"
+      ],
+      "description": "A terrace of brick houses with pale stone at every corner, seen from across the road: one white door stands in the light of its porch, a pale van is parked before it, a road cone waits at the kerb, and the trunk of a tree leans in on our side.",
+      "prompt": "From a friend's painting of a street at night: a terrace of ochre brick houses with pale stone blocks around bay and sash windows, some blinds glowing, some rooms dark, one white door brightly lit beside a dark blue one, gate piers with stone balls, a hedge, railings, a pale old camper van parked at the kerb with small lights inside, one orange and white road cone, a white line on the road, and a dark tree trunk leaning across the near side.",
+      "music": [
+        "nocturnal",
+        "still",
+        "warm"
+      ],
+      "tier": 1,
+      "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "cat",
+          "z": 10.5,
+          "eye": 1.6,
+          "lamp": 0.7,
+          "back": "left"
+        },
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.26,
+          "fov": 0.42,
+          "safe": [
+            [
+              0.06,
+              0.12
+            ],
+            [
+              0.06,
+              0.74
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.2,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.07
+            ],
+            [
+              0.08,
+              0.74
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "b1394e7621150f8c3f8bc2bc34697c51215474058b1c525d51f820d901e6dd8c"
     },
     {
       "id": "forking",
       "name": "The garden of forking paths",
+      "tagline": "Take both.",
+      "haiku": [
+        "At the fork I stopped",
+        "Somewhere I am still walking",
+        "down the other path"
+      ],
       "description": "One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.",
       "prompt": "a garden where the path forks and forks toward the horizon, under tall trees, lit by lanterns at dusk",
       "music": [
@@ -152,6 +329,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -184,13 +369,19 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "595e9199543238e586b3b9fca7830d8d1063df550339486cd108f4003e98c739"
+      "hash": "c4a0de4920060095f836e080d59ed8eae3685f8c28a60e8ecf2c52f152102a69"
     },
     {
       "id": "foundry",
       "name": "The steam works",
-      "description": "A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.",
-      "prompt": "Eraserhead-like monochrome industrial yard, wet brick factory roofs, tall riveted smokestacks venting slow steam into the real sky, cracked concrete puddles reflecting a solitary warm work lamp at night",
+      "tagline": "The night shift never ended.",
+      "haiku": [
+        "Nobody clocks out",
+        "The chimneys go on making",
+        "clouds for the morning"
+      ],
+      "description": "A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.",
+      "prompt": "an old brick works under the real sky, bottle kilns, a hall with a saw-tooth roof and tall arched windows, three chimneys breathing steam, pipes on trestles, rails and puddles in the yard, furnace light and one tungsten lamp after dark",
       "music": [
         "nocturnal",
         "strange",
@@ -198,7 +389,17 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.34,
@@ -230,11 +431,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "f16fbe123df3490ef85548686c0c6b692db1148b8c672f4be11fed4e2d5d05e1"
+      "hash": "28f7fbc2305d7b8686568b045b76914937c80f587334e61fe08eb8fc5bc147ac"
     },
     {
       "id": "garden",
       "name": "Molecule garden",
+      "tagline": "Small things, grown large.",
+      "haiku": [
+        "On a stem of glass",
+        "one blossom keeps a small light",
+        "and tells nobody"
+      ],
       "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light; none ever holds the Moon.",
       "prompt": "a garden of crystalline stems whose blossoms are lattices of glass",
       "music": [
@@ -244,6 +451,14 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -276,11 +491,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "0dc6a3d3671e42b52c9776f443bbffdf0df48d2119a9f63344283c3213010c56"
+      "hash": "c9ab3d30ae8882165917397fef2eab30d981d55fb9f35c5955711a79a71cb842"
     },
     {
       "id": "lake",
       "name": "Lake of stars",
+      "tagline": "The sky, twice.",
+      "haiku": [
+        "Still water, old firs",
+        "a star falls and from below",
+        "one rises to it"
+      ],
       "description": "Still water that holds the real sky, star for star, under old firs. One fir stands alone on a rock in the open water; on the far shore, one lit window.",
       "prompt": "a lake of stars under old firs",
       "music": [
@@ -290,6 +511,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -322,11 +551,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "a23aca1ed2c3e7ea13ac260e0bb6f26c94d794206a5a5ffe5decebdf86de6d6e"
+      "hash": "46c7b0c6c80266cfb20e1c2ff62540bdc7517674c0eaf35d4a6412be459c6ea5"
     },
     {
       "id": "neurons",
       "name": "Neuron forest",
+      "tagline": "A forest, thinking.",
+      "haiku": [
+        "Dusk. A thought sets out",
+        "branch to branch across the dark",
+        "and comes back as two"
+      ],
       "description": "Trees that are neurons, thinking slowly. After dark you can watch a thought travel.",
       "prompt": "a forest whose trees are neurons, thinking slowly under the stars",
       "music": [
@@ -336,6 +571,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 12,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": {
         "size": [
           2048,
@@ -374,11 +617,17 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "58d73e7238e7b425f43c91d00a5c17c6102013ef440fef74d669ea9b6e248659"
+      "hash": "4e29de5589d787cca86cac683804c6ee705245c6425b6eb604e120257829bc11"
     },
     {
       "id": "playa",
       "name": "Uqbar",
+      "tagline": "It exists because someone described it.",
+      "haiku": [
+        "Flat to the world’s edge",
+        "one dome and its slow shadow",
+        "tell the time of day"
+      ],
       "description": "A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.",
       "prompt": "a geodesic dome alone on a dry lake bed at dusk, its shadow drawn on the dust, one fire inside",
       "music": [
@@ -388,6 +637,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 4,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -420,11 +677,79 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "7ffc3f4c21abb589aea7ea445aea43867b6f66901f05a4cb0c6355ae13c4505d"
+      "hash": "0abb99b136c31a28d665eef8ac486a85b695817bee66edb9d7425990b2b87d27"
+    },
+    {
+      "id": "playground",
+      "name": "The playground",
+      "tagline": "The world you were born in no longer exists.",
+      "haiku": [
+        "Nobody called them",
+        "in from play. The birches came",
+        "and stood in the yard"
+      ],
+      "description": "A children's playground in a town by Chernobyl that was left in one afternoon: a swing with one good seat, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.",
+      "prompt": "A children's playground in Chernobyl. The world you were born in no longer exists.",
+      "music": [
+        "still",
+        "nocturnal",
+        "vast"
+      ],
+      "tier": 1,
+      "calmFps": 2,
+      "visitors": [
+        {
+          "kind": "fox",
+          "z": 9.5,
+          "eye": 1.55
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.3,
+          "fov": 0.42,
+          "safe": [
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.06,
+              0.8
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.3,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.07
+            ],
+            [
+              0.08,
+              0.82
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "07ad20596e366de4f797baa3e79028e32cd52409fbbca38a6cafbdffec83b367"
     },
     {
       "id": "rotorelief",
       "name": "The wheel over the sea",
+      "tagline": "Look long enough and it turns.",
+      "haiku": [
+        "Rings about the Sun",
+        "No two of them share a heart",
+        "The sea holds them all"
+      ],
       "description": "A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.",
       "prompt": "A still sea; around the low Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning so slowly that they seem to breathe.",
       "music": [
@@ -434,6 +759,14 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
+      "visitors": [
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -466,13 +799,19 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "575461bd2d887106250c761b6e5cce162ad0e83800a5f5987c45cb4ec557671f"
+      "hash": "177ee49b1f7de8f9501cc98f9aa67a7f13a56860da66a5b0545e4592cbfa3618"
     },
     {
       "id": "village",
       "name": "Hearth lane",
-      "description": "A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.",
-      "prompt": "quiet alpine European village at dusk under the real stars, pitched slate roofs, dark valley ridge, stone church spire, cobblestone lane glistening softly, warm amber hearth windows glowing through evening mist",
+      "tagline": "Everyone is home.",
+      "haiku": [
+        "Smoke from each chimney",
+        "Somebody stirs a supper",
+        "behind yellow glass"
+      ],
+      "description": "A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.",
+      "prompt": "a village street under the real sky, half-timbered plaster cottages in warm colours, tiled gable roofs, a church spire at the end of the lane, cobblestones, green hills behind, hearth windows and door lanterns lit after dusk",
       "music": [
         "still",
         "nocturnal",
@@ -480,7 +819,24 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "visitors": [
+        {
+          "kind": "cat",
+          "z": 7.6,
+          "eye": 1.7,
+          "lamp": 0.8,
+          "back": "right"
+        },
+        {
+          "kind": "plane"
+        },
+        {
+          "kind": "birds"
+        }
+      ],
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.36,
@@ -512,7 +868,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "9728ea2dd47b20118d75589f72bbf8de41c9b78d8730832317155ecb19342124"
+      "hash": "439c1fd0433bcf4c0a1adec2f146ffb81c477e88a9c4c9d395f80e4b3d33805b"
     }
   ]
 };

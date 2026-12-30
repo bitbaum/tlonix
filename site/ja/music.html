@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音楽 · Tlonix</title>
+<meta name="description" content="Tlonixの音楽アプリKlangy：気分を伝えて聴き、相性のよい2枚のレコードを重ね、一文を曲に変えます。自由な録音を、ブラウザでも、スマートフォンでも、デスクトップの専用ウィンドウでも。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="音楽 · Tlonix">
+<meta property="og:description" content="Tlonixの音楽アプリKlangy：気分を伝えて聴き、相性のよい2枚のレコードを重ね、一文を曲に変えます。自由な録音を、ブラウザでも、スマートフォンでも、デスクトップの専用ウィンドウでも。">
+<meta property="og:url" content="https://tlonix.com/ja/music.html">
+<link rel="canonical" href="https://tlonix.com/ja/music.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/music.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/music.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/music.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/music.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/music.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/music.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/music.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/music.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/music.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/music.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/klangy.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これから向かう先</a> · <a href="ja/orbis.html">Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="art record" data-player>
+    <img src="img/klangy/record-1120.webp" srcset="img/klangy/record-720.webp 720w, img/klangy/record-1120.webp 1120w" sizes="(min-width: 1100px) 40vw, 50vh" width="1120" height="1120" alt="">
+    <button type="button" class="pl-play" aria-pressed="false" aria-label="再生"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow"><span>音楽</span><span class="sep" aria-hidden="true"></span><span translate="no">Klangy</span><span class="st st-dev" translate="no">beta</span></p>
+    <h1 id="page-title">気分を伝える。<em>そして聴く。</em></h1>
+    <p class="lede">Klangyは<span data-os></span>の音楽アプリです。自由な録音を聴き、ミックスし、作り変えられます。ブラウザでも、スマートフォンでも、デスクトップの専用ウィンドウでも動きます。</p>
+    <form class="wish" id="wish">
+      <label class="sr" for="wish-words">何を聴きたいですか？</label>
+      <input id="wish-words" type="text" placeholder="雨の夜" maxlength="200" autocomplete="off" enterkeyhint="go">
+      <button type="submit" class="btn primary">聴く</button>
+      <a class="btn" href="https://klangy.orangecat.ch/">Klangyを開く</a>
+    </form>
+    <ul class="wish-ideas" aria-label="アイデア">
+      <li><a class="chip" href="https://klangy.orangecat.ch/">眠りにつく</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">星を眺める</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">夜のドライブ</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">踊る</a></li>
+    </ul>
+    <p class="wish-along" id="wish-along" hidden><span>ここにプレイリストや曲を保存しています。</span> <button type="button" class="btn small">Klangyに移す</button></p>
+  </div>
+</section>
+
+<section id="listen" aria-labelledby="listen-title" data-index="聴く">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">聴く</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="listen-title">名前ではなく、<span class="soft">気分で見つける。</span></h2>
+    <p class="intro reveal">レコード上の光の一つひとつが曲です。穏やかな曲は中央に、活気のある曲は縁にあります。気分を言葉で伝えるか、それらしい場所でレコードに触れてください。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/listen.webp" width="1280" height="800" alt="「雨の夜」を頼まれたKlangy：左に12曲、右にはすべての録音に光が灯るレコードがあり、12曲が線で結ばれています。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>自分の言葉で</b><span>「Gesualdoのような暗いもの」「友人との夕食」「ジム用の音楽」。Klangyはひとまとまりの曲を組み、あなたの文から何を聞き取ったかを伝えます。</span></li>
+      <li><b>すべての演奏家と作曲家</b><span>SatieがSatieらしく聞こえるのはなぜでしょう？各アーティストと各曲のページがそれを数値で示し、それが聴き取れる箇所を再生します。</span></li>
+      <li><b>プレイリスト</b><span>曲をドラッグして入れ、上下に動かすか、Klangyに最適な順を任せます。アカウントがあれば、すべての端末で使えます。</span></li>
+      <li><b>あなたの好み</b><span>残した曲と飛ばした曲から、Klangyは次に何をすすめるかを学びます。その情報はブラウザ内にとどまります。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="mix" aria-labelledby="mix-title" data-index="ミックス">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">ミックス</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="mix-title">2枚のレコードを、<span class="soft">ぴたりと合わせる。</span></h2>
+    <p class="intro reveal">曲をかけると、Klangyが何が合うか、そしてその理由を教えます。音、ビート、互いに残す余白です。まだ合わないものは、合うようにします。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/mix.webp" width="1280" height="800" alt="Klangyの2枚のレコード：左はChopinの夜想曲、右はSatieの『ジムノペディ』第1番。それぞれの下に8つのエフェクトがあり、間にスライダーがあります。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>エフェクト</b><span>エコー、歪み、水中、古いラジオ、スロー。パッドを押している間だけ聞こえ、離すと消えます。</span></li>
+      <li><b>自分の言葉で</b><span>「もっとゆっくり」「ビートを足して」「タンゴ風に」。レコードの下に、してほしいことを書きます。</span></li>
+      <li><b>一方からもう一方へ</b><span>ブレンド、ドロップ、エコーアウト、スピンバック。一度押せば、ビートに合わせて切り替わります。</span></li>
+      <li><b>手で操作</b><span>マウス、キー、指、接続したDJコントローラーで。Klangyに自動でミックスさせることもできます。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="make" aria-labelledby="make-title" data-index="作る">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">作る</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="make-title">一文が<span class="soft">曲になります。</span></h2>
+    <p class="intro reveal">「ローファイビートのジムノペディ」「暗いワルツ」「Satieのような新しい曲」。Klangyはそれを書いて、すぐに再生します。どの部分も自由に変えられます。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/make.webp" width="1280" height="800" alt="Klangyの「作る」ページ：Satieの『ジムノペディ』第1番をローファイビートにしたもの。ドラムはレコード上の点で描かれ、左にスタイル、右に各パートのスライダーがあります。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>スタイル</b><span>アンビエントやジャングルから、ラグタイム、タンゴ、教会オルガンまで。別のものを押すと、同じ音楽が別のものになります。</span></li>
+      <li><b>すべてのパート</b><span>ドラム、ベース、コード、メロディはそれぞれ音量を持ち、サイコロで別のバージョンを出せます。レコードに触れて自分でビートを作ることもできます。</span></li>
+      <li><b>一緒に演奏</b><span>コンピュータのキーや接続した鍵盤で。どのキーも合う音になります。歌えば、声も加わります。</span></li>
+      <li><b>保存する</b><span>曲を音声ファイルとして保存するか、ほかのソフト用に各パートを個別に保存します。リンクで共有することもできます。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="desktop" aria-labelledby="desktop-title" data-index="デスクトップで">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">デスクトップで</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="desktop-title">システムの一部です。<span class="soft">一度再生したものは、インターネットなしで再生できます。</span></h2>
+    <p class="intro reveal"><span data-os></span>では、Klangyは専用のウィンドウを持ち、コンピュータ自身のディスクから起動します。<a href="ja/guide.html" data-guide-name>Virgil</a>に落ち着く曲や、気分をもとにした新しい曲を頼むと、Klangyが再生します。</p>
+    <ul class="statlist reveal">
+      <li><span>録音</span><span class="quiet">一度取得し、以後はコンピュータに保存</span></li>
+      <li><span>作ったもの、そこに入れた自分の声</span><span class="quiet">コンピュータにとどまります</span></li>
+      <li><span>鍵盤やDJコントローラー</span><span class="quiet">接続すれば認識されます</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="free" aria-labelledby="free-title" data-index="自由な音楽">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">自由な音楽</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="free-title">自由に聴き、共有し、<span class="soft">作り変えられます。</span></h2>
+    <p class="intro reveal">すべての録音はパブリックドメインか自由なライセンスのもので、誰が演奏し、どこから来たかを示しています（<a href="audio/CREDITS.txt">すべてのクレジット</a>）。Klangy自体はMIT Licenceのオープンソースです。</p>
+    <div class="cta reveal"><a class="btn primary" href="https://klangy.orangecat.ch/">Klangyを開く</a> <a class="btn" href="https://github.com/bitbaum/klangy">コードを読む</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

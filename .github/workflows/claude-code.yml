@@ -8,8 +8,9 @@ name: Claude Code
 #
 # Every two hours: if Anthropic's latest is newer, take its manifest, build
 # the package from it (the download must match the manifest's checksum and
-# the binary must say the new version), and commit it to main. Nothing else
-# changes in that commit, and the build here is its check.
+# the binary must say the new version), and commit it to main. The build here
+# is its check. Klangy's newest player goes along in the same commit, so that
+# keeping it fresh costs no run of its own.
 on:
   schedule:
     - cron: "23 */2 * * *"
@@ -65,13 +66,25 @@ jobs:
           "$out/bin/claude" --version | tee version
           grep -qF "${{ steps.check.outputs.latest }}" version
 
+      # One that does not build stays away, and Claude Code goes on without it.
+      - name: Klangy's newest player with it
+        if: steps.check.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          if ! { bash music/nix/newest.sh && nix build .#music --no-link -L; }; then
+            echo "::warning::Klangy's newest player was not taken; the one before stays"
+            git checkout -- music/nix/player.json
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Commit it
         if: steps.check.outputs.new == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add distro/pkgs/claude-code/manifest.json
+          git add distro/pkgs/claude-code/manifest.json music/nix/player.json
           git commit -m "chore(claude-code): ${{ steps.check.outputs.current }} -> ${{ steps.check.outputs.latest }}"
           git pull --rebase origin main
           git push origin HEAD:main

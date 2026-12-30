@@ -1,0 +1,79 @@
+{
+  "id": "your-plan-first",
+  "at": "2026-12-28T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The plan you already pay for comes first",
+      "body": [
+        "<p>If you pay for ChatGPT, Virgil can now think with that plan. Under Models, press “Continue with ChatGPT” and say yes in your browser: no key, and nothing extra is billed for an answer. In ChatGPT's settings you decide how much of the plan he may take.</p>",
+        "<p>If a computer is set up with both your Claude Code on a plan and a key that pays for each answer, the plan is now asked first. A model on the computer itself still goes before both.</p>",
+        "<p>And if a key is about to pay for a World although you have a plan, he says so, with a button to use the plan.</p>"
+      ]
+    },
+    "de": {
+      "title": "Das Abo, das Sie schon bezahlen, kommt zuerst",
+      "body": [
+        "<p>Wenn Sie ChatGPT bezahlen, kann Virgil jetzt mit diesem Abo denken. Drücken Sie unter Models «Continue with ChatGPT» und sagen Sie im Browser Ja: kein Key, und für eine Antwort wird nichts zusätzlich berechnet. In den Einstellungen von ChatGPT bestimmen Sie, wie viel vom Abo er nehmen darf.</p>",
+        "<p>Hat ein Computer beides, Ihr Claude Code mit Abo und einen Key, der für jede Antwort zahlt, wird jetzt zuerst das Abo gefragt. Ein Modell auf dem Computer selbst kommt weiterhin vor beiden.</p>",
+        "<p>Und wenn ein Key eine Welt bezahlen würde, obwohl Sie ein Abo haben, sagt er es, mit einem Knopf für das Abo.</p>"
+      ]
+    },
+    "es": {
+      "title": "Primero, el plan que ya pagas",
+      "body": [
+        "<p>Si pagas ChatGPT, Virgil ya puede pensar con ese plan. En Models, pulsa «Continue with ChatGPT» y di que sí en tu navegador: sin clave, y sin cobrar nada aparte por una respuesta. En los ajustes de ChatGPT decides cuánto del plan puede usar.</p>",
+        "<p>Si una computadora tiene tu Claude Code con un plan y también una clave que paga cada respuesta, ahora se pregunta primero al plan. Un modelo en la propia computadora sigue yendo antes que ambos.</p>",
+        "<p>Y si una clave va a pagar un mundo aunque tengas un plan, te lo dice, con un botón para usar el plan.</p>"
+      ]
+    },
+    "fr": {
+      "title": "D'abord l'abonnement que vous payez déjà",
+      "body": [
+        "<p>Si vous payez ChatGPT, Virgil peut maintenant réfléchir avec cet abonnement. Sous Models, appuyez sur « Continue with ChatGPT » et dites oui dans votre navigateur : pas de clé, et rien n'est facturé en plus pour une réponse. Dans les réglages de ChatGPT, vous décidez quelle part de l'abonnement il peut prendre.</p>",
+        "<p>Si un ordinateur a à la fois votre Claude Code avec un abonnement et une clé qui paie chaque réponse, l'abonnement est maintenant interrogé en premier. Un modèle sur l'ordinateur même passe toujours avant les deux.</p>",
+        "<p>Et si une clé s'apprête à payer un monde alors que vous avez un abonnement, il le dit, avec un bouton pour utiliser l'abonnement.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Primeiro, o plano que você já paga",
+      "body": [
+        "<p>Se você paga o ChatGPT, o Virgil agora pode pensar com esse plano. Em Models, aperte “Continue with ChatGPT” e diga sim no navegador: sem chave, e nada é cobrado à parte por uma resposta. Nas configurações do ChatGPT você decide quanto do plano ele pode usar.</p>",
+        "<p>Se um computador tem o seu Claude Code com um plano e também uma chave que paga cada resposta, agora o plano é consultado primeiro. Um modelo no próprio computador continua vindo antes dos dois.</p>",
+        "<p>E se uma chave for pagar um mundo embora você tenha um plano, ele avisa, com um botão para usar o plano.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Сначала подписка, которую вы уже оплачиваете",
+      "body": [
+        "<p>Если вы платите за ChatGPT, Virgil теперь может думать с этой подпиской. В разделе Models нажмите «Continue with ChatGPT» и скажите «да» в браузере: без ключа, и за ответ ничего дополнительно не списывается. В настройках ChatGPT вы решаете, какую часть подписки он может брать.</p>",
+        "<p>Если на компьютере есть и ваш Claude Code с подпиской, и ключ, который платит за каждый ответ, теперь сначала спрашивают подписку. Модель на самом компьютере по-прежнему идёт раньше обоих.</p>",
+        "<p>А если ключ собирается платить за Мир, хотя у вас есть подписка, он скажет об этом и предложит кнопку для подписки.</p>"
+      ]
+    },
+    "ja": {
+      "title": "すでに支払っているプランを先に",
+      "body": [
+        "<p>ChatGPTに料金を払っているなら、Virgilはそのプランで考えられるようになりました。Modelsで「Continue with ChatGPT」を押し、ブラウザーで「はい」と答えるだけです。キーは不要で、回答ごとの追加請求もありません。プランのどれだけを使ってよいかは、ChatGPTの設定で決められます。</p>",
+        "<p>プランで使うClaude Codeと、回答ごとに支払うキーの両方が設定されたコンピューターでは、プランを先に使うようになりました。コンピューター上のモデルは、これまでどおり両方より先です。</p>",
+        "<p>プランがあるのにキーでワールドの代金を払おうとしているときは、それを伝え、プランを使うボタンを出します。</p>"
+      ]
+    },
+    "zh": {
+      "title": "先用你已经付费的套餐",
+      "body": [
+        "<p>如果你在为 ChatGPT 付费，Virgil 现在可以用这个套餐来思考。在 Models 里按“Continue with ChatGPT”，然后在浏览器里同意：不需要密钥，回答也不会另外收费。他最多能用多少套餐额度，由你在 ChatGPT 的设置里决定。</p>",
+        "<p>如果一台电脑既有使用套餐的 Claude Code，又有按每次回答付费的密钥，现在会先用套餐。电脑本机上的模型仍然排在两者之前。</p>",
+        "<p>如果你明明有套餐，却要用密钥为一个世界付费，他会告诉你，并给出改用套餐的按钮。</p>"
+      ]
+    },
+    "ko": {
+      "title": "이미 돈을 내고 있는 요금제가 먼저",
+      "body": [
+        "<p>ChatGPT 요금을 내고 있다면 이제 Virgil이 그 요금제로 생각할 수 있습니다. Models에서 “Continue with ChatGPT”를 누르고 브라우저에서 동의하면 됩니다. 키가 필요 없고, 답변마다 따로 청구되지 않습니다. 요금제를 얼마나 쓰게 할지는 ChatGPT 설정에서 정합니다.</p>",
+        "<p>요금제로 쓰는 Claude Code와 답변마다 돈을 내는 키가 모두 설정된 컴퓨터에서는 이제 요금제에 먼저 묻습니다. 컴퓨터에 있는 모델은 여전히 둘보다 먼저입니다.</p>",
+        "<p>요금제가 있는데도 키로 월드 비용을 내려고 하면, 그는 그렇다고 말하고 요금제를 쓰는 버튼을 보여 줍니다.</p>"
+      ]
+    }
+  }
+}

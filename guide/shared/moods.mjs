@@ -22,7 +22,7 @@ const MOOD_WORDS_I18N = {
   es: ["un", "una", "poco", "mas", "el", "la", "los", "las", "algo", "como", "hazlo", "por", "favor", "y"],
   pt: ["um", "uma", "pouco", "mais", "o", "os", "as", "algo", "como", "deixa", "faz", "por", "favor", "e"],
 };
-const STOP_ALL = [...MOOD_WORDS, ...Object.values(MOOD_WORDS_I18N).flat()];
+export const STOP_ALL = [...MOOD_WORDS, ...Object.values(MOOD_WORDS_I18N).flat()];
 export const LEVEL_STEP = 1 / 3;
 export const LEVELS = { min: LEVEL_STEP, max: 1 + 2 * LEVEL_STEP };
 

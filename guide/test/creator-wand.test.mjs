@@ -1,5 +1,5 @@
-// Creator-wand capabilities: all 11 Worlds + today/none aliases, desktop look,
-// Listening Room, declarative terminal switching, curated searchable creator
+// Creator-wand capabilities: all 14 Worlds + today/none aliases, desktop look,
+// Klangy, declarative terminal switching, curated searchable creator
 // app catalogue, strict nixpkgs validation, search_apps & list_worlds tools,
 // and dual global shortcuts (Meta+Space + Ctrl+.).
 import { test } from "node:test";
@@ -19,13 +19,13 @@ import { runTool } from "../server/model/tools.mjs";
 const cat = loadCatalogue();
 const moods = loadMoods(cat);
 
-test("Worlds support all 11 Worlds plus today/none aliases and desktop look choices", () => {
+test("Worlds support all 14 Worlds plus today/none aliases and desktop look choices", () => {
   const world = cat.byId.get("world");
   assert.equal(validate(world, "today"), "auto");
   assert.equal(validate(world, "auto"), "auto");
   assert.equal(validate(world, "none"), "drawn");
   assert.equal(validate(world, "drawn"), "drawn");
-  for (const id of ["babel", "brutalist", "cathedral", "forking", "foundry", "garden", "lake", "neurons", "playa", "rotorelief", "village"]) {
+  for (const id of ["babel", "brutalist", "cathedral", "cyclical", "doorway", "forking", "foundry", "garden", "lake", "neurons", "playa", "playground", "rotorelief", "village"]) {
     assert.equal(validate(world, id), id);
   }
   const look = cat.byId.get("wallpaperLook");
@@ -34,8 +34,9 @@ test("Worlds support all 11 Worlds plus today/none aliases and desktop look choi
   }
 });
 
-test("Listening Room and Terminal are first-class catalogue commands", () => {
+test("Klangy and Terminal are first-class catalogue commands", () => {
   assert.equal(match(cat.settings, "open listening room", { limit: 1 })[0]?.setting.id, "listeningRoom");
+  assert.equal(match(cat.settings, "open klangy", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(match(cat.settings, "play music", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(validate(cat.byId.get("listeningRoom"), "open"), "open");
   assert.equal(cat.byId.get("listeningRoom").keep, false);
@@ -147,7 +148,7 @@ test("search_apps and list_worlds tools work end-to-end", async () => {
   const worlds = await runTool("list_worlds", {}, ctx);
   assert.equal(worlds.currentWorld, "brutalist");
   assert.equal(worlds.currentLook, "calm");
-  assert.equal(worlds.worlds.length, 13); // 11 Worlds + auto + drawn
+  assert.equal(worlds.worlds.length, 16); // 14 Worlds + auto + drawn
   assert.deepEqual(worlds.aliases, { today: "auto", none: "drawn" });
 });
 
@@ -158,10 +159,23 @@ test("kwin-guide.js registers typing, alternate and speak shortcuts", () => {
   assert.match(js, /@@LISTEN_SHORTCUT@@/);
   assert.match(js, /Listen/);
   const calls = js.match(/registerShortcut\(/g) || [];
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
+  assert.match(js, /@@KEYS@@/);
 });
 
 test("an app is known by its name or by the name people use for it, and nothing else is one", () => {
   for (const yes of ["Telegram", "telegram", "whatsapp", "photoshop", "word", "Tor Browser"]) assert.ok(isAppName(yes), yes);
   for (const no of ["", "help", "me a coffee", "tele", "bigger text"]) assert.ok(!isAppName(no), no);
+});
+
+test("a sentence that names no app offers none, and one that says what it is for does", () => {
+  for (const q of ["What changes, and when?", "why is it slow?", "how are you today", "what is in this letter?", "make it bigger", "can you help me with this file", "warum ist das so langsam?", "pourquoi est-ce que tu ne fais pas ça", "¿qué hay de nuevo?"]) assert.deepEqual(searchApps(q).map((a) => a.name), [], q);
+  const first = (q) => searchApps(q, { limit: 2 }).map((a) => a.name);
+  assert.ok(first("find me something to edit photos").includes("GIMP"));
+  assert.ok(first("video editor").includes("Kdenlive"));
+  assert.ok(first("read my email").includes("Thunderbird"));
+  assert.equal(first("write a letter")[0], "LibreOffice");
+  assert.deepEqual(first("tele")[0], "Telegram");
+  assert.ok(first("office").includes("LibreOffice"));
+  assert.ok(first("go").includes("Go"), "an app called by a small word is found by it alone");
 });

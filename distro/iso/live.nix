@@ -13,19 +13,54 @@
   self,
   nixpkgs,
   installer,
-  # A machine as the installer leaves it (installed.nix), evaluated.
+  # A machine as the installer leaves it (installed.nix), evaluated; and the
+  # same with the newest Linux, as it is left from the menu's second line.
   installed,
+  installedNewest,
   # The emblem and the logo, drawn (art.nix).
   art,
   ...
 }:
 
 let
-  version = "0.2.0-preview";
-  # Both speech models: English is on an English machine already; a person
-  # who chooses another language at install needs the multilingual one, and
-  # installing has no network.
-  whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
+  version = "0.3.0-preview";
+
+  # Everything such a machine is built from.
+  builtFrom =
+    machine:
+    [
+      # The machine, whole: every program on it is on the stick already.
+      machine.system.build.toplevel
+      # And what is put together anew for each computer, because it holds that
+      # computer's names and hardware: the system itself, its /etc, the first
+      # thing the kernel starts (which unlocks the disk), the kernel modules
+      # that go with it, and the languages you chose.
+      machine.system.build.toplevel.inputDerivation
+      machine.system.build.etc.inputDerivation
+      machine.system.build.initialRamdisk.inputDerivation
+      machine.system.build.modulesClosure.inputDerivation
+      machine.i18n.glibcLocales.inputDerivation
+      # The programs it offers, gathered in one place (the languages are among
+      # them, so this differs too).
+      machine.system.path.inputDerivation
+      # Two tools those steps use one level further down: the message bus's
+      # settings are put together with the first, folders of units with the
+      # second.
+      pkgs.libxslt.bin
+      pkgs.lndir
+    ]
+    # And every one of those programs by itself. One whose files all give way
+    # to another's leaves no trace in the finished machine, and yet the place
+    # is not put together without it: Plasma's own screenshot program, which
+    # ours stands in front of.
+    ++ lib.concatMap (
+      program:
+      map (part: program.${part}) (
+        lib.intersectLists (program.outputs or [ ]) (
+          (program.meta.outputsToInstall or [ "out" ]) ++ machine.environment.extraOutputsToInstall
+        )
+      )
+    ) machine.environment.systemPackages;
 in
 {
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-graphical-base.nix") ];
@@ -34,18 +69,50 @@ in
   # NixOS's image calls itself "installer"; this one is Tlonix, tried.
   system.nixos.variant_id = "tlonix";
 
+  # The stick is not a machine to keep current: it has no description of its own.
+  tlonix.updates.enable = false;
+
+  # Nothing is swept off the stick: its store is in memory, never two
+  # gigabytes free, and what the installer builds from has to stay.
+  nix.gc.automatic = false;
+  nix.optimise.automatic = false;
+  nix.settings.min-free = 0;
+
   # ── The file ────────────────────────────────────────────────────────────
   image.baseName = lib.mkForce "tlonix-${version}-x86_64";
   isoImage.volumeID = "tlonix-${version}";
-  # The menu reads: Tlonix <the NixOS it is built from> (0.2.0-preview: …).
+  # The menu reads: Tlonix <the NixOS it is built from> (0.3.0-preview: …).
   isoImage.appendToMenuLabel = " (${version}: try it, or install it)";
   # The menu the stick starts with is ours: the night's ground, the emblem
   # and the logo, the choices in gold and grey (art.nix). The same ground
-  # stands behind GRUB if it cannot draw the theme, and while the system
-  # starts the screen is black with the emblem and the logo on it.
+  # stands behind GRUB if it cannot draw the theme. While the system starts
+  # the screen is the one an installed machine has (pkgs/start).
   isoImage.grubTheme = "${art}/start-menu";
   isoImage.efiSplashImage = "${art}/start-menu.png";
-  boot.plymouth.logo = "${art}/lockup.png";
+
+  # Two more lines in that menu, for a computer the first one does not suit.
+  # NixOS's own "Options" stay below them.
+  specialisation = {
+    # (About 300 MB of the image: its kernel, modules and two first starts.)
+    # A computer younger than the Linux NixOS stays with for a year. The
+    # installer started from here writes the newest Linux into the machine it
+    # installs (NixOS's job reads the file below for that).
+    newest-linux.configuration = {
+      boot.kernelPackages = pkgs.linuxPackages_latest;
+      boot.supportedFilesystems.zfs = lib.mkForce false; # it follows later
+      environment.etc."nixos-generate-config.conf".text = ''
+        [Defaults]
+        Kernel=latest
+      '';
+      isoImage.appendToMenuLabel = lib.mkForce " (newest Linux, for a computer from this year)";
+    };
+    # The screen stays as the firmware left it and the processor draws: slow,
+    # and there is a picture. Only for trying and installing.
+    plain-graphics.configuration = {
+      boot.kernelParams = [ "nomodeset" ];
+      isoImage.appendToMenuLabel = lib.mkForce " (plain graphics, if the screen stayed black)";
+    };
+  };
 
   # The image is laid out as NixOS lays its own out, which is what makes it
   # start from a USB stick: without the part for older computers (BIOS) it
@@ -98,6 +165,21 @@ in
   };
 
   # Nobody has a password here, so a locked screen would only be in the way.
+  # The installer is dark by day too, and so is its title bar, as Virgil's is
+  # (distro/modules/tlonix.nix).
+  tlonix.desktop.settings.kwinrulesrc = {
+    General = {
+      count = 2;
+      rules = "tlonix-virgil,tlonix-installer";
+    };
+    tlonix-installer = {
+      Description = "The installer: a dark title bar";
+      wmclass = "calamares";
+      wmclassmatch = 2; # a part of it
+      decocolor = "TlonixNight";
+      decocolorrule = 2;
+    };
+  };
   tlonix.desktop.settings.kscreenlockerrc.Daemon = {
     Autolock = false;
     LockOnResume = false;
@@ -141,27 +223,9 @@ in
   system.extraDependencies = [
     nixpkgs.outPath
     self.outPath
-
-    # Such a machine, whole: every program on it is on the stick already.
-    installed.system.build.toplevel
-    # And what is put together anew for each computer, because it holds that
-    # computer's names and hardware: the system itself, its /etc, the first
-    # thing the kernel starts (which unlocks the disk), the kernel modules
-    # that go with it, and the languages you chose.
-    installed.system.build.toplevel.inputDerivation
-    installed.system.build.etc.inputDerivation
-    installed.system.build.initialRamdisk.inputDerivation
-    installed.system.build.modulesClosure.inputDerivation
-    installed.i18n.glibcLocales.inputDerivation
-    # The programs it offers, gathered in one place (the languages are among
-    # them, so this differs too).
-    installed.system.path.inputDerivation
-    # Two tools those steps use one level further down: the message bus's
-    # settings are put together with the first, folders of units with the
-    # second.
-    pkgs.libxslt.bin
-    pkgs.lndir
-    whisperModels.en
-    whisperModels.multilingual
+  ]
+  ++ lib.concatMap builtFrom [
+    installed
+    installedNewest
   ];
 }

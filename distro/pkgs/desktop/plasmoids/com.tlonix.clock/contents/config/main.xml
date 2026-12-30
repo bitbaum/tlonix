@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- The machine's own answer (tlonix.sky.weather.enable) is put here when this is built. -->
+    <entry name="weather" type="Bool"><default>@weather@</default></entry>
+    <!-- Empty (or -1): as the region has it. "c" or "f"; "24" or "12"; 0 is Sunday. -->
+    <entry name="units" type="String"><default></default></entry>
+    <entry name="hours" type="String"><default></default></entry>
+    <entry name="firstDay" type="Int"><default>-1</default></entry>
+    <!-- "Europe/Lisbon", or "Europe/Berlin|Munich" for a city without a zone of its own. -->
+    <entry name="cities" type="StringList"><default></default></entry>
+    <!-- Nobody's news but the person's: empty until they name a source. -->
+    <entry name="news" type="StringList"><default></default></entry>
+  </group>
+</kcfg>

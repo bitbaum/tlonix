@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Worlds · Tlonix</title>
-<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of eleven, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of fourteen, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Worlds · Tlonix">
-<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of eleven, drawn in your browser, and drag the hour through dusk and night.">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of fourteen, drawn in your browser, and drag the hour through dusk and night.">
 <meta property="og:url" content="https://tlonix.com/worlds.html">
 <link rel="canonical" href="https://tlonix.com/worlds.html">
 <!-- i18n: the same page in each language -->
@@ -20,6 +20,10 @@
 <link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/worlds.html">
 <link rel="alternate" hreflang="es" href="https://tlonix.com/es/worlds.html">
 <link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/worlds.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/worlds.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/worlds.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/worlds.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/worlds.html">
 <link rel="alternate" hreflang="x-default" href="https://tlonix.com/worlds.html">
 <meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -48,51 +52,62 @@
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="frontier.html">Frontier</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
-<section class="wstage" aria-labelledby="page-title" data-index="Worlds">
-  <div class="sky" data-sky="stage" aria-hidden="true"></div>
-  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
-  <div class="wintro">
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="Worlds">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
     <p class="eyebrow"><span>Worlds</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">A world beneath your sky. <em>Lit by the real one.</em></h1>
-    <p class="wwhy">Your whole computer is a world you describe. A World here is the small, visible version: a short description that becomes a place, under the real sky.</p>
-    <details class="how"><summary>How?</summary><div class="how-body"><p>Each World here is a small program, written by us, that your browser draws and the real sky lights; a new one comes each day. Changing one by saying it comes next, and making your own after that; both are <span class="st st-plan">planned</span> and not built yet.</p><p>The same way of working already changes the computer itself, for the settings, moods and apps <span data-guide-name>Virgil</span> knows: you say it, <span data-guide-name>Virgil</span> proposes the change to the description, and you keep it or undo it.</p></div></details>
-    <p class="wcap"><span class="wtoday" hidden>Today's World · </span><span class="wcap-line">Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span></p>
+    <p class="lede">Choose a World and step into it. Each is drawn live, under the sky as it is above you now.</p>
+    <details class="how"><summary>How?</summary><div class="how-body"><p>Each World here is a small program, written by us, that your browser draws and the real sky lights; a new one comes each day. On a computer with Tlonix you can have your own: give <span data-guide-name>Virgil</span> a few words or a few pictures, and he makes a World from them, as real or as strange as you like. That <span class="st st-today">works today</span>, with a strong model online. Changing one of ours by saying it is <a class="st st-plan" href="mission.html#rm-world-change">planned</a>.</p><p>The same way of working already changes the computer itself, for the settings, moods and apps <span data-guide-name>Virgil</span> knows: you say it, <span data-guide-name>Virgil</span> proposes the change to the description, and you keep it or undo it.</p></div></details>
+    <ul class="wcards" aria-label="All the Worlds">
+      <li id="w-lake"><a class="wcard" href="worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">Lake of stars</b><span class="wline">The sky, twice.</span><span class="wd" hidden>Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span><span class="wh" hidden>Still water, old firs<br>a star falls and from below<br>one rises to it</span></a></li>
+      <li id="w-playground"><a class="wcard" href="worlds.html#w-playground" data-world="playground"><img src="worlds/playground/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">The playground</b><span class="wline">The world you were born in no longer exists.</span><span class="wd" hidden>A children's playground in a town by Chernobyl that was left in one afternoon: a swing with one good seat, a climbing rocket made of pipes, birches that came up through the asphalt, and a Ferris wheel behind them. No lamp is lit; after dark there are only the stars.</span><span class="wh" hidden>Nobody called them<br>in from play. The birches came<br>and stood in the yard</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">Biomechanical cathedral</b><span class="wline">Something enormous prayed here.</span><span class="wd" hidden>A nave of vertebral ribs, open to the real sky, over a floor of still black water; one lamp after dark.</span><span class="wh" hidden>Ribs without a heart<br>hold up the whole of the night<br>Black water listens</span></a></li>
+      <li id="w-playa"><a class="wcard" href="worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">Uqbar</b><span class="wline">It exists because someone described it.</span><span class="wd" hidden>A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.</span><span class="wh" hidden>Flat to the world’s edge<br>one dome and its slow shadow<br>tell the time of day</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">Neuron forest</b><span class="wline">A forest, thinking.</span><span class="wd" hidden>Trees that are neurons, thinking slowly. After dark you can watch a thought travel.</span><span class="wh" hidden>Dusk. A thought sets out<br>branch to branch across the dark<br>and comes back as two</span></a></li>
+      <li id="w-babel"><a class="wcard" href="worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">The Library of Babel</b><span class="wline">Every book, except the one you want.</span><span class="wd" hidden>A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.</span><span class="wh" hidden>All that can be said<br>is already on a shelf<br>Nobody has looked</span></a></li>
+      <li id="w-garden"><a class="wcard" href="worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Today's World</span><b class="wname">Molecule garden</b><span class="wline">Small things, grown large.</span><span class="wd" hidden>Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light.</span><span class="wh" hidden>On a stem of glass<br>one blossom keeps a small light<br>and tells nobody</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">The wheel over the sea</b><span class="wline">Look long enough and it turns.</span><span class="wd" hidden>A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.</span><span class="wh" hidden>Rings about the Sun<br>No two of them share a heart<br>The sea holds them all</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">The cyclical night</b><span class="wline">You have been here before.</span><span class="wd" hidden>A night that comes round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.</span><span class="wh" hidden>The wheel comes around<br>The candle is lit again<br>by the same small flame</span></a></li>
+      <li id="w-doorway"><a class="wcard" href="worlds.html#w-doorway" data-world="doorway"><img src="worlds/doorway/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">The lit doorway</b><span class="wline">Somebody is still up.</span><span class="wd" hidden>A terrace of brick houses with pale stone at every corner, seen from across the road: one white door stands in the light of its porch, a pale van is parked before it, a road cone waits at the kerb, and the trunk of a tree leans in on our side. After a painting by Anja Dräger.</span><span class="wh" hidden>Cold van, frosted glass<br>across the road one white door<br>keeps its light for you</span></a></li>
+      <li id="w-forking"><a class="wcard" href="worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">The garden of forking paths</b><span class="wline">Take both.</span><span class="wd" hidden>One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.</span><span class="wh" hidden>At the fork I stopped<br>Somewhere I am still walking<br>down the other path</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">The steam works</b><span class="wline">The night shift never ended.</span><span class="wd" hidden>A brick yard with bottle kilns, a hall under a saw-tooth roof and tall chimneys whose steam drifts with the real wind; rails run through the puddles, and after dark the kilns glow and one lamp burns.</span><span class="wh" hidden>Nobody clocks out<br>The chimneys go on making<br>clouds for the morning</span></a></li>
+      <li id="w-village"><a class="wcard" href="worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">Hearth lane</b><span class="wline">Everyone is home.</span><span class="wd" hidden>A village street of coloured plaster cottages under tiled roofs, with a church at its end and hills behind; after dusk the windows are lit, smoke leaves the chimneys, and rain makes the cobbles shine.</span><span class="wh" hidden>Smoke from each chimney<br>Somebody stirs a supper<br>behind yellow glass</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Today's World</span><b class="wname">Rain quarter</b><span class="wline">Concrete learns to be gentle.</span><span class="wd" hidden>Raw concrete towers with deep balconies and a bridge on stilts, held upside down by a basin of black water; by day the boards and the rain show in the concrete, and at night some windows stay lit into the small hours.</span><span class="wh" hidden>Rain on raw concrete<br>Every tower has a twin<br>asleep in the pool</span></a></li>
+    </ul>
+    <p class="wmake"><a href="contribute.html">More are being made. <span>Draw one: a World is a picture and a few lines of code.</span></a></p>
   </div>
-  <p class="wtag" aria-hidden="true">Lake of stars</p>
+</section>
+
+<section class="wstage" aria-label="A World">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <canvas class="wvisit" aria-hidden="true" hidden></canvas>
+  <div class="wintro">
+    <p class="wtoday" hidden>Today's World</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wintro-line"></p>
+    <details class="wmore"><summary>Haiku</summary><p class="wintro-haiku"></p></details>
+    <p class="sr wsee"></p>
+  </div>
+  <p class="wtag" aria-hidden="true"></p>
   <p class="sr" id="wsay" aria-live="polite"></p>
-  <div class="wbar" role="group" aria-label="Worlds and the hour">
-    <button type="button" class="wgrip" aria-expanded="false" aria-controls="wmore" aria-label="More: the hour and all the Worlds"><span aria-hidden="true"></span></button>
-    <div class="wbar-main">
+  <div class="wbar" role="group" aria-label="This World and the hour">
+    <a class="wall" href="worlds.html" aria-label="All the Worlds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>All the Worlds</span></a>
+    <div class="wturn">
       <button type="button" class="wprev wico" aria-label="The World before"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-      <ol class="wstrip" aria-label="Worlds">
-        <li><button type="button" class="wbtn" id="wb-lake" data-world="lake" aria-pressed="false" data-tip="Lake of stars"><b class="wname">Lake of stars</b><span class="wd">Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-neurons" data-world="neurons" aria-pressed="false" data-tip="Neuron forest"><b class="wname">Neuron forest</b><span class="wd">Trees that are neurons, thinking slowly. After dark you can watch a thought travel.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-cathedral" data-world="cathedral" aria-pressed="false" data-tip="Biomechanical cathedral"><b class="wname">Biomechanical cathedral</b><span class="wd">A nave of vertebral ribs, open to the real sky, over a floor of still black water; one lamp after dark.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-garden" data-world="garden" aria-pressed="false" data-tip="Molecule garden"><b class="wname">Molecule garden</b><span class="wd">Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-forking" data-world="forking" aria-pressed="false" data-tip="The garden of forking paths"><b class="wname">The garden of forking paths</b><span class="wd">One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-playa" data-world="playa" aria-pressed="false" data-tip="Uqbar"><b class="wname">Uqbar</b><span class="wd">A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-rotorelief" data-world="rotorelief" aria-pressed="false" data-tip="The wheel over the sea"><b class="wname">The wheel over the sea</b><span class="wd">A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-babel" data-world="babel" aria-pressed="false" data-tip="The Library of Babel"><b class="wname">The Library of Babel</b><span class="wd">A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-foundry" data-world="foundry" aria-pressed="false" data-tip="The steam works"><b class="wname">The steam works</b><span class="wd">A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-brutalist" data-world="brutalist" aria-pressed="false" data-tip="Rain quarter"><b class="wname">Rain quarter</b><span class="wd">Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-village" data-world="village" aria-pressed="false" data-tip="Hearth lane"><b class="wname">Hearth lane</b><span class="wd">A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.</span></button></li>
-      </ol>
+      <p class="wbar-name" aria-hidden="true"></p>
       <button type="button" class="wnext wico" aria-label="The World after"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-      <p class="wbar-name" aria-hidden="true">Lake of stars</p>
     </div>
-    <div class="wmore" id="wmore">
-      <div class="stage-ctl wtime">
-        <p class="stage-when" id="stage-when" aria-live="polite">Now</p>
-        <label><span>Hour</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
-        <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
-        <button type="button" class="btn small primary" id="stage-now">Now</button>
-      </div>
-      <ul class="wlist" aria-label="All the Worlds"></ul>
-      <a class="wmake" href="contribute.html">More are being made. <span>Draw one: a World is a picture and a few lines of code.</span></a>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">Hour</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">Now</p>
+      <button type="button" class="wnow" id="stage-now">Now</button>
     </div>
     <div class="wtools">
       <button type="button" class="weye wico" aria-pressed="false" aria-label="Hide the controls (H)" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
@@ -109,7 +124,7 @@
     <p class="intro reveal">A World is a landscape shown beneath the real sky and lit by it.</p>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The sky is computed for your place and time, and the land takes its light from the same sun and moon: at dusk it warms, at night it goes dark and the lit things in it begin to glow, and in fog it fades into the air. On the desktop there will be one World a day, chosen for you; you can switch to another or bring your own.</p></div></details>
     <p class="intro reveal">Choose one, then drag the hour. Arrow keys and a swipe move between them; H hides the controls and F fills the screen.</p>
-    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The eleven above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>Each World is one fragment shader: a small program your graphics card runs for every pixel of the picture. The sky is handed to it twice, as numbers (where the Sun and the Moon stand, the cloud, the rain) and as the picture already drawn, so still water can hold the real stars. Which World is today's comes from one rule the site and the desktop share, so everyone sees the same one on the same day.</p><p class="eg"><span class="label">Example</span> drag the hour past sunset on Uqbar. The Sun's height drops below the horizon, the dome turns dark against the last light, and the fire inside it is lit.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The fourteen above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>Each World is one fragment shader: a small program your graphics card runs for every pixel of the picture. The sky is handed to it twice, as numbers (where the Sun and the Moon stand, the cloud, the rain) and as the picture already drawn, so still water can hold the real stars. Which World is today's comes from one rule the site and the desktop share, so everyone sees the same one on the same day.</p><p class="eg"><span class="label">Example</span> drag the hour past sunset on Uqbar. The Sun's height drops below the horizon, the dome turns dark against the last light, and the fire inside it is lit.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="The desktop's live wallpaper on a clear July night at 23:30, with no World loaded: the Milky Way along its real plane." width="1600" height="900" loading="lazy">
       <figcaption class="plate-cap">The desktop today: its wallpaper, rendered by its own preview tool with no World loaded, so only the real sky shows. More moments are on <a href="sky.html#desktop">the sky page</a>.</figcaption>
@@ -119,7 +134,7 @@
 
 <section id="days" aria-labelledby="days-title" data-index="Once">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Worlds that come once</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Worlds that come once</span><span class="rule"></span><a class="st st-idea" href="mission.html#rm-worlds-once">idea</a></div>
     <h2 class="title reveal" id="days-title">Some mornings belong to a date.</h2>
     <div class="mission-lines">
       <article class="reveal"><span class="k">For a day</span><p class="small">A World can belong to one date: a solstice, an eclipse, a launch, an anniversary only you know about. It is there that morning and gone the next.</p></article>
@@ -148,7 +163,7 @@ surreal and dreamlike, painterly, rich detail, soft even overcast
 daylight, wide cinematic landscape filling the lower half of the
 image, the entire sky above the horizon is empty plain flat pure
 white, 16:9</pre>
-        <p class="body" data-gap="3">Made with your own image keys, a free generator, a local model, or a hosted model, which is optional. Later the guide makes one on request. Curated Worlds ship with their prompt, model and licence recorded next to the image.</p>
+        <p class="body" data-gap="3">Made with your own image keys, a free generator, a local model, or a hosted model, which is optional. Curated Worlds ship with their prompt, model and licence recorded next to the image.</p>
       </div>
       <div class="reveal">
         <span class="label">One image, never two styles</span>
@@ -161,10 +176,10 @@ white, 16:9</pre>
         </ol>
         <ul class="statlist" data-gap="4">
           <li><span>The engine that relights a World</span><span class="st st-today">works today</span></li>
-          <li><span>The first painted Worlds</span><span class="st st-dev">in development</span></li>
-          <li><span>A picker, and a different World each day</span><span class="st st-dev">in development</span></li>
-          <li><span>Worlds for one date or one event</span><span class="st st-idea">idea</span></li>
-          <li><span>New Worlds in your taste, learned with consent</span><span class="st st-idea">idea</span></li>
+          <li><span>The first painted Worlds</span><span class="st st-today">works today</span></li>
+          <li><span>A picker, and a different World each day</span><span class="st st-today">works today</span></li>
+          <li><span>Worlds for one date or one event</span><a class="st st-idea" href="mission.html#rm-worlds-once">idea</a></li>
+          <li><span>New Worlds in your taste, learned with consent</span><a class="st st-idea" href="mission.html#rm-worlds-taste">idea</a></li>
         </ul>
       </div>
     </div>

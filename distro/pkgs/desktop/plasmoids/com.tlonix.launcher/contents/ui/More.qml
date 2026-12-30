@@ -2,6 +2,7 @@
 // itself offers, and keeping it in the row at the top.
 import QtQuick
 import org.kde.plasma.extras as PlasmaExtras
+import "words.js" as Words
 
 QtObject {
     id: more
@@ -15,8 +16,8 @@ QtObject {
         const add = (text, icon, run) => line.createObject(menu, { text: text, icon: icon, run: run });
         const id = String(entry.favoriteId ?? "");
         if (id && favorites.enabled) {
-            if (favorites.isFavorite(id)) add("Take from my row", "bookmark-remove", () => favorites.removeFavorite(id));
-            else add("Keep in my row", "bookmark-new", () => favorites.addFavorite(id));
+            if (favorites.isFavorite(id)) add(Words.t("Take from my row"), "bookmark-remove", () => favorites.removeFavorite(id));
+            else add(Words.t("Keep in my row"), "bookmark-new", () => favorites.addFavorite(id));
         }
         for (const action of Array.from(entry.actionList ?? [])) {
             if (!action || action.type === "separator" || action.subActions || !action.text) continue;

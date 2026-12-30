@@ -1,0 +1,79 @@
+{
+  "id": "tiles",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Windows by keyboard",
+      "body": [
+        "<p>Press Meta+Alt+T and the windows find their own places: one big, the others beside it, none on top of another. Press it again and they are free. A line of gold shows which window has the keyboard.</p>",
+        "<p>Meta+Alt is for windows. With an arrow you go to the window there. With Shift too, the two swap places. With Ctrl too, the window gets wider, narrower, taller or shorter. Meta+Alt+Return makes this one the big one, Meta+Alt+F lets it float, Meta+Alt+N is the next arrangement.</p>",
+        "<p>The programs have keys too: Meta+Return is the terminal, Meta+Shift+Return the browser, and Meta+K shows every key on your computer. Change them in System Settings. The arranging is done by Krohnkite, a free program by others, with our keys. Tried in virtual machines only.</p>"
+      ]
+    },
+    "de": {
+      "title": "Fenster mit der Tastatur",
+      "body": [
+        "<p>Drück Meta+Alt+T, und die Fenster finden ihren Platz selbst: eins groß, die anderen daneben, keins über dem anderen. Noch einmal, und sie sind wieder frei. Eine goldene Linie zeigt, welches Fenster die Tastatur hat.</p>",
+        "<p>Meta+Alt ist für Fenster. Mit einem Pfeil gehst du zum Fenster in dieser Richtung. Mit Umschalt dazu tauschen die beiden den Platz. Mit Strg dazu wird das Fenster breiter, schmaler, höher oder niedriger. Meta+Alt+Eingabe macht dieses zum großen, Meta+Alt+F lässt es schweben, Meta+Alt+N ist die nächste Anordnung.</p>",
+        "<p>Auch die Programme haben Tasten: Meta+Eingabe ist das Terminal, Meta+Umschalt+Eingabe der Browser, und Meta+K zeigt jede Taste deines Computers. Ändern kannst du sie in den Systemeinstellungen. Das Anordnen macht Krohnkite, ein freies Programm von anderen, mit unseren Tasten. Nur in virtuellen Maschinen erprobt.</p>"
+      ]
+    },
+    "es": {
+      "title": "Las ventanas, con el teclado",
+      "body": [
+        "<p>Pulsa Meta+Alt+T y las ventanas encuentran su sitio solas: una grande, las demás al lado, ninguna encima de otra. Púlsalo otra vez y vuelven a estar libres. Una línea dorada muestra qué ventana tiene el teclado.</p>",
+        "<p>Meta+Alt es para las ventanas. Con una flecha vas a la ventana que está ahí. Si añades Mayús, las dos cambian de sitio. Si añades Ctrl, la ventana se hace más ancha, estrecha, alta o baja. Meta+Alt+Intro convierte esta en la grande, Meta+Alt+F la deja flotar y Meta+Alt+N es la siguiente disposición.</p>",
+        "<p>Los programas también tienen teclas: Meta+Intro es la terminal, Meta+Mayús+Intro el navegador, y Meta+K muestra todas las teclas de tu ordenador. Puedes cambiarlas en las Preferencias del sistema. De ordenar las ventanas se encarga Krohnkite, un programa libre de otras personas, con nuestras teclas. Probado solo en máquinas virtuales.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Les fenêtres au clavier",
+      "body": [
+        "<p>Appuie sur Meta+Alt+T et les fenêtres trouvent leur place toutes seules : une grande, les autres à côté, aucune par-dessus une autre. Encore une fois, et elles sont libres. Une ligne dorée montre quelle fenêtre a le clavier.</p>",
+        "<p>Meta+Alt, c’est pour les fenêtres. Avec une flèche, vous allez à la fenêtre qui est là. Avec Maj en plus, les deux échangent leur place. Avec Ctrl en plus, la fenêtre s’élargit, se rétrécit, grandit ou diminue en hauteur. Meta+Alt+Entrée fait de celle-ci la grande, Meta+Alt+F la laisse flotter, Meta+Alt+N passe à la disposition suivante.</p>",
+        "<p>Les programmes ont aussi leurs touches : Meta+Entrée ouvre le terminal, Meta+Maj+Entrée le navigateur, et Meta+K montre toutes les touches de votre ordinateur. Vous pouvez les changer dans la Configuration du système. C’est Krohnkite, un programme libre fait par d’autres, qui range les fenêtres, avec nos touches. Essayé seulement dans des machines virtuelles.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Janelas pelo teclado",
+      "body": [
+        "<p>Aperte Meta+Alt+T e as janelas encontram seu lugar sozinhas: uma grande, as outras ao lado, nenhuma por cima de outra. Aperte de novo e elas ficam livres. Uma linha dourada mostra qual janela está com o teclado.</p>",
+        "<p>Meta+Alt é para as janelas. Com uma seta, você vai para a janela que está ali. Com Shift junto, as duas trocam de lugar. Com Ctrl junto, a janela fica mais larga, estreita, alta ou baixa. Meta+Alt+Enter faz desta a grande, Meta+Alt+F a deixa flutuar, Meta+Alt+N é o próximo arranjo.</p>",
+        "<p>Os programas também têm teclas: Meta+Enter é o terminal, Meta+Shift+Enter o navegador, e Meta+K mostra todas as teclas do seu computador. Você pode mudá-las nas Configurações do sistema. Quem arruma as janelas é o Krohnkite, um programa livre feito por outras pessoas, com as nossas teclas. Testado só em máquinas virtuais.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Окна с клавиатуры",
+      "body": [
+        "<p>Нажмите Meta+Alt+T, и окна сами найдут свои места: одно большое, остальные рядом, ни одно не поверх другого. Нажмите ещё раз, и они свободны. Золотая линия показывает, какое окно принимает ввод с клавиатуры.</p>",
+        "<p>Meta+Alt — для окон. Со стрелкой вы переходите к окну в ту сторону. Если добавить Shift, окна меняются местами. Если добавить Ctrl, окно становится шире, уже, выше или ниже. Meta+Alt+Return делает это окно главным, Meta+Alt+F отпускает его плавать, Meta+Alt+N — следующая раскладка.</p>",
+        "<p>У программ тоже есть клавиши: Meta+Return — терминал, Meta+Shift+Return — браузер, а Meta+K показывает все клавиши на вашем компьютере. Изменить их можно в «Настройках системы». Расстановкой занимается Krohnkite, бесплатная сторонняя программа, с нашими клавишами. Проверено только в виртуальных машинах.</p>"
+      ]
+    },
+    "ja": {
+      "title": "キーボードでウィンドウ操作",
+      "body": [
+        "<p>Meta+Alt+Tを押すと、ウィンドウが自分の場所を見つけます。1つが大きく、他はその横に、どれも重なりません。もう一度押すと自由になります。金色の線が、キーボード入力を受けているウィンドウを示します。</p>",
+        "<p>Meta+Altはウィンドウ用です。矢印キーでその方向のウィンドウに移ります。Shiftも押すと、2つが入れ替わります。Ctrlも押すと、ウィンドウが広く、狭く、高く、低くなります。Meta+Alt+Returnでこのウィンドウを大きいものにし、Meta+Alt+Fで浮かせ、Meta+Alt+Nで次の配置になります。</p>",
+        "<p>プログラムにもキーがあります。Meta+Returnは端末、Meta+Shift+Returnはブラウザー、Meta+Kでコンピューターの全キーを表示します。システム設定で変更できます。配置は、他の人が作ったフリーのプログラムKrohnkiteが、私たちのキー設定で行います。仮想マシンでのみ試しました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "用键盘管理窗口",
+      "body": [
+        "<p>按 Meta+Alt+T，窗口各自找到位置：一个大的，其他排在旁边，互不重叠。再按一次，它们恢复自由。一条金线标示哪个窗口在接收键盘输入。</p>",
+        "<p>Meta+Alt 用于窗口。加方向键，切到那个方向的窗口。再加 Shift，两个窗口互换位置。再加 Ctrl，窗口变宽、变窄、变高或变矮。Meta+Alt+Return 把当前窗口设为大窗口，Meta+Alt+F 让它浮动，Meta+Alt+N 切换到下一种布局。</p>",
+        "<p>程序也有快捷键：Meta+Return 是终端，Meta+Shift+Return 是浏览器，Meta+K 显示你电脑上的所有快捷键。可在系统设置中更改。排列由 Krohnkite 完成，它是他人制作的免费程序，配上我们的快捷键。只在虚拟机中试过。</p>"
+      ]
+    },
+    "ko": {
+      "title": "키보드로 다루는 창",
+      "body": [
+        "<p>Meta+Alt+T를 누르면 창들이 스스로 자리를 잡습니다. 큰 창 하나, 그 옆에 나머지, 겹치는 창은 없습니다. 다시 누르면 자유로워집니다. 금색 선이 어느 창이 키보드 입력을 받는지 보여 줍니다.</p>",
+        "<p>Meta+Alt는 창을 위한 것입니다. 화살표를 함께 누르면 그 방향의 창으로 이동합니다. Shift를 더하면 두 창의 자리가 바뀝니다. Ctrl을 더하면 창이 넓어지거나 좁아지고, 길어지거나 짧아집니다. Meta+Alt+Return은 이 창을 큰 창으로 만들고, Meta+Alt+F는 띄우며, Meta+Alt+N은 다음 배치입니다.</p>",
+        "<p>프로그램에도 키가 있습니다. Meta+Return은 터미널, Meta+Shift+Return은 브라우저이며, Meta+K는 컴퓨터의 모든 단축키를 보여 줍니다. System Settings에서 바꿀 수 있습니다. 창 배치는 다른 사람들이 만든 무료 프로그램 Krohnkite가 우리 키 설정으로 합니다. 가상 머신에서만 시험했습니다.</p>"
+      ]
+    }
+  }
+}

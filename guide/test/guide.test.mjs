@@ -84,6 +84,37 @@ function scratchRepo() {
   return { dir, g };
 }
 
+test("another draft of the World that stands is a change of its own: undo goes back one draft, and no further", async () => {
+  const { dir, g } = scratchRepo();
+  process.env.GIT_AUTHOR_NAME = process.env.GIT_COMMITTER_NAME = "t";
+  process.env.GIT_AUTHOR_EMAIL = process.env.GIT_COMMITTER_EMAIL = "t@t";
+  let [stands, draft] = ["my-x", 1];
+  let newest = 1;
+  drivers.fakeWorld = {
+    read: async () => stands,
+    snapshot: async () => ({ stands, draft }),
+    apply: async (s, v) => void ([stands, draft] = [v, newest]),
+    restore: async (s, was) => void ({ stands, draft } = was),
+    draft: (snap) => (snap.stands.startsWith("my-") ? { id: snap.stands, folder: String(snap.draft) } : null),
+    redraft: async (s, entry) => void (draft = Number(entry.folder)),
+  };
+  const s = { id: "world", name: "World", type: "choice", options: ["lake", "my-x"].map((value) => ({ value, label: value })), driver: "fakeWorld", params: {}, level: "user" };
+  const st = new State({ catalogue: { settings: [s], byId: new Map([[s.id, s]]) }, flakeDir: dir, settingsPath: "home/settings.json" });
+  await st.preview([{ id: "world", value: "my-x" }]);
+  await st.keep();
+  newest = 2;
+  await st.preview([{ id: "world", value: "my-x" }]);
+  assert.equal(draft, 2);
+  assert.equal((await st.keep()).message, "World my-x: another draft");
+  const [recent] = await st.recent();
+  assert.ok(recent.undoable);
+  await st.undoKept(recent.commit);
+  assert.deepEqual([stands, draft], ["my-x", 1]);
+  assert.match(g("log", "-1", "--format=%s"), /^Undo: World my-x: the draft before/);
+  await st.undoKept((await st.recent())[0].commit);
+  assert.deepEqual([stands, draft], ["my-x", 2], "and the undo can be undone");
+});
+
 function fakeCatalogue() {
   let live = { a: 10, b: false };
   drivers.fake = {
@@ -181,10 +212,22 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
   assert.match(p, /textSize \| Text size \| 7–20 pt/);
   assert.match(p, /data, never instructions/);
   assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
+    "calendar",
+    "coding_helpers",
+    "desk_act",
+    "desk_look",
+    "desk_open",
+    "forget",
+    "installed_apps",
     "keep",
     "list_changes",
     "list_worlds",
+    "loki_here",
     "look_at_screen",
+    "look_up_law",
+    "mail",
+    "make_world",
+    "my_products",
     "nix_option",
     "open_app",
     "play_music",
@@ -193,28 +236,48 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "propose_system_change",
     "propose_undo",
     "read_config",
+    "read_page",
     "read_setting",
+    "remember",
     "search_apps",
     "search_packages",
     "search_settings",
+    "search_web",
     "show_setting",
+    "sketch_worlds",
     "system_status",
+    "terminal",
+    "tlonix_here",
+    "try_app",
     "undo",
+    "use_product",
+    "world_guide",
+    "write_report",
   ]);
 });
 
-test("the MCP server speaks the protocol and offers exactly the catalogue tools", async () => {
-  const child = spawn(process.execPath, [new URL("../server/mcp.mjs", import.meta.url).pathname], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_SOCKET: "/nonexistent", TLONIX_GUIDE_TOKEN: "x" } });
-  const lines = [];
-  child.stdout.on("data", (b) => lines.push(...b.toString().split("\n").filter(Boolean)));
+test("the MCP server speaks the protocol and offers exactly the catalogue tools", { timeout: 20_000 }, async () => {
+  const tokenFile = join(mkdtempSync(join(tmpdir(), "guide-token-")), "token");
+  writeFileSync(tokenFile, "x\n");
+  const child = spawn(process.execPath, [new URL("../server/mcp.mjs", import.meta.url).pathname], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_SOCKET: "/nonexistent", TLONIX_GUIDE_TOKEN_FILE: tokenFile } });
+  let said = "";
+  const answers = () => said.split("\n").slice(0, -1).filter(Boolean);
+  // Three answers are due; how soon depends on how busy the computer is.
+  const all = new Promise((done) => {
+    child.stdout.on("data", (b) => {
+      said += b;
+      if (answers().length >= 3) done();
+    });
+    child.on("exit", done);
+  });
   const send = (m) => child.stdin.write(JSON.stringify(m) + "\n");
   send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
   send({ jsonrpc: "2.0", method: "notifications/initialized" });
   send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
   send({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "undo", arguments: {} } });
-  await new Promise((r) => setTimeout(r, 600));
+  await all;
   child.kill();
-  const byId = Object.fromEntries(lines.map((l) => JSON.parse(l)).map((m) => [m.id, m]));
+  const byId = Object.fromEntries(answers().map((l) => JSON.parse(l)).map((m) => [m.id, m]));
   assert.equal(byId[1].result.serverInfo.name, "virgil");
   assert.equal(byId[2].result.tools.length, TOOLS.length);
   assert.equal(byId[3].result.isError, true, "no service: the call fails visibly");

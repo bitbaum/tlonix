@@ -1,0 +1,88 @@
+{
+  "id": "models",
+  "at": "2026-12-23T22:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "One page for what Virgil thinks and hears with",
+      "body": [
+        "<p>Virgil's window has a new page, Models. It shows what he can think with and what he can hear with: on this computer, through your own Claude, or online with a key of your own. Each line says what it costs, where your words go and which one is in use. Press Models at the bottom of his window, or type or say “models”.</p>",
+        "<p>A model for this computer is now fetched with one button and without a password, and removed the same way. There are two. We gave them sixteen wishes that need a model, on our laptop from 2021. The larger one, for computers with 16 GB of memory, got 11 right, in about 7 seconds each. The small one got only 4 right, and the page says so. With either, what you say does not leave the computer.</p>",
+        "<p>You can compare online models by what they cost and how much they can read at once. The list is OpenRouter's public one. It is asked for only when you open the comparison, and nothing about you is sent with it.</p>",
+        "<p>Three things that got in the way are repaired. When you leave for the browser to get a key, the form stays open. The apps shown under an answer are the ones the answer names. And a change that is ready and waits for your yes stands at the top; if you are not looking at the window, the desktop's message about it stays until you close it. This was tried with tests and pictures, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine Seite für alles, womit Virgil denkt und hört",
+      "body": [
+        "<p>Virgils Fenster hat eine neue Seite: Models. Sie zeigt, womit er denken und womit er hören kann: auf diesem Computer, über dein eigenes Claude oder online mit einem eigenen Key. Jede Zeile sagt, was es kostet, wohin deine Worte gehen und welches gerade benutzt wird. Drücke unten in seinem Fenster auf Models, oder schreib oder sag “models”.</p>",
+        "<p>Ein Modell für diesen Computer holst du jetzt mit einem Knopf und ohne Passwort, und ebenso entfernst du es. Es gibt zwei. Wir gaben ihnen auf unserem Laptop von 2021 sechzehn Wünsche, die ein Modell brauchen. Das grössere, für Computer mit 16 GB Arbeitsspeicher, verstand 11 richtig, in je etwa 7 Sekunden. Das kleine verstand nur 4 richtig, und die Seite sagt das auch. Bei beiden verlässt das, was du sagst, den Computer nicht.</p>",
+        "<p>Online-Modelle kannst du danach vergleichen, was sie kosten und wie viel sie auf einmal lesen können. Die Liste ist die öffentliche von OpenRouter. Sie wird nur geholt, wenn du den Vergleich öffnest, und nichts über dich wird dabei gesendet.</p>",
+        "<p>Drei Dinge, die im Weg waren, sind behoben. Wenn du für einen Key in den Browser gehst, bleibt das Formular offen. Die Apps unter einer Antwort sind die, die sie nennt. Und eine Änderung, die fertig ist und auf dein Ja wartet, steht ganz oben; schaust du gerade nicht auf das Fenster, bleibt die Meldung des Desktops stehen, bis du sie schliesst. Geprüft ist das mit Tests und Bildern, noch nicht im Alltag.</p>"
+      ]
+    },
+    "es": {
+      "title": "Una sola página para todo con lo que Virgil piensa y oye",
+      "body": [
+        "<p>La ventana de Virgil tiene una página nueva, Models. Muestra con qué puede pensar y con qué puede oír: en esta computadora, a través de tu propio Claude o en línea con una clave tuya. Cada línea dice cuánto cuesta, adónde van tus palabras y cuál está en uso. Pulsa Models abajo en su ventana, o escribe o di “models”.</p>",
+        "<p>Un modelo para esta computadora se consigue ahora con un botón y sin contraseña, y se quita igual. Hay dos. Les dimos dieciséis deseos que necesitan un modelo, en nuestro portátil de 2021. El mayor, para computadoras con 16 GB de memoria, acertó 11, en unos 7 segundos cada uno. El pequeño solo acertó 4, y la página lo dice. Con cualquiera de los dos, lo que dices no sale de la computadora.</p>",
+        "<p>Puedes comparar los modelos en línea por lo que cuestan y por cuánto pueden leer de una vez. La lista es la pública de OpenRouter. Solo se pide cuando abres la comparación, y con ella no se envía nada sobre ti.</p>",
+        "<p>Tres cosas que estorbaban están arregladas. Cuando vas al navegador por una clave, el formulario sigue abierto. Las aplicaciones que aparecen bajo una respuesta son las que nombra. Y un cambio que está listo y espera tu sí queda arriba del todo; si no estás mirando la ventana, el mensaje del escritorio se queda hasta que lo cierres. Esto se probó con pruebas e imágenes, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Une seule page pour ce avec quoi Virgil réfléchit et entend",
+      "body": [
+        "<p>La fenêtre de Virgil a une nouvelle page, Models. Elle montre avec quoi il peut réfléchir et entendre : sur cet ordinateur, par votre propre Claude, ou en ligne avec une clé à vous. Chaque ligne dit ce que cela coûte, où vont vos mots et ce qui est utilisé en ce moment. Appuyez sur Models en bas de sa fenêtre, ou écrivez ou dites “models”.</p>",
+        "<p>Un modèle pour cet ordinateur s'obtient maintenant d'un seul bouton, sans mot de passe, et s'enlève de même. Il y en a deux. Nous leur avons soumis seize souhaits qui demandent un modèle, sur notre portable de 2021. Le plus grand, pour les ordinateurs dotés de 16 Go de mémoire, en a réussi 11, en 7 secondes environ chacun. Le petit n'en a réussi que 4, et la page le dit. Avec l'un comme avec l'autre, ce que vous dites ne quitte pas l'ordinateur.</p>",
+        "<p>Vous pouvez comparer les modèles en ligne selon leur prix et ce qu'ils peuvent lire d'un coup. La liste est celle, publique, d'OpenRouter. Elle n'est demandée que lorsque vous ouvrez la comparaison, et rien sur vous n'est envoyé avec.</p>",
+        "<p>Trois choses qui gênaient sont réparées. Quand vous passez au navigateur pour chercher une clé, le formulaire reste ouvert. Les applications montrées sous une réponse sont celles qu'elle nomme. Et un changement prêt qui attend votre oui se tient tout en haut ; si vous ne regardez pas la fenêtre, le message du bureau reste jusqu'à ce que vous le fermiez. Tout cela a été essayé avec des tests et des images, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Uma só página para tudo com que o Virgil pensa e ouve",
+      "body": [
+        "<p>A janela do Virgil tem uma página nova, Models. Ela mostra com o que ele pode pensar e com o que pode ouvir: neste computador, pelo seu próprio Claude ou online com uma chave sua. Cada linha diz quanto custa, para onde vão as suas palavras e qual está em uso. Aperte Models embaixo na janela dele, ou escreva ou diga “models”.</p>",
+        "<p>Um modelo para este computador agora vem com um botão e sem senha, e sai do mesmo jeito. Há dois. Demos a eles dezesseis desejos que precisam de um modelo, no nosso laptop de 2021. O maior, para computadores com 16 GB de memória, acertou 11, em cerca de 7 segundos cada um. O pequeno acertou só 4, e a página diz isso. Com qualquer um dos dois, o que você diz não sai do computador.</p>",
+        "<p>Você pode comparar os modelos online pelo preço e por quanto conseguem ler de uma vez. A lista é a pública do OpenRouter. Ela só é pedida quando você abre a comparação, e nada sobre você vai junto.</p>",
+        "<p>Três coisas que atrapalhavam foram consertadas. Quando você vai ao navegador buscar uma chave, o formulário continua aberto. Os aplicativos mostrados sob uma resposta são os que ela cita. E uma mudança que está pronta e espera o seu sim fica no topo; se você não estiver olhando para a janela, a mensagem da área de trabalho fica até você fechá-la. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Одна страница о том, чем Virgil думает и слышит",
+      "body": [
+        "<p>В окне Virgil появилась новая страница — «Модели». Она показывает, чем он может думать и чем слышать: на этом компьютере, через вашу собственную подписку Claude или в сети с вашим ключом. В каждой строке сказано, сколько это стоит, куда уходят ваши слова и что сейчас используется. Нажмите «Модели» внизу его окна или напечатайте либо скажите «модели».</p>",
+        "<p>Модель для этого компьютера теперь скачивается одной кнопкой и без пароля и так же удаляется. Их две. Мы дали им шестнадцать пожеланий, для которых нужна модель, на нашем ноутбуке 2021 года. Большая, для компьютеров с 16 ГБ памяти, справилась с 11, примерно по 7 секунд на каждое. Маленькая — только с 4, и страница об этом говорит. С любой из них сказанное вами не покидает компьютер.</p>",
+        "<p>Сетевые модели можно сравнить по цене и по тому, сколько они читают за раз. Список — общедоступный список OpenRouter. Он запрашивается, только когда вы открываете сравнение, и ничего о вас с запросом не отправляется.</p>",
+        "<p>Исправлены три помехи. Когда вы уходите в браузер за ключом, форма остаётся открытой. Приложения, показанные под ответом, — это те, что названы в ответе. А изменение, которое готово и ждёт вашего «да», стоит наверху; если вы не смотрите на окно, сообщение рабочего стола о нём остаётся, пока вы его не закроете. Это проверено тестами и снимками экрана, но ещё не в повседневном использовании.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilが考え、聞くためのものを1ページに",
+      "body": [
+        "<p>Virgilのウィンドウに新しいページ「Models」ができました。考えるために使えるものと、聞くために使えるものを、このコンピューター、自分のClaude、自分の鍵を使うオンラインの別に表示します。各行には、費用、言葉の送り先、使用中のものが示されます。ウィンドウ下部のModelsを押すか、「models」と入力するか話してください。</p>",
+        "<p>このコンピューター用のモデルは、ボタン1つで、パスワードなしで取得でき、削除も同じようにできます。2種類あります。2021年製のノートパソコンで、モデルが必要な16の要望を与えました。メモリー16GBのコンピューター向けの大きいほうは、11件を正しくこなし、1件あたり約7秒でした。小さいほうは4件しか正しくできず、ページにもそう書いてあります。どちらを使っても、話した内容はコンピューターの外へ出ません。</p>",
+        "<p>オンラインモデルは、費用と一度に読める量で比較できます。一覧はOpenRouterの公開一覧です。比較を開いたときにだけ取得し、あなたに関する情報は何も送りません。</p>",
+        "<p>邪魔になっていた3点を修正しました。鍵を取得するためにブラウザーへ移っても、フォームは開いたままです。回答の下に表示するアプリは、回答が挙げているものになりました。そして、準備ができて「はい」を待っている変更は一番上に表示され、ウィンドウを見ていない場合は、閉じるまでデスクトップの通知が残ります。テストと画像では確かめましたが、日常的にはまだ使っていません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 用什么思考、用什么听，一页看清",
+      "body": [
+        "<p>Virgil 的窗口新增了一页：模型。它显示他能用什么思考、用什么听：在本机上、通过你自己的 Claude，或用你自己的密钥在线使用。每一行写明费用、你的话发往何处，以及当前使用的是哪个。点他窗口底部的“模型”，或者输入或说出“models”。</p>",
+        "<p>本机模型现在一个按钮即可获取，无需密码，删除也一样。有两个模型。我们在 2021 年的笔记本上给它们提了十六个需要模型的请求。较大的那个适用于 16 GB 内存的电脑，做对了 11 个，每个约 7 秒。小的那个只做对 4 个，页面上如实写明。无论用哪个，你说的话都不会离开电脑。</p>",
+        "<p>你可以按费用和一次能读多少内容来比较在线模型。列表是 OpenRouter 的公开列表。只有打开比较时才会请求它，且不会发送任何关于你的信息。</p>",
+        "<p>修复了三处碍事的问题。当你离开去浏览器获取密钥时，表单保持打开。回答下方显示的应用就是回答里提到的那些。已经就绪、等你同意的改动会置顶；如果你没在看窗口，桌面上相应的通知会一直保留到你关闭为止。以上用测试和截图试过，尚未在日常中使用。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil이 무엇으로 생각하고 듣는지 보여 주는 한 페이지",
+      "body": [
+        "<p>안내자 Virgil의 창에 새 페이지 '모델'이 생겼습니다. 무엇으로 생각하고 무엇으로 들을 수 있는지를 보여 줍니다. 이 컴퓨터에서, 당신의 Claude를 통해, 또는 자신의 키로 온라인에서입니다. 각 줄은 비용이 얼마인지, 당신의 말이 어디로 가는지, 무엇을 사용 중인지 알려 줍니다. 창 아래쪽의 모델을 누르거나, “models”라고 입력하거나 말하십시오.</p>",
+        "<p>이 컴퓨터용 모델은 이제 버튼 하나로 비밀번호 없이 가져오고, 같은 방법으로 제거합니다. 두 가지가 있습니다. 2021년에 나온 우리 노트북에서, 모델이 필요한 요청 열여섯 가지를 주었습니다. 메모리 16 GB 컴퓨터용인 큰 모델은 11개를 맞혔고 각각 약 7초가 걸렸습니다. 작은 모델은 4개만 맞혔으며 페이지에 그렇게 적혀 있습니다. 어느 쪽이든 당신의 말은 컴퓨터를 벗어나지 않습니다.</p>",
+        "<p>온라인 모델은 비용과 한 번에 읽을 수 있는 양으로 비교할 수 있습니다. 목록은 OpenRouter의 공개 목록입니다. 비교 화면을 열 때에만 요청하며, 당신에 관한 것은 함께 보내지 않습니다.</p>",
+        "<p>걸리적거리던 세 가지를 고쳤습니다. 키를 받으러 브라우저로 가도 입력 양식이 열려 있습니다. 답변 아래에 표시되는 앱은 답변에서 언급한 앱입니다. 그리고 준비되어 당신의 동의를 기다리는 변경은 맨 위에 있으며, 창을 보고 있지 않으면 데스크톱 알림이 닫을 때까지 남습니다. 테스트와 화면 사진으로 확인했으며, 아직 일상적으로 써 보지는 않았습니다.</p>"
+      ]
+    }
+  }
+}

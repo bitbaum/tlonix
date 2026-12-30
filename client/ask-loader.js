@@ -4,6 +4,7 @@
 //
 //   window.tlonixAskPanel(question?)   open the panel; with a question, ask it
 //   window.tlonixAskPanel.close()      close it
+//   window.tlonixAskPanel.about(paper) open it to questions about a Frontier paper ({id, title})
 //
 // The panel is /ask/embed in a frame, mounted into <div id="ask-root"> (made
 // here if the page has none). Nothing is loaded until the first open. The
@@ -33,11 +34,16 @@
     "--accent-ink",
   ];
 
+  // Where the panel is the whole screen: a narrow one, and one too short for a
+  // box in the corner (a phone on its side is 700 to 930 wide and under 480 high).
+  var SMALL = "(max-width:640px),(max-height:480px)";
+
   var panel = null;
   var frame = null;
   var fab = null;
   var ready = false;
   var pending = null;
+  var pendingPaper = null;
   var opener = null;
   var styled = false;
 
@@ -84,30 +90,57 @@
         ":where(.ask-fab:focus-visible){outline:2px solid var(--accent,#e8c07a);outline-offset:3px}" +
         ":where(.ask-fab-dot){width:7px;height:7px;border-radius:50%;background:var(--accent,#e8c07a);" +
         "box-shadow:0 0 10px color-mix(in srgb,var(--accent,#e8c07a) 75%,transparent)}" +
+        ":where(.ask-fab-page,.ask-fab-verb){display:none}" +
         ":where(.ask-fab kbd){font:400 .7rem/1 var(--font-mono,ui-monospace,monospace);" +
         "color:var(--ink-3,#a4a4ae);padding:.16rem .36rem;border-radius:5px;" +
         "border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.1)}" +
         ":where(html.ask-open .ask-fab),html.menu-open .ask-fab{opacity:0;pointer-events:none;transform:translateY(6px)}" +
         "@media (max-width:899px){:where(.ask-fab){right:max(1rem,env(safe-area-inset-right));bottom:max(4.6rem,calc(env(safe-area-inset-bottom) + 4.1rem));padding:.42rem .85rem}}" +
         "@media (max-width:899px),(hover:none){.ask-fab kbd{display:none}}" +
-        "@media (max-width:640px){:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}";
+        "@media " +
+        SMALL +
+        "{:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}" +
+        // Said over the site's own sheet, which leaves the page showing above
+        // the panel: a short screen has no height to give away. The sides stay
+        // clear of a phone's notch, which the page in the frame is not told of.
+        "@media (max-height:480px){.ask-panel.ask-panel{border:0;border-radius:0;" +
+        "padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}}";
       root.appendChild(css);
     }
     return root;
   }
-  function labelFab() {
-    if (!fab) return;
+  // The button's words in the page's language (site/js/common.js), else English:
+  // `ask` where it is a button, `page` where it is a line to write on (a
+  // phone's bottom bar), `verb` where there is room for one word (the margin).
+  function words() {
     var who = guideName() || "Virgil";
-    var safe = who.replace(/[<>&"]/g, "");
-    fab.setAttribute("aria-label", "Ask " + who + " (Ctrl+.)");
-    fab.innerHTML =
-      '<span class="ask-fab-dot" aria-hidden="true"></span>' +
-      "<span>Ask " +
-      safe +
-      "</span>" +
-      '<kbd aria-hidden="true">Ctrl+.</kbd>';
-    if (panel) panel.setAttribute("aria-label", "Ask " + who);
-    if (frame) frame.title = "Ask " + who;
+    var own = typeof window.tlonixAskWords === "function" ? window.tlonixAskWords(who) : {};
+    return {
+      ask: own.ask || "Ask " + who,
+      page: own.page || "Ask " + who + " about this page",
+      verb: own.verb || "Ask",
+    };
+  }
+  function labelFab() {
+    var say = words();
+    if (panel) panel.setAttribute("aria-label", say.ask);
+    if (frame) frame.title = say.ask;
+    if (!fab) return;
+    fab.setAttribute("aria-label", say.ask + " (Ctrl+.)");
+    var parts = [
+      ["span", "ask-fab-dot", ""],
+      ["span", "ask-fab-t", say.ask],
+      ["span", "ask-fab-page", say.page],
+      ["span", "ask-fab-verb", say.verb],
+      ["kbd", "", "Ctrl+."],
+    ].map(function (p) {
+      var el = document.createElement(p[0]);
+      if (p[1]) el.className = p[1];
+      el.textContent = p[2];
+      el.setAttribute("aria-hidden", "true");
+      return el;
+    });
+    fab.replaceChildren.apply(fab, parts);
   }
   function mountFab() {
     if (fab || !document.body) return;
@@ -155,16 +188,21 @@
       tokens: tokens(),
       name: guideName(),
       route: location.pathname,
+      papers: papers(),
     });
   }
+  // The first papers on the visitor's screen, on the page that lists them (site/js/frontier.js).
+  function papers() {
+    return typeof window.tlonixAskPapers === "function" ? window.tlonixAskPapers() : [];
+  }
 
-  // On a phone the panel is the whole screen, and it must end where the
+  // On a small screen the panel is all of it, and it must end where the
   // keyboard begins: a fixed box does not shrink when the keyboard opens, the
   // visual viewport does.
   function fit() {
     if (!panel || panel.hidden) return;
     var vv = window.visualViewport;
-    if (vv && window.matchMedia("(max-width: 640px)").matches) {
+    if (vv && window.matchMedia(SMALL).matches) {
       panel.style.top = vv.offsetTop + "px";
       panel.style.height = vv.height + "px";
     } else {
@@ -180,10 +218,10 @@
     panel.className = "ask-panel";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Ask " + (guideName() || "Virgil"));
+    panel.setAttribute("aria-label", words().ask);
 
     frame = document.createElement("iframe");
-    frame.title = "Ask " + (guideName() || "Virgil");
+    frame.title = words().ask;
     frame.setAttribute("allow", "microphone; clipboard-write");
     var src = new URL(EMBED);
     src.searchParams.set("theme", theme());
@@ -192,6 +230,11 @@
     frame.src = src.href;
     panel.appendChild(frame);
     root.appendChild(panel);
+    // On a phone the page shows above the sheet, and a tap on it is on the
+    // panel's own empty edge: it puts the sheet away.
+    panel.addEventListener("click", function (event) {
+      if (event.target === panel) close();
+    });
 
     // The page turns with the hour (site/js/theme.js); the panel turns with it.
     new MutationObserver(paint).observe(document.documentElement, {
@@ -213,6 +256,7 @@
       document.documentElement.classList.add("ask-open");
     }
     fit();
+    if (ready) paint(); // the papers on the screen may be others by now
     question = typeof question === "string" ? question.trim() : "";
     if (!ready) pending = question || pending;
     else if (question) post({ type: "ask", question: question });
@@ -243,7 +287,7 @@
       return;
     }
     if (url.origin !== ORIGIN) return;
-    if (window.matchMedia("(max-width: 640px)").matches) close();
+    if (window.matchMedia(SMALL).matches) close();
     var a = document.createElement("a");
     a.href = url.href;
     a.hidden = true;
@@ -259,9 +303,11 @@
     if (data.type === "ready") {
       ready = true;
       paint();
+      if (pendingPaper) post({ type: "paper", paper: pendingPaper });
       if (pending) post({ type: "ask", question: pending });
-      else post({ type: "focus" });
+      else if (!pendingPaper) post({ type: "focus" });
       pending = null;
+      pendingPaper = null;
     } else if (data.type === "close") close();
     else if (data.type === "navigate" && typeof data.href === "string") follow(data.href);
   });
@@ -299,8 +345,18 @@
     document.addEventListener("DOMContentLoaded", mountFab, { once: true });
   else mountFab();
 
+  // A paper of the Frontier page ({id, title}): the panel opens to questions about it.
+  function about(paper) {
+    if (!paper || typeof paper.id !== "string" || typeof paper.title !== "string") return open();
+    paper = { id: paper.id, title: paper.title };
+    if (ready) post({ type: "paper", paper: paper });
+    else pendingPaper = paper;
+    open();
+  }
+
   window.tlonixAskPanel = open;
   window.tlonixAskPanel.close = close;
+  window.tlonixAskPanel.about = about;
   // A page that defines no entry point of its own gets the panel's.
   if (typeof window.tlonixAsk !== "function") {
     window.tlonixAsk = function (question) {

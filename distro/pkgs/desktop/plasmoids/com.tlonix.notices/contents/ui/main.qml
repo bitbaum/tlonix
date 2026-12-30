@@ -13,6 +13,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCMUtils
 import "voice.js" as Voice
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
@@ -30,9 +31,9 @@ PlasmoidItem {
 
     Plasmoid.icon: quiet || !working ? "notifications-disabled-symbolic" : unread > 0 ? "notification-active-symbolic" : "notification-inactive-symbolic"
     Plasmoid.status: unread > 0 || kept.activeJobsCount > 0 || quiet ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
-    Plasmoid.title: "Notices"
-    toolTipMainText: "Notices"
-    toolTipSubText: !working ? "Another program receives them" : quiet ? "Quiet" : unread > 0 ? unread + " new" : "Nothing new"
+    Plasmoid.title: Words.t("Notices")
+    toolTipMainText: Words.t("Notices")
+    toolTipSubText: !working ? Words.t("Another program receives the notices.") : quiet ? Words.t("Quiet") : unread > 0 ? Words.t("{n} new", { n: unread }) : Words.t("Nothing new")
 
     // ── quiet: asked for, or while a film is full screen, a screen is shared ──
     property bool quiet: false
@@ -120,6 +121,9 @@ PlasmoidItem {
         else kept.lastRead = undefined; // that is: now
     }
 
+    // For the locked screen: how many of them, and of the helpers, wait.
+    Waiting { here: root.speaks }
+
     fullRepresentation: History {
         source: kept
         now: root.now
@@ -132,22 +136,23 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: root.quiet ? "Not quiet any more" : "Quiet for an hour"
+            text: root.quiet ? Words.t("Not quiet any more") : Words.t("Quiet for an hour")
             icon.name: root.quiet ? "notifications" : "notifications-disabled"
             onTriggered: root.beQuiet(root.quiet ? 0 : 1)
         }
     ]
     PlasmaCore.Action {
         id: configure
-        text: "Choose what may speak…"
+        text: Words.t("Choose what may speak…")
         icon.name: "configure"
         onTriggered: KCMUtils.KCMLauncher.openSystemSettings("kcm_notifications")
     }
     function standAlone() {
-        const stock = "org.kde.plasma.notifications", tray = Plasmoid.containment ? Plasmoid.containment.configuration : null;
+        // (And Plasma's control for what plays: com.tlonix.playing is in the bar.)
+        const stock = ["org.kde.plasma.notifications", "org.kde.plasma.mediacontroller"], tray = Plasmoid.containment ? Plasmoid.containment.configuration : null;
         if (!tray || !tray.extraItems) return; // not in a tray
         const on = Array.from(tray.extraItems);
-        if (on.indexOf(stock) >= 0) tray.extraItems = on.filter(s => s !== stock);
+        if (on.some(s => stock.includes(s))) tray.extraItems = on.filter(s => !stock.includes(s));
     }
     // (Once the tray has finished putting itself together.)
     Timer { interval: 1500; running: true; onTriggered: root.standAlone() }

@@ -1,0 +1,97 @@
+{
+  "id": "print",
+  "at": "2026-12-24T01:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Ask once, then print",
+      "body": [
+        "<p>Type “print” in the launcher, or tell Virgil to set up a printer. He first says what it means: to find a printer, your computer asks the network around it which ones are there. After your yes, the printers on your network show up wherever you press Print. The computer itself announces nothing.</p>",
+        "<p>The launcher's first page now shows the files you opened last. That list stays on your computer, and System Settings can stop or forget it. The menu is shorter: tools that hardly anyone needs are out of it, and Virgil still opens them by name.</p>",
+        "<p>What plays is now in the bar, with a pause button beside its name. Click the name to go on, go back or move through the piece, without opening the program. It works with every program that tells the desktop what it plays.</p>",
+        "<p>Click Open there and the player's window comes to the front, also when it lies behind others. And if a phone's hotspot has held back your updates for a day, Virgil says so and asks whether to get them now. Until you say yes, they wait.</p>",
+        "<p>Tried in virtual machines only, with a simulated printer; no real one yet. A printer on a USB cable still needs one line in the configuration.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einmal fragen, dann drucken",
+      "body": [
+        "<p>Tipp „print“ in den Starter oder sag Virgil, er soll einen Drucker einrichten. Er sagt zuerst, was das heißt: Um einen Drucker zu finden, fragt dein Computer im Netzwerk um sich herum, welche da sind. Nach deinem Ja erscheinen die Drucker in deinem Netzwerk überall, wo du auf Drucken drückst. Der Computer selbst meldet nichts über sich.</p>",
+        "<p>Die erste Seite des Starters zeigt jetzt die Dateien, die du zuletzt geöffnet hast. Diese Liste bleibt auf deinem Computer, und in den Systemeinstellungen lässt sie sich abschalten oder löschen. Das Menü ist kürzer: Werkzeuge, die kaum jemand braucht, stehen nicht mehr darin, und Virgil öffnet sie weiterhin beim Namen.</p>",
+        "<p>Was gerade spielt, steht jetzt in der Leiste, mit einem Pauseknopf neben dem Namen. Ein Klick auf den Namen, und du gehst weiter, zurück oder an eine andere Stelle des Stücks, ohne das Programm zu öffnen. Das geht mit jedem Programm, das der Arbeitsfläche sagt, was es spielt.</p>",
+        "<p>Klick dort auf „Open“, und das Fenster des Programms kommt nach vorn, auch wenn es hinter anderen liegt. Und wenn der Hotspot eines Telefons deine Updates einen Tag lang aufgehalten hat, sagt Virgil es dir und fragt, ob er sie jetzt holen soll. Bis du Ja sagst, warten sie.</p>",
+        "<p>Nur in virtuellen Maschinen erprobt, mit einem simulierten Drucker; noch mit keinem echten. Ein Drucker am USB-Kabel braucht weiterhin eine Zeile in der Konfiguration.</p>"
+      ]
+    },
+    "es": {
+      "title": "Pregunta una vez y luego imprime",
+      "body": [
+        "<p>Escribe «print» en el lanzador, o dile a Virgil que configure una impresora. Primero dice lo que significa: para encontrar una impresora, tu computadora pregunta a la red que la rodea cuáles hay. Después de tu sí, las impresoras de tu red aparecen dondequiera que pulses Imprimir. La computadora no anuncia nada de sí misma.</p>",
+        "<p>La primera página del lanzador muestra ahora los archivos que abriste por última vez. Esa lista se queda en tu computadora, y en las Preferencias del sistema puedes detenerla o borrarla. El menú es más corto: las herramientas que casi nadie necesita ya no están en él, y Virgil las sigue abriendo por su nombre.</p>",
+        "<p>Lo que suena está ahora en la barra, con un botón de pausa junto al nombre. Haz clic en el nombre para pasar a la siguiente, volver atrás o moverte por la pieza, sin abrir el programa. Funciona con cualquier programa que le diga al escritorio qué está sonando.</p>",
+        "<p>Haz clic ahí en «Open» y la ventana del programa pasa al frente, aunque esté detrás de otras. Y si el punto de acceso de un teléfono ha retenido tus actualizaciones durante un día, Virgil te lo dice y pregunta si las descarga ahora. Hasta que digas que sí, esperan.</p>",
+        "<p>Probado solo en máquinas virtuales, con una impresora simulada; todavía con ninguna real. Una impresora con cable USB aún necesita una línea en la configuración.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Demander une fois, puis imprimer",
+      "body": [
+        "<p>Tapez « print » dans le lanceur, ou dites à Virgil d'installer une imprimante. Il dit d'abord ce que cela signifie : pour trouver une imprimante, votre ordinateur demande au réseau qui l'entoure lesquelles sont là. Après votre oui, les imprimantes de votre réseau apparaissent partout où vous appuyez sur Imprimer. L'ordinateur lui-même n'annonce rien.</p>",
+        "<p>La première page du lanceur montre maintenant les derniers fichiers que vous avez ouverts. Cette liste reste sur votre ordinateur, et la Configuration du système permet de l'arrêter ou de l'effacer. Le menu est plus court : les outils dont presque personne n'a besoin n'y sont plus, et Virgil les ouvre toujours par leur nom.</p>",
+        "<p>Ce qui joue est maintenant dans la barre, avec un bouton de pause à côté du nom. Un clic sur le nom, et vous passez au morceau suivant, vous revenez en arrière ou vous vous déplacez dans le morceau, sans ouvrir le programme. Cela marche avec tout programme qui dit au bureau ce qu’il joue.</p>",
+        "<p>Cliquez là sur « Open » et la fenêtre du programme passe devant, même si elle est derrière d’autres. Et si le partage de connexion d’un téléphone a retenu vos mises à jour pendant un jour, Virgil vous le dit et demande s’il doit les télécharger maintenant. Tant que vous n’avez pas dit oui, elles attendent.</p>",
+        "<p>Essayé uniquement dans des machines virtuelles, avec une imprimante simulée ; avec aucune vraie pour l'instant. Une imprimante sur câble USB demande encore une ligne dans la configuration.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Perguntar uma vez, depois imprimir",
+      "body": [
+        "<p>Digite “print” no lançador, ou diga ao Virgil para configurar uma impressora. Primeiro ele diz o que isso significa: para encontrar uma impressora, seu computador pergunta à rede ao redor quais estão ali. Depois do seu sim, as impressoras da sua rede aparecem onde quer que você aperte Imprimir. O próprio computador não anuncia nada.</p>",
+        "<p>A primeira página do lançador mostra agora os arquivos que você abriu por último. Essa lista fica no seu computador, e nas Configurações do sistema você pode pará-la ou apagá-la. O menu está mais curto: ferramentas de que quase ninguém precisa saíram dele, e o Virgil ainda as abre pelo nome.</p>",
+        "<p>O que está tocando agora aparece na barra, com um botão de pausa ao lado do nome. Clique no nome para avançar, voltar ou se mover pela peça, sem abrir o programa. Funciona com todo programa que diz à área de trabalho o que está tocando.</p>",
+        "<p>Clique ali em “Open” e a janela do programa vem para a frente, mesmo que esteja atrás de outras. E se o hotspot de um celular segurou suas atualizações por um dia, Virgil avisa e pergunta se deve baixá-las agora. Até você dizer sim, elas esperam.</p>",
+        "<p>Testado só em máquinas virtuais, com uma impressora simulada; ainda com nenhuma de verdade. Uma impressora no cabo USB ainda precisa de uma linha na configuração.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Один раз спросить, и можно печатать",
+      "body": [
+        "<p>Наберите «print» в лаунчере или попросите Virgil настроить принтер. Сначала он объясняет, что это значит: чтобы найти принтер, ваш компьютер спрашивает окружающую сеть, какие принтеры там есть. После вашего «да» принтеры вашей сети появляются везде, где вы нажимаете «Печать». Сам компьютер ни о чём не объявляет.</p>",
+        "<p>Первая страница лаунчера теперь показывает файлы, которые вы открывали последними. Этот список остаётся на вашем компьютере, и в «Настройках системы» можно его остановить или забыть. Меню стало короче: инструменты, которые почти никому не нужны, из него убраны, а Virgil по-прежнему открывает их по названию.</p>",
+        "<p>То, что играет, теперь видно на панели, с кнопкой паузы рядом с названием. Щёлкните по названию, чтобы перейти дальше, назад или по самому произведению, не открывая программу. Это работает со всеми программами, которые сообщают рабочему столу, что они играют.</p>",
+        "<p>Нажмите там «Открыть», и окно плеера выйдет вперёд, даже если оно лежит за другими. А если точка доступа телефона день задерживала ваши обновления, Virgil говорит об этом и спрашивает, получить ли их сейчас. Пока вы не скажете «да», они ждут.</p>",
+        "<p>Проверено только в виртуальных машинах с имитацией принтера; с настоящим пока нет. Принтеру на USB-кабеле всё ещё нужна одна строка в конфигурации.</p>"
+      ]
+    },
+    "ja": {
+      "title": "一度頼めば、あとは印刷",
+      "body": [
+        "<p>ランチャーに「print」と入力するか、Virgilにプリンターの設定を頼みます。Virgilはまず意味を説明します。プリンターを見つけるために、コンピューターが周囲のネットワークにどれがあるかを問い合わせるということです。「はい」と答えると、「印刷」を押す場所ならどこでもネットワーク上のプリンターが表示されます。コンピューター自身は何も告知しません。</p>",
+        "<p>ランチャーの最初のページに、最近開いたファイルが表示されるようになりました。この一覧はコンピューター内に保存され、システム設定で停止や消去ができます。メニューは短くなりました。ほとんど誰も必要としないツールは外しましたが、Virgilは名前で開けます。</p>",
+        "<p>再生中のものは、名前の横の一時停止ボタンとともにバーに表示されます。名前をクリックすると、プログラムを開かずに、次へ、戻る、曲内の移動ができます。再生内容をデスクトップに伝えるすべてのプログラムで使えます。</p>",
+        "<p>そこで「開く」をクリックすると、他のウィンドウの後ろにあってもプレーヤーのウィンドウが前面に出ます。また、スマートフォンのテザリングのせいで更新が1日止まっていると、Virgilがそれを伝え、今取得するか尋ねます。「はい」と答えるまで更新は待ちます。</p>",
+        "<p>仮想マシンで、模擬プリンターを使って試しただけで、実物ではまだです。USBケーブルのプリンターには、今も設定に1行が必要です。</p>"
+      ]
+    },
+    "zh": {
+      "title": "问一次，然后打印",
+      "body": [
+        "<p>在启动器中输入“print”，或让 Virgil 设置打印机。他先说明这意味着什么：要找到打印机，你的电脑需向周围网络询问有哪些打印机。你同意后，网络上的打印机会出现在任何按“打印”的地方。电脑本身不对外广播任何东西。</p>",
+        "<p>启动器第一页现在显示你最近打开的文件。该列表留在你的电脑上，系统设置可以停用或清除它。菜单更短了：几乎没人需要的工具被移出，Virgil 仍能按名称打开它们。</p>",
+        "<p>正在播放的内容现在显示在任务栏中，名称旁有暂停按钮。点名称即可切换下一首、上一首或在曲中移动，无需打开程序。凡是向桌面报告播放内容的程序都支持。</p>",
+        "<p>在那里点“打开”，播放器窗口会来到最前面，即使它原本压在其他窗口后面。如果手机热点让你的更新耽搁了一天，Virgil 会告知并询问是否现在获取。你同意之前它们一直等着。</p>",
+        "<p>只在虚拟机中用模拟打印机试过；还没有用过真的。USB 线连接的打印机仍需在配置中加一行。</p>"
+      ]
+    },
+    "ko": {
+      "title": "한 번만 묻고, 인쇄합니다",
+      "body": [
+        "<p>런처에 “print”라고 입력하거나 Virgil에게 프린터를 설정해 달라고 하십시오. 먼저 그것이 무슨 뜻인지 알려 줍니다. 프린터를 찾으려면 컴퓨터가 주변 네트워크에 어떤 프린터가 있는지 묻습니다. 동의하면, 인쇄를 누르는 모든 곳에 네트워크의 프린터가 나타납니다. 컴퓨터 자체는 아무것도 알리지 않습니다.</p>",
+        "<p>런처의 첫 페이지에는 이제 마지막으로 연 파일이 표시됩니다. 이 목록은 당신의 컴퓨터에 남으며, System Settings에서 중지하거나 지울 수 있습니다. 메뉴는 짧아졌습니다. 거의 아무도 필요로 하지 않는 도구는 뺐으며, Virgil은 여전히 이름으로 열어 줍니다.</p>",
+        "<p>재생 중인 것이 이제 바에 표시되며, 이름 옆에 일시 정지 버튼이 있습니다. 이름을 클릭하면 프로그램을 열지 않고도 다음, 이전, 곡 안의 이동을 할 수 있습니다. 재생하는 것을 데스크톱에 알려 주는 모든 프로그램에서 작동합니다.</p>",
+        "<p>거기에서 열기를 클릭하면 다른 창 뒤에 있더라도 플레이어 창이 앞으로 옵니다. 그리고 휴대전화 핫스팟 때문에 업데이트가 하루 동안 보류되었으면, Virgil이 알려 주고 지금 받을지 묻습니다. 동의하기 전까지는 기다립니다.</p>",
+        "<p>가상 머신에서 모의 프린터로만 시험했으며, 실제 프린터는 아직입니다. USB 케이블로 연결한 프린터는 여전히 설정에 한 줄이 필요합니다.</p>"
+      ]
+    }
+  }
+}

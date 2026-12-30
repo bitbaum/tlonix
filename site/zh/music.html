@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音乐 · Tlonix</title>
+<meta name="description" content="Klangy，Tlonix 的音乐应用：说出感受就能听到，把两张合适的唱片放在一起，把一句话变成一首曲子。免费录音，可在浏览器、手机以及桌面上的独立窗口中使用。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="音乐 · Tlonix">
+<meta property="og:description" content="Klangy，Tlonix 的音乐应用：说出感受就能听到，把两张合适的唱片放在一起，把一句话变成一首曲子。免费录音，可在浏览器、手机以及桌面上的独立窗口中使用。">
+<meta property="og:url" content="https://tlonix.com/zh/music.html">
+<link rel="canonical" href="https://tlonix.com/zh/music.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/music.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/music.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/music.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/music.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/music.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/music.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/music.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/music.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/music.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/music.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/klangy.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来方向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="art record" data-player>
+    <img src="img/klangy/record-1120.webp" srcset="img/klangy/record-720.webp 720w, img/klangy/record-1120.webp 1120w" sizes="(min-width: 1100px) 40vw, 50vh" width="1120" height="1120" alt="">
+    <button type="button" class="pl-play" aria-pressed="false" aria-label="播放"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow"><span>音乐</span><span class="sep" aria-hidden="true"></span><span translate="no">Klangy</span><span class="st st-dev" translate="no">beta</span></p>
+    <h1 id="page-title">说出你的感受。<em>听见它。</em></h1>
+    <p class="lede">Klangy 是 <span data-os></span> 的音乐应用：可以聆听、混音和改编的免费录音。它可在浏览器、手机以及桌面上的独立窗口中运行。</p>
+    <form class="wish" id="wish">
+      <label class="sr" for="wish-words">你想听什么？</label>
+      <input id="wish-words" type="text" placeholder="一个雨夜" maxlength="200" autocomplete="off" enterkeyhint="go">
+      <button type="submit" class="btn primary">听一听</button>
+      <a class="btn" href="https://klangy.orangecat.ch/">打开 Klangy</a>
+    </form>
+    <ul class="wish-ideas" aria-label="想法">
+      <li><a class="chip" href="https://klangy.orangecat.ch/">入睡</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">看星星</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">夜间驾车</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">跳舞</a></li>
+    </ul>
+    <p class="wish-along" id="wish-along" hidden><span>你在这里保存过播放列表或曲目。</span> <button type="button" class="btn small">把它们带到 Klangy</button></p>
+  </div>
+</section>
+
+<section id="listen" aria-labelledby="listen-title" data-index="聆听">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">聆听</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="listen-title">凭感受找到，<span class="soft">而非凭名字。</span></h2>
+    <p class="intro reveal">唱片上的每个光点是一首曲子：舒缓的在中间，活泼的在边缘。说出你的感受，或在唱片上感觉对的地方点一下。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/listen.webp" width="1280" height="800" alt="向 Klangy 要“一个雨夜”：左边是十二首曲子，右边的唱片上每段录音对应一个光点，这十二首用一条线连起来。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>用你自己的话</b><span>“像 Gesualdo 那样幽暗的东西”“和朋友聚餐”“健身房音乐”：Klangy 组出一组曲目，并告诉你它从你的话里听出了什么。</span></li>
+      <li><b>每位艺术家</b><span>是什么让 Satie 听起来像 Satie？每位艺术家和每首曲子都有一个页面，用数字呈现这一点，并播放能听出它的那一段给你。</span></li>
+      <li><b>播放列表</b><span>把曲子拖进来，上下移动，或让 Klangy 找出最佳顺序。有账号的话，它们会出现在你所有设备上。</span></li>
+      <li><b>你的品味</b><span>你保留什么、跳过什么，教会 Klangy 接下来推荐什么。这些信息留在你的浏览器里。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="mix" aria-labelledby="mix-title" data-index="混音">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">混音</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="mix-title">两张唱片，<span class="soft">调到合拍。</span></h2>
+    <p class="intro reveal">放上一首曲子，Klangy 会说出什么能与它搭配、为什么：音符、节拍、彼此留出的空间。还不搭的地方，它调到搭。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/mix.webp" width="1280" height="800" alt="Klangy 中的两张唱片：左边是 Chopin 的一首夜曲，右边是 Satie 的第一首 Gymnopédie，每张下面有八种效果，中间有一个滑块。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>效果</b><span>回声、失真、水下、老收音机、减速。按住打击垫即可听到；松开就消失。</span></li>
+      <li><b>用你自己的话</b><span>“慢一点”“加个节拍”“改成探戈”：在唱片下面写下想对它做什么。</span></li>
+      <li><b>从一首到另一首</b><span>混合、骤切、回声淡出、倒转：按一下就切过去，踩着节拍。</span></li>
+      <li><b>手动操作</b><span>用鼠标、按键、手指，或插上的 DJ 控制器。或者让 Klangy 自己混。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="make" aria-labelledby="make-title" data-index="创作">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">创作</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="make-title">一句话<span class="soft">变成一首曲子。</span></h2>
+    <p class="intro reveal">“把 Gymnopédie 做成 lo-fi 节拍”“一首幽暗的圆舞曲”“像 Satie 那样的新东西”：Klangy 写出来并立刻播放。其中每一部分都由你改。</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/make.webp" width="1280" height="800" alt="Klangy 的创作页面：Satie 的第一首 Gymnopédie 做成 lo-fi 节拍，鼓点画成唱片上的点，风格在左边，右边每个声部一个滑块。" loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>风格</b><span>从氛围乐、丛林乐到拉格泰姆、探戈和教堂管风琴。按另一个，同样的音乐就变成别的样子。</span></li>
+      <li><b>每个声部</b><span>鼓、贝斯、和弦和旋律各有自己的音量，还有一个骰子可以掷出另一个版本。点唱片可以自己编节拍。</span></li>
+      <li><b>跟着弹</b><span>用电脑键盘或插上的琴键：每个键都落在合适的音上。开口唱，你的声音也加进去。</span></li>
+      <li><b>保存</b><span>把曲子存为声音文件，或把每个声部单独存给别的程序用。或者以链接分享。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="desktop" aria-labelledby="desktop-title" data-index="在桌面上">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">在桌面上</span><span class="rule"></span><span class="st st-today">现已可用</span></div>
+    <h2 class="title reveal" id="desktop-title">系统的一部分。<span class="soft">播放过一次的，没有网络也能播放。</span></h2>
+    <p class="intro reveal">在 <span data-os></span> 上，Klangy 有自己的窗口，从电脑本机磁盘打开。让 <a href="zh/guide.html" data-guide-name>Virgil</a> 放点舒缓的，或根据一种感受来首新曲子，Klangy 就会播放。</p>
+    <ul class="statlist reveal">
+      <li><span>录音</span><span class="quiet">获取一次，之后保存在电脑上</span></li>
+      <li><span>你的创作及其中的你的声音</span><span class="quiet">留在电脑上</span></li>
+      <li><span>琴键或 DJ 控制器</span><span class="quiet">插上就能听到</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="free" aria-labelledby="free-title" data-index="自由音乐">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">自由音乐</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="free-title">可以自由聆听、分享<span class="soft">和改编。</span></h2>
+    <p class="intro reveal">每段录音都属于公有领域或采用自由许可证，并注明演奏者和来源（<a href="audio/CREDITS.txt">全部署名</a>）。Klangy 本身以 MIT Licence 开源。</p>
+    <div class="cta reveal"><a class="btn primary" href="https://klangy.orangecat.ch/">打开 Klangy</a> <a class="btn" href="https://github.com/bitbaum/klangy">阅读代码</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "packages": [
+    "ardour",
+    "docker",
+    "gqrx",
+    "localsend",
+    "lutris",
+    "obs-studio",
+    "platformio-core",
+    "podman",
+    "pulseview",
+    "sdrpp",
+    "steam",
+    "syncthing",
+    "tailscale",
+    "virt-manager"
+  ],
+  "unfree": [
+    "steam",
+    "steam-unwrapped"
+  ]
+}

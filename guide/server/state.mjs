@@ -16,7 +16,8 @@
 
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { say, sayChange, validate } from "./catalogue.mjs";
 import { driverFor } from "./drivers.mjs";
@@ -24,9 +25,9 @@ import { driverFor } from "./drivers.mjs";
 const TRAILER = "Changed-with: Virgil (Tlonix guide)";
 const BEFORE = "Virgil-before: ";
 
-function git(dir, args) {
+function git(dir, args, env) {
   return new Promise((resolve, reject) => {
-    execFile("git", ["-C", dir, ...args], { timeout: 20000 }, (err, stdout, stderr) => {
+    execFile("git", ["-C", dir, ...args], { timeout: 20000, ...(env ? { env: { ...process.env, ...env } } : {}) }, (err, stdout, stderr) => {
       if (err) reject(new Error(String(stderr || err.message).trim()));
       else resolve(String(stdout));
     });
@@ -279,6 +280,17 @@ export class State {
     await rename(tmp, this.settingsFile);
   }
 
+  /** Change the settings file, one after another: two changes at once would lose one. */
+  edit(change) {
+    const next = (this.editing ?? Promise.resolve()).then(async () => {
+      const data = await this.readSettings();
+      change(data);
+      await this.writeSettings(data);
+    });
+    this.editing = next.catch(() => {});
+    return next;
+  }
+
   /** A line in the history file: what was kept, and what to go back to. */
   async remember(text, before) {
     if (!this.historyFile) return null;
@@ -316,14 +328,50 @@ export class State {
     }
   }
 
+  /**
+   * Another draft of the World that stands: the same value, so nothing for the
+   * file, but a change to the person, which "undo" has to find.
+   */
+  async drafts(s, snap) {
+    const d = driverFor(s);
+    if (!d.draft) return null;
+    const [was, is] = [d.draft(snap), d.draft(await d.snapshot(s))];
+    return was && is && was.id === is.id && JSON.stringify(was) !== JSON.stringify(is) ? { was, is } : null;
+  }
+
   /** Commit only the settings file, whatever else is staged in the repository. */
   async commit(subject, before) {
     if (!(await this.inGit())) return this.remember(subject, before);
     const rel = relative(this.flakeDir, this.settingsFile);
-    await git(this.flakeDir, ["add", "--", rel]);
     const body = [subject, "", TRAILER, `${BEFORE}${JSON.stringify(before)}`].join("\n");
-    await git(this.flakeDir, ["commit", "--no-verify", "-q", "-m", body, "--only", "--", rel]);
+    // A program waiting for its yes stands in the file already (system.mjs);
+    // it is not written into the history before that.
+    const now = await readFile(this.settingsFile, "utf8");
+    const approved = this.approved?.(now) ?? now;
+    if (approved !== now) return await this.commitText(rel, approved, body);
+    await git(this.flakeDir, ["add", "--", rel]);
+    const empty = Object.values(before).some((b) => b.draft) ? ["--allow-empty"] : [];
+    await git(this.flakeDir, ["commit", "--no-verify", "-q", ...empty, "-m", body, "--only", "--", rel]);
     return (await git(this.flakeDir, ["rev-parse", "--short", "HEAD"])).trim();
+  }
+
+  /** Commits this text as the file, and leaves the file and what is staged alone. */
+  async commitText(rel, text, body) {
+    const dir = await mkdtemp(join(tmpdir(), "virgil-"));
+    const g = (args) => git(this.flakeDir, args, { GIT_INDEX_FILE: join(dir, "index") }).then((o) => o.trim());
+    try {
+      await writeFile(join(dir, "text"), text);
+      const head = await g(["rev-parse", "HEAD"]);
+      const top = await g(["rev-parse", "--show-prefix"]);
+      await g(["read-tree", "HEAD"]);
+      const blob = await g(["hash-object", "-w", "--no-filters", join(dir, "text")]);
+      await g(["update-index", "--add", "--cacheinfo", `100644,${blob},${top}${rel}`]);
+      const made = await g(["commit-tree", await g(["write-tree"]), "-p", head, "-m", body]);
+      await g(["update-ref", "HEAD", made, head]);
+      return await g(["rev-parse", "--short", made]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   }
 
   /** Write the previews down and commit them. */
@@ -345,9 +393,10 @@ export class State {
     const said = [];
     for (const [id, p] of items) {
       const s = this.setting(id);
-      before[id] = { live: p.before, file: id in data.settings ? data.settings[id] : null };
+      const other = p.before === p.value ? await this.drafts(s, p.snap) : null;
+      before[id] = { live: p.before, file: id in data.settings ? data.settings[id] : null, ...(other ? { draft: other.was } : {}) };
       data.settings[id] = p.value;
-      said.push(sayChange(s, p.before, p.value));
+      said.push(other ? `${s.name} ${say(s, p.value)}: another draft` : sayChange(s, p.before, p.value));
     }
     // A mood is written down by its name first: "Autumn: Accent … → …; …".
     if (this.mood) said[0] = `${this.mood.name}: ${said[0]}`;
@@ -377,7 +426,12 @@ export class State {
     const rel = relative(this.flakeDir, this.settingsFile);
     let out;
     try {
-      out = await git(this.flakeDir, ["log", `-n${n * 3}`, "--format=%h%x1f%ct%x1f%B%x1e", "--", rel]);
+      const log = (...which) => git(this.flakeDir, ["log", `-n${n * 3}`, "--format=%h%x1f%ct%x1f%B%x1e", ...which]);
+      // Another draft of a World changes no file: git lists those apart, and the two lists are read as one.
+      const [file, drafts] = await Promise.all([log("--", rel), log("--fixed-strings", "--all-match", `--grep=${TRAILER}`, '--grep="draft":')]);
+      const order = drafts.trim() ? (await git(this.flakeDir, ["log", "-n400", "--format=%h"])).split("\n") : [];
+      const place = (rec) => (order.indexOf(rec.trim().split("\x1f")[0]) + 1 || order.length + 1);
+      out = !order.length ? file : [...new Set([...file.split("\x1e"), ...drafts.split("\x1e")].map((r) => r.trim()).filter(Boolean))].sort((a, b) => place(a) - place(b)).join("\x1e");
     } catch {
       return [];
     }
@@ -418,7 +472,16 @@ export class State {
       else data.settings[id] = b.file;
       if (b.live !== null && b.live !== undefined) {
         const v = await this.check(id, b.live);
+        const d = driverFor(s);
+        const snap = b.draft && d.redraft ? await d.snapshot(s) : null;
         await this.applyLatest(s, v);
+        if (snap) {
+          await d.redraft(s, b.draft);
+          const stood = now === b.live ? d.draft(snap) : null;
+          if (stood) back[id].draft = stood;
+          said.push(`${s.name} ${say(s, b.live)}: the draft before`);
+          continue;
+        }
       }
       said.push(sayChange(s, now, b.live));
     }
@@ -430,12 +493,14 @@ export class State {
   }
 
   /** Make the machine match a settings file (start-up, Home Manager activation). */
-  async applyFile(data, { only } = {}) {
+  async applyFile(data, { only, start = false } = {}) {
     const results = [];
     for (const [id, raw] of Object.entries(data.settings || {})) {
       if (only && !only.includes(id)) continue;
       const s = this.cat.byId.get(id);
       if (!s || s.level !== "user" || s.keep === false) continue;
+      // What the keys on the keyboard change all day stays as it was left.
+      if (start && s.atStart === false) continue;
       try {
         const v = await this.check(id, raw);
         const d = driverFor(s);

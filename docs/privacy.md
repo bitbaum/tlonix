@@ -39,21 +39,42 @@ arrives carries the link.
 ## An account, if you make one
 
 An account is optional and needs no password. You sign in with a passkey (your
-device's fingerprint, face or PIN), with a link we email you, or with
-OrangeCat if you use it. An account keeps your email address, the name you
+device's fingerprint, face or PIN), with a link we email you, with Google or
+GitHub, or with OrangeCat if you use it. An account keeps your email address, the name you
 choose to be called (any name, or none), the letter you pick for your avatar,
 the languages you say you read, the works you save from the Library, and the
 public half of your passkeys. A passkey's private half never leaves your
-device. If you sign in with OrangeCat we keep which OrangeCat account it is,
-not its password and not its access to anything.
+device. Signing in with Google or GitHub goes through our own sign-in service,
+morulia.orangecat.ch. It asks them only who you are, not for your name or your
+email address, and gives Tlonix an identifier that no other site gets; Google
+or GitHub learns that you used our sign-in service. If you sign in with
+OrangeCat we keep which OrangeCat account it is, not its password and not its
+access to anything.
+
+If you link a computer that runs Tlonix, your account also keeps the name you
+give it, its version of Tlonix, how its updates are going, when that version
+was put in, and when the computer last said so (once an hour while you are
+logged in there). If you keep a setup, the computer first encrypts it with a
+phrase only you know: we store the five newest, with their size and date, and
+cannot read them. Unlinking a computer deletes what it said.
+
+If you allow it at the computer (`tlonix account steer on`), you can ask a few
+things of it from your page here: put an app forward, music, volume, another
+World, lock it, say where it is. Your account then also keeps which of these
+you allowed and when the computer last listened, which is every half minute
+while you are logged in there, and what you asked with what came of it. What
+was asked goes after a day, the next time you ask something, or when you unlink
+the computer. We cannot run a command on it, read its files or see its screen.
 
 While you are signed in your browser holds one cookie, which says who you are
 to this site; it is set when you sign in and removed when you sign out. A
-signed-out visitor gets no cookie. We do not record your IP address or
+signed-out visitor gets no cookie, except one holding a key of their own if
+they give us one. We do not record your IP address or
 which browser you use, and we keep no history of what you read.
 
-The people who run Tlonix see how many accounts and sign-ups there are, and
-what people said they would run it on, without the addresses. If you are
+The people who run Tlonix see how many accounts and sign-ups there are, how
+many were signed in lately, how many works were saved, and what people said
+they would run it on: numbers, never names or addresses. If you are
 invited to help run it, the others who do see your name and address, and the
 record of who was let in or removed keeps your account's number, which means
 nothing to anybody else once the account is deleted.
@@ -74,6 +95,14 @@ nothing that identifies you is sent with it. If you use the microphone, the
 recording goes to a speech model to be turned into text and is not kept. The
 conversation lives in your browser tab and is gone when you close it. So
 please do not type anything private into the box.
+
+If you connect OpenRouter or enter a key of your own, the key is encrypted
+into a cookie of your browser that no script can read. It stays there for 90
+days, or until you disconnect. Our server opens it only to ask your
+question, and keeps no copy. Your question then goes to the company you
+chose, on your own account there; through OpenRouter, only to hosts that say
+they do not train on it. On Automatic we choose the model; if it is silent,
+a free one answers, as it does for everybody.
 
 ## What the server notes
 

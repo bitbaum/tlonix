@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, getDb } from "@/lib/db/client";
 import { interest, machines } from "@/lib/manage/data";
 import { statement } from "@/lib/manage/access";
+import { usageFacts } from "@/lib/manage/usage";
 import { postgresSignupStore } from "@/lib/signup-store";
 
 /** The back office on a real Postgres holding the repo's migrations (drizzle/0003). */
@@ -53,5 +54,23 @@ describe("the back office in Postgres", () => {
       confirmed: 1,
       accounts: { now: 0, before: 0, all: 0 },
     });
+  });
+
+  it("the Numbers screen counts people and acts, and never says who", async () => {
+    await person("ada");
+    await getDb().execute(sql`insert into library_saved (user_id, work_id) values ('ada', 'w1')`);
+    const store = postgresSignupStore();
+    await store.upsert({ email: "bob@example.org", machine: null, token: "token-3" });
+    const facts = await usageFacts();
+    expect(facts.people).toHaveLength(1);
+    expect(facts.people[0]).toMatchObject({ via: "Email link", name: null, email: null });
+    expect(facts.use.map(({ actor, what, times }) => ({ actor, what, times }))).toEqual(
+      expect.arrayContaining([
+        { actor: null, what: "Signed up for early access", times: 1 },
+        { actor: null, what: "Saved a work from the Library", times: 1 },
+      ]),
+    );
+    expect(facts.use).toHaveLength(2);
+    expect(JSON.stringify(facts)).not.toMatch(/example\.org|token-/);
   });
 });

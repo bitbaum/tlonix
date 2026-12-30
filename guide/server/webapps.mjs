@@ -7,9 +7,10 @@
 import { spawn } from "node:child_process";
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WEB_APPS, webApp } from "./apps.mjs";
+import { isOurs } from "./ourapps.mjs";
 
 const PREFIX = "tlonix-web-";
 
@@ -54,6 +55,25 @@ export function desktopEntry(app, icon = "applications-internet") {
   ].join("\n");
 }
 
+// A Chromium browser does not take the window's name from --class on Wayland. It
+// calls it "<its own>-<site>_<path>-<profile>", and the desktop looks for an entry
+// of that name to find the icon. So there is one, kept out of the menu.
+// (Brave's was read from the browser itself; the others are Chromium's rule.)
+const NAMES = { brave: "brave", chromium: "chrome", "google-chrome-stable": "chrome", "google-chrome": "chrome", vivaldi: "vivaldi", "microsoft-edge": "msedge" };
+export function windowName(browser, url) {
+  const u = new URL(url);
+  return `${NAMES[browser]}-${`${u.hostname}_${u.pathname}`.replace(/[^A-Za-z0-9._-]/g, "_")}-Default`;
+}
+/** Before a web app opens in a browser: its window gets its own name and icon. */
+export async function nameWindow(id, cmd, dir = applicationsDir(), at) {
+  const browser = basename(cmd);
+  const app = webApp(id);
+  if (!app || !NAMES[browser]) return;
+  await mkdir(dir, { recursive: true });
+  const entry = desktopEntry(app, await putIcon(id, dir)).replace(/^StartupWMClass=.*$/m, "NoDisplay=true");
+  await writeFile(join(dir, `${windowName(browser, at ?? app.web)}.desktop`), entry);
+}
+
 /** The web apps this person has added, by id. */
 export async function addedWebApps(dir = applicationsDir()) {
   const names = await readdir(dir).catch(() => []);
@@ -72,6 +92,9 @@ export async function removeWebApp(id, dir = applicationsDir()) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
   await rm(fileOf(id, dir), { force: true });
+  // Its windows' names too, for every page it was opened at.
+  const its = new RegExp(`^(?:${[...new Set(Object.values(NAMES))].join("|")})-${new URL(app.web).hostname.replaceAll(".", "\\.")}_.*\\.desktop$`);
+  for (const f of await readdir(dir).catch(() => [])) if (its.test(f)) await rm(join(dir, f), { force: true });
   for (const { to } of iconPlaces(id, dir)) await rm(to, { force: true });
   return { removed: id, sentence: `${app.name} is gone from your apps.` };
 }
@@ -89,7 +112,7 @@ export async function addStandardApps(file, dir = applicationsDir()) {
   return fresh;
 }
 
-async function onPath(name, env = process.env) {
+export async function onPath(name, env = process.env) {
   for (const dir of (env.PATH || "").split(delimiter)) {
     if (!dir) continue;
     try {
@@ -105,20 +128,25 @@ async function onPath(name, env = process.env) {
 // Browsers that can open a page as an app window of its own (--app).
 const APP_BROWSERS = ["chromium", "brave", "google-chrome-stable", "google-chrome", "vivaldi", "microsoft-edge"];
 
+/** Ours open in a window of their own, by the same command as from the menu. */
+export const ownWindow = (id, env = process.env) => (isOurs(id) && env.TLONIX_GUIDE_SHELL ? { cmd: "tlonix-guide", args: ["web", id] } : null);
+
 /** How a web app is opened: a Chromium-family browser's app window if one is
  *  installed, else Virgil's own window program in its web-app shape. */
-export async function webLaunch(id, env = process.env) {
+export async function webLaunch(id, env = process.env, at) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
+  const url = at ?? app.web; // `at`: a page of it
   for (const b of APP_BROWSERS) {
     const path = await onPath(b, env);
-    if (path) return { cmd: path, args: [`--app=${app.web}`, `--class=${PREFIX}${id}`] };
+    if (path) return { cmd: path, args: [`--app=${url}`, `--class=${PREFIX}${id}`] };
   }
-  if (env.TLONIX_GUIDE_SHELL) return { cmd: env.TLONIX_GUIDE_SHELL, args: ["--web", app.web, `${PREFIX}${id}`, app.name] };
-  return { cmd: "xdg-open", args: [app.web] };
+  if (env.TLONIX_GUIDE_SHELL) return { cmd: env.TLONIX_GUIDE_SHELL, args: ["--web", url, `${PREFIX}${id}`, app.name] };
+  return { cmd: "xdg-open", args: [url] };
 }
 
 export async function openWebApp(id, env = process.env) {
   const { cmd, args } = await webLaunch(id, env);
+  await nameWindow(id, cmd, applicationsDir(env)).catch(() => {}); // (without it only the icon is plain)
   spawn(cmd, args, { detached: true, stdio: "ignore" }).unref();
 }

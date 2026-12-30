@@ -21,6 +21,10 @@
 <link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/whitepaper.html">
 <link rel="alternate" hreflang="es" href="https://tlonix.com/es/whitepaper.html">
 <link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/whitepaper.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/whitepaper.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/whitepaper.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/whitepaper.html">
 <link rel="alternate" hreflang="x-default" href="https://tlonix.com/whitepaper.html">
 <meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -49,7 +53,7 @@
 <script src="js/demos.js" defer></script>
 </head>
 <body class="paper-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/music.html">Música</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Instalar</a> · <a href="es/apps.html">Aplicaciones y cambio de sistema</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/sovereignty.html">Tecnologías de la libertad</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/frontier.html">Frontera</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -132,7 +136,7 @@
     <li><strong>Aislamiento.</strong> En Linux, las construcciones se ejecutan en un sandbox sin acceso a la red y con un sistema de archivos limitado a sus entradas declaradas. Las únicas derivaciones que pueden acceder a la red son las derivaciones de salida fija, cuyo resultado debe coincidir con un hash declarado de antemano; así se descargan las fuentes.</li>
     <li><strong>Comparabilidad.</strong> Dos máquinas que construyen la misma derivación deberían producir los mismos bytes. Cuando lo hacen, el resultado es <em>reproducible</em>, y un tercero puede comprobar una salida declarada reconstruyéndola (<code>nix build --rebuild</code>) y comparando. Una gran parte de nixpkgs es reproducible bit a bit, aunque no toda [6].</li>
   </ol>
-  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
+  <p>Los resultados preconstruidos se descargan de cachés binarias en lugar de reconstruirse. Un sustituto solo se acepta si lleva una firma de una clave incluida en <code>trusted-public-keys</code>; por defecto es la clave de la caché del proyecto NixOS. Este es el único lugar donde se aceptan bytes sin ejercer la verificación local; la sección 7 vuelve sobre ello. También se confía en las definiciones de paquetes, los hashes del código fuente y la semilla <code>bootstrap-tools</code> preconstruida de upstream en nixpkgs (sección 4; a diferencia de GNU Guix, las construcciones estándar de nixpkgs para Linux x86-64 todavía parten de un archivo de bootstrap preconstruido).</p>
 </section>
 
 <section id="generations" data-index="Ciclo de cambio" aria-labelledby="loop-title">
@@ -209,8 +213,8 @@
 </section>
 
 <section id="safety" data-index="Seguridad" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>El modelo de seguridad del guía <span class="st st-plan">planeado</span></h2>
-  <p>Hoy Virgil ejecuta el ciclo para apps y la zona horaria, en la propia cuenta de la persona, y cambia mediante <code>run0</code>, que pide la contraseña de la persona en el diálogo del sistema. Cualquier otro cambio lo ejecuta un agente en una terminal en la máquina de referencia, con <code>sudo</code> tecleado por la persona. El diseño de abajo está planeado.</p>
+  <h2 id="safety-title"><span class="n">5</span>El modelo de seguridad del guía <a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></h2>
+  <p>Hoy Virgil ejecuta el ciclo para apps, la zona horaria y, con un modelo, cualquier otro cambio que proponga, en la propia cuenta de la persona, y cambia mediante <code>run0</code>, que pide la contraseña de la persona en el diálogo del sistema. Un agente en una terminal también puede cambiar el sistema, con <code>sudo</code> tecleado por la persona. El diseño de abajo está planeado.</p>
   <h3>Separación de privilegios</h3>
   <p>Si se escribiera primero como un proceso sin privilegios en la sesión de la persona, el guía tendría la autoridad de esa cuenta, y un proceso con el mismo id de usuario puede sustituir o manejar el agente de autenticación de la persona, o dibujar un diálogo que lo imite. Así que el diseño es este: el guía se ejecutará con su propio id de usuario, sin acceso al bus de sesión, la entrada ni los archivos de inicio automático de la persona. Un ayudante con root activa una ruta del store, nombrada en la solicitud; el diálogo se dibuja del lado de ese ayudante y muestra la diferencia de clausura calculada a partir de esa ruta, para que el flake no pueda cambiar entre la aprobación y la activación. Si un proceso de la misma sesión todavía puede responder al diálogo es un experimento que no se ha hecho. Hoy nada de esto existe: Virgil y el agente se ejecutan con la cuenta del propietario (sección 8).</p>
   <h3>Política de aprobación previa</h3>
@@ -226,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="Reencarnación" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>Reencarnación <span class="st st-plan">planeado</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>Reencarnación <a class="st st-plan" href="es/mission.html#rm-reincarnation-test">planeado</a></h2>
   <p>Una máquina se restaura en hardware nuevo a partir de tres artefactos:</p>
   <dl class="kv">
     <dt>configuración</dt><dd>el flake, desde donde la persona lo guarde. Reconstruir a partir de él funciona hoy, en principio.</dd>
@@ -242,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="El Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>El Orbis: un esbozo de protocolo <span class="st st-idea">idea</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>El Orbis: un esbozo de protocolo <a class="st st-idea" href="es/mission.html#rm-orbis">idea</a></h2>
   <p>Una red en la que las máquinas que ejecutan el sistema se prestan capacidad de construcción, verifican los resultados en lugar de confiar en el constructor y liquidan cada trabajo con un pago Lightning. Nada de esta sección existe; recoge el espacio de diseño y los problemas conocidos.</p>
   <h3>Roles y mensajes</h3>
   <figure class="wp-fig">
@@ -289,14 +293,14 @@
       <thead><tr><th scope="col">Amenaza</th><th scope="col">Mitigación</th><th scope="col">Estado</th></tr></thead>
       <tbody>
         <tr><th scope="row">El agente rompe el sistema</th><td data-k="Mitigation">cambios mediante diff, construcción y aprobación, por convención: hoy nada lo impone; reversión</td><td data-k="Status"><span class="st st-hand">funciona hoy, a mano</span></td></tr>
-        <tr><th scope="row">Una inyección de prompts lleva al agente a actuar</th><td data-k="Mitigation">etiquetas de procedencia; el contenido son datos; aprobación para las acciones derivadas del contenido</td><td data-k="Status"><span class="st st-plan">planeado</span></td></tr>
-        <tr><th scope="row">El agente borra datos o gasta dinero</th><td data-k="Mitigation">las clases irreversibles necesitan un sí explícito cada vez</td><td data-k="Status"><span class="st st-plan">planeado</span></td></tr>
-        <tr><th scope="row">Los secretos se filtran a un proveedor de modelos</th><td data-k="Mitigation">secretos descifrados para los servicios, no para el agente; consentimiento por uso</td><td data-k="Status"><span class="st st-plan">planeado</span></td></tr>
+        <tr><th scope="row">Una inyección de prompts lleva al agente a actuar</th><td data-k="Mitigation">etiquetas de procedencia; el contenido son datos; aprobación para las acciones derivadas del contenido</td><td data-k="Status"><a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></td></tr>
+        <tr><th scope="row">El agente borra datos o gasta dinero</th><td data-k="Mitigation">las clases irreversibles necesitan un sí explícito cada vez</td><td data-k="Status"><a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></td></tr>
+        <tr><th scope="row">Los secretos se filtran a un proveedor de modelos</th><td data-k="Mitigation">secretos descifrados para los servicios, no para el agente; consentimiento por uso</td><td data-k="Status"><a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></td></tr>
         <tr><th scope="row">Un paquete de fabricante manipulado</th><td data-k="Mitigation">firma del repositorio comprobada a mano en cada actualización y luego el hash fijado en el flake; la construcción solo impone el hash. Llevar la comprobación de la firma a la descarga está planeado.</td><td data-k="Status"><span class="st st-hand">funciona hoy, a mano</span></td></tr>
-        <tr><th scope="row">Una caché binaria comprometida</th><td data-k="Mitigation">hoy sin mitigar. Las firmas protegen el transporte, no al constructor: una caché comprometida firma con la clave real. Planeado: reconstruir una muestra y comparar. Idea: varios constructores independientes (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">planeado</span></td></tr>
-        <tr><th scope="row">Un portátil robado</th><td data-k="Mitigation">cifrado de disco completo (LUKS); revocación de claves; restaurar en otra máquina</td><td data-k="Status"><span class="st st-today">cifrado: funciona hoy</span> <span class="st st-plan">el resto: planeado</span></td></tr>
+        <tr><th scope="row">Una caché binaria comprometida</th><td data-k="Mitigation">hoy sin mitigar. Las firmas protegen el transporte, no al constructor: una caché comprometida firma con la clave real. Planeado: reconstruir una muestra y comparar. Idea: varios constructores independientes (Trustix [7]).</td><td data-k="Status"><a class="st st-plan" href="es/mission.html#rm-cache-rebuild">planeado</a></td></tr>
+        <tr><th scope="row">Un portátil robado</th><td data-k="Mitigation">cifrado de disco completo (LUKS); revocación de claves; restaurar en otra máquina</td><td data-k="Status"><span class="st st-today">cifrado: funciona hoy</span> <a class="st st-plan" href="es/mission.html#rm-secrets-backup">el resto: planeado</a></td></tr>
         <tr><th scope="row">Telemetría y rastreo</th><td data-k="Mitigation">nuestro propio código hace por sí solo dos tipos de petición: el tiempo y, cada hora, la búsqueda de actualizaciones. El inventario de red enumera lo que hemos encontrado hasta ahora; no está completo (se están añadiendo la sincronización horaria, el tráfico de fondo de los propios navegadores y los registros de Tailscale). Una prueba basada en capturas está planeada.</td><td data-k="Status"><span class="st st-dev">en desarrollo</span></td></tr>
-        <tr><th scope="row">Un constructor deshonesto del Orbis</th><td data-k="Mitigation">comprobación aleatoria, comparación por hash, pago tras la verificación</td><td data-k="Status"><span class="st st-idea">idea</span></td></tr>
+        <tr><th scope="row">Un constructor deshonesto del Orbis</th><td data-k="Mitigation">comprobación aleatoria, comparación por hash, pago tras la verificación</td><td data-k="Status"><a class="st st-idea" href="es/mission.html#rm-orbis">idea</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -335,13 +339,13 @@
     <li><span>Paquetes de fabricantes: firma comprobada a mano, hash fijado</span><span class="st st-hand">funciona hoy, a mano</span></li>
     <li><span>El ciclo de cambio, ejecutado por un agente en una terminal (en un portátil, desde el 2026-12-18; hoy nada salvo la convención detiene al agente)</span><span class="st st-hand">funciona hoy, a mano</span></li>
     <li><span>Módulo de distribución compartido (<a href="es/install.html">versión 0.1</a>), instalado sobre NixOS</span><span class="st st-today">funciona hoy</span></li>
-    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
+    <li><span>Imagen del instalador de vista previa (Calamares + cifrado LUKS2 por defecto, probada en CI)</span><span class="st st-dev">vista previa</span></li>
     <li><span>La ventana del guía, con aprobación mediante el diálogo de contraseña del sistema</span><span class="st st-today">funciona hoy</span></li>
-    <li><span>El guía con su propio id de usuario, política de aprobación previa</span><span class="st st-plan">planeado</span></li>
-    <li><span>Secretos cifrados, copia de seguridad cifrada, prueba de reencarnación</span><span class="st st-plan">planeado</span></li>
-    <li><span>Construcciones remotas entre tus propias máquinas, guiadas</span><span class="st st-plan">planeado</span></li>
-    <li><span>El Orbis: cómputo verificado con pago por trabajo</span><span class="st st-idea">idea</span></li>
-    <li><span>Mejoras compartidas y revisadas entre guías</span><span class="st st-idea">idea</span></li>
+    <li><span>El guía con su propio id de usuario, política de aprobación previa</span><a class="st st-plan" href="es/mission.html#rm-guide-safety">planeado</a></li>
+    <li><span>Secretos cifrados, copia de seguridad por la red, prueba de reencarnación</span><a class="st st-plan" href="es/mission.html#rm-secrets-backup">planeado</a></li>
+    <li><span>Construcciones remotas entre tus propias máquinas, guiadas</span><a class="st st-plan" href="es/mission.html#rm-distributed">planeado</a></li>
+    <li><span>El Orbis: cómputo verificado con pago por trabajo</span><a class="st st-idea" href="es/mission.html#rm-orbis">idea</a></li>
+    <li><span>Mejoras compartidas y revisadas entre guías</span><a class="st st-idea" href="es/mission.html#rm-shared-improvements">idea</a></li>
   </ul>
 </section>
 

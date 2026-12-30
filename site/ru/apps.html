@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Приложения и переход · Tlonix</title>
+<meta name="description" content="Терминалы (Kitty + Zellij, Ghostty, Alacritty, WezTerm, Konsole) и честное, без предвзятости к коммерческим программам, руководство: как запустить или заменить Photoshop, Office, Ableton, Steam, инструменты для программирования и приватные мессенджеры в Tlonix.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Приложения и переход · Tlonix">
+<meta property="og:description" content="Первоклассные терминалы (Kitty + Zellij и не только) и честное, без предвзятости к коммерческим программам, руководство по софту для Tlonix.">
+<meta property="og:url" content="https://tlonix.com/ru/apps.html">
+<link rel="canonical" href="https://tlonix.com/ru/apps.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/apps.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/apps.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/apps.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/apps.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/apps.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/apps.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/apps.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/apps.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/apps-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это устроено</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Пользуйтесь</span><span class="sep" aria-hidden="true"></span><span>Программы и терминалы</span></p>
+    <h1 id="page-title">Запускайте что хотите. <em>Бесплатное или платное, открытое или проприетарное.</em></h1>
+    <p class="lede"><span data-os></span> создан ради свободы, а не ради лицензионных догм. Если коммерческая программа лучше всего подходит для вашей работы и стоит своих денег, мы честно расскажем, как запустить её в Linux. Если открытая альтернатива лучше, быстрее или оставляет ваши данные у вас, мы поставим её рядом — с точной строкой flake или командой Virgil для установки.</p>
+    <div class="cta"><a class="btn primary" href="ru/apps.html#terminals">Терминалы (Kitty + Zellij)</a> <a class="btn" href="ru/apps.html#finder">Найти приложение или замену</a> <a class="btn quiet" href="ru/install.html">Установить Tlonix</a></div>
+  </div>
+</section>
+
+<section id="terminals" aria-labelledby="term-title" data-index="Терминалы">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Терминал на первом месте</span><span class="rule"></span><span class="st st-today">готово для разработки</span></div>
+    <h2 class="title reveal" id="term-title">Kitty + Zellij сразу из коробки. <span class="soft">Или выберите свой одной строкой.</span></h2>
+    <p class="intro reveal">Серьёзный компьютер начинается с быстрого и удобочитаемого терминала. Наша основная связка — <a href="https://sw.kovidgoyal.net/kitty/">Kitty</a> (ускорение на GPU, чёткие лигатуры, протокол изображений) и <a href="https://zellij.dev/">Zellij</a> (современный мультиплексор панелей и вкладок с наглядными подсказками клавиш и сохраняемыми раскладками). А перейти на Ghostty, Alacritty, WezTerm или Konsole — это одна строка в вашем flake.</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">Рекомендуем · GPU и раскладки</span>
+        <h3>Kitty + Zellij</h3>
+        <p>Быстрый рендеринг на OpenGL, настоящие картинки прямо в строках, лигатуры, а также постоянные рабочие пространства Zellij, плавающие панели и подсказки клавиш на экране — идеально, чтобы держать рядом редакторы, логи и ИИ-агентов для программирования.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ kitty zellij starship ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Нативная скорость · Современный</span>
+        <h3>Ghostty</h3>
+        <p>Написан на Zig, с нативным интерфейсом платформы, вводом без задержек и разумными настройками из коробки. Хорошо сочетается с Zellij или tmux.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ ghostty zellij ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Минималистичные · Лёгкие</span>
+        <h3>Alacritty или Foot</h3>
+        <p>Предельно лёгкие терминалы для старых ноутбуков и минималистов. Foot — нативный для Wayland и почти не занимает памяти; Alacritty работает везде.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ alacritty foot tmux ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Скрипты на Lua · Стандарт Plasma</span>
+        <h3>WezTerm или Konsole</h3>
+        <p>В WezTerm есть встроенный мультиплексор и SSH-домены, настраиваемые на Lua. Konsole поставляется с KDE Plasma и интегрирован с ней из коробки.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ wezterm ];</code></pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="finder" aria-labelledby="finder-title" data-index="Приложения и замены">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Переход с macOS или Windows</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="finder-title">Что вы ищете? <span class="soft">Честные ответы о платном и бесплатном.</span></h2>
+    <p class="intro reveal">Ищите по знакомому приложению (Photoshop, Excel, Ableton, Slack или Steam) или выберите категорию. Для коммерческих пакетов из Nixpkgs достаточно добавить <code>nixpkgs.config.allowUnfree = true;</code> в свой flake — машина ваша, вам и решать. Нужен совет под ваш случай? Нажмите <kbd>Ctrl</kbd>+<kbd>.</kbd> и спросите <span data-guide-name>Virgil</span>.</p>
+
+    <div class="apps-controls reveal">
+      <div class="apps-search">
+        <label for="apps-q" class="sr">Поиск приложений и замен</label>
+        <input id="apps-q" type="search" autocomplete="off" spellcheck="false" placeholder="Поиск: Photoshop, Excel, Ableton, Steam, SimpleX, Cursor…">
+      </div>
+      <div class="apps-tabs" id="apps-tabs" role="group" aria-label="Категории приложений">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">Все</button>
+        <button type="button" class="chip" data-cat="creative" aria-pressed="false">Творчество и дизайн</button>
+        <button type="button" class="chip" data-cat="office" aria-pressed="false">Офис и тексты</button>
+        <button type="button" class="chip" data-cat="audio" aria-pressed="false">Звук и музыка</button>
+        <button type="button" class="chip" data-cat="coding" aria-pressed="false">Код и ИИ</button>
+        <button type="button" class="chip" data-cat="comms" aria-pressed="false">Связь и приватность</button>
+        <button type="button" class="chip" data-cat="gaming" aria-pressed="false">Игры и Windows</button>
+      </div>
+      <p class="apps-count" id="apps-count" aria-live="polite"></p>
+    </div>
+
+    <div class="apps-grid" id="apps-grid">
+      <article class="app-card" data-cat="creative" data-tags="photoshop adobe image photo editing raster affinity gimp krita photopea darktable lightroom">
+        <span class="sov-k">Творчество и дизайн · Фото и растр</span>
+        <h3>Adobe Photoshop и Lightroom</h3>
+        <p><strong>Как есть:</strong> Adobe не выпускает нативных версий для Linux. Если Photoshop CC нужен вам каждый день и без вариантов, запускайте его в бесшовной виртуальной машине с Windows (<a href="https://github.com/winapps-org/winapps">WinApps</a> / QEMU) или используйте <a href="https://www.photopea.com/">Photopea</a> в браузере — PSD открываются сразу.</p>
+        <p><strong>Нативно в Tlonix:</strong> <a href="https://krita.org/">Krita</a> (рисование и PSD), <a href="https://www.gimp.org/">GIMP 3</a> (обработка фото), <a href="https://www.darktable.org/">Darktable</a> (съёмка в RAW, замена Lightroom).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ krita gimp darktable ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="creative" data-tags="premiere final cut after effects video editing davinci resolve kdenlive blender figma illustrator inkscape">
+        <span class="sov-k">Творчество и дизайн · Видео, 3D и UI</span>
+        <h3>Видео, 3D и векторный дизайн</h3>
+        <p><strong>Коммерческие и профессиональные, нативные:</strong> <a href="https://www.blackmagicdesign.com/products/davinciresolve">DaVinci Resolve</a> работает в Linux нативно (цветокоррекция и монтаж голливудского уровня, есть бесплатная и платная Studio). <a href="https://www.figma.com/">Figma</a> отлично работает в Brave/Chromium или через <code>figma-linux</code>.</p>
+        <p><strong>Мощные открытые нативные:</strong> <a href="https://www.blender.org/">Blender</a> (отраслевой стандарт 3D), <a href="https://kdenlive.org/">Kdenlive</a> (быстрый монтаж на таймлайне), <a href="https://inkscape.org/">Inkscape</a> (векторная графика/SVG).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ davinci-resolve blender kdenlive inkscape ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="office" data-tags="microsoft office word excel powerpoint google docs libreoffice onlyoffice obsidian notion typst latex pdf">
+        <span class="sov-k">Офис и тексты · Документы и таблицы</span>
+        <h3>Microsoft Office, Notion и заметки</h3>
+        <p><strong>Коммерческие и веб:</strong> Microsoft 365, Google Workspace и Notion нормально работают в браузере как устанавливаемые веб-приложения. Если нужна точность <code>.docx</code>/<code>.xlsx</code> без интернета, <a href="https://www.onlyoffice.com/">OnlyOffice</a> близко повторяет форматирование Microsoft.</p>
+        <p><strong>Локальные и технические:</strong> <a href="https://www.libreoffice.org/">LibreOffice</a> (полный пакет), <a href="https://obsidian.md/">Obsidian</a> (локальное хранилище Markdown, платная синхронизация по желанию), <a href="https://typst.app/">Typst</a> (современная мгновенная вёрстка).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ onlyoffice-desktopeditors libreoffice obsidian typst ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="audio" data-tags="ableton fl studio logic pro daw music production bitwig reaper ardour pipewire synthesizer midi dj mixxx">
+        <span class="sov-k">Звук и музыка · DAW и диджеинг</span>
+        <h3>Ableton, Logic и производство звука</h3>
+        <p><strong>Коммерческие нативные лидеры:</strong> <a href="https://www.bitwig.com/">Bitwig Studio</a> (создана бывшими инженерами Ableton, первоклассная нативная DAW для Linux с модульной синтезаторной средой) и <a href="https://www.reaper.fm/">REAPER</a> (очень надёжная и сверхлёгкая коммерческая DAW).</p>
+        <p><strong>Открытые, с низкой задержкой:</strong> <a href="https://ardour.org/">Ardour</a>, <a href="https://mixxx.org/">Mixxx</a> (диджейские деки для выступлений с поддержкой MIDI-контроллеров) и звуковой слой PipeWire с низкой задержкой в Tlonix — вместе с нашим <a href="ru/music.html">Klangy</a> и его студией.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ bitwig-studio reaper ardour mixxx ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="coding" data-tags="vscode cursor zed neovim jetbrains intellij claude codex ai ollama llama.cpp git docker podman">
+        <span class="sov-k">Код и ИИ · Редакторы и агенты</span>
+        <h3>Редакторы, IDE и ИИ-агенты</h3>
+        <p><strong>Коммерческие и передовые:</strong> <a href="https://code.visualstudio.com/">VS Code</a>, <a href="https://www.cursor.com/">Cursor</a> и весь набор <a href="https://www.jetbrains.com/">JetBrains</a> работают в Linux нативно — как и терминальные агенты для программирования (Claude Code, Codex CLI, Gemini CLI).</p>
+        <p><strong>Быстрые и локальные:</strong> <a href="https://zed.dev/">Zed</a> (редактор на Rust с отрисовкой на GPU), <a href="https://neovim.io/">Neovim</a>, <a href="https://ollama.com/">Ollama</a> и <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> для локальных моделей, плюс воспроизводимые окружения для каждого проекта через <code>nix develop</code>.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ zed-editor vscode neovim git ripgrep ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="comms" data-tags="simplex signal telegram discord slack whatsapp browser brave firefox tor thunderbird email vpn wireguard">
+        <span class="sov-k">Связь и приватность · Мессенджеры и браузеры</span>
+        <h3>Мессенджеры, почта и браузеры</h3>
+        <p><strong>На каждый день и для работы:</strong> у Slack, Discord, Telegram, Zoom и Spotify есть нативные приложения для Linux или удобные веб-версии. <a href="https://brave.com/">Brave</a> и <a href="https://www.mozilla.org/firefox/">Firefox</a> работают с полным аппаратным ускорением видео.</p>
+        <p><strong>Приватные, без метаданных:</strong> <a href="https://simplex.chat/">SimpleX Chat</a> (вообще без идентификаторов пользователей), <a href="https://signal.org/">Signal</a>, <a href="https://www.torproject.org/">Tor Browser</a> и <a href="https://www.thunderbird.net/">Thunderbird</a>. Смотрите наши руководства <a href="ru/tech-messaging.html">Приватная переписка</a> и <a href="ru/tech-networks.html">Устойчивые сети</a>.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>environment.systemPackages = with pkgs; [ brave simplex-chat-desktop signal-desktop tor-browser ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="gaming" data-tags="steam proton games windows exe bottles wine lutris heroic epic gog vm qemu">
+        <span class="sov-k">Игры и программы для Windows · Совместимость</span>
+        <h3>Steam, игры и программы для Windows</h3>
+        <p><strong>Игры:</strong> <a href="https://store.steampowered.com/">Steam</a> с Proton от Valve запускает подавляющее большинство современных игр для ПК почти с той же скоростью, что и родная система (любую игру можно проверить на <a href="https://www.protondb.com/">ProtonDB</a>). <a href="https://heroicgameslauncher.com/">Heroic</a> охватывает GOG и Epic.</p>
+        <p><strong>Настольные программы Windows:</strong> <a href="https://usebottles.com/">Bottles</a> аккуратно запускает отдельные Windows-приложения <code>.exe</code> в песочнице через Wine, а QEMU/KVM справляется с тяжёлыми задачами только для Windows почти на полной скорости процессора.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>programs.steam.enable = true;
+environment.systemPackages = with pkgs; [ bottles heroic ];</code></pre></div>
+      </article>
+    </div>
+
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ru/install.html">Установить Tlonix</a> <a class="btn" href="ru/guide.html">Знакомьтесь: Virgil</a> <a class="btn quiet" href="ru/sovereignty.html">Технологии свободы</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

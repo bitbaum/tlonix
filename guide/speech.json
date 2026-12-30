@@ -1,0 +1,53 @@
+{
+  "models": [
+    {
+      "id": "english",
+      "name": "English",
+      "note": "Small and quick.",
+      "languages": ["en"],
+      "engine": "sherpa",
+      "kind": "nemo_ctc",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2",
+      "sha256": "17f945007b52ccd8b7200ffc7c5652e9e8e961dfdf479cefcabd06cf5703630b",
+      "bytes": 104337827,
+      "files": ["model.int8.onnx", "tokens.txt"],
+      "disk": 131662124,
+      "memory": 460000000,
+      "maker": "NVIDIA Parakeet, CC BY 4.0"
+    },
+    {
+      "id": "european",
+      "name": "25 European languages",
+      "note": "Hears which one you speak. More accurate, and larger.",
+      "languages": ["en", "de", "fr", "it", "es", "pt", "nl", "pl", "ru", "uk", "cs", "sk", "sl", "hr", "bg", "ro", "hu", "el", "da", "sv", "fi", "et", "lv", "lt", "mt"],
+      "engine": "sherpa",
+      "kind": "nemo_transducer",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+      "sha256": "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1",
+      "bytes": 488251891,
+      "files": ["encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"],
+      "disk": 671607391,
+      "memory": 1300000000,
+      "maker": "NVIDIA Parakeet, CC BY 4.0"
+    },
+    {
+      "id": "world",
+      "name": "Nearly every language",
+      "note": "For languages the others do not hear. Several seconds a sentence.",
+      "languages": ["*"],
+      "engine": "whisper",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+      "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+      "bytes": 147951465,
+      "files": ["ggml-base.bin"],
+      "disk": 147951465,
+      "memory": 400000000,
+      "maker": "OpenAI Whisper, MIT"
+    }
+  ],
+  "engine": { "bytes": 82000000, "disk": 376000000 },
+  "online": [
+    { "vendor": "groq", "model": "whisper-large-v3-turbo" },
+    { "vendor": "openai", "model": "gpt-transcribe" }
+  ]
+}

@@ -2,35 +2,15 @@ name: Deploy
 
 # Deploys main through loki's shared workflow (deploy.sh for the `tlonix` row
 # in loki scripts/hetzner/apps.conf), with the repository secret
-# HETZNER_SSH_PRIVATE_KEY (loki docs/infrastructure/self-host-cd.md). It runs
-# on every merge to main (once the commit's checks are green), and by hand.
+# HETZNER_SSH_PRIVATE_KEY (loki docs/infrastructure/self-host-cd.md).
+#
+# Called by checks.yml on a merge that changes what the site serves
+# (scripts/ci/scope.sh), once the scans passed; and by hand. It does not wait
+# for the system's virtual machines: they say nothing about the website, and
+# #84's deploy gave up after waiting 25 minutes for them.
 on:
+  workflow_call: {}
   workflow_dispatch: {}
-  # The forge's hook used to start this, and stopped (tlonix.com sat at
-  # 2026-12-21 while 19 merges waited). GitHub is the deploy path again.
-  # CI runs on pull requests only, so there is no CI run on main for a
-  # workflow_run trigger to follow (#68 waited for one that never came). Deploy
-  # on the merge's push instead, as heidi does: loki's shared workflow waits
-  # for the commit's checks to be green before it ships.
-  # Only when what the site serves can have changed: a merge that touches
-  # only the Nix side (distro/, guide/) ships nothing new to tlonix.com.
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - "scripts/**"
-      - "app/**"
-      - "client/**"
-      - "components/**"
-      - "lib/**"
-      - "drizzle/**"
-      - "proxy.ts"
-      - "next.config.ts"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".nvmrc"
-      - ".github/workflows/deploy.yml"
 
 concurrency:
   group: deploy-tlonix

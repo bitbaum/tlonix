@@ -21,6 +21,10 @@
 <link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/index.html">
 <link rel="alternate" hreflang="es" href="https://tlonix.com/es/index.html">
 <link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/index.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/index.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/index.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/index.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/index.html">
 <link rel="alternate" hreflang="x-default" href="https://tlonix.com/index.html">
 <meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -52,7 +56,7 @@
 <script src="js/figures.js" defer></script>
 </head>
 <body class="home">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="frontier.html">Frontier</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -93,9 +97,8 @@
           <path class="bd-night" d=""/>
           <g class="bd-ticks"></g>
           <g class="bd-sun"><circle class="bd-rise" r="4.5"/><circle class="bd-set" r="4.5"/></g>
-          <line class="bd-hand" x1="0" y1="0" x2="0" y2="-86"/>
+          <line class="bd-hand" x1="0" y1="-40" x2="0" y2="-86"/>
           <circle class="bd-knob" cy="-86" r="9"/>
-          <circle class="bd-hub" r="3"/>
           <text class="bd-time" y="8" text-anchor="middle"></text>
           <text class="bd-phase" y="28" text-anchor="middle"></text>
         </svg>
@@ -190,7 +193,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The Aleph</p>
       <h2 id="i3">A guide who does the work.</h2>
       <p>The guide is <span data-guide-name>Virgil</span>, one key away: press Meta+Space and say or touch what you want, <q>bigger text</q>, <q>autumn</q>, and the desktop changes while you watch; a card asks Keep or Undo.</p>
-      <details class="how"><summary>How?</summary><div class="how-body"><p>An app is built first and switched only after your password. That loop, the <a class="term" href="glossary.html#change-loop" data-ask="What is the change loop?">change loop</a>, works today for the settings, moods and apps Virgil knows; for anything else it still runs by hand.</p><p>A setting changes at once and is written to one file that is applied every time you log in; Undo puts it back. A change to the system is written into the flake, built beside the running system, and switched only after your password in the system's own dialog. The previous generation stays as the way back for the system; files and anything sent are not covered.</p><p class="eg"><span class="label">Example</span> you: “Install Blender.” Virgil shows the one line he adds, builds, and asks for your password before switching.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer safely?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>An app is built first and switched only after your password. That loop, the <a class="term" href="glossary.html#change-loop" data-ask="What is the change loop?">change loop</a>, works today for the settings, moods and apps Virgil knows and, with a model you chose, for any other change he proposes.</p><p>A setting changes at once and is written to one file that is applied every time you log in; Undo puts it back. A change to the system is written into the flake, built beside the running system, and switched only after your password in the system's own dialog. The previous generation stays as the way back for the system; files and anything sent are not covered.</p><p class="eg"><span class="label">Example</span> you: “Install Blender.” Virgil shows the one line he adds, builds, and asks for your password before switching.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer safely?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="guide.html">Meet the guide</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="nave" data-seed="2" aria-hidden="true"></canvas></figure>
@@ -203,7 +206,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The Book of Sand</p>
       <h2 id="i4">A description becomes a place.</h2>
       <p>A World is the small, visible version of the whole idea: a few lines of description become a place, lit by the sky computed for where you are. Your computer is the large version, the one you live in.</p>
-      <details class="how"><summary>How?</summary><div class="how-body"><p>Eleven painted Worlds ship today and rotate daily, with Virgil switching them on request; generating new Worlds from your own description is <span class="st st-plan">planned</span>.</p><p>Both this website and the desktop wallpaper compute the sky for your time zone or chosen place (checked within 0.03° against PyEphem in CI), lit by local weather for a cell about 11 km wide. On older machines without GPU acceleration, Calm and Still looks hold the shader still between sky updates.</p><p class="eg"><span class="label">Example</span> at dusk a World's water turns warm because the computed sun is a few degrees below the horizon, not because of a timer.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on the desktop computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>Fourteen painted Worlds ship today and rotate daily, with Virgil switching them on request. He also makes a new World from your own description, with a strong model online.</p><p>Both this website and the desktop wallpaper compute the sky for your time zone or chosen place (checked within 0.03° against PyEphem in CI), lit by local weather for a cell about 11 km wide. On older machines without GPU acceleration, Calm and Still looks hold the shader still between sky updates.</p><p class="eg"><span class="label">Example</span> at dusk a World's water turns warm because the computed sun is a few degrees below the horizon, not because of a timer.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on the desktop computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="worlds.html">Worlds</a>
     </div>
     <figure class="idea-vis art photo reveal"><img src="img/sky/full-moon-night.webp" alt="The desktop's live wallpaper on 24 December at 23:30: a nearly full moon among the constellations." width="1600" height="900" loading="lazy"></figure>

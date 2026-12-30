@@ -1,0 +1,4 @@
+{
+  "packages": ["hello-unfree"],
+  "unfree": ["example-unfree-package"]
+}

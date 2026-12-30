@@ -1,0 +1,88 @@
+{
+  "id": "terminal-beside",
+  "at": "2026-12-26T12:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your terminal beside Virgil, and Catbot in the menu",
+      "body": [
+        "<p>Say \"put my terminal next to you\", and Virgil places your own terminal beside his window. \"Put them back\" returns both to where they were. It works with any terminal Tlonix offers.</p>",
+        "<p>In Tlonix' usual terminal he can do more. Ask what an error there means, and he reads it; what looks like a password or a key is hidden from him, as well as he can tell. Ask him to run something, and he shows you the line first. After your yes it runs in a new tab, in the same folder, so what you had half typed stays as it is.</p>",
+        "<p>Catbot is in the menu: your bots, people and groups in one list, with your OrangeCat account. It opens as a website.</p>",
+        "<p>Reading and running were tried in a real terminal, but not yet by somebody working in one every day.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ihr Terminal neben Virgil, und Catbot im Menü",
+      "body": [
+        "<p>Sagen Sie \"stell mein Terminal neben dich\", und Virgil stellt Ihr eigenes Terminal neben sein Fenster. \"Stell sie zurück\" bringt beide wieder dorthin, wo sie waren. Das geht mit jedem Terminal, das Tlonix anbietet.</p>",
+        "<p>Im üblichen Terminal von Tlonix kann er mehr. Fragen Sie, was ein Fehler dort bedeutet, und er liest ihn; was wie ein Passwort oder ein Schlüssel aussieht, bleibt ihm verborgen, soweit er es erkennt. Bitten Sie ihn, etwas auszuführen, und er zeigt Ihnen zuerst die Zeile. Nach Ihrem Ja läuft sie in einem neuen Tab, im selben Ordner. Was Sie halb getippt hatten, bleibt, wie es ist.</p>",
+        "<p>Catbot ist im Menü: Ihre Bots, Menschen und Gruppen in einer Liste, mit Ihrem OrangeCat-Konto. Es öffnet sich als Website.</p>",
+        "<p>Lesen und Ausführen wurden in einem echten Terminal ausprobiert, aber noch nicht von jemandem, der täglich in einem arbeitet.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tu terminal junto a Virgil, y Catbot en el menú",
+      "body": [
+        "<p>Di \"pon mi terminal a tu lado\" y Virgil coloca tu propia terminal junto a su ventana. \"Vuelve a ponerlas como estaban\" devuelve las dos a su sitio. Funciona con cualquier terminal que ofrece Tlonix.</p>",
+        "<p>En la terminal habitual de Tlonix puede hacer más. Pregunta qué significa un error y lo lee; lo que parece una contraseña o una clave queda oculto para él, en la medida en que lo reconoce. Pídele que ejecute algo y primero te enseña la línea. Tras tu sí, se ejecuta en una pestaña nueva, en la misma carpeta, así que lo que tenías a medio escribir se queda como está.</p>",
+        "<p>Catbot está en el menú: tus bots, personas y grupos en una sola lista, con tu cuenta de OrangeCat. Se abre como sitio web.</p>",
+        "<p>Leer y ejecutar se probaron en una terminal real, pero todavía no con alguien que trabaje en una cada día.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Votre terminal à côté de Virgil, et Catbot dans le menu",
+      "body": [
+        "<p>Dites « mets mon terminal à côté de toi », et Virgil place votre propre terminal à côté de sa fenêtre. « Remets-les en place » les ramène où ils étaient. Cela marche avec tous les terminaux que propose Tlonix.</p>",
+        "<p>Dans le terminal habituel de Tlonix, il peut faire plus. Demandez ce qu'une erreur veut dire, et il la lit ; ce qui ressemble à un mot de passe ou à une clé lui est caché, autant qu'il peut le reconnaître. Demandez-lui d'exécuter quelque chose, et il vous montre d'abord la ligne. Après votre oui, elle s'exécute dans un nouvel onglet, dans le même dossier ; ce que vous aviez commencé à taper reste tel quel.</p>",
+        "<p>Catbot est dans le menu : vos bots, vos contacts et vos groupes dans une seule liste, avec votre compte OrangeCat. Il s'ouvre comme un site web.</p>",
+        "<p>La lecture et l'exécution ont été essayées dans un vrai terminal, mais pas encore par quelqu'un qui y travaille chaque jour.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Seu terminal ao lado do Virgil, e o Catbot no menu",
+      "body": [
+        "<p>Diga \"ponha meu terminal ao seu lado\", e o Virgil coloca o seu próprio terminal ao lado da janela dele. \"Ponha de volta\" devolve os dois ao lugar em que estavam. Funciona com qualquer terminal que o Tlonix oferece.</p>",
+        "<p>No terminal padrão do Tlonix ele pode fazer mais. Pergunte o que um erro significa, e ele lê; o que parece uma senha ou uma chave fica escondido dele, até onde ele consegue reconhecer. Peça para executar algo, e ele mostra a linha primeiro. Depois do seu sim, ela é executada em uma nova aba, na mesma pasta, e o que você tinha digitado pela metade fica como está.</p>",
+        "<p>O Catbot está no menu: seus bots, pessoas e grupos em uma só lista, com a sua conta do OrangeCat. Ele abre como site.</p>",
+        "<p>Ler e executar foram testados em um terminal de verdade, mas ainda não por alguém que trabalhe em um todos os dias.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Ваш терминал рядом с Virgil и Catbot в меню",
+      "body": [
+        "<p>Скажите «поставь мой терминал рядом с собой», и Virgil поставит ваш терминал рядом со своим окном. «Верни их на место» возвращает оба туда, где они были. Это работает с любым терминалом, который предлагает Tlonix.</p>",
+        "<p>В обычном терминале Tlonix он умеет больше. Спросите, что значит ошибка в нём, и он её прочтёт; то, что похоже на пароль или ключ, от него скрыто, насколько он может это распознать. Попросите его что-нибудь запустить, и он сначала покажет вам строку. После вашего «да» она выполняется в новой вкладке, в той же папке, так что набранное наполовину остаётся как было.</p>",
+        "<p>Catbot появился в меню: ваши боты, люди и группы в одном списке, с вашей учётной записью OrangeCat. Он открывается как сайт.</p>",
+        "<p>Чтение и запуск проверены в настоящем терминале, но ещё не тем, кто работает в нём каждый день.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilの隣にあなたのターミナル、メニューにCatbot",
+      "body": [
+        "<p>「私のターミナルを隣に置いて」と言うと、Virgilはあなたのターミナルを自分のウィンドウの隣に置きます。「元に戻して」で、どちらも元の場所に戻ります。Tlonixが提供するどのターミナルでも使えます。</p>",
+        "<p>Tlonixの標準のターミナルでは、さらに多くのことができます。そこに出たエラーの意味を尋ねれば、Virgilが読みます。パスワードや鍵のように見えるものは、判別できるかぎりVirgilには隠されます。何かを実行するよう頼むと、まずその行を見せます。あなたが「はい」と答えると、同じフォルダーの新しいタブで実行されるので、入力途中のものはそのまま残ります。</p>",
+        "<p>メニューにCatbotが加わりました。あなたのボット、人、グループを、OrangeCatのアカウントとともに一つのリストで見られます。ウェブサイトとして開きます。</p>",
+        "<p>読み取りと実行は実際のターミナルで試しましたが、毎日ターミナルで作業する人による確認はまだです。</p>"
+      ]
+    },
+    "zh": {
+      "title": "你的终端在 Virgil 旁边，Catbot 进了菜单",
+      "body": [
+        "<p>说“把我的终端放到你旁边”，Virgil 就会把你自己的终端放在他的窗口旁。说“放回去”，两者都回到原来的位置。Tlonix 提供的任何终端都可以这样用。</p>",
+        "<p>在 Tlonix 的常用终端里，他能做得更多。问他那里的某个错误是什么意思，他就会去读；看起来像密码或密钥的内容会对他隐藏，只要他能辨认出来。让他运行某样东西，他会先把那一行给你看。你说“好”之后，它在同一文件夹的新标签页里运行，所以你输入到一半的内容保持原样。</p>",
+        "<p>Catbot 进了菜单：你的机器人、联系人和群组在一个列表里，用的是你的 OrangeCat 账户。它以网站的形式打开。</p>",
+        "<p>读取和运行已在真实的终端里试过，但还没有由每天在终端里工作的人试过。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil 옆에 놓는 내 터미널, 그리고 메뉴에 들어온 Catbot",
+      "body": [
+        "<p>“내 터미널을 네 옆에 놓아 줘”라고 말하면 Virgil이 사용자의 터미널을 자신의 창 옆에 놓습니다. “제자리로 돌려놔”라고 하면 둘 다 원래 자리로 돌아갑니다. Tlonix가 제공하는 어떤 터미널에서도 됩니다.</p>",
+        "<p>Tlonix의 기본 터미널에서는 더 많은 일을 할 수 있습니다. 거기 나온 오류가 무슨 뜻인지 물으면 Virgil이 읽습니다. 비밀번호나 키처럼 보이는 것은 Virgil이 알아볼 수 있는 한 가려집니다. 무언가를 실행해 달라고 하면 먼저 그 줄을 보여 줍니다. “예”라고 답하면 같은 폴더의 새 탭에서 실행되므로, 입력하다 만 내용은 그대로 남습니다.</p>",
+        "<p>Catbot이 메뉴에 들어왔습니다. 사용자의 봇, 사람, 그룹이 OrangeCat 계정과 함께 한 목록에 있습니다. 웹사이트로 열립니다.</p>",
+        "<p>읽기와 실행은 실제 터미널에서 시험했지만, 매일 터미널에서 작업하는 사람이 해 본 것은 아직 아닙니다.</p>"
+      ]
+    }
+  }
+}

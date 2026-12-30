@@ -13,6 +13,8 @@ import { mailConfigured } from "@/lib/mail";
  *   RESEND_API_KEY          so a first sign-in link can arrive
  *   TLONIX_ORANGECAT=on     and ORANGECAT_OAUTH_CLIENT_ID/_SECRET: the
  *                           OrangeCat button (off until tlonix has its own client)
+ *   SIGNIN_CLIENT_ID=tlonix and SIGNIN_ISSUER, SIGNIN_CLIENT_SECRET: Google and
+ *                           GitHub, through the shared sign-in (bitbaum/morulia)
  *
  * "off": every portal address answers 404 and the site shows nothing.
  * "unconfigured": the switch is on but something it needs is missing; the
@@ -29,13 +31,13 @@ const on = (value: string | undefined) => /^(1|true|on|yes)$/i.test(value?.trim(
  * The environment accounts see. Sign-in providers are allow-listed here, not
  * inherited: the fleet's shared environment can carry another app's OIDC
  * client, and its button must not appear on Tlonix. OrangeCat passes only
- * behind TLONIX_ORANGECAT; the shared bitbaum sign-in not at all (v1 does not
- * offer it).
+ * behind TLONIX_ORANGECAT; the shared sign-in (Google, GitHub) only with the
+ * client that was made for Tlonix.
  */
 export function authEnv(env: Env = process.env): NodeJS.ProcessEnv {
   const out: Env = {};
   for (const [key, value] of Object.entries(env)) {
-    if (key.startsWith("SIGNIN_")) continue;
+    if (key.startsWith("SIGNIN_") && env.SIGNIN_CLIENT_ID?.trim() !== "tlonix") continue;
     // One session key, Tlonix's own: never a next-auth AUTH_SECRET from elsewhere.
     if (key === "AUTH_SECRET") continue;
     if (key.startsWith("ORANGECAT_OAUTH_") && !on(env.TLONIX_ORANGECAT)) continue;

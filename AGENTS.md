@@ -66,12 +66,52 @@ into this file.
 
 Repo-only notes live below this line.
 
-- **Two owners.** `site/` is the website and belongs to the site's designer
-  (it is replaced wholesale from the design repository). Do not edit it here,
-  and do not restyle it. Everything else is the app around it. The app claims
+- **The website is `site/`, and it is edited here** (since 2026-12-21; before
+  that it was copied in whole from a design repository). It is plain files
+  with no build step, its look is decided in `site/style.css`, and Prettier
+  skips it: keep its own style. Refine it, do not redesign it. Everything else
+  is the app around it. The app claims
   names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
   `account/`, `me`, `manage`, `sign-in` (`scripts/stage.mjs` fails the build if one
   does).
+- **A log entry is a file of its own**: `site/log/<day>-<id>.json`, in all nine
+  languages (`scripts/lib/log.mjs` says how, and refuses one that is not
+  whole). The log's pages and its feed are made of them; never write an entry
+  into `log.html` or `log.xml`.
+- **The site's other languages are made, never written by hand.** The English
+  pages in `site/` are the source. `python3 -I scripts/site/i18n.py` reads
+  them into `site/i18n/en.json`; a language is `site/i18n/<code>.json`, and
+  `--build` writes its pages (`site/<code>/`) and its words for the scripts.
+  After changing any English text: run it, translate what is new in every
+  language (rules and word lists: `scripts/site/translating.md`), `--build`, then `--check` (`pnpm run check:i18n`, part of
+  `verify`), which fails on a text some language lacks. The no-script menu on
+  every page is written by `scripts/site/noscript-nav.py` from the menu in
+  `site/js/common.js`.
+- **The Frontier page lists what a program found, and says so.**
+  `/api/frontier` (`lib/frontier.ts`) asks arXiv and OpenAlex through
+  `@bitbaum/sciencekit` every six hours, about the topics in
+  `scripts/lib/research-topics.mjs` (the Library's weekly watch reads the same
+  file); `site/data/frontier.json` is the list a release starts with
+  (`node scripts/frontier-seed.mjs` renews it). No model writes a word of it,
+  and a visitor's browser asks only this site.
+- **The facts that drifted live in `site/data/claims.json`**: the licence, the
+  versions, the number of Worlds and languages, and every roadmap item with its
+  state. `pnpm run check:claims` (in `verify`; it is `bip-claims check` from
+  `@bitbaum/bip-kit`, the check every product shares) fails when a page says
+  otherwise, or when a "planned"/"idea" label has no link to a roadmap item
+  (`mission.html#rm-…`) and no listed reason (`data-why`).
+  The same check holds a label to exactly its item's state, a page to the two
+  versions (`facts.versions`) and the roadmap on the mission page to this
+  list, item for item and word for word (`roadmapPage`).
+  `scripts/claims.test.ts` runs the same check, shows that the list's patterns
+  bite on the real pages, and adds what only this site has: the words of a
+  roadmap label, the count of labels, the two tables of labels, `ROADMAP.md`.
+  A gap in the shared check is fixed in bip-kit, not here. Change the fact
+  there and on the page in one commit. A measured figure (how much
+  processor, how many right, how many seconds) goes on a page only when it is
+  in that file's `numbers`, with where it was measured and the day; the five
+  status labels are listed there too. Never "forever" or "always" about
+  price or licence: say what is true today and what is planned.
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,
   Content-Length), `next.config.ts` adds the clean addresses, the security
@@ -83,6 +123,13 @@ Repo-only notes live below this line.
   a method other than GET and HEAD, 416 for a byte range past a file's end.
 - Run: `pnpm install`, `pnpm dev`. Done means `pnpm run verify` is green; CI
   runs it verbatim, plus `pnpm run test:integration` against a real Postgres.
+- **Every page fits every screen.** `scripts/any-screen.mjs`
+  (`pnpm run check:screens`) opens every page of the site and every screen of
+  the app from 280 to 3440 pixels wide, with the portal off and on, and fails
+  when something sticks out, is cut or is squashed; on the app's own screens
+  also when text is under 12px or a finger misses a button. A new `page.tsx`
+  must be in its list. Without a build:
+  `node scripts/any-screen.mjs --origin URL ROUTE ...`.
 - **Privacy is the product.** The personal data is the `signups` table and,
   with the portal on, the account tables (`lib/db/schema.ts`), every one of
   which hangs off `users.id` with `ON DELETE CASCADE`: no IP address, no user
@@ -92,6 +139,11 @@ Repo-only notes live below this line.
   `console.info`/`console.error` and ESLint refuses `console.log`. Questions
   to the guide are not stored. A change to any of this changes
   `docs/privacy.md` in the same pull request.
+- **What a World is stands in `docs/worlds/SPEC.md`**, each line marked Today
+  (with its proof) or Roadmap (with its `rm-…` item). Building one of them
+  changes its line in the same pull request. The manifest's fields are
+  `docs/worlds/manifest.schema.json`. `scripts/world-spec.test.ts` and
+  `scripts/world-manifests.test.ts` hold both.
 - **The guide says only what the pages say.** Its knowledge is the index
   built from `site/*.html` and `docs/*.md` (`scripts/build-index.mjs`); its
   rules are in `lib/ask/prompt.ts`. Never add product facts to the prompt:
@@ -132,8 +184,7 @@ Repo-only notes live below this line.
   the wallpaper's `molecules.js`. Change a World where it is written, sync,
   and let the `worlds` and `preview` checks judge.
 - **One push, one run.** `.github/workflows/checks.yml` calls every check;
-  never give another workflow a `pull_request` or `push` trigger (only
-  `deploy.yml` has one, for main; above 500
+  never give another workflow a `pull_request` or `push` trigger (above 500
   runs a day the whole organisation's Actions go off). Collect the work,
   commit locally, push once. Keep the pull request a draft while it changes:
   a draft gets the checks of a few minutes. `gh pr ready` starts the virtual
@@ -142,4 +193,9 @@ Repo-only notes live below this line.
   To run the machines on a draft:
   `gh workflow run checks.yml --ref BRANCH -f what=distro`.
 - This repository's pull requests are checked by GitHub Actions and merged
-  once green; it has no forge mirror yet.
+  once green; it has no forge mirror. GitHub's own auto-merge does it (the
+  owner's yes, 2026-12-26; this repository's exception to the rule above on
+  `--auto`): open the pull request when it is finished, then
+  `gh pr merge NUMBER --auto --merge` once. It lands by itself when `complete`
+  is green. No sweep and no timer. To hold one back: keep it a draft, or
+  `gh pr merge NUMBER --disable-auto`.

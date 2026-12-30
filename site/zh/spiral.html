@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>螺旋 · Tlonix</title>
+<meta name="description" content="Tlonix 徽记是一个旋转浮雕：一组圆盘，圆心沿螺旋线向内移动。它从何而来（Duchamp 和 Fischinger，1926 年）、代表什么、如何画成，并附可亲手修改的绘图。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="螺旋 · Tlonix">
+<meta property="og:description" content="这个旋转标志从何而来、代表什么、如何画成。">
+<meta property="og:url" content="https://tlonix.com/zh/spiral.html">
+<link rel="canonical" href="https://tlonix.com/zh/spiral.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/spiral.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/spiral.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/spiral.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/spiral.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/spiral.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/spiral.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/spiral.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/spiral.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/spiral.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/spiral.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/spirals.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来方向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top spiral-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="fog-spiral" data-fog-spiral aria-hidden="true"></div>
+  <div class="rr rr-hero" data-rotorelief aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>螺旋</span><span class="sep" aria-hidden="true"></span><span>这个标志及其来历</span></p>
+    <h1 id="page-title">一个会转的标志。<em>看得够久，它就向里沉下去。</em></h1>
+    <p class="lede">这个标志是一叠圆盘，一个套在一个里面，就像 <span data-os></span> 保留的你系统的各个版本：正因如此，你可以退回去。</p>
+    <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>这个徽记是一叠圆盘，一个比一个小，圆心沿螺旋线向内移动。转动时，它仿佛钻进页面里，其实除了旋转之外什么都没动。下文：它从何而来、代表什么、如何画成，并附可亲手修改的绘图。</p></div></details>
+  </div>
+</section>
+
+<section id="origin" aria-labelledby="origin-title" data-index="它从何而来">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">它从何而来</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="origin-title">1926 年的两部影片。<span class="soft">旋转的圆盘和盘绕的线条。</span></h2>
+    <div class="spiral-pair">
+      <figure class="spiral-fig reveal">
+        <div class="rr rr-show" data-rotorelief data-discs="9" data-ratio="0.78" data-walk="0.7" data-turn="1.3" aria-hidden="true"></div>
+      </figure>
+      <div class="spiral-text reveal">
+        <p>在 <a href="https://en.wikipedia.org/wiki/Anemic_Cinema"><cite>Anémic Cinéma</cite></a>（一部七分钟的影片，1926 年 8 月在巴黎首次私下放映）中，Marcel Duchamp 与 Man Ray、Marc Allégret 拍摄了旋转的圆盘。偏心的圆转起来，看上去像从银幕中升起的圆锥，或向里落下的漏斗。</p>
+        <p>1935 年，他把六张这样的圆盘印了 500 套，名为 Rotoreliefs，供放在唱机上旋转，并在巴黎的一个发明家博览会上出售。几乎没有人买。</p>
+        <p>1926 年前后，在柏林，<a href="https://en.wikipedia.org/wiki/Oskar_Fischinger">Oskar Fischinger</a> 制作了 <cite>Spiralen</cite>，一部旋转螺旋的抽象短片，并在他的现场灯光表演中与其他影片一起放映。他的作品由 <a href="https://www.centerforvisualmusic.org/Fischinger/">Center for Visual Music</a> 保存。</p>
+        <p>本站没有放这两部影片。这里的是我们自己的作品，由本页面在你的浏览器中绘制。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="meaning" aria-labelledby="meaning-title" data-index="它代表什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">它代表什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="meaning-title">你的每一个版本，一个套一个。<span class="soft">最新的在最深处。</span></h2>
+    <p class="intro reveal">简单说：每个圆盘代表一个世代，即系统的一个完整的编号状态，在构建下一个时保留下来。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>最新的最小，位于最里面；较早的环绕着它。退回就是向外转到一个圆盘，在你清理掉它之前它一直在那里。</p></div></details>
+    <p class="reveal"><a class="deeper" href="zh/technology.html#generations">世代如何运作</a></p>
+  </div>
+</section>
+
+<section id="drawing" aria-labelledby="drawing-title" data-index="它如何画成">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">它如何画成</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="drawing-title">一些圆，和一条填色规则。<span class="soft">改一改，看看效果。</span></h2>
+    <p class="intro reveal">画一个圆。在里面画一个小一点的圆，圆心向一侧稍移；下一个圆把这一侧转过几度，如此重复。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>按奇偶规则填色：位于奇数个圆内的点着墨，位于偶数个圆内的点留白。于是出现墨与底相间的圆环，一侧厚一侧薄，眼睛把它读作纵深。徽记有十二个圆，页眉的小标记有八个。</p></div></details>
+    <div class="rr-lab reveal" id="rr-lab">
+      <div class="rr rr-show" data-rotorelief aria-hidden="true"></div>
+      <div class="rr-ctl">
+        <label for="rr-discs"><span>圆的个数</span><output for="rr-discs">12</output></label>
+        <input id="rr-discs" type="range" min="2" max="24" step="1" value="12">
+        <label for="rr-ratio"><span>每个圆与上一个的比例</span><output for="rr-ratio">0.80</output></label>
+        <input id="rr-ratio" type="range" min="60" max="94" step="1" value="80">
+        <label for="rr-walk"><span>圆心移动多远</span><output for="rr-walk">0.62</output></label>
+        <input id="rr-walk" type="range" min="0" max="100" step="1" value="62">
+        <label for="rr-turn"><span>相邻两圆间的转角</span><output for="rr-turn">52°</output></label>
+        <input id="rr-turn" type="range" min="0" max="180" step="1" value="52">
+        <button type="button" class="btn small" data-rr-reset>恢复原标志</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="interference" aria-labelledby="interference-title" data-index="干涉">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">干涉</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="interference-title">两条螺旋，和两者都没画出的第三个图案。<span class="soft">转动的花瓣。</span></h2>
+    <p class="intro reveal">一条螺旋向左盘绕，它的镜像向右盘绕，两者缓缓反向转动。在线条几乎重合处，眼睛看到花瓣和射线，它们不在任何一幅图里，移动得比两者都快。这就是<a href="https://en.wikipedia.org/wiki/Moir%C3%A9_pattern">莫尔纹</a>：两个规则图案叠在一起产生第三个。</p>
+    <figure class="spiral-wide reveal"><div class="rr rr-show rr-lines" data-interference data-turns="34" aria-hidden="true"></div></figure>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

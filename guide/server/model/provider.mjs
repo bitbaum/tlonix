@@ -2,8 +2,10 @@
 // interface is three methods, so any model can stand behind the window:
 //
 //   warm()                      get ready (start a process, load a model)
-//   ask(text, onEvent, attachments?) -> {ok, text, firstToken, ms, error?, offer?}
+//   ask(text, onEvent, attachments?, beside?) -> {ok, text, firstToken, ms, error?, offer?}
+//                               text: the person's own words
 //                               attachments: chatkit's wire shape (model/attachments.mjs)
+//                               beside: what the window adds to them (where.mjs)
 //                               onEvent({type:"text", text}) while streaming,
 //                               onEvent({type:"tool", name, input}) per tool call
 //   stop()                      stop the current answer
@@ -20,17 +22,19 @@
 // paid default — and falls back to the next available provider if one fails
 // (for example, a weekly quota or rate limit):
 //   1. Ollama on this machine (tlonix.ai.local.enable), with its model pulled;
-//   2. an OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq, Gemini,
-//      or a local llama.cpp / vLLM server);
-//   3. your own Anthropic key in the keyring, with the model you named;
-//   4. your own Claude Code, if the configuration names it;
-//   5. none: settings by name only, and one line offering to turn on the
+//   2. an OpenAI-compatible server on this machine (llama.cpp, vLLM);
+//   3. your own Claude Code, if the configuration names it and it is on a plan:
+//      what is paid for already comes before a key that pays for each answer;
+//   4. an OpenAI-compatible endpoint online (OpenAI, OpenRouter, DeepSeek, Groq, Gemini);
+//   5. your own Anthropic key in the keyring, with the model you named;
+//   6. your own Claude Code without a plan;
+//   7. none: settings by name only, and one line offering to turn on the
 //      local model through the normal build and approval.
 
 import { AnthropicApi } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
 import { Ollama } from "./ollama.mjs";
-import { OpenAiCompat } from "./openai-compat.mjs";
+import { LOOPBACK, OpenAiCompat } from "./openai-compat.mjs";
 
 // The window shows the offer itself, with its button, under this answer.
 export const NOT_PLACED = "I find settings by their names, and could not place that one.";
@@ -50,6 +54,8 @@ class NoModel {
   }
   stop() {}
 }
+
+const ONCE = /(use_product|write_report|mail|calendar)$/;
 
 class Auto {
   constructor(candidates, fallback, log) {
@@ -81,16 +87,19 @@ class Auto {
       .then(([, p]) => p.warm())
       .catch(() => {});
   }
-  async ask(text, onEvent, attachments = []) {
+  async ask(...wish) {
     const [firstName, firstP] = await this.pick();
-    const first = await firstP.ask(text, onEvent, attachments);
-    if (first.ok || first.stopped || firstName === "none") return { ...first, provider: firstName };
+    // What was done in somebody's name is not done again by the next model.
+    let done = false;
+    const [text, onEvent, ...rest] = wish;
+    const first = await firstP.ask(text, (ev) => ((done ||= ev.type === "tool" && ONCE.test(ev.name)), onEvent?.(ev)), ...rest);
+    if (first.ok || first.stopped || done || firstName === "none") return { ...first, provider: firstName };
     // Automatic failover across remaining available providers (e.g. quota / 429).
     for (const [name, p] of this.candidates) {
       if (name === firstName) continue;
       if (!(await p.available().catch(() => false))) continue;
       this.log(`model failover: ${firstName} -> ${name} (${first.error || "failed"})`);
-      const next = await p.ask(text, onEvent, attachments);
+      const next = await p.ask(...wish);
       if (next.ok || next.stopped) {
         this.chosen = [name, p];
         this.at = Date.now();
@@ -98,6 +107,10 @@ class Auto {
       }
     }
     return { ...first, provider: firstName };
+  }
+  /** Fresh eyes (maker.mjs): null when the model that answers has none. */
+  async look(q) {
+    return (await this.chosen?.[1].look?.(q)) ?? null;
   }
   stop() {
     this.chosen?.[1].stop();
@@ -115,8 +128,11 @@ export class Fixed {
   warm() {
     this.p.warm();
   }
-  async ask(text, onEvent, attachments = []) {
-    return { ...(await this.p.ask(text, onEvent, attachments)), provider: this.name };
+  async ask(...wish) {
+    return { ...(await this.p.ask(...wish)), provider: this.name };
+  }
+  async look(q) {
+    return (await this.p.look?.(q)) ?? null;
   }
   stop() {
     this.p.stop();
@@ -133,18 +149,22 @@ export class Fixed {
  */
 export function makeProvider(kind, opts) {
   const log = opts.log || (() => {});
-  const ollama = opts.ollama?.model ? new Ollama({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
-  const openai = opts.openai?.model ? new OpenAiCompat({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
-  const api = opts.model ? new AnthropicApi({ recall: opts.recall, model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const ollama = opts.ollama?.model ? new Ollama({ recall: opts.recall, past: opts.past, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
+  const openai = opts.openai?.model ? new OpenAiCompat({ recall: opts.recall, past: opts.past, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
+  const api = opts.model ? new AnthropicApi({ recall: opts.recall, past: opts.past, model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
   const cli = opts.claude?.command ? new ClaudeCli({ recall: opts.recall, ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
   const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });
   switch (kind) {
     case "auto": {
       const order = [];
+      const claude = (available) => ["claude-cli", { available, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), look: (q) => cli.look(q), stop: () => cli.stop() }];
+      const near = openai && LOOPBACK.test(openai.url);
       if (ollama) order.push(["ollama", ollama]);
-      if (openai) order.push(["openai-compat", openai]);
+      if (near) order.push(["openai-compat", openai]);
+      if (cli) order.push(claude(async () => Boolean(await opts.claude.plan?.())));
+      if (openai && !near) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
-      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e, a) => cli.ask(t, e, a), stop: () => cli.stop() }]);
+      if (cli) order.push(claude(async () => true));
       return new Auto(order, none, log);
     }
     case "ollama":

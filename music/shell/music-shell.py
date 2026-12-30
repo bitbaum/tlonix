@@ -1,4 +1,4 @@
-"""The Listening Room's window: a program of its own, not a page in a browser.
+"""Klangy's window: a program of its own, not a page in a browser.
 
     tlonix-music                    opens it, or brings the open one to the front
     tlonix-music --play "WORDS"     plays what the words ask for: "calm, piano, no singing"
@@ -9,12 +9,16 @@
 The words go to the window that is open, or to a new one: this is how Virgil
 plays music. They stay on this computer.
 
-The page is the website's own music page (site/music.html), which is an app
-in one window; it is on this computer, served by music_server.py, so it opens
-at once and without a network. Links to the world open in the browser.
+What it shows is Klangy as it runs on the web (klangy.orangecat.ch), without
+its server: the same files, on this computer (music/nix/package.nix), served by
+music_server.py. So it opens at once and without a network, and there is no
+account in it. Links to the world open in the browser.
 
 What is made there (a file, its parts, a project) is saved to Downloads. The
 microphone is given to this page only, and only when its button is pressed.
+
+What plays without a window (world-player.py) goes on here: the page is told
+the piece and the second, and the small player ends once the page is heard.
 
 Closing the window ends the program, and the music with it. While it plays,
 the desktop's media keys and media controls work it.
@@ -31,6 +35,7 @@ if not glob.glob("/dev/dri/renderD*"):  # no graphics driver: draw in software f
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PyQt6.QtCore import QLocale, QSettings, QStandardPaths, QTimer, QUrl
+from PyQt6.QtDBus import QDBusConnection, QDBusMessage
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEnginePermission, QWebEngineProfile, QWebEngineSettings
@@ -40,8 +45,9 @@ from PyQt6.QtWidgets import QApplication
 import music_server
 
 APP_ID = "tlonix-music"  # the same name as its menu entry, so the panel shows one icon for it
-NAME = "Listening Room"
+NAME = "Klangy"
 PORT = 7727
+WEB = "https://klangy.orangecat.ch"  # the same app on the web: what is new, what comes next
 GROUND = "#040405"
 
 
@@ -49,10 +55,27 @@ def folder(variable, fallback):
     return os.path.join(os.environ.get(variable) or os.path.expanduser(fallback), APP_ID)
 
 
+def small_player(call, about, *what):
+    """Asks the World's player (world-player.py); None when it does not run. It is never started by asking."""
+    m = QDBusMessage.createMethodCall("org.mpris.MediaPlayer2.tlonix_world", "/org/mpris/MediaPlayer2", about, call)
+    m.setAutoStartService(False)
+    m.setArguments(list(what))
+    answer = QDBusConnection.sessionBus().call(m, timeout=1000)
+    return answer.arguments() if answer.type() == QDBusMessage.MessageType.ReplyMessage else None
+
+
+def plays_already():
+    """What the World's player plays now, as the page understands it: the piece, and the second to go on from."""
+    said = small_player("GetAll", "org.freedesktop.DBus.Properties", "org.mpris.MediaPlayer2.Player")
+    if not said or said[0].get("PlaybackStatus") != "Playing":
+        return {}
+    return {"do": "take", "id": said[0]["Metadata"].get("tlonix:id"), "at": said[0]["Position"] / 1e6}
+
+
 class Page(QWebEnginePage):
-    def __init__(self, profile, parent, home):
+    def __init__(self, profile, parent, home, places):
         super().__init__(profile, parent)
-        self.home = home
+        self.home, self.places = home, places
         self.permissionRequested.connect(self.permit)
 
     def permit(self, asked):
@@ -68,11 +91,11 @@ class Page(QWebEnginePage):
         if not main_frame:
             return True
         ours = url.host() == self.home.host() and url.port() == self.home.port()
-        if ours and url.path().endswith("/music.html"):
+        if ours and url.path().strip("/") in self.places:
             return True
-        # anything else is the website, or the world: it belongs in the browser
+        # anything else is a page of Klangy on the web, or the world: it belongs in the browser
         if ours:
-            url = QUrl(music_server.SITE + url.path())
+            url = QUrl(WEB + url.path())
         if url.scheme() in ("https", "http"):
             QDesktopServices.openUrl(url)
         return False
@@ -88,19 +111,21 @@ class Page(QWebEnginePage):
 
 
 class Window(QWebEngineView):
-    def __init__(self, profile, home):
+    def __init__(self, profile, home, places):
         super().__init__()
         self.setWindowTitle(NAME)
         self.setMinimumSize(360, 480)
         self.kept = QSettings(os.path.join(folder("XDG_STATE_HOME", "~/.local/state"), "window.ini"), QSettings.Format.IniFormat)
         if not self.restoreGeometry(self.kept.value("geometry") or b""):
             self.resize(1200, 780)
-        page = Page(profile, self, home)
+        page = Page(profile, self, home, places)
         page.setBackgroundColor(QColor(GROUND))  # never a white flash
         s = page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
         s.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard, True)  # Copy link
         page.renderProcessTerminated.connect(lambda *_: QTimer.singleShot(300, self.reload))
+        # Two never play at once: what the window plays ends what plays without one.
+        page.recentlyAudibleChanged.connect(lambda heard: heard and small_player("Stop", "org.mpris.MediaPlayer2.Player"))
         self.setPage(page)
         self.setUrl(home)
 
@@ -124,15 +149,20 @@ class Window(QWebEngineView):
         super().closeEvent(event)
 
 
-def page_of(ui):
-    """The page in the person's language, when the site has it."""
+def places_of(ui):
+    """Where the app has a page: "" is English, "de" German, and so on."""
+    return [""] + sorted(d for d in os.listdir(ui) if os.path.isfile(os.path.join(ui, d, "index.html")))
+
+
+def language_of(places):
+    """The place in the person's language, when there is one."""
     for name in QLocale.system().uiLanguages():
         for code in (name, name.split("-")[0]):
-            if os.path.isfile(os.path.join(ui, code, "music.html")):
-                return f"{code}/music.html"
+            if code in places:
+                return code
             if code == "en":
-                return "music.html"
-    return "music.html"
+                return ""
+    return ""
 
 
 def wanted():
@@ -196,7 +226,8 @@ def main():
     profile.setPersistentStoragePath(os.path.join(state, "web"))
     profile.setCachePath(os.path.join(state, "cache"))
     profile.downloadRequested.connect(keep)
-    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{page_of(ui)}"))
+    places = places_of(ui)
+    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{language_of(places)}"), places)
 
     def knock():
         s = door.nextPendingConnection()
@@ -215,12 +246,12 @@ def main():
         read()
 
     door.newConnection.connect(knock)
-    if first:
-        def once(ok):
-            win.loadFinished.disconnect(once)
-            win.ask(first)
 
-        win.loadFinished.connect(once)
+    def once(ok):
+        win.loadFinished.disconnect(once)
+        win.ask(first or plays_already())
+
+    win.loadFinished.connect(once)
     win.show()
     code = app.exec()
     win.setPage(None)  # before its profile, or Qt complains

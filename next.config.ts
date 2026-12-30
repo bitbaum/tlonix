@@ -37,7 +37,16 @@ const HTML = "/:file(.+\\.html)"; // /technology.html
 const SITE_FILE = "/((?!_next/|api/|ask/embed|account/menu|signup/).*)";
 const CODE_FILE = "/((?!_next/|api/).*\\.(?:js|mjs|css|json|frag|glsl|xml|webmanifest))";
 // The portal's pages are one person's: never kept by any cache (lib/portal.ts).
-const PERSONAL = ["/me", "/sign-in", "/account/menu", "/ai", "/manage/:path*"];
+const PERSONAL = [
+  "/link",
+  "/me",
+  "/me/:path*",
+  "/machine",
+  "/sign-in",
+  "/account/menu",
+  "/ai",
+  "/manage/:path*",
+];
 
 // The translated sites live in site/<code>/ (site/i18n/locales.json lists
 // them). /de and /de/ serve de/index.html; /de/technology serves its .html.
@@ -79,6 +88,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      // Tlonix's mark, and nothing else, may stand on another site: the shared
+      // sign-in shows it beside "Continue to Tlonix". Its page is always light, so it
+      // takes the mark in ink; favicon.svg follows the visitor's own light or dark.
+      {
+        source: "/img/brand/:mark(favicon|mark-day).svg",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
       // When two rules set one header the later rule wins.
       { source: "/ask/embed", headers: EMBED_SECURITY_HEADERS },
       // The header's account control is that page in a frame on the site's pages.

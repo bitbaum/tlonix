@@ -1,4 +1,6 @@
 import { defineBackOffice, prepared, type Provider } from "@bitbaum/adminkit";
+import { numbersScreen, usageReport } from "@bitbaum/adminkit/numbers";
+import { Numbers } from "@bitbaum/adminkit/numbers/react";
 import { backOfficePage } from "@bitbaum/adminkit/react";
 import { notFound } from "next/navigation";
 import { askAvailable } from "@/lib/ai";
@@ -7,12 +9,13 @@ import { publicOrigin } from "@/lib/http";
 import { mailConfigured } from "@/lib/mail";
 import { access, caller, signedIn } from "@/lib/manage/access";
 import { interest, machines } from "@/lib/manage/data";
+import { usageFacts } from "@/lib/manage/usage";
 import { buildCommit } from "@/lib/release";
 import { probeSignups } from "@/lib/signup-store";
 import { SITE } from "@/lib/site";
 import { invite, remove, revoke } from "./actions";
 
-const office = defineBackOffice({ product: SITE.name });
+const office = defineBackOffice({ product: SITE.name, screens: [numbersScreen(SITE.name)] });
 const BASE = "/manage";
 
 export type Query = Promise<Record<string, string | string[] | undefined>>;
@@ -49,6 +52,7 @@ export async function Office({ screen, query }: { screen: string; query: Query }
     leads: {
       inbox: "What people said they would run it on. Without their addresses.",
       money: "How many people are waiting. Nothing is sold yet.",
+      numbers: `How many people sign up, how many use ${SITE.name} and what for. Never who they are.`,
     },
     overview: async () => {
       const [actions, people] = await Promise.all([prepared([mail]), interest().catch(() => null)]);
@@ -126,6 +130,13 @@ export async function Office({ screen, query }: { screen: string; query: Query }
           },
         ],
       };
+    },
+    own: {
+      numbers: async () => {
+        const facts = await usageFacts().catch(() => null);
+        // docs/privacy.md: the people who run Tlonix see how many, not who.
+        return <Numbers report={facts && usageReport(facts, new Date())} base={BASE} who={false} />;
+      },
     },
   });
   if (!page) notFound();

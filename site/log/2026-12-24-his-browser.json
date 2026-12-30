@@ -1,0 +1,79 @@
+{
+  "id": "his-browser",
+  "at": "2026-12-24T12:55:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "He uses websites for you",
+      "body": [
+        "<p>Some pages must be used, not only read: pick a date, set a filter, fill in a form. Ask Virgil, and he does it in a browser of his own, with his own mouse and keyboard. You see what he sees in his window and can stop him at any time, while you go on working with yours.</p>",
+        "<p>He types the words of a search at once. Anything more he shows you first, letter for letter, with the name of the site, and waits for your yes. His browser is signed in nowhere, holds none of your files, and cannot reach your computer or your home network.</p>",
+        "<p>In a first trial he filled in a practice order form with a name, an address for e-mail, a time and a note, and all of it arrived as asked. He is told to stop before anything is booked or bought, but models make mistakes, so watch him where it matters. This needs Firefox and a model online; small computers have not been tried yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Er bedient Websites für Sie",
+      "body": [
+        "<p>Manche Seiten muss man bedienen, nicht nur lesen: ein Datum wählen, einen Filter setzen, ein Formular ausfüllen. Bitten Sie Virgil, und er tut es in einem eigenen Browser, mit eigener Maus und Tastatur. Sie sehen in seinem Fenster, was er sieht, und können ihn jederzeit anhalten, während Sie mit Ihrer Maus weiterarbeiten.</p>",
+        "<p>Die Wörter einer Suche tippt er sofort. Alles andere zeigt er Ihnen zuerst, Buchstabe für Buchstabe, mit dem Namen der Website, und wartet auf Ihr Ja. Sein Browser ist nirgends angemeldet, enthält keine Ihrer Dateien und erreicht weder Ihren Computer noch Ihr Heimnetz.</p>",
+        "<p>In einem ersten Versuch füllte er ein Übungsformular mit Name, E-Mail-Adresse, Uhrzeit und Notiz aus, und alles kam an wie gewünscht. Er ist angewiesen, anzuhalten, bevor etwas gebucht oder gekauft wird, aber Modelle machen Fehler: Schauen Sie zu, wo es darauf ankommt. Dafür braucht es Firefox und ein Modell online; kleine Computer sind noch nicht geprüft.</p>"
+      ]
+    },
+    "es": {
+      "title": "Usa sitios web por ti",
+      "body": [
+        "<p>Algunas páginas hay que usarlas, no solo leerlas: elegir una fecha, poner un filtro, rellenar un formulario. Pídeselo a Virgil, y lo hace en su propio navegador, con su ratón y su teclado. En su ventana ves lo que él ve y puedes pararlo en cualquier momento, mientras tú sigues con los tuyos.</p>",
+        "<p>Las palabras de una búsqueda las escribe enseguida. Todo lo demás te lo enseña antes, letra por letra, con el nombre del sitio, y espera tu sí. Su navegador no tiene ninguna sesión iniciada, no contiene archivos tuyos y no llega ni a tu ordenador ni a tu red doméstica.</p>",
+        "<p>En una primera prueba rellenó un formulario de práctica con un nombre, un correo, una hora y una nota, y todo llegó como se pidió. Tiene la instrucción de parar antes de reservar o comprar algo, pero los modelos se equivocan: míralo cuando importe. Necesita Firefox y un modelo en línea; los ordenadores pequeños aún no se han probado.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Il utilise des sites pour vous",
+      "body": [
+        "<p>Certaines pages doivent être utilisées, pas seulement lues : choisir une date, régler un filtre, remplir un formulaire. Demandez à Virgil, et il le fait dans son propre navigateur, avec sa souris et son clavier. Vous voyez dans sa fenêtre ce qu'il voit et pouvez l'arrêter à tout moment, pendant que vous continuez avec les vôtres.</p>",
+        "<p>Il tape tout de suite les mots d'une recherche. Tout le reste, il vous le montre d'abord, lettre pour lettre, avec le nom du site, et attend votre oui. Son navigateur n'est connecté à aucun compte, ne contient aucun de vos fichiers et ne peut atteindre ni votre ordinateur ni votre réseau domestique.</p>",
+        "<p>Lors d'un premier essai, il a rempli un formulaire d'exercice avec un nom, une adresse e-mail, une heure et une note, et tout est arrivé comme demandé. Il a pour consigne de s'arrêter avant toute réservation ou tout achat, mais les modèles font des erreurs : regardez-le quand c'est important. Il faut Firefox et un modèle en ligne ; les petits ordinateurs n'ont pas encore été essayés.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Ele usa sites por você",
+      "body": [
+        "<p>Algumas páginas precisam ser usadas, não só lidas: escolher uma data, ajustar um filtro, preencher um formulário. Peça ao Virgil, e ele faz isso em um navegador próprio, com mouse e teclado próprios. Na janela dele você vê o que ele vê e pode parar a qualquer momento, enquanto continua com os seus.</p>",
+        "<p>As palavras de uma busca ele digita na hora. Todo o resto ele mostra antes, letra por letra, com o nome do site, e espera o seu sim. O navegador dele não está conectado a nenhuma conta, não contém arquivos seus e não alcança nem o seu computador nem a sua rede doméstica.</p>",
+        "<p>Em um primeiro teste, ele preencheu um formulário de treino com nome, e-mail, horário e uma observação, e tudo chegou como pedido. Ele tem a instrução de parar antes de reservar ou comprar algo, mas modelos erram: acompanhe quando for importante. Precisa do Firefox e de um modelo on-line; computadores pequenos ainda não foram testados.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Он пользуется сайтами за вас",
+      "body": [
+        "<p>Некоторыми страницами надо пользоваться, а не только читать их: выбрать дату, поставить фильтр, заполнить форму. Попросите Virgil, и он сделает это в собственном браузере, своими мышью и клавиатурой. Вы видите то же, что видит он, в его окне и можете остановить его в любой момент, продолжая работать в своём.</p>",
+        "<p>Слова поискового запроса он набирает сразу. Всё, что сверх этого, он сначала показывает вам, буква в букву, вместе с названием сайта, и ждёт вашего «да». Его браузер нигде не авторизован, не содержит ваших файлов и не может достучаться до вашего компьютера и домашней сети.</p>",
+        "<p>В первом испытании он заполнил учебную форму заказа с именем, адресом электронной почты, временем и примечанием, и всё дошло, как было просили. Ему велено останавливаться до того, как что-то будет забронировано или куплено, но модели ошибаются, так что присматривайте за ним там, где это важно. Нужны Firefox и сетевая модель; на маленьких компьютерах пока не пробовали.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgilがあなたの代わりにウェブサイトを使います",
+      "body": [
+        "<p>読むだけでなく、操作が必要なページもあります。日付を選ぶ、絞り込みを設定する、フォームに入力するなどです。Virgilに頼むと、自分専用のブラウザーで、専用のマウスとキーボードを使って行います。Virgilが見ているものはウィンドウで確認でき、いつでも止められます。その間、あなたは自分の作業を続けられます。</p>",
+        "<p>検索の言葉はすぐに入力します。それ以上の内容は、まずサイト名とともに一字一句を見せて、あなたの「はい」を待ちます。Virgilのブラウザーはどこにもサインインしておらず、あなたのファイルを持たず、あなたのコンピューターや家庭内ネットワークには接続できません。</p>",
+        "<p>最初の試行では、練習用の注文フォームに名前、メールアドレス、時刻、備考を入力し、すべて依頼どおりに届きました。予約や購入の前には止まるよう指示していますが、モデルは間違えることがあるので、大事な場面では見守ってください。Firefoxとオンラインのモデルが必要です。小型のコンピューターではまだ試していません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "他替你使用网站",
+      "body": [
+        "<p>有些页面必须操作，而不只是阅读：选日期、设筛选条件、填表。告诉 Virgil，他就在自己的浏览器里用自己的鼠标和键盘完成。你在他的窗口里看到他所看到的，随时可以叫停，同时继续用你自己的鼠标键盘工作。</p>",
+        "<p>搜索词他直接输入。其他任何内容他会先逐字展示给你，附上网站名称，等你同意。他的浏览器没有登录任何账户，不含你的任何文件，也无法访问你的电脑或家庭网络。</p>",
+        "<p>第一次试验中，他用姓名、电子邮件地址、时间和备注填写了一张练习订单，全部按要求送达。他被要求在预订或购买任何东西之前停下，但模型会犯错，所以要紧的地方请盯着他。这需要 Firefox 和在线模型；小型电脑尚未试过。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil이 당신 대신 웹사이트를 사용합니다",
+      "body": [
+        "<p>어떤 페이지는 읽기만 해서는 안 되고 사용해야 합니다. 날짜를 고르고, 필터를 설정하고, 양식을 채워야 합니다. Virgil에게 부탁하면 자기 브라우저에서 자기 마우스와 키보드로 해냅니다. Virgil이 보는 것을 창에서 볼 수 있고 언제든 멈출 수 있으며, 그동안 당신은 계속 자신의 작업을 합니다.</p>",
+        "<p>검색어는 바로 입력합니다. 그 이상의 것은 사이트 이름과 함께 한 글자 한 글자 먼저 보여 주고 당신의 동의를 기다립니다. Virgil의 브라우저는 어디에도 로그인되어 있지 않고, 당신의 파일을 갖고 있지 않으며, 당신의 컴퓨터나 가정 네트워크에 접근할 수 없습니다.</p>",
+        "<p>첫 시험에서 Virgil은 연습용 주문 양식에 이름, 이메일 주소, 시간, 메모를 채웠고, 모두 요청대로 도착했습니다. 예약이나 구매를 하기 전에 멈추라는 지시를 받지만 모델은 실수하므로, 중요한 곳에서는 지켜보십시오. Firefox와 온라인 모델이 필요합니다. 소형 컴퓨터에서는 아직 시험하지 않았습니다.</p>"
+      ]
+    }
+  }
+}

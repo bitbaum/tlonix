@@ -1,34 +1,43 @@
-/* Virgil's window. Tokens are the website's values, copied (not linked):
-   a night ground, ink in five steps, one accent, the moon's gold. */
+/* Virgil's window looks and works like ChatGPT, on purpose (the owner,
+   2026-12-28: "literally copy ChatGPT's design … Don't reinvent the wheel").
+   Sizes and greys were measured on chatgpt.com and in its Linux program on that
+   day; DESIGN.md §9 lists them. Before inventing something here, look there.
+   Not theirs, and not to be taken: their name, logo and drawn pictures. */
 
 @font-face { font-family: "Guide Sans"; src: url("fonts/sans.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Guide Serif"; src: url("fonts/serif-italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root {
-  /* primitives (Tlonix site style.css, night) */
-  --ground: #040405;
-  --surface-1: #0b0b0e;
-  --surface-2: #0f0f13;
-  --surface-3: #141418;
+  /* primitives: night, then day below */
+  --ground: #181818;
+  --surface-1: #212121;
+  --surface-2: #212121;
+  --surface-3: #303030;
+  --hover-rgb: 255, 255, 255;
   --fg-rgb: 255, 255, 255;
-  --ink-1: #ededf0;
-  --ink-2: #c4c4cc;
-  --ink-3: #a4a4ae;
-  --ink-4: #8b8b95;
-  --ink-5: #7a7a84;
-  --accent: #e8c07a;
-  --select-bg: #e8c07a;
-  --select-ink: #0c1422;
+  --ink-1: #ffffff;
+  --ink-2: #ededed;
+  --ink-3: #cdcdcd;
+  --ink-4: #afafaf;
+  --ink-5: #9b9b9b;
+  --placeholder: #afafaf;
+  --box: #303030;
+  --box-shadow: none;
+  --bubble: #323232;
+  --accent: var(--ink-1);
+  --voice: #3a83f7;
+  --select-bg: #2d5f9e;
+  --select-ink: #ffffff;
 
   /* semantic */
   /* The window is opaque: text behind it (a terminal, a page) must never show
      through what you are reading. */
   --color-window: var(--surface-1);
-  --color-window-line: color-mix(in srgb, var(--accent) 28%, transparent);
+  --color-window-line: var(--color-line-strong);
   --color-surface: var(--surface-2);
   --color-surface-raised: var(--surface-3);
-  --color-line: rgba(var(--fg-rgb), 0.075);
+  --color-line: rgba(var(--fg-rgb), 0.1);
   --color-line-strong: rgba(var(--fg-rgb), 0.16);
+  --color-hover: rgba(var(--hover-rgb), 0.08);
   --color-text: var(--ink-1);
   --color-text-muted: var(--ink-3);
   --color-text-faint: var(--ink-4);
@@ -39,12 +48,11 @@
   --color-danger: #e08a8a;
 
   --font-sans: "Guide Sans", "Inter", system-ui, sans-serif;
-  --font-serif: "Guide Serif", "Cormorant", "Cormorant Garamond", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --step--1: 0.8125rem;
   --step-0: 1rem;
-  --radius-card: 18px;
+  --radius-card: 16px;
   --radius-small: 10px;
   --radius-pill: 999px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
@@ -63,13 +71,36 @@
   --ck-line-2: var(--color-line-strong);
   --ck-focus: var(--color-accent-line);
   --ck-accent: var(--color-accent);
-  --ck-on-accent: var(--select-ink);
+  --ck-on-accent: var(--color-window);
   --ck-radius: 14px;
   --ck-radius-sm: var(--radius-small);
   --ck-font: var(--font-sans);
   --ck-mono: var(--font-mono);
-  --ck-bubble: var(--surface-3);
-  color-scheme: dark;
+  --ck-bubble: var(--bubble);
+  --ck-measure: 48rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --ground: #fcfcfc;
+    --surface-1: #fcfcfc;
+    --surface-2: #ffffff;
+    --surface-3: #ffffff;
+    --hover-rgb: 0, 0, 0;
+    --fg-rgb: 13, 13, 13;
+    --ink-1: #0d0d0d;
+    --ink-2: #212121;
+    --ink-3: #414141;
+    --ink-4: #5d5d5d;
+    --ink-5: #6b6b6b;
+    --placeholder: #737373;
+    --box: #ffffff;
+    --box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04), 0 4px 80px 8px rgba(0, 0, 0, 0.024);
+    --bubble: #f3f3f3;
+    --select-bg: #b4d5fe;
+    --select-ink: #0d0d0d;
+    --color-danger: #c0392b;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +127,7 @@ button { font: inherit; color: inherit; }
 
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
-.g-bar > :not(.g-mark):not(.g-popout):not(.g-stop) { flex: 1; min-width: 0; }
+html:not([data-mode="app"]) .g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
 /* The quick window moves by its mark. */
 html[data-mode="popup"] .g-mark { cursor: grab; }
 html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
@@ -104,13 +135,6 @@ html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
 .g-popout { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-ghost); cursor: pointer; transition: color 0.3s var(--ease), background 0.3s var(--ease); }
 .g-popout svg { width: 1.05rem; height: 1.05rem; }
 .g-popout:hover, .g-popout:focus-visible { color: var(--color-accent); background: var(--color-accent-soft); outline: none; }
-.g-stop { flex: none; border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-text); border-radius: var(--radius-pill); padding: 0.2rem 0.75rem; cursor: pointer; }
-.g-stop:hover, .g-stop:focus-visible { border-color: var(--color-accent-line); color: var(--color-accent); outline: none; }
-.g-phase { margin: 0; display: flex; align-items: center; gap: 0.7rem; color: var(--color-text-muted); font-size: 0.92rem; }
-.g-phase.listening { color: var(--color-accent); }
-.g-level { display: block; width: 4.5rem; height: 4px; border-radius: 4px; background: var(--color-accent); transform-origin: left center; }
-.g-ask p { margin: 0 0 0.6rem; }
-.g-hint-line { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }
 
 /* Virgil as an app window: the card is the whole window, the desktop draws
    the frame, and the conversation takes the height it is given. */
@@ -121,12 +145,11 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 @keyframes g-breathe { 50% { opacity: 0.3; transform: scale(0.8); } }
 
 .g-card .ck-composer-wrap { padding: 0.3rem 0.4rem; }
-.g-card .ck-composer { background: transparent; border-color: transparent; box-shadow: none; font-size: 1.08rem; }
 
 .g-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--color-line); padding: 0.85rem 1.15rem 0.9rem; display: flex; flex-direction: column; gap: 0.9rem; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
 .g-group { display: flex; flex-direction: column; }
-.g-group h2 { margin: 0.4rem 0 0.15rem; font-size: var(--step--1); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-ghost); }
+.g-group h2 { margin: 0.4rem 0 0.15rem; font-size: 0.875rem; font-weight: 400; color: var(--color-text-faint); }
 
 .g-row { padding: 0.7rem 0 0.75rem; border-bottom: 1px solid var(--color-line); animation: g-in 0.5s var(--ease) both; }
 .g-row:last-child { border-bottom: 0; }
@@ -141,7 +164,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 
 /* a place: a setting among its neighbours, the one it is about marked */
 .g-place header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.3rem; }
-.g-place h2 { flex: 1; margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.35rem; color: var(--color-text); }
+.g-place h2 { flex: 1; margin: 0; font-weight: 600; font-size: 1.125rem; color: var(--color-text); }
 .g-place .g-here { margin: 0.2rem -0.8rem; padding: 0 0.8rem; border-radius: var(--radius-card); background: var(--color-accent-soft); box-shadow: inset 2px 0 0 var(--color-accent); }
 .g-place .g-here .g-row { border-bottom: 0; }
 
@@ -151,7 +174,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-slider input { flex: 1; appearance: none; height: 28px; background: transparent; cursor: pointer; margin: 0; }
 .g-slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--color-accent) 0 var(--fill), rgba(var(--fg-rgb), 0.12) var(--fill) 100%); }
 .g-slider input.invert::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(var(--fg-rgb), 0.12) 0 calc(100% - var(--fill)), var(--color-accent) calc(100% - var(--fill)) 100%); }
-.g-slider input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink-1); border: 0; box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35), 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); transition: transform 0.25s var(--ease); }
+.g-slider input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink-1); border: 0; box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35); transition: transform 0.25s var(--ease); }
 .g-slider input:active::-webkit-slider-thumb { transform: scale(1.15); }
 .g-slider input:focus-visible { outline: none; }
 .g-slider input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-accent-line); }
@@ -171,8 +194,8 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-choices button:hover, .g-ghost:hover { border-color: rgba(var(--fg-rgb), 0.3); color: var(--color-text); }
 .g-choices button[aria-checked="true"], .g-ghost[aria-pressed="true"] { border-color: var(--color-accent-line); color: var(--color-accent); background: var(--color-accent-soft); }
 .g-ghost.small { padding: 0.2rem 0.7rem; font-size: 0.82rem; }
-.g-primary { border: 0; background: var(--color-accent); color: var(--select-ink); border-radius: var(--radius-pill); padding: 0.38rem 1.1rem; font-weight: 550; font-size: 0.92rem; cursor: pointer; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent); }
-.g-primary:hover { filter: brightness(1.06); }
+.g-primary { border: 0; background: var(--color-accent); color: var(--color-window); border-radius: var(--radius-pill); padding: 0.38rem 1.1rem; font-weight: 550; font-size: 0.92rem; cursor: pointer; }
+.g-primary:hover { opacity: 0.85; }
 
 /* swatches */
 .g-swatches { display: flex; gap: 0.55rem; margin-top: 0.5rem; }
@@ -188,12 +211,18 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-layouts input, .g-system input { background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); color: var(--color-text); font: inherit; font-size: 1rem; padding: 0.4rem 0.7rem; min-width: 0; }
 .g-system form { display: flex; gap: 0.5rem; margin-top: 0.45rem; }
 .g-system input { flex: 1; }
-.g-layouts input:focus, .g-system input:focus { outline: none; border-color: var(--color-accent-line); }
+.g-mailbox { display: grid; gap: 0.8rem; padding: 0.9rem 0 0.3rem; max-width: 28rem; justify-items: start; }
+.g-mailbox label { display: grid; gap: 0.3rem; width: 100%; color: var(--color-text-ghost); }
+.g-mailbox input { width: 100%; background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); color: var(--color-text); font: inherit; font-size: 1rem; padding: 0.5rem 0.7rem; }
+.g-mailbox p { margin: 0; }
+.g-mailbox ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.g-mailbox p button { margin-top: 0.5rem; display: block; }
+.g-mailbox input:focus, .g-layouts input:focus, .g-system input:focus { outline: none; border-color: var(--color-accent-line); }
 
 .g-quiet { color: var(--color-text-faint); font-size: 0.85rem; margin: 0.35rem 0 0; }
 .g-hint { text-align: center; margin: 0.4rem 0; }
 .g-note { margin: 0; padding: 0.55rem 0.8rem; border-radius: var(--radius-small); background: rgba(var(--fg-rgb), 0.04); color: var(--ink-2); font-size: 0.9rem; }
-.g-shimmer { height: 28px; margin-top: 0.35rem; border-radius: 6px; background: linear-gradient(90deg, rgba(var(--fg-rgb), 0.03), rgba(var(--fg-rgb), 0.07), rgba(var(--fg-rgb), 0.03)); background-size: 200% 100%; animation: g-shim 1.6s linear infinite; }
+.g-shimmer { height: 28px; margin-top: 0.35rem; border-radius: 6px; background: linear-gradient(90deg, rgba(var(--fg-rgb), 0.03), rgba(var(--fg-rgb), 0.07), rgba(var(--fg-rgb), 0.03)); background-size: 200% 100%; animation: g-shim 1.6s linear 12; }
 @keyframes g-shim { to { background-position: -200% 0; } }
 
 /* what changed: one card */
@@ -208,13 +237,13 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-where { margin-left: 0.6rem; }
 .g-items em { font-style: normal; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .g-items b { font-weight: 500; color: var(--color-accent); }
-.g-mood-line b { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.12rem; color: var(--color-accent); }
+.g-mood-line b { font-weight: 600; font-size: 1.12rem; color: var(--color-accent); }
 .g-mood-line em { font-style: normal; color: var(--color-text-ghost); }
 .g-mood-detail { margin: 0 0 0.6rem; }
 .g-mood-detail summary { cursor: pointer; color: var(--color-text-ghost); font-size: 0.8rem; margin-bottom: 0.4rem; }
 .g-mood { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; width: 100%; text-align: left; padding: 0.6rem 0.75rem; margin: 0 0 0.35rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
 .g-mood:hover, .g-mood:focus-visible { border-color: var(--color-accent-line); background: var(--color-surface-raised); }
-.g-mood b { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.05rem; color: var(--color-accent); }
+.g-mood b { font-weight: 600; font-size: 1.05rem; color: var(--color-accent); }
 .g-mood span { color: var(--color-text-muted); font-size: 0.85rem; }
 .g-turn-on { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.4rem 0; color: var(--color-text-muted); font-size: 0.88rem; }
 .g-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
@@ -227,6 +256,37 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-progress.busy::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.55rem; border-radius: 50%; background: var(--color-accent); animation: g-breathe 1.4s ease-in-out infinite; }
 .g-proposal.failed { border-color: color-mix(in srgb, var(--color-danger) 45%, transparent); }
 .g-proposal.switched { border-color: var(--color-line-strong); }
+.g-desk { width: fit-content; max-width: 100%; margin: 0.4rem 0 0.7rem; }
+.g-desk img { display: block; width: auto; height: auto; max-width: 100%; max-height: 34vh; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); }
+.g-desk figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.45rem; font-size: 0.82rem; color: var(--color-text-faint); }
+.g-code { margin: 0.4rem 0 0.8rem; font: 500 2rem/1.2 var(--font-mono, monospace); letter-spacing: 0.12em; color: var(--color-text); user-select: all; }
+.g-scan { display: block; width: 13rem; max-width: 100%; height: auto; margin: 0.5rem 0 0.7rem; border-radius: var(--radius-card); background: #fff; }
+.g-ask-line { margin: 0 0 0.3rem; font-size: 0.92rem; color: var(--color-text); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* making a World: the sketches, the drafts */
+.g-sketches { margin: 0.4rem 0 0.7rem; }
+.g-sketches > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.g-sketches button:not(.g-ghost) { display: flex; flex-direction: column; gap: 0.2rem; padding: 0; border: 0; background: transparent; color: var(--color-text); text-align: left; cursor: pointer; }
+.g-sketches button:disabled { cursor: default; }
+.g-sketches img, .g-sketches i { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--surface-3); color: var(--color-text-faint); font-style: normal; font-size: 0.82rem; transition: border-color 0.5s var(--ease); }
+@keyframes g-wait { 50% { opacity: 0.45; } }
+.g-sketches i.busy, .g-looking { animation: g-wait 1.4s ease-in-out infinite; }
+.g-sketches button:enabled:hover img, .g-sketches button:focus-visible img { border-color: var(--color-accent); }
+.g-sketches b { margin-top: 0.25rem; font-weight: 500; font-size: 0.9rem; }
+.g-sketches button > span { color: var(--color-text-muted); font-size: 0.82rem; }
+.g-sketches p { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0.6rem 0 0; flex-wrap: wrap; }
+.g-drafts { display: flex; gap: 0.4rem; margin-top: 0.45rem; overflow-x: auto; padding: 1px; }
+.g-drafts button { position: relative; flex: none; width: 5.6rem; aspect-ratio: 16 / 10; padding: 0; border: 1px solid var(--color-line-strong); border-radius: 8px; overflow: hidden; background: var(--surface-3); cursor: pointer; }
+.g-drafts button:disabled { cursor: default; }
+.g-drafts button[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+/* The drafts stand beside the picture: under it they were below the window's edge. */
+.g-desk:has(.g-drafts) { display: grid; grid-template-columns: auto minmax(5.8rem, 1fr); column-gap: 0.6rem; width: 100%; }
+.g-desk:has(.g-drafts) > img { max-height: 28vh; }
+.g-desk .g-drafts { flex-wrap: wrap; align-content: flex-start; max-height: 28vh; margin-top: 0; }
+.g-desk .g-drafts + figcaption { grid-column: 1 / -1; }
+@media (max-width: 40rem) { .g-desk:has(.g-drafts) { grid-template-columns: minmax(0, 1fr); row-gap: 0.45rem; } }
+.g-desk .g-drafts img { width: 100%; height: 100%; max-height: none; object-fit: cover; border: 0; border-radius: 0; }
+.g-drafts span { position: absolute; left: 0.35rem; bottom: 0.2rem; font-size: 0.72rem; color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
 
 /* the model's words */
 .g-thread .ck-thread-wrap { padding: 0; }
@@ -240,6 +300,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-worlds span { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.4rem; font-size: 0.74rem; text-align: left; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
 .g-worlds button[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .g-world-more { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.g-world-more p { flex: 1 0 100%; margin: 0; }
 
 /* recently */
 .g-recent-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid var(--color-line); font-size: 0.9rem; }
@@ -250,6 +311,10 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-foot { display: flex; align-items: center; gap: 0.9rem; padding: 0.4rem 1.15rem 0.5rem; border-top: 1px solid var(--color-line); font-size: 0.74rem; color: var(--color-text-ghost); }
 .g-foot .g-link { font-size: 0.74rem; text-decoration: none; color: var(--color-text-faint); }
 .g-foot .g-link[aria-pressed="true"] { color: var(--color-accent); }
+
+/* Someone works in another window: what moves for ever would cost their battery
+   a fifth of a processor, for nobody. It stands still and goes on when they are back. */
+html[data-away] *, html[data-away] *::before, html[data-away] *::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -284,6 +349,11 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 /* Something Virgil noticed: one quiet line, never a pop-up. */
 .g-offer { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: var(--ink-2); font-size: 0.92rem; }
 .g-offer span { flex: 1; }
+html[data-mode="app"] .g-offer { margin-top: 0.75rem; padding: 0.625rem 0.75rem 0.625rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+/* An update that waits, always in sight above the row at the foot. */
+.g-update { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--voice); color: #fff; font: inherit; font-weight: 500; text-align: start; cursor: pointer; }
+.g-update span { font-weight: 400; }
+.g-update:hover { opacity: 0.9; }
 /* The first time only: three things to try. */
 /* What waits for approval: the sentence first, the lines one tap away. */
 .g-proposal details { margin: 0.6rem 0 0; }
@@ -298,15 +368,17 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-mark.busy { animation: g-turn 9s linear infinite; }
 @keyframes g-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .g-mark.busy { animation: g-breathe 2.4s ease-in-out infinite; } }
-.g-bar { gap: 0.45rem; padding-left: 0.95rem; --ck-accent: var(--ink-1); --ck-on-accent: var(--ground); }
-.g-bar textarea::placeholder { font-family: var(--font-serif); font-style: italic; font-size: 1.22em; color: var(--color-text-faint); }
-.g-proposal .g-sentence, .g-changed .g-mood-line, .g-changed > p:first-child { font-family: var(--font-serif); font-style: italic; font-size: 1.42rem; line-height: 1.25; margin: 0 0 0.55rem; color: var(--ink-1); text-wrap: balance; }
+.g-bar { gap: 0.45rem; padding-left: 0.95rem; }
+/* The quick line is the box itself: no second frame inside it. */
+html:not([data-mode="app"]) .g-bar .ck-composer { border-color: transparent; background: none; box-shadow: none; }
+.g-card .ck-input::placeholder { color: var(--placeholder); }
+.g-proposal .g-sentence, .g-changed .g-mood-line, .g-changed > p:first-child { font-weight: 600; font-size: 1.125rem; line-height: 1.4; margin: 0 0 0.55rem; color: var(--ink-1); text-wrap: balance; }
 .g-progress { color: var(--color-text-muted); }
 .g-after { font-size: 0.82rem; color: var(--color-text-faint); margin-left: 0.35rem; }
 .g-raw { margin: 0.45rem 0 0; font-size: 0.8rem; color: var(--color-text-faint); overflow-wrap: anywhere; }
 .g-proposal.failed .g-progress { color: var(--color-danger); }
 .g-try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.1rem; margin: 0; font-size: 0.92rem; color: var(--color-text-faint); }
-.g-try > span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.g-try > span { font-size: 0.875rem; }
 .g-say { border: 0; background: none; padding: 0.12rem 0; font: inherit; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.28em; }
 .g-say:hover, .g-say:focus-visible { color: var(--color-accent); text-decoration-color: currentColor; }
 .g-say.more { color: var(--color-text-faint); margin-left: auto; }
@@ -333,8 +405,8 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-app-who { font-size: 0.8rem; color: var(--color-text-faint); }
 .g-app-who a { color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 2px; }
 .g-app-who a:hover { color: var(--color-accent); }
-.g-app-why { font-size: 0.84rem; font-style: italic; color: var(--color-text-muted); line-height: 1.4; }
-.g-app-do { flex: none; display: flex; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
+.g-app-why { font-size: 0.84rem; color: var(--color-text-muted); line-height: 1.4; }
+.g-app > .g-app-do { flex: none; display: flex; flex-direction: row; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
 .g-apps nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
 .g-apps nav .g-say { text-decoration: none; color: var(--color-text-faint); }
 .g-apps nav .g-say[aria-pressed="true"] { color: var(--color-accent); }
@@ -342,36 +414,155 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 
 /* ── A conversation ───────────────────────────────────────────────────────
    What was said reads top to bottom, and the next thing is said at the
-   bottom, as in every chat. The bar keeps the mark and the name. In the app
-   window, wide enough, the stage stands beside the conversation: what Virgil
-   shows (a change to keep, a build, apps to choose, the Worlds); narrower,
-   it sits between the conversation and where you type. */
-.g-title { flex: 1; font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; color: var(--color-text-faint); padding: 0.45rem 0; }
+   bottom, as in every chat. The bar keeps the mark and the name. What
+   Virgil shows (a change to keep, a build, apps to choose) sits between the
+   conversation and where you type. */
+.g-title { flex: 1; font-weight: 600; font-size: 1.125rem; line-height: 1.75rem; color: var(--color-text); padding: 0; }
 .g-split { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .g-card:not(.is-chat) .g-split { flex: 0 1 auto; }
 .is-chat .g-convo { display: contents; }
 .is-chat .g-convo-scroll { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.9rem 1.15rem; border-top: 1px solid var(--color-line); scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 .is-chat .g-stage { order: 2; flex: 0 1 auto; max-height: 45%; }
 .is-chat .g-dock { order: 3; padding: 0.45rem 0.6rem 0.55rem; border-top: 1px solid var(--color-line); }
-.g-dock .ck-composer { background: var(--color-surface-raised); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
 .g-stage:empty { display: none; }
 html[data-mode="popup"] .is-chat .g-convo-scroll { max-height: calc(var(--g-max, 640px) - 9rem); }
 
 .g-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; min-height: 100%; text-align: center; padding: 1.5rem 0; }
-.g-welcome-mark { width: 3.2rem; height: 3.2rem; fill: var(--color-text-faint); opacity: 0.8; }
-.g-welcome-mark .g-star { fill: var(--color-accent); }
-.g-welcome p { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 1.6rem; color: var(--color-text); }
+.g-welcome p { margin: 0; font-size: 1.5rem; line-height: 1.75rem; font-weight: 400; letter-spacing: 0.07px; color: var(--color-text); }
 .g-welcome .g-try { justify-content: center; }
 html[data-mode="popup"] .g-welcome { display: none; }
 
-@media (min-width: 860px) {
-  html[data-mode="app"] .g-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr); }
-  html[data-mode="app"] .g-convo { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--color-line); }
-  html[data-mode="app"] .g-convo-scroll { flex: 1 1 auto; }
-  html[data-mode="app"] .g-stage { max-height: none; height: 100%; border-top: 1px solid var(--color-line); }
-  html[data-mode="app"] .g-stage:empty { display: flex; }
-  html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage { padding: 1.2rem 1.4rem; }
+/* ── The app window: ChatGPT's, part for part ─────────────────────────────
+   A side bar of 260 px, one column of 48rem, the line in a box of 28 px round
+   at its foot. What Virgil shows (a choice, a change, a question that waits
+   for a yes) stands in the same column, after the words it belongs to. */
+.g-main { display: contents; }
+html[data-mode="app"] { --g-column: 48rem; --g-rail: 260px; }
+html[data-mode="app"] .g-card { flex-direction: row; position: relative; }
+html[data-mode="app"] .g-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html[data-mode="app"] .g-bar { flex: none; min-height: 52px; padding: 8px; gap: 0.25rem; }
+html[data-mode="app"] .g-bar > :is(button, span, div) { flex: none; min-width: 0; }
+.g-bar .g-on-plan { flex: none; font-size: 0.75rem; margin-inline-start: auto; padding-inline-end: 0.5rem; }
+.g-bar .g-page-name { color: var(--color-text-faint); font-size: 0.875rem; padding-inline-start: 0.5rem; }
+
+html[data-mode="app"] .g-split { overflow-y: auto; scroll-padding-bottom: 9rem; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage, html[data-mode="app"] .g-dock { flex: none; width: 100%; max-width: calc(var(--g-column) + 2rem); max-height: none; margin-inline: auto; padding-inline: 1rem; border: 0; overflow: visible; }
+html[data-mode="app"] .g-convo-scroll { padding-block: 0.75rem 1.5rem; }
+html[data-mode="app"] .g-stage { padding-block: 0.4rem 1.2rem; }
+html[data-mode="app"] .g-dock { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-block: 0; background: var(--color-window); }
+html[data-mode="app"] .g-dock .ck-composer-wrap { padding: 0; }
+.g-truth { flex: none; margin: 0; padding: 0.5rem 1rem; text-align: center; font-size: 0.75rem; line-height: 1rem; letter-spacing: -0.1px; color: var(--color-text-faint); }
+
+/* The box: 52 px high, a plus, the words, the microphone, and one round
+   button that speaks while the box is empty and sends when it is not. */
+.g-card .ck-composer { min-height: 52px; padding: 7px; border: 1px solid var(--color-line); border-radius: 28px; background: var(--box); box-shadow: var(--box-shadow); --ck-target: 36px; }
+.g-card .ck-composer:focus-within { border-color: var(--color-line); }
+.g-card .ck-composer .ck-input { min-height: 36px; padding: 6px 4px; line-height: 24px; font-size: 1rem; }
+.g-card .ck-composer .ck-submit { gap: 0.25rem; }
+.g-card .ck-composer .ck-icon-btn { border: 0; background: none; color: var(--color-text); }
+.g-card .ck-composer .ck-icon-btn:hover:not(:disabled) { background: var(--color-hover); }
+.g-card .ck-composer .ck-mic-on { color: var(--color-danger); }
+.g-card .ck-composer .ck-tools > .ck-icon-btn:first-of-type:not(.ck-mic) > svg { display: none; }
+.g-card .ck-composer .ck-tools > .ck-icon-btn:first-of-type:not(.ck-mic)::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--plus) center / contain no-repeat; mask: var(--plus) center / contain no-repeat; }
+:root { --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M10 3.500v13M3.500 10h13'/%3E%3C/svg%3E"); --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+.g-card .ck-send { background: var(--ink-1); color: var(--color-window); }
+.g-card .ck-send:disabled { background: var(--color-line-strong); color: var(--color-window); }
+.g-card .ck-send-empty { background: var(--voice); color: #fff; }
+.g-card .ck-send-stop { border: 0; background: var(--ink-1); color: var(--color-window); }
+
+/* The way down belongs above the line; with cards after the answer the end of
+   the words is not the end, so it says nothing true there. */
+html[data-mode="app"] .ck-jump { position: sticky; bottom: 5rem; left: auto; transform: none; display: flex; --ck-target: 32px; margin: calc(-1 * var(--ck-target)) auto 0; border-color: var(--color-line); background: var(--color-window); }
+html[data-mode="app"] .g-split:has(.g-stage:not(:empty)) .ck-jump { display: none; }
+
+/* What was said: the person's words in a bubble at the right, his on the page
+   itself, and under them a row of small pictures to press, without words. */
+.g-thread { --ck-leading: 1.75; }
+.g-card .ck-bubble { max-width: 70%; padding: 0.625rem 1rem; border-radius: 22px; line-height: 1.5; }
+.g-card .ck-turn-actions { --ck-target: 32px; gap: 0; margin-inline: -6px; }
+.g-card .ck-turn-actions .ck-action { padding: 0; border-radius: 8px; color: var(--color-text-faint); }
+.g-card .ck-turn-actions .ck-action:hover { background: var(--color-hover); color: var(--color-text); }
+.g-card .ck-turn-actions .ck-action > span:not(:only-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Nothing said yet: the question, the box, and a few things to say under it. */
+html[data-mode="app"] .is-empty .g-split { padding-top: min(33vh, 21rem); }
+/* With a card to answer the question moves up, so that the card is in sight. */
+html[data-mode="app"] .is-empty .g-split:has(.g-stage :is(.g-proposal, .g-changed, .g-desk, .g-sketches)) { padding-top: 8vh; }
+html[data-mode="app"] .is-empty .g-convo-scroll { order: 1; padding-block: 0; }
+html[data-mode="app"] .is-empty .g-dock { order: 2; position: static; margin-top: 0; }
+html[data-mode="app"] .is-empty .g-stage { order: 3; padding-top: 0.75rem; }
+html[data-mode="app"] .is-empty .g-try { justify-content: center; gap: 0.5rem; }
+html[data-mode="app"] .is-empty .g-try > span { display: none; }
+html[data-mode="app"] .is-empty .g-say { min-height: 36px; padding: 0 0.875rem; margin: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font-size: 0.875rem; color: var(--color-text); text-decoration: none; }
+html[data-mode="app"] .is-empty .g-say:hover { background: var(--color-hover); }
+html[data-mode="app"] .is-empty .g-say::first-letter { text-transform: uppercase; }
+html[data-mode="app"] .g-welcome { min-height: 0; padding: 0 0 1.75rem; }
+html[data-mode="app"] .is-page .g-convo-scroll { display: none; }
+html[data-mode="app"] .is-page .g-stage { padding-top: 0.8rem; }
+
+/* A question that waits, or something that changed: a card, as ChatGPT draws one. */
+html[data-mode="app"] .g-stage :is(.g-changed, .g-proposal) { margin-top: 0; padding: 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+html[data-mode="app"] .is-empty .g-stage > .g-quiet { text-align: center; }
+.g-app-do > .g-say { min-height: 0; padding: 0.2rem 0.7rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font-size: 0.82rem; color: var(--ink-2); text-decoration: none; }
+
+/* The side bar: rows of 36 px, 14 px letters, and at its foot who you are. */
+.g-rail { flex: none; width: var(--g-rail); min-height: 0; display: flex; flex-direction: column; background: var(--ground); border-inline-end: 1px solid var(--color-line); --ck-target: 36px; font-size: 0.875rem; line-height: 1.25rem; letter-spacing: -0.15px; }
+.g-rail header { flex: none; display: flex; align-items: center; min-height: 52px; padding: 8px 8px 8px 16px; }
+.g-rail .ck-history { padding: 0 6px; gap: 0; }
+.g-rail .ck-history-head { display: none; }
+.g-rail .ck-history-new, .g-rail .ck-history-search { flex: none; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--color-text); font-size: 0.875rem; letter-spacing: inherit; }
+.g-rail .ck-history-new > svg, .g-rail .ck-history-search > svg { flex: none; width: 20px; height: 20px; padding: 1px; stroke-width: 1.7; }
+.g-rail .ck-history-new:hover, .g-rail .ck-history-search:hover, .g-rail .ck-history-search:focus-within { background: var(--color-hover); }
+.g-rail .ck-history-search input { font-size: 0.875rem; letter-spacing: inherit; }
+.g-rail .ck-history-search input::placeholder { color: var(--color-text); opacity: 1; }
+.g-rail .ck-history-search:focus-within input::placeholder { color: var(--placeholder); }
+.g-rail .ck-history-slot { flex: none; padding: 0; font-size: inherit; }
+.g-rail .ck-history-list { margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+.g-rail .ck-history-group-title { margin: 0; padding: 14px 10px 6px; font-size: 0.875rem; font-weight: 400; color: var(--color-text-faint); }
+.g-rail .ck-history-group ul { gap: 0; }
+.g-rail .ck-history-line { border-radius: 10px; }
+.g-rail .ck-history-line:hover, .g-rail .ck-history-row-active .ck-history-line { background: var(--color-hover); }
+.g-rail .ck-history-row, .g-rail .ck-history-row-active, .g-rail .ck-history-open:hover, .g-rail .ck-history-more:hover { background: none; }
+.g-rail .ck-history-open { align-items: center; padding: 0 10px; font-size: 0.875rem; letter-spacing: inherit; }
+.g-rail .ck-history-date { display: none; }
+.g-rail .ck-history-more { opacity: 0; }
+.g-rail .ck-history-line:hover .ck-history-more, .g-rail .ck-history-more:focus-visible, .g-rail .ck-history-more[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .g-rail .ck-history-more { opacity: 1; } }
+.g-pages { display: flex; flex-direction: column; }
+.g-pages button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--color-text); font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.g-pages button:hover, .g-pages button[aria-current] { background: var(--color-hover); }
+.g-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: inherit; }
+.g-icon-button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--color-text-faint); cursor: pointer; }
+.g-icon-button:hover { background: var(--color-hover); color: var(--color-text); }
+.g-pages button:focus-visible, .g-icon-button:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
+.g-rail-back { position: absolute; inset: 0; z-index: 2; border: 0; background: rgba(0, 0, 0, 0.5); }
+@media (max-width: 859px) {
+  .g-rail { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 3; width: min(20rem, 84vw); }
 }
+
+/* A menu: the model at the top left, and the one over the row at the foot. */
+.g-menu { position: relative; }
+.g-menu > button { display: flex; align-items: center; gap: 0.25rem; border: 0; background: none; color: var(--color-text); font: inherit; cursor: pointer; border-radius: 10px; }
+.g-menu > button:hover, .g-menu > button[aria-expanded="true"] { background: var(--color-hover); }
+.g-menu > button:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
+.g-menu > div { position: absolute; z-index: 5; inset-inline-start: 0; min-width: 16.5rem; max-width: 80vw; max-height: 60vh; overflow-y: auto; padding: 6px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--surface-3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 0.875rem; line-height: 1.25rem; }
+.g-menu > div hr { margin: 6px 10px; border: 0; border-top: 1px solid var(--color-line); }
+.g-menu > div p { margin: 0; padding: 8px 10px 4px; color: var(--color-text-faint); }
+.g-menu [role^="menuitem"] { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
+.g-menu [role^="menuitem"]:hover, .g-menu [role^="menuitem"]:focus-visible { background: var(--color-hover); outline: none; }
+.g-menu [role^="menuitem"] > span { flex: 1; }
+.g-menu [role^="menuitem"] small { display: block; color: var(--color-text-faint); font-size: 0.75rem; line-height: 1rem; }
+.g-model > button { min-height: 36px; padding: 0 0.625rem; font-size: 1.125rem; line-height: 1.75rem; }
+.g-model > button b { font-weight: 400; }
+.g-model > button span { color: var(--color-text-faint); }
+.g-model > button::after { content: ""; width: 16px; height: 16px; background: var(--color-text-faint); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
+.g-model > div { top: calc(100% + 4px); }
+.g-me { flex: none; padding: 6px; border-top: 1px solid var(--color-line); }
+.g-me > button { width: 100%; gap: 8px; min-height: 48px; padding: 6px 10px; text-align: start; }
+.g-me > button > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-line-strong); font-style: normal; font-size: 0.6875rem; font-weight: 600; }
+.g-me > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-me > button small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-faint); font-size: 0.75rem; line-height: 1rem; }
+.g-me > div { bottom: calc(100% - 2px); inset-inline: 6px; min-width: 0; }
 
 /* How the desktop is laid out: three drawings of it, chosen by looking. */
 .g-desks { display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 0.6rem; margin-top: 0.45rem; }
@@ -402,8 +593,129 @@ html[data-mode="popup"] .g-welcome { display: none; }
 @media (prefers-reduced-motion: reduce) { .g-wave.on i { animation: none; height: 60%; } }
 
 /* ── Who answers: said quietly, in the window's own letters ───────────── */
-.g-model, .ck-model-sheet { --ck-mono: var(--font-sans); }
-.ck-model-chip.g-model { margin-inline-start: auto; min-height: 2rem; max-width: 14rem; padding: 0.2rem 0.75rem; border-color: transparent; background: none; color: var(--color-text-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
-.ck-model-chip.g-model:hover, .ck-model-chip.g-model:focus-visible { border-color: var(--color-line-strong); color: var(--color-text); }
-.ck-model-sheet .ck-model-label, .ck-model-sheet legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
-.ck-model-sheet .ck-model-id { font-size: 0.9375rem; }
+.ck-model-sheet, .g-key { --ck-mono: var(--font-sans); }
+.ck-model-sheet .ck-model-label, .ck-model-sheet legend, .g-key .ck-model-label, .g-key legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
+.ck-model-sheet .ck-model-id, .g-key .ck-model-id { font-size: 0.9375rem; }
+
+/* Models (ui/models.tsx): what thinks and what hears, on one page. */
+.g-models h2 { margin: 1.8rem 0 0.2rem; font-weight: 600; font-size: 1.125rem; line-height: 1.75rem; color: var(--ink-1); }
+.g-models > h2:first-child { margin-top: 0; }
+.g-models h3 { margin: 1.3rem 0 0; font-size: 0.98rem; font-weight: 550; color: var(--ink-1); }
+.g-models > .g-quiet { margin: 0.15rem 0 0.35rem; }
+.g-key { margin: 0.2rem 0 0.8rem; padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
+.g-models > .g-quiet b { font-weight: 500; color: var(--color-accent); }
+.g-key .ck-model-notes h3 { font-size: 0.92rem; font-weight: 550; letter-spacing: 0; text-transform: none; }
+.g-models-more { margin: 0.5rem 0 0; font-size: 0.92rem; }
+.g-proposal { scroll-margin-top: 1.4rem; }
+.g-market { margin: 0.7rem 0 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--color-line); }
+.g-market h2 { color: var(--color-text); }
+.g-compare { margin-top: 0.7rem; padding-top: 0.8rem; border-top: 1px solid var(--color-line); }
+.g-compare-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.g-compare-head input { flex: 1 1 11rem; min-width: 0; padding: 0.4rem 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: none; color: var(--color-text); font: inherit; font-size: 0.92rem; }
+.g-compare-head [role="group"] { display: flex; gap: 0.9rem; }
+.g-compare-head .g-say { text-decoration: none; color: var(--color-text-faint); font-size: 0.88rem; }
+.g-compare-head .g-say[aria-pressed="true"] { color: var(--color-accent); }
+.g-compare ul { list-style: none; margin: 0.6rem 0; padding: 0; }
+.g-compare li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.2rem 1rem; padding: 0.5rem 0; border-top: 1px solid var(--color-line); font-size: 0.92rem; color: var(--ink-2); }
+.g-compare li b { font-weight: 500; color: var(--ink-1); overflow-wrap: anywhere; }
+.g-compare li small { display: block; font-size: 0.8rem; color: var(--color-text-faint); }
+.g-compare li em { font-style: normal; font-size: 0.82rem; color: var(--color-text-faint); }
+.g-compare li > em, .g-compare li > button { justify-self: end; }
+
+/* How Virgil hears (ui/speech.tsx). */
+.g-speech > .g-quiet { margin: 0 0 0.6rem; }
+.g-speech progress, .g-models progress { width: 100%; height: 4px; margin: 0.35rem 0 0.2rem; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-line-strong); accent-color: var(--color-accent); }
+.g-speech progress::-webkit-progress-bar, .g-models progress::-webkit-progress-bar { background: var(--color-line-strong); }
+.g-speech progress::-webkit-progress-value, .g-models progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
+.g-speech .g-app-do button:disabled, .g-models .g-app-do button:disabled { opacity: 0.45; cursor: default; }
+
+/* Speaking with the keys: what is happening to what is said. */
+.g-take { display: flex; align-items: center; gap: 1rem; }
+.g-take p { flex: 1; margin: 0; }
+.g-take p.listening { color: var(--color-accent); }
+.g-take p span { display: block; color: var(--color-text-muted); font-size: 0.88rem; }
+.g-keys { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }
+
+/* What suits this computer: a tick, what it does, and why here. */
+.g-setup { display: grid; gap: 0.75rem; }
+.g-setup > p { margin: 0; }
+.g-fit { display: flex; align-items: flex-start; gap: 0.8rem; padding-top: 0.75rem; border-top: 1px solid var(--color-line); }
+.g-fit input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; accent-color: var(--color-accent); }
+.g-fit > span { flex: 1; }
+.g-fit > span > span { display: block; color: var(--color-text-muted); font-size: 0.92rem; }
+.g-setup .g-actions { align-items: center; }
+
+/* The keys: what it does, and what to press. */
+.g-keylist { display: grid; gap: 1.1rem; }
+.g-keylist dl { margin: 0; }
+.g-keylist dl > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-top: 1px solid var(--color-line); }
+.g-keylist dd { margin: 0; display: flex; flex: none; gap: 0.3rem; }
+.g-keylist kbd { font: inherit; font-size: 0.82rem; padding: 0.1rem 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 6px; color: var(--color-text); }
+html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+
+/* ── Settings (settings.tsx): eight doors, and what stands behind them ───── */
+.g-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.2rem 1rem; }
+.g-door { display: flex; align-items: flex-start; gap: 0.85rem; min-height: var(--ck-target); padding: 0.8rem 0.7rem; border: 0; border-radius: var(--radius-card); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.g-door:hover { background: var(--color-surface-raised); }
+.g-door:focus-visible, .g-ask:focus-visible, .g-pages-list button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.g-door .g-icon { flex: none; margin-top: 0.1rem; color: var(--color-accent); }
+.g-door span { display: flex; flex-direction: column; min-width: 0; }
+.g-door b { font-weight: 500; }
+.g-door small { color: var(--color-text-ghost); line-height: 1.45; }
+.g-doors.few { margin-inline: -0.7rem; padding-inline: 0; margin-bottom: 0.8rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-line); }
+.g-settings .g-place + .g-place { margin-top: 1.8rem; }
+.g-last { display: flex; align-items: center; gap: 0.8rem; margin: 1.2rem 0.7rem 0; color: var(--color-text-ghost); }
+.g-last span { flex: 1; }
+.g-more { margin: 1rem 0.7rem 0; }
+.g-more summary { min-height: var(--ck-target); display: flex; align-items: center; color: var(--color-text-ghost); cursor: pointer; }
+.g-pages-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.g-pages-list button { padding: 0.35rem 0.75rem; border: 1px solid var(--color-line); border-radius: 1rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+.g-pages-list button:hover { border-color: var(--color-line-strong); }
+.g-ask { width: 1.5rem; height: 1.5rem; padding: 0; border: 1px solid var(--color-line); border-radius: 50%; background: none; color: var(--color-text-ghost); font: inherit; font-size: var(--step--1); line-height: 1; cursor: pointer; }
+.g-row:hover .g-ask, .g-ask:focus-visible { border-color: var(--color-line-strong); color: var(--color-accent); }
+.g-fact { display: flex; align-items: center; gap: 0.9rem; min-height: 2.9rem; padding: 0.4rem 0; border-bottom: 1px solid var(--color-line); }
+.g-fact .g-name { flex: 0 0 11rem; }
+.g-fact > span:not(.g-name) { flex: 1; color: var(--color-text-ghost); }
+.g-facts > .g-quiet { margin-top: 0.8rem; }
+.g-means { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.4rem 2rem; margin: 1rem 0; }
+.g-means h3 { margin: 0 0 0.3rem; font-size: var(--step--1); font-weight: 500; color: var(--color-text); }
+.g-means ul { margin: 0; padding: 0; list-style: none; color: var(--color-text-ghost); }
+.g-means li { padding: 0.2rem 0; }
+.g-folders { display: grid; gap: 0.4rem; margin-bottom: 0.9rem; color: var(--color-text-ghost); }
+.g-folders input { padding: 0.5rem 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); background: transparent; color: var(--color-text); font: inherit; }
+.g-facts > .g-weak { margin-top: 0.5rem; }
+.g-memory-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.1rem 1.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
+.g-memory-line blockquote { margin: 0; font-size: 1rem; line-height: 1.5rem; overflow-wrap: anywhere; }
+.g-memory-line small { grid-row: 2; color: var(--color-text-ghost); }
+.g-memory-line > span { grid-row: 1 / 3; grid-column: 2; display: flex; gap: 0.4rem; }
+.g-memory-none { margin: 1.6rem 0; color: var(--color-text-ghost); }
+.g-page-name { display: flex; align-items: center; min-width: 0; order: -1; margin-inline-end: auto; }
+.g-bar > .g-icon-button { order: -2; }
+.g-page-name i { margin: 0 0.45rem; font-style: normal; color: var(--color-text-ghost); }
+.g-page-name b { font-weight: 500; }
+/* Asked from a page: the answer above the line, the page still behind it. */
+/* On a page: what waits, what changed and Virgil's answer, above the line. */
+.g-standing { display: grid; gap: 0.6rem; max-height: 45vh; overflow-y: auto; margin-bottom: 0.5rem; overscroll-behavior: contain; }
+.g-standing .g-changed, .g-standing .g-proposal { padding: 0.8rem 1rem; margin: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); }
+.g-aside { max-height: 38vh; overflow-y: auto; padding: 0.7rem 1rem 0.4rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); animation: g-in 0.4s var(--ease) both; }
+.g-aside > p { display: flex; gap: 1rem; margin: 0.4rem 0 0; }
+@media (max-width: 640px) {
+  /* Where you are, in one line: the way back is in the side bar and beside it. */
+  .is-page .g-bar .g-model, .g-page-name > span:not(:last-child), .g-page-name i { display: none; }
+  .g-page-name { min-width: 0; }
+  .g-page-name > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .g-memory-line { grid-template-columns: 1fr; }
+  .g-memory-line > span { grid-row: 3; grid-column: 1; margin-top: 0.5rem; }
+  .g-doors { grid-template-columns: 1fr; }
+  .g-fact { flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+  .g-fact .g-name { flex-basis: 100%; }
+}
+
+/* Formulas: the letters that come with every Tlonix, with signs that grow. */
+math { font-family: "DejaVu Math TeX Gyre", "STIX Two Math", "Noto Sans Math", math; }
+
+/* The quick window: its links in one row, and what is true of every AI under them. */
+.g-foot { flex-wrap: wrap; justify-content: center; }
+.g-foot .g-link { white-space: nowrap; }
+.g-foot > span:first-child { order: 2; flex-basis: 100%; text-align: center; }
+.g-foot > .g-spacer { display: none; }

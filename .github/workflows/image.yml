@@ -3,8 +3,11 @@ name: Image
 # The image a computer is started from (distro/iso/): built, started in a
 # virtual machine, and installed in one.
 #
-#   image             the image as it would be released is built; its size
-#                     and checksum are printed. The installer is checked
+#   image             the image is built; its size and checksum are printed.
+#                     For a change it is packed fast (1 minute instead of
+#                     18, a tenth larger); every night, by hand and for a
+#                     release it is packed as it is released. The size to
+#                     quote is the night's. The installer is checked
 #                     without a machine: what it asks, where its addresses
 #                     point, what its job writes.
 #   try and install   the image starts a machine from a USB stick under UEFI
@@ -14,7 +17,7 @@ name: Image
 #                     that disk starts, asks for the passphrase, and reaches
 #                     the desktop.
 #
-# This takes about an hour, so it does not run for every change to the
+# This takes a while, so it does not run for every change to the
 # distribution (that is distro.yml): only when the image's own files, the
 # module or the template change, every night for everything else that ends
 # up on the image, and by hand.
@@ -35,7 +38,7 @@ env:
 
 jobs:
   image:
-    name: image (as released)
+    name: image
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -55,7 +58,12 @@ jobs:
           cat installer-checked
 
       - name: Build the image
-        run: nix build "$FLAKE#iso" -L -o result
+        env:
+          # (Called by checks.yml, the event is that run's: a pull request, a push.)
+          IMAGE: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 'iso-quick' || 'iso' }}
+        run: |
+          echo "Packed as: $IMAGE"
+          nix build "$FLAKE#$IMAGE" -L -o result
 
       # The numbers docs/install.md and the release quote, and the files a
       # release would carry: cut into parts, checked, joined again.

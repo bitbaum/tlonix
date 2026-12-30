@@ -59,10 +59,24 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "textSize", value: 12 }] } });
   assert.ok(r.firstTool >= 0);
   // The same catalogue tools, no thinking, the system prompt first, the tool's result handed back.
-  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "list_worlds", "open_app", "play_music", "preview", "propose_system_change", "read_setting", "search_apps", "search_settings", "show_setting", "undo"]);
+  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["installed_apps", "keep", "list_worlds", "open_app", "play_music", "preview", "propose_system_change", "read_setting", "search_apps", "search_settings", "show_setting", "try_app", "undo"]);
   assert.equal(seen[0].think, false);
   assert.equal(seen[0].messages[0].content, "SYSTEM");
   assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");
+});
+
+test("Ollama: music that plays, or an app that opens, is the answer: no second round", async () => {
+  let asked = 0;
+  const { srv, url } = await serve((req, res) => {
+    asked++;
+    res.end(JSON.stringify({ message: { role: "assistant", content: "", tool_calls: [{ function: { name: "play_music", arguments: { action: "play", what: "piano" } } }] }, done: true }) + "\n");
+  });
+  const make = (result) => new Ollama({ url, model: "small:4b", systemPrompt: "S", mains: async () => true, runTool: async () => result });
+  const r = await make({ playing: "X", said: "Playing X, live radio." }).ask("some piano", () => {});
+  assert.deepEqual([r.ok, r.text, asked], [true, "Playing X, live radio.", 1]);
+  await make({ none: "no station found" }).ask("some piano", () => {});
+  assert.ok(asked > 2, "nothing played: it goes on");
+  srv.close();
 });
 
 test("Ollama: a line that changed nothing is asked once more, for the change", async () => {
@@ -82,6 +96,25 @@ test("Ollama: a line that changed nothing is asked once more, for the change", a
   srv.close();
   assert.deepEqual(ran, ["preview"]);
   assert.equal(r.text, "", "the line from before the change is dropped");
+});
+
+test("Ollama: a question is answered, not turned into a change; what the window adds is not taken for the person's words", async () => {
+  const seen = [];
+  const { srv, url } = await serve((req, res, body) => {
+    seen.push(body);
+    res.end(JSON.stringify({ message: { role: "assistant", content: "How bright the screen is." }, done: true }) + "\n");
+  });
+  const hinted = [];
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "S", runTool: async () => ({}), hint: async (t) => (hinted.push(t), "") });
+  const r = await o.ask("What does it do, and what would suit me?", () => {}, [], "\n(Asked from the setting Brightness.)");
+  await o.ask("And at night?", () => {});
+  srv.close();
+  assert.equal(r.text, "How bright the screen is.");
+  assert.equal(seen.length, 2, "asked once each");
+  assert.ok(seen[0].options.num_predict > 200, "room for a few sentences");
+  assert.match(seen[0].messages.at(-1).content, /suit me\?\n\(Asked from/);
+  assert.deepEqual(hinted, ["What does it do, and what would suit me?", "And at night?"]);
+  assert.equal(seen[1].messages.at(-3).content, "What does it do, and what would suit me?", "the history holds what was said");
 });
 
 test("Ollama without its model is not available, so auto falls through", async () => {
@@ -289,6 +322,51 @@ test("system settings: only into a flake that reads the file, and the local mode
   assert.deepEqual(JSON.parse(sys.get(p.id).after), { packages: [], ai: { local: true } });
   assert.equal(sys.get(p.id).before, null, "the file does not exist until approved");
   assert.equal("after" in p, false, "the window gets the sentence and the lines, not internals");
+});
+
+test("a closed app: the yes that installs it allows that one program, by the name nixpkgs checks", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-closed-"));
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  writeFileSync(join(flake, "tlonix.json"), JSON.stringify({ packages: ["vlc"], unfree: ["obsidian"] }));
+  const state = new State({ catalogue: loadCatalogue(), settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json" });
+  const after = async (value, info) => {
+    sys.describePackage = async () => ({ version: "1", description: "", ...info });
+    const p = await sys.propose({ kind: "install", value });
+    return { ...JSON.parse(sys.get(p.id).after), sentence: p.sentence, lines: p.lines };
+  };
+  // The attribute is zoom-us, and the package calls itself zoom.
+  const zoom = await after("zoom-us", { name: "zoom", free: false });
+  assert.deepEqual(zoom.packages, ["vlc", "zoom-us"]);
+  assert.deepEqual(zoom.unfree, ["obsidian", "zoom"]);
+  assert.match(zoom.sentence, /not free software: the licence of Zoom applies, and your yes allows this one only\.$/);
+  assert.match(zoom.lines, /"unfree": \[\n {4}"obsidian",\n\+ {3}"zoom",/);
+  // Made of two closed packages: the catalogue names both.
+  assert.deepEqual((await after("steam", { name: "steam", free: false })).unfree, ["obsidian", "steam", "steam-unwrapped"]);
+  // Free software touches the list not at all.
+  const gimp = await after("gimp", { name: "gimp", free: true });
+  assert.deepEqual(gimp.unfree, ["obsidian"]);
+  assert.doesNotMatch(gimp.sentence, /not free/);
+});
+
+test("removing: only what Virgil installed, with the licence that was accepted for it", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-remove-"));
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  writeFileSync(join(flake, "tlonix.json"), JSON.stringify({ language: "de_CH.UTF-8", packages: ["kdePackages.kdenlive", "steam", "vlc", "zoom-us"], unfree: ["obsidian", "steam", "steam-unwrapped", "zoom"] }));
+  const state = new State({ catalogue: loadCatalogue(), settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json" });
+  sys.describePackage = async (a) => ({ name: a === "zoom-us" ? "zoom" : a, free: false });
+  const remove = async (value) => {
+    const p = await sys.propose({ kind: "remove", value });
+    return { ...JSON.parse(sys.get(p.id).after), sentence: p.sentence };
+  };
+  const steam = await remove("Steam");
+  assert.deepEqual([steam.packages, steam.unfree, steam.language], [["kdePackages.kdenlive", "vlc", "zoom-us"], ["obsidian", "zoom"], "de_CH.UTF-8"]);
+  assert.match(steam.sentence, /^Remove Steam\. The files you made with it stay/);
+  assert.deepEqual((await remove("zoom-us")).unfree, ["obsidian", "steam", "steam-unwrapped"]);
+  assert.deepEqual((await remove("kdenlive")).packages, ["steam", "vlc", "zoom-us"]);
+  await assert.rejects(() => remove("firefox"), /was not installed through Virgil/);
+  assert.match(readFileSync(join(flake, "tlonix.json"), "utf8"), /steam/, "nothing changes before the yes");
 });
 
 test("staged switch: root puts the file in place only if it is the one built and the original is unchanged", () => {

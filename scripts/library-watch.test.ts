@@ -127,6 +127,29 @@ describe("the weekly issue", () => {
     expect(body.indexOf("**Newest**")).toBeLessThan(body.indexOf("**Most cited**"));
   });
 
+  it("stays within what GitHub takes: excerpts go first, then entries, and it says so", () => {
+    const many = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        paper({ title: `Paper ${i}`, abstract: "word ".repeat(80) }),
+      );
+    const report = {
+      now: new Date("2026-12-28T06:00:00Z"),
+      held,
+      failed: [],
+      results: SHELVES.map((shelf) => ({ shelf, fresh: many(8), top: many(5), skipped: 0 })),
+    };
+    const whole = issueBody(report, Infinity);
+    expect(whole).not.toContain("Shortened");
+    const noExcerpts = issueBody(report, whole.length / 2);
+    expect(noExcerpts.length).toBeLessThanOrEqual(whole.length / 2);
+    expect(noExcerpts).toContain("Shortened to fit GitHub");
+    expect(noExcerpts).toContain("Paper 7");
+    const fewer = issueBody(report, whole.length / 5);
+    expect(fewer.length).toBeLessThanOrEqual(whole.length / 5);
+    expect(fewer).toContain("Paper 0");
+    expect(issueBody(report).length).toBeLessThanOrEqual(65_000);
+  });
+
   it("ranks a title match first and an unmoderated deposit after a journal", () => {
     const q = { phrases: ["tool use"], context: ["agents"] };
     const inAbstract = paper({
@@ -148,7 +171,8 @@ describe("the weekly issue", () => {
   });
 
   it("searches every shelf named for the watch", () => {
-    expect(SHELVES).toHaveLength(9);
+    expect(SHELVES).toHaveLength(14);
+    expect(new Set(SHELVES.map((s) => s.id)).size).toBe(SHELVES.length);
     for (const s of SHELVES) expect(s.query.phrases.length).toBeGreaterThan(2);
   });
 });

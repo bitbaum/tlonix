@@ -1,0 +1,79 @@
+{
+  "id": "the-painter-by-name",
+  "at": "2026-12-28T13:27:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The painter of The lit doorway, by name",
+      "body": [
+        "<p>The World The lit doorway began from a painting by Anja Dräger. The Worlds page now says so.</p>",
+        "<p>Ask Virgil for music and nothing more, and he plays the music of the World on your screen, without opening a window. Ask for something, such as calm piano, and he still opens Klangy.</p>",
+        "<p>The World’s music now carries everything it needs for sound with it. Before, it could stay silent when it was started outside the desktop.</p>"
+      ]
+    },
+    "de": {
+      "title": "Wer das Bild zu Die erleuchtete Haustür gemalt hat",
+      "body": [
+        "<p>Die Welt Die erleuchtete Haustür ist nach einem Gemälde von Anja Dräger entstanden. Das steht jetzt auch auf der Seite der Welten.</p>",
+        "<p>Bittest du Virgil einfach um Musik, spielt er die Musik der Welt auf deinem Bildschirm, ohne ein Fenster zu öffnen. Wünschst du dir etwas Bestimmtes, etwa ruhiges Klavier, öffnet er weiterhin Klangy.</p>",
+        "<p>Die Musik der Welt bringt jetzt alles mit, was sie für den Ton braucht. Vorher konnte sie stumm bleiben, wenn sie außerhalb des Schreibtischs gestartet wurde.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Qui a peint le tableau de La porte éclairée",
+      "body": [
+        "<p>Le monde La porte éclairée est né d’une peinture d’Anja Dräger. La page des mondes le dit désormais.</p>",
+        "<p>Demandez simplement de la musique à Virgil : il joue celle du monde affiché sur votre écran, sans ouvrir de fenêtre. Si vous demandez quelque chose de précis, par exemple du piano calme, il ouvre toujours Klangy.</p>",
+        "<p>La musique du monde apporte désormais tout ce qu’il lui faut pour le son. Auparavant, elle pouvait rester muette quand on la lançait en dehors du bureau.</p>"
+      ]
+    },
+    "es": {
+      "title": "Quién pintó el cuadro de La puerta iluminada",
+      "body": [
+        "<p>El mundo La puerta iluminada nació de una pintura de Anja Dräger. La página de los mundos ya lo dice.</p>",
+        "<p>Pídele a Virgil música sin más, y toca la del mundo de tu pantalla, sin abrir ninguna ventana. Si pides algo concreto, por ejemplo piano tranquilo, sigue abriendo Klangy.</p>",
+        "<p>La música del mundo ya trae todo lo que necesita para sonar. Antes podía quedarse muda si se iniciaba fuera del escritorio.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Quem pintou o quadro de A porta iluminada",
+      "body": [
+        "<p>O mundo A porta iluminada nasceu de uma pintura de Anja Dräger. A página dos mundos agora diz isso.</p>",
+        "<p>Peça música ao Virgil, sem dizer mais nada, e ele toca a do mundo na sua tela, sem abrir uma janela. Se você pedir algo específico, como piano calmo, ele continua abrindo o Klangy.</p>",
+        "<p>A música do mundo agora traz tudo de que precisa para o som. Antes ela podia ficar muda quando era iniciada fora da área de trabalho.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Чья картина стоит за миром «Освещённая дверь»",
+      "body": [
+        "<p>Мир «Освещённая дверь» появился по картине Anja Dräger. Теперь об этом сказано на странице миров.</p>",
+        "<p>Попросите у Virgil просто музыку, и он включит музыку мира на вашем экране, не открывая окна. Если попросить что-то определённое, например спокойное фортепиано, он по-прежнему откроет Klangy.</p>",
+        "<p>Теперь музыка мира приносит с собой всё, что нужно для звука. Раньше она могла молчать, если её запускали не с рабочего стола.</p>"
+      ]
+    },
+    "ja": {
+      "title": "「灯りのともる玄関」のもとになった絵の作者",
+      "body": [
+        "<p>ワールド「灯りのともる玄関」は Anja Dräger の絵から生まれました。ワールドのページにも、そう書かれています。</p>",
+        "<p>Virgil にただ音楽を頼むと、ウィンドウを開かずに、画面のワールドの音楽を流します。静かなピアノのように具体的に頼むと、これまでどおり Klangy を開きます。</p>",
+        "<p>ワールドの音楽は、音を出すのに必要なものをすべて自分で持つようになりました。これまでは、デスクトップの外から始めると音が出ないことがありました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "《亮灯的门》背后的画家",
+      "body": [
+        "<p>世界《亮灯的门》取材自 Anja Dräger 的一幅画。世界页面上现在写明了这一点。</p>",
+        "<p>只对 Virgil 说想听音乐，他就会播放屏幕上这个世界的音乐，不打开窗口。如果说得具体，比如安静的钢琴曲，他仍会打开 Klangy。</p>",
+        "<p>世界的音乐现在自带发声所需的一切。以前，如果不是从桌面启动，它可能没有声音。</p>"
+      ]
+    },
+    "ko": {
+      "title": "불 켜진 현관의 바탕이 된 그림을 그린 사람",
+      "body": [
+        "<p>월드 불 켜진 현관은 Anja Dräger의 그림에서 나왔습니다. 이제 월드 페이지에도 적혀 있습니다.</p>",
+        "<p>Virgil에게 그냥 음악을 부탁하면 창을 열지 않고 화면에 있는 월드의 음악을 들려줍니다. 잔잔한 피아노처럼 구체적으로 부탁하면 지금처럼 Klangy를 엽니다.</p>",
+        "<p>월드의 음악은 이제 소리에 필요한 것을 모두 갖추고 있습니다. 전에는 바탕 화면 밖에서 시작하면 소리가 나지 않을 수 있었습니다.</p>"
+      ]
+    }
+  }
+}

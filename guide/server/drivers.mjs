@@ -91,6 +91,8 @@ async function after(steps = []) {
 function fromConfig(raw, p) {
   if (raw === null || raw === "") return p.default === undefined ? null : p.factor ? p.default / p.factor : p.default;
   let v;
+  // A name written before the program gave it another one.
+  if (p.renamed?.[raw]) return p.renamed[raw];
   if (p.kind === "bool") v = raw === "true";
   else if (p.kind === "int" || p.kind === "float") v = Number(raw);
   else v = raw;
@@ -128,14 +130,17 @@ const kconfig = {
 
 // ── Text size ──────────────────────────────────────────────────────────────
 // Plasma keeps a font as "Family,size,-1,5,weight,…". The general, menu,
-// toolbar and window-title fonts follow the size; the smallest readable one
-// follows at four fifths. Qt apps take it from refreshFonts, window titles
-// from KWin, GTK apps from Plasma's own GTK bridge (it watches the notify).
+// toolbar, fixed-width and window-title fonts follow the size; the smallest
+// readable one follows at four fifths. One that nobody has chosen gets the
+// general one's family, the fixed-width one its own (Plasma's, Hack). Qt apps
+// take it from refreshFonts, window titles from KWin, GTK apps from Plasma's
+// own GTK bridge (it watches the notify).
 const FONT_KEYS = [
   { group: "General", key: "font", ratio: 1, weight: 400 },
   { group: "General", key: "menuFont", ratio: 1, weight: 400 },
   { group: "General", key: "toolBarFont", ratio: 1, weight: 400 },
   { group: "General", key: "smallestReadableFont", ratio: 0.8, weight: 400 },
+  { group: "General", key: "fixed", ratio: 1, weight: 400, family: "Hack" },
   { group: "WM", key: "activeFont", ratio: 1, weight: 400 },
 ];
 
@@ -150,17 +155,15 @@ const fonts = {
     return Number.isFinite(size) ? size : s.default;
   },
   async snapshot() {
-    const out = [];
-    for (const k of FONT_KEYS) out.push({ ...k, raw: await kread("kdeglobals", k.group, k.key) });
-    return out;
+    return Promise.all(FONT_KEYS.map(async (k) => ({ ...k, raw: await kread("kdeglobals", k.group, k.key) })));
   },
   async apply(s, v) {
-    const raw = await kread("kdeglobals", "General", "font");
-    const family = (raw && raw.split(",")[0]) || s.params.family;
-    for (const k of FONT_KEYS) {
-      const cur = await kread("kdeglobals", k.group, k.key);
+    const now = await this.snapshot();
+    const family = now[0].raw?.split(",")[0] || s.params.family;
+    // Written one after the other: each writes the whole file anew.
+    for (const { raw: cur, ...k } of now) {
       const weight = cur ? cur.split(",")[4] || k.weight : k.weight;
-      const fam = cur ? cur.split(",")[0] : family;
+      const fam = cur ? cur.split(",")[0] : k.family || family;
       await kwrite("kdeglobals", k.group, k.key, fontSpec(fam, Math.max(6, Math.round(v * k.ratio)), weight));
     }
     await after(["refresh-fonts", "kwin-reconfigure"]);
@@ -288,32 +291,137 @@ const accent = {
 };
 
 // ── Screens ────────────────────────────────────────────────────────────────
-async function outputs() {
+async function connected() {
   const j = JSON.parse(await run("kscreen-doctor", ["-j"]));
-  return (j.outputs || []).filter((o) => o.enabled && o.connected);
+  return (j.outputs || []).filter((o) => o.connected);
 }
 
+const byPriority = (a, b) => (a.priority || 99) - (b.priority || 99);
+
 async function mainOutput() {
-  const outs = await outputs();
-  outs.sort((a, b) => (a.priority || 99) - (b.priority || 99));
+  const outs = (await connected()).filter((o) => o.enabled).sort(byPriority);
   if (!outs.length) throw new Error("no screen");
   return outs[0];
+}
+
+function currentMode(o) {
+  return o.modes.find((m) => m.id === o.currentModeId) || o.modes[0];
+}
+
+// The quarter turns, plain and mirrored, as KScreen numbers them: such a
+// screen is as wide as its mode is high.
+const TURNED = new Set([2, 8, 32, 128]);
+
+/** How large a screen is on the desktop: its mode, its scale, and which way it stands. */
+function logical(o, { mode = currentMode(o), scale = o.scale } = {}) {
+  const size = mode?.size || { width: 1920, height: 1080 };
+  const w = Math.round(size.width / (scale || 1));
+  const h = Math.round(size.height / (scale || 1));
+  return TURNED.has(o.rotation) ? { w: h, h: w } : { w, h };
+}
+
+/** Where every screen with a place of its own lies (not one that is off, or shows another's picture). */
+function places(outs) {
+  return outs.filter((o) => o.enabled && !o.replicationSource).map((o) => ({ name: o.name, x: o.pos.x, y: o.pos.y, ...logical(o) }));
+}
+
+const placeArgs = (list) => list.map((p) => `output.${p.name}.position.${p.x},${p.y}`);
+
+const overlap = (list) =>
+  list.some((a, i) => list.slice(i + 1).some((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
+
+// The screens on the far side of `from`, and those behind them: what moves
+// when it grows or shrinks. (A pixel of grace: sizes are rounded.)
+function beyond(list, from, at, size, across, breadth) {
+  const row = [from];
+  for (const a of row)
+    for (const b of list)
+      if (!row.includes(b) && b[at] >= a[at] + a[size] - 1 && b[across] < a[across] + a[breadth] && a[across] < b[across] + b[breadth]) row.push(b);
+  return new Set(row.slice(1));
+}
+
+/**
+ * The same arrangement with one screen at another size. KWin leaves the
+ * others where they were: a gap the pointer cannot cross, or two screens
+ * showing the same strip. No arrangement is made worse: where moving a
+ * neighbour would lay it over another screen, it stays.
+ */
+export function resized(list, name, { w, h }) {
+  const c = list.find((p) => p.name === name);
+  if (!c || (c.w === w && c.h === h)) return list;
+  const right = beyond(list, c, "x", "w", "y", "h");
+  const below = beyond(list, c, "y", "h", "x", "w");
+  const all = { has: () => true };
+  const move = (r, b) =>
+    list.map((p) =>
+      p === c ? { ...c, w, h } : { ...p, x: p.x + (r?.has(p) && p.x >= c.x + c.w - 1 ? w - c.w : 0), y: p.y + (b?.has(p) && p.y >= c.y + c.h - 1 ? h - c.h : 0) },
+    );
+  const tries = [move(right, below), move(right), move(null, below), move(), move(all, all)];
+  return tries.find((t) => !overlap(t)) || tries[0];
+}
+
+const samePlaces = (a, b) =>
+  a.length === b.length &&
+  a.every((p) => b.some((q) => q.name === p.name && q.x === p.x && q.y === p.y && Math.abs(q.w - p.w) <= 1 && Math.abs(q.h - p.h) <= 1));
+
+// Where the screens lay before one began to change its size, and where that
+// put them. A slider passes many sizes, and each is reckoned from the start:
+// a neighbour that lies lower is passed by a screen that shrinks, and going
+// from step to step it would not find its way back.
+let began = null;
+
+/** Change one screen's scale or mode, its neighbours staying beside it. */
+async function resize(outs, o, setting, change, from) {
+  const now = places(outs);
+  from ??= began?.name === o.name && samePlaces(began.laid, now) ? began.places : now;
+  const then = resized(from, o.name, logical(o, change));
+  await run("kscreen-doctor", [`output.${o.name}.${setting}`, ...(then === now || now.length < 2 ? [] : placeArgs(then))]);
+  began = { name: o.name, places: from, laid: then };
+}
+
+/** Every screen's scale and mode: which one comes first, and so is changed, can change while a change is tried. */
+async function screenSizes() {
+  const outs = await connected();
+  return { screens: outs.map((o) => ({ name: o.name, scale: o.scale, mode: o.currentModeId })), places: places(outs) };
+}
+
+// Back to the size it was, and the others to where they lay with it, unless
+// they have been arranged anew since: then that arrangement stays, closed up.
+// (A screen that has been unplugged since has nothing to put back.)
+async function unresize(snap, what) {
+  for (const was of snap.screens) {
+    const outs = await connected();
+    const o = outs.find((x) => x.name === was.name);
+    if (!o || (what === "scale" ? o.scale === was.scale : o.currentModeId === was.mode)) continue;
+    const now = places(outs);
+    const here = now.find((p) => p.name === o.name);
+    const from = here && samePlaces(resized(snap.places, o.name, here), now) ? snap.places : undefined;
+    if (what === "scale") await resize(outs, o, `scale.${was.scale}`, { scale: was.scale }, from);
+    else await resize(outs, o, `mode.${was.mode}`, { mode: o.modes.find((m) => m.id === was.mode) }, from);
+  }
+}
+
+// One change of the screens at a time: each reads where they all are first.
+let screenQueue = Promise.resolve();
+function inTurn(work) {
+  const next = screenQueue.then(work);
+  screenQueue = next.catch(() => {});
+  return next;
 }
 
 const scale = {
   async read() {
     return Number((await mainOutput()).scale);
   },
-  async snapshot() {
-    const o = await mainOutput();
-    return { name: o.name, scale: Number(o.scale) };
+  snapshot: screenSizes,
+  apply(s, v) {
+    return inTurn(async () => {
+      const o = await mainOutput();
+      await resize(await connected(), o, `scale.${v}`, { scale: v });
+    });
   },
-  async apply(s, v) {
-    const o = await mainOutput();
-    await run("kscreen-doctor", [`output.${o.name}.scale.${v}`]);
-  },
-  async restore(s, snap) {
-    await run("kscreen-doctor", [`output.${snap.name}.scale.${snap.scale}`]);
+  restore(s, snap) {
+    return inTurn(() => unresize(snap, "scale"));
   },
 };
 
@@ -399,7 +507,7 @@ export function plasmaScript(js) {
 }
 
 async function wallpaperState() {
-  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),day:Number(d.readConfig("WorldDay",0))||0,look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
+  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),own:d.readConfig("OwnWorlds",""),day:Number(d.readConfig("WorldDay",0))||0,look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
   return JSON.parse(out);
 }
 
@@ -412,8 +520,19 @@ async function installedSky(plugins) {
 }
 
 async function setWallpapers(list) {
-  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
+  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.own!==undefined&&w.own!==null&&d.readConfig("OwnWorlds","")!==w.own)d.writeConfig("OwnWorlds",w.own);if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
 }
+
+/** The Worlds made on this computer; main.mjs says where they are. */
+export const ownWorlds = { list: async () => [] };
+
+const worldsIn = (text) => {
+  try {
+    return JSON.parse(text || "[]");
+  } catch {
+    return [];
+  }
+};
 
 const world = {
   async read(s) {
@@ -429,10 +548,31 @@ const world = {
   async apply(s, v) {
     const plugin = (await wallpaperState()).map((d) => d.plugin).find((p) => s.params.plugins.includes(p)) || (await installedSky(s.params.plugins));
     if (!plugin) throw new Error("the sky wallpaper is not installed");
+    const own = JSON.stringify(await ownWorlds.list());
+    // The list goes first: a World that is not in it yet is not one.
+    await setWallpapers([{ plugin, own }]);
     await setWallpapers([{ plugin, world: v }]);
   },
   async restore(s, snap) {
-    await setWallpapers(snap);
+    // What was made since stays in the list; the World that stood comes back as the draft it was.
+    const now = await wallpaperState();
+    await setWallpapers(
+      snap.map(({ own, ...d }) => {
+        const stood = worldsIn(own).find((w) => w.id === d.world);
+        const here = worldsIn(now.find((n) => n.id === d.id)?.own);
+        return stood && here.some((w) => w.id === stood.id && w.folder !== stood.folder) ? { ...d, own: JSON.stringify(here.map((w) => (w.id === stood.id ? stood : w))) } : d;
+      }),
+    );
+  },
+  /** Which draft of a World made here stands, in a snapshot: its entry in the list. */
+  draft(snap) {
+    const d = snap.find((x) => /^my-/.test(x.world || ""));
+    return (d && worldsIn(d.own).find((w) => w.id === d.world)) || null;
+  },
+  /** That draft of it in the list again. */
+  async redraft(s, entry) {
+    const now = await wallpaperState();
+    await setWallpapers(now.map((d) => ({ id: d.id, plugin: d.plugin, own: JSON.stringify(worldsIn(d.own).map((w) => (w.id === entry.id ? entry : w))) })));
   },
 };
 
@@ -452,6 +592,29 @@ const skyLook = {
   },
   async restore(s, snap) {
     await setWallpapers(snap);
+  },
+};
+
+// The weather is asked for in two places, by the sky and by the clock in every
+// bar; to a person it is one thing, on or off (TLONIX_WEATHER: as this machine
+// has it before anyone chose).
+const weatherParts = async (s) =>
+  JSON.parse(await plasmaScript(`var on=${JSON.stringify(s.params.plugins)},all=[],first=${JSON.stringify(process.env.TLONIX_WEATHER === "0" ? "false" : "true")};desktops().forEach(function(d){if(on.indexOf(d.wallpaperPlugin)<0)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];all.push({desk:d.id,on:String(d.readConfig("Weather",first))!=="false"})});panels().forEach(function(p){p.widgets(${JSON.stringify(s.params.clock)}).forEach(function(w){w.currentConfigGroup=["General"];all.push({bar:p.id,clock:w.id,on:String(w.readConfig("weather",first))!=="false"})})});print(JSON.stringify(all))`));
+const setWeather = (parts) =>
+  plasmaScript(`${JSON.stringify(parts)}.forEach(function(x){if(x.desk!==undefined){var d=desktopById(x.desk);if(!d)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("Weather",x.on);d.reloadConfig()}else{var p=panelById(x.bar),w=p&&p.widgetById(x.clock);if(!w)return;w.currentConfigGroup=["General"];w.writeConfig("weather",x.on);w.reloadConfig()}})`);
+const weather = {
+  async read(s) {
+    const parts = await weatherParts(s);
+    return parts.length ? parts.some((x) => x.on) : null;
+  },
+  snapshot: weatherParts,
+  async apply(s, v) {
+    const parts = await weatherParts(s);
+    if (!parts.length) throw new Error("neither the sky nor the clock is on this desktop");
+    await setWeather(parts.map((x) => ({ ...x, on: v })));
+  },
+  async restore(s, snap) {
+    await setWeather(snap);
   },
 };
 
@@ -842,29 +1005,25 @@ const terminal = {
 function sizeOf(m) {
   return `${m.size.width}x${m.size.height}`;
 }
-function currentMode(o) {
-  return o.modes.find((m) => m.id === o.currentModeId) || o.modes[0];
-}
 
 const resolution = {
   async read() {
     return sizeOf(currentMode(await mainOutput()));
   },
-  async snapshot() {
-    const o = await mainOutput();
-    return { name: o.name, mode: o.currentModeId };
+  snapshot: screenSizes,
+  apply(s, v) {
+    return inTurn(async () => {
+      const o = await mainOutput();
+      const rate = currentMode(o).refreshRate;
+      const fits = o.modes.filter((m) => sizeOf(m) === v);
+      if (!fits.length) throw new Error(`this screen has no ${v} mode`);
+      // The same refresh rate if it has one, else the highest.
+      fits.sort((a, b) => Math.abs(a.refreshRate - rate) - Math.abs(b.refreshRate - rate) || b.refreshRate - a.refreshRate);
+      await resize(await connected(), o, `mode.${fits[0].id}`, { mode: fits[0] });
+    });
   },
-  async apply(s, v) {
-    const o = await mainOutput();
-    const rate = currentMode(o).refreshRate;
-    const fits = o.modes.filter((m) => sizeOf(m) === v);
-    if (!fits.length) throw new Error(`this screen has no ${v} mode`);
-    // The same refresh rate if it has one, else the highest.
-    fits.sort((a, b) => Math.abs(a.refreshRate - rate) - Math.abs(b.refreshRate - rate) || b.refreshRate - a.refreshRate);
-    await run("kscreen-doctor", [`output.${o.name}.mode.${fits[0].id}`]);
-  },
-  async restore(s, snap) {
-    await run("kscreen-doctor", [`output.${snap.name}.mode.${snap.mode}`]);
+  restore(s, snap) {
+    return inTurn(() => unresize(snap, "mode"));
   },
   async options() {
     const o = await mainOutput();
@@ -883,12 +1042,14 @@ const refreshRate = {
   },
   snapshot: resolution.snapshot,
   restore: resolution.restore,
-  async apply(s, v) {
-    const o = await mainOutput();
-    const size = sizeOf(currentMode(o));
-    const hit = o.modes.filter((m) => sizeOf(m) === size).find((m) => Math.round(m.refreshRate) === Number(v));
-    if (!hit) throw new Error(`this screen has no ${v} Hz at ${size}`);
-    await run("kscreen-doctor", [`output.${o.name}.mode.${hit.id}`]);
+  apply(s, v) {
+    return inTurn(async () => {
+      const o = await mainOutput();
+      const size = sizeOf(currentMode(o));
+      const hit = o.modes.filter((m) => sizeOf(m) === size).find((m) => Math.round(m.refreshRate) === Number(v));
+      if (!hit) throw new Error(`this screen has no ${v} Hz at ${size}`);
+      await run("kscreen-doctor", [`output.${o.name}.mode.${hit.id}`]); // (the same size: nobody beside it moves)
+    });
   },
   async options() {
     const o = await mainOutput();
@@ -901,59 +1062,81 @@ const refreshRate = {
   },
 };
 
-async function connectedOutputs() {
-  const j = JSON.parse(await run("kscreen-doctor", ["-j"]));
-  const outs = (j.outputs || []).filter((o) => o.connected);
-  const inner = outs.find((o) => /^(eDP|LVDS|DSI)/i.test(o.name) || o.type === 7 || o.type === "Panel") || outs[0];
-  const outer = outs.find((o) => o !== inner);
-  return { inner, outer };
-}
-function logical(o) {
-  const m = currentMode(o) || { size: o.size || { width: 1920, height: 1080 } };
-  return { w: Math.round(m.size.width / (o.scale || 1)), h: Math.round(m.size.height / (o.scale || 1)) };
+// The screen everything is arranged around: the built-in one, or, on a
+// computer that has none, the one Plasma calls first. And the others, from
+// left to right as they are now.
+async function deskOutputs() {
+  const outs = await connected();
+  const panel = outs.find((o) => /^(eDP|LVDS|DSI)/i.test(o.name) || o.type === 7 || o.type === "Panel");
+  const inner = panel || outs.filter((o) => o.enabled).sort(byPriority)[0] || outs[0];
+  const others = outs.filter((o) => o !== inner).sort((a, b) => a.pos.x - b.pos.x || a.pos.y - b.pos.y);
+  return { outs, panel, inner, others };
 }
 
 const displayArrangement = {
   async read() {
-    const { inner, outer } = await connectedOutputs();
-    if (!outer) return null;
-    if (!outer.enabled) return "internal";
+    const { inner, others } = await deskOutputs();
+    if (!others.length) return null;
+    const on = others.filter((o) => o.enabled);
+    if (!on.length) return "internal";
     if (!inner.enabled) return "external";
-    if (outer.replicationSource) return "mirror";
-    const dx = outer.pos.x - inner.pos.x;
-    const dy = outer.pos.y - inner.pos.y;
-    return dy < 0 && Math.abs(dy) >= Math.abs(dx) ? "above" : dx < 0 ? "left" : "right";
+    if (inner.replicationSource || on.some((o) => o.replicationSource)) return "mirror";
+    const sides = new Set(
+      on.map((o) => (o.pos.y < inner.pos.y && o.pos.y + logical(o).h <= inner.pos.y + 1 ? "above" : o.pos.x < inner.pos.x ? "left" : "right")),
+    );
+    return sides.size === 1 ? [...sides][0] : null; // some here, some there: an arrangement of their own
   },
   async snapshot() {
-    const { inner, outer } = await connectedOutputs();
-    return [inner, outer].filter(Boolean).map((o) => ({ name: o.name, enabled: o.enabled, x: o.pos.x, y: o.pos.y, mirror: o.replicationSource ? true : false }));
+    const { outs } = await deskOutputs();
+    const nameOf = new Map(outs.map((o) => [o.id, o.name]));
+    return outs.sort(byPriority).map((o) => ({ name: o.name, enabled: o.enabled, x: o.pos.x, y: o.pos.y, ...logical(o), mirror: nameOf.get(o.replicationSource) || null }));
   },
-  async apply(s, v) {
-    const { inner, outer } = await connectedOutputs();
-    if (!outer) throw new Error("there is no second screen");
-    const a = logical(inner);
-    const b = logical(outer);
-    const I = `output.${inner.name}`;
-    const O = `output.${outer.name}`;
-    const args = {
-      right: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${I}.position.0,0`, `${O}.position.${a.w},0`],
-      left: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${O}.position.0,0`, `${I}.position.${b.w},0`],
-      above: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${O}.position.0,0`, `${I}.position.0,${b.h}`],
-      mirror: [`${I}.enable`, `${O}.enable`, `${O}.mirror.${inner.name}`],
-      external: [`${O}.enable`, `${O}.mirror.none`, `${I}.disable`],
-      internal: [`${I}.enable`, `${O}.mirror.none`, `${O}.disable`],
-    }[v];
-    await run("kscreen-doctor", args);
+  apply(s, v) {
+    return inTurn(async () => {
+      const { panel, inner, others } = await deskOutputs();
+      if (!others.length) throw new Error("there is no second screen");
+      if (v === "external" && !panel) throw new Error("this computer has no built-in screen to switch off");
+      const each = (what) => others.map((o) => `output.${o.name}.${what}`);
+      const own = `output.${inner.name}`;
+      const main = { name: inner.name, ...logical(inner) };
+      // The others in one row, from x on, standing on one line.
+      const sizes = others.map((o) => ({ name: o.name, ...logical(o) }));
+      const high = Math.max(...sizes.map((o) => o.h));
+      const row = (x, foot) => sizes.map((o) => ({ ...o, x: (x += o.w) - o.w, y: foot ? high - o.h : 0 }));
+      const apart = [`${own}.enable`, ...each("enable"), `${own}.mirror.none`, ...each("mirror.none")];
+      const args = {
+        right: () => [...apart, ...placeArgs([{ ...main, x: 0, y: 0 }, ...row(main.w)])],
+        left: () => [...apart, ...placeArgs([...row(0), { ...main, x: sizes.reduce((x, o) => x + o.w, 0), y: 0 }])],
+        above: () => [...apart, ...placeArgs([...row(0, true), { ...main, x: 0, y: high }])],
+        mirror: () => [`${own}.enable`, ...each("enable"), `${own}.mirror.none`, ...each(`mirror.${inner.name}`)],
+        external: () => [...each("enable"), ...each("mirror.none"), `${own}.disable`, ...placeArgs(row(0))],
+        internal: () => [`${own}.enable`, `${own}.mirror.none`, ...each("mirror.none"), ...each("disable")],
+      }[v]();
+      await run("kscreen-doctor", args);
+    });
   },
-  async restore(s, snap) {
-    const args = [];
-    for (const o of snap) args.push(`output.${o.name}.${o.enabled ? "enable" : "disable"}`);
-    for (const o of snap) if (o.enabled) args.push(`output.${o.name}.position.${o.x},${o.y}`);
-    if (snap[1]) args.push(`output.${snap[1].name}.mirror.${snap[1].mirror ? snap[0].name : "none"}`);
-    await run("kscreen-doctor", args);
+  restore(s, snap) {
+    return inTurn(async () => {
+      const outs = await connected();
+      // A screen unplugged since is left out; if none that was on is still there, what is on now stays on.
+      snap = snap.filter((o) => outs.some((x) => x.name === o.name));
+      if (!snap.some((o) => o.enabled)) return;
+      const given = (o) => (snap.some((x) => x.name === o.mirror) ? o.mirror : "none");
+      // A screen that has changed its size since (the scale, tried beside this) keeps it, and its neighbours make room.
+      const now = places(outs);
+      const apart = (o) => o.enabled && !o.mirror;
+      let back = snap.filter(apart);
+      for (const p of now) back = resized(back, p.name, p);
+      back = [...back, ...snap.filter((o) => !apart(o))]; // (off, or another's picture: only remembered)
+      const args = snap.map((o) => `output.${o.name}.${o.enabled ? "enable" : "disable"}`);
+      args.push(...snap.map((o) => `output.${o.name}.mirror.${given(o)}`), ...placeArgs(back));
+      // Which screen comes first (the bar, the login): one that was off comes back last. In order, each takes its place.
+      snap.filter((o) => o.enabled).forEach((o, i) => args.push(`output.${o.name}.priority.${i + 1}`));
+      await run("kscreen-doctor", args);
+    });
   },
   async available() {
-    return Boolean((await connectedOutputs().catch(() => ({}))).outer);
+    return (await deskOutputs().catch(() => ({ others: [] }))).others.length > 0;
   },
 };
 
@@ -1087,6 +1270,7 @@ export const drivers = {
   nightWarmth,
   world,
   skyLook,
+  weather,
   stillWallpaper,
   panel,
   deskStyle,

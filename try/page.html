@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Try Tlonix</title>
+  <style>
+    :root {
+      --night: #0c1422;
+      --night-2: #131d2f;
+      --line: #26334a;
+      --text: #eef2f7;
+      --soft: #a9b5c7;
+      --gold: #e8c07a;
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% -20%, #1c2a45, var(--night) 60%);
+      color: var(--text);
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(560px, 100%);
+    }
+    .moon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      box-shadow: inset -14px 6px 0 0 var(--gold);
+    }
+    h1 {
+      font-size: clamp(30px, 7vw, 44px);
+      line-height: 1.1;
+      margin: 24px 0 12px;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+    p {
+      margin: 0 0 16px;
+      color: var(--soft);
+    }
+    section {
+      margin-top: 28px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--night-2);
+    }
+    #say {
+      color: var(--text);
+      margin: 0;
+    }
+    button {
+      font: inherit;
+      min-height: 48px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.first {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1a1406;
+      font-weight: 600;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .row:empty {
+      display: none;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      margin-top: 16px;
+      appearance: none;
+      border: 0;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--line);
+    }
+    progress::-webkit-progress-bar {
+      background: var(--line);
+    }
+    progress::-webkit-progress-value {
+      background: var(--gold);
+    }
+    progress::-moz-progress-bar {
+      background: var(--gold);
+    }
+    small {
+      display: block;
+      margin-top: 20px;
+      color: var(--soft);
+      overflow-wrap: anywhere;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <main>
+    <div class="moon" aria-hidden="true"></div>
+    <h1 id="title"></h1>
+    <p id="lead"></p>
+    <section>
+      <p id="say" role="status"></p>
+      <progress id="bar" max="1" hidden></progress>
+      <div class="row" id="row"></div>
+    </section>
+    <small id="where"></small>
+  </main>
+  <script>
+    const WORDS = {
+      en: {
+        title: "Tlonix, in a window",
+        lead: "The real system, next to everything you have open. Nothing is installed over what you have, and closing the window forgets what you did in it.",
+        ready: "Tlonix is here. It starts in a window and takes a minute or two.",
+        fetch: "Tlonix has to be downloaded once: {size}.",
+        on: "{have} of {size}, about {left} left.",
+        begin: "{have} of {size}",
+        paused: "{have} of {size} are here. Go on when you like.",
+        running: "Tlonix is running in its own window. Close that window to end it.",
+        minutes: "{n} min",
+        bFetch: "Download",
+        bGo: "Go on",
+        bPause: "Pause",
+        bStart: "Start Tlonix",
+        bForget: "Delete the download",
+        bQemu: "Get QEMU",
+        bSwitch: "Switch it on",
+        qemu: "One free program is missing: QEMU, which runs a computer in a window. Windows downloads it in a window of its own and asks you there.",
+        switch:
+          "Windows can run another computer in a window, and its switch for that is off. Windows asks for your yes, and then for a restart. Open Try Tlonix again after it.",
+        "qemu-linux":
+          "QEMU is missing, the program that runs a computer in a window. Install the package qemu; this page notices.",
+        kvm: "This computer does not let you run another one in it. Switch on virtualization in its firmware settings, or add yourself to the group kvm.",
+        memory: "This computer has too little memory for Tlonix in a window: it needs about 8 GB.",
+        "wrong-sum":
+          "What arrived was not the Tlonix image, so it was thrown away. Please download it again.",
+        stopped: "The download stopped. What is here is kept.",
+        "qemu-says": "Tlonix did not start. QEMU says:",
+        "close-first": "Close Tlonix first.",
+        "switch-refused": "Windows did not switch it on.",
+        other: "That did not work:",
+        gone: "Try Tlonix has ended. Open it again to go on.",
+        where: "The download is kept in {folder}",
+      },
+      de: {
+        title: "Tlonix, in einem Fenster",
+        lead: "Das echte System, neben allem, was du offen hast. Es wird nichts über das installiert, was du hast, und wenn du das Fenster schliesst, ist vergessen, was du darin getan hast.",
+        ready: "Tlonix ist da. Es startet in einem Fenster und braucht ein, zwei Minuten.",
+        fetch: "Tlonix muss einmal heruntergeladen werden: {size}.",
+        on: "{have} von {size}, noch etwa {left}.",
+        begin: "{have} von {size}",
+        paused: "{have} von {size} sind da. Mach weiter, wann du willst.",
+        running: "Tlonix läuft in seinem eigenen Fenster. Schliess es, um Tlonix zu beenden.",
+        minutes: "{n} Min.",
+        bFetch: "Herunterladen",
+        bGo: "Weiter",
+        bPause: "Anhalten",
+        bStart: "Tlonix starten",
+        bForget: "Download löschen",
+        bQemu: "QEMU holen",
+        bSwitch: "Einschalten",
+        qemu: "Ein freies Programm fehlt: QEMU, das einen Computer in einem Fenster laufen lässt. Windows lädt es in einem eigenen Fenster herunter und fragt dich dort.",
+        switch:
+          "Windows kann einen weiteren Computer in einem Fenster laufen lassen, und der Schalter dafür ist aus. Windows fragt dich nach deinem Ja und dann nach einem Neustart. Öffne Try Tlonix danach wieder.",
+        "qemu-linux":
+          "QEMU fehlt, das Programm, das einen Computer in einem Fenster laufen lässt. Installiere das Paket qemu; diese Seite merkt es.",
+        kvm: "Dieser Computer lässt keinen weiteren in sich laufen. Schalte die Virtualisierung in den Firmware-Einstellungen ein, oder nimm dich in die Gruppe kvm auf.",
+        memory:
+          "Dieser Computer hat zu wenig Speicher für Tlonix in einem Fenster: Es braucht etwa 8 GB.",
+        "wrong-sum":
+          "Was ankam, war nicht das Tlonix-Abbild und wurde verworfen. Bitte lade es noch einmal herunter.",
+        stopped: "Der Download ist stehen geblieben. Was da ist, bleibt da.",
+        "qemu-says": "Tlonix ist nicht gestartet. QEMU sagt:",
+        "close-first": "Schliess zuerst Tlonix.",
+        "switch-refused": "Windows hat es nicht eingeschaltet.",
+        other: "Das hat nicht geklappt:",
+        gone: "Try Tlonix ist beendet. Öffne es wieder, um weiterzumachen.",
+        where: "Der Download liegt in {folder}",
+      },
+      es: {
+        title: "Tlonix, en una ventana",
+        lead: "El sistema de verdad, junto a todo lo que tienes abierto. No se instala nada encima de lo que tienes, y al cerrar la ventana se olvida lo que hiciste en ella.",
+        ready: "Tlonix está aquí. Arranca en una ventana y tarda uno o dos minutos.",
+        fetch: "Hay que descargar Tlonix una vez: {size}.",
+        on: "{have} de {size}, quedan unos {left}.",
+        begin: "{have} de {size}",
+        paused: "{have} de {size} ya están aquí. Sigue cuando quieras.",
+        running: "Tlonix está en marcha en su propia ventana. Ciérrala para terminar.",
+        minutes: "{n} min",
+        bFetch: "Descargar",
+        bGo: "Seguir",
+        bPause: "Pausar",
+        bStart: "Iniciar Tlonix",
+        bForget: "Borrar la descarga",
+        bQemu: "Obtener QEMU",
+        bSwitch: "Activarlo",
+        qemu: "Falta un programa libre: QEMU, que hace funcionar un ordenador en una ventana. Windows lo descarga en su propia ventana y te pregunta allí.",
+        switch:
+          "Windows puede hacer funcionar otro ordenador en una ventana, y su interruptor para eso está apagado. Windows te pide tu sí y luego un reinicio. Después, abre Try Tlonix otra vez.",
+        "qemu-linux":
+          "Falta QEMU, el programa que hace funcionar un ordenador en una ventana. Instala el paquete qemu; esta página lo nota.",
+        kvm: "Este ordenador no permite que otro funcione dentro de él. Activa la virtualización en los ajustes de su firmware, o añádete al grupo kvm.",
+        memory: "Este ordenador tiene poca memoria para Tlonix en una ventana: necesita unos 8 GB.",
+        "wrong-sum":
+          "Lo que llegó no era la imagen de Tlonix, así que se descartó. Descárgala otra vez, por favor.",
+        stopped: "La descarga se detuvo. Lo que ya está aquí se conserva.",
+        "qemu-says": "Tlonix no arrancó. QEMU dice:",
+        "close-first": "Cierra Tlonix primero.",
+        "switch-refused": "Windows no lo activó.",
+        other: "Eso no funcionó:",
+        gone: "Try Tlonix ha terminado. Ábrelo otra vez para seguir.",
+        where: "La descarga está en {folder}",
+      },
+      fr: {
+        title: "Tlonix, dans une fenêtre",
+        lead: "Le vrai système, à côté de tout ce que vous avez ouvert. Rien n’est installé par-dessus ce que vous avez, et fermer la fenêtre oublie ce que vous y avez fait.",
+        ready: "Tlonix est là. Il démarre dans une fenêtre, en une ou deux minutes.",
+        fetch: "Il faut télécharger Tlonix une fois : {size}.",
+        on: "{have} sur {size}, encore {left} environ.",
+        begin: "{have} sur {size}",
+        paused: "{have} sur {size} sont là. Continuez quand vous voulez.",
+        running: "Tlonix tourne dans sa propre fenêtre. Fermez-la pour l’arrêter.",
+        minutes: "{n} min",
+        bFetch: "Télécharger",
+        bGo: "Continuer",
+        bPause: "Mettre en pause",
+        bStart: "Démarrer Tlonix",
+        bForget: "Supprimer le téléchargement",
+        bQemu: "Obtenir QEMU",
+        bSwitch: "L’activer",
+        qemu: "Il manque un programme libre : QEMU, qui fait tourner un ordinateur dans une fenêtre. Windows le télécharge dans une fenêtre à part et vous y pose la question.",
+        switch:
+          "Windows peut faire tourner un autre ordinateur dans une fenêtre, et cette fonction est désactivée. Windows vous demande votre accord, puis un redémarrage. Rouvrez ensuite Try Tlonix.",
+        "qemu-linux":
+          "Il manque QEMU, le programme qui fait tourner un ordinateur dans une fenêtre. Installez le paquet qemu ; cette page le remarque.",
+        kvm: "Cet ordinateur ne permet pas d’en faire tourner un autre. Activez la virtualisation dans les réglages de son firmware, ou ajoutez-vous au groupe kvm.",
+        memory:
+          "Cet ordinateur a trop peu de mémoire pour Tlonix dans une fenêtre : il faut environ 8 Go.",
+        "wrong-sum":
+          "Ce qui est arrivé n’était pas l’image de Tlonix et a été jeté. Téléchargez-la de nouveau, s’il vous plaît.",
+        stopped: "Le téléchargement s’est arrêté. Ce qui est là est gardé.",
+        "qemu-says": "Tlonix n’a pas démarré. QEMU dit :",
+        "close-first": "Fermez d’abord Tlonix.",
+        "switch-refused": "Windows ne l’a pas activé.",
+        other: "Cela n’a pas marché :",
+        gone: "Try Tlonix est terminé. Rouvrez-le pour continuer.",
+        where: "Le téléchargement est gardé dans {folder}",
+      },
+      pt: {
+        title: "Tlonix, em uma janela",
+        lead: "O sistema de verdade, ao lado de tudo o que você tem aberto. Nada é instalado por cima do que você tem, e fechar a janela esquece o que você fez nela.",
+        ready: "O Tlonix está aqui. Ele abre em uma janela e leva um ou dois minutos.",
+        fetch: "É preciso baixar o Tlonix uma vez: {size}.",
+        on: "{have} de {size}, faltam cerca de {left}.",
+        begin: "{have} de {size}",
+        paused: "{have} de {size} já estão aqui. Continue quando quiser.",
+        running: "O Tlonix está rodando na própria janela. Feche-a para encerrar.",
+        minutes: "{n} min",
+        bFetch: "Baixar",
+        bGo: "Continuar",
+        bPause: "Pausar",
+        bStart: "Iniciar o Tlonix",
+        bForget: "Apagar o download",
+        bQemu: "Obter o QEMU",
+        bSwitch: "Ativar",
+        qemu: "Falta um programa livre: o QEMU, que roda um computador em uma janela. O Windows o baixa em uma janela própria e pergunta a você ali.",
+        switch:
+          "O Windows pode rodar outro computador em uma janela, e a chave para isso está desligada. O Windows pede o seu sim e depois uma reinicialização. Em seguida, abra o Try Tlonix de novo.",
+        "qemu-linux":
+          "Falta o QEMU, o programa que roda um computador em uma janela. Instale o pacote qemu; esta página percebe.",
+        kvm: "Este computador não permite rodar outro dentro dele. Ative a virtualização nas configurações do firmware, ou entre no grupo kvm.",
+        memory:
+          "Este computador tem pouca memória para o Tlonix em uma janela: são necessários cerca de 8 GB.",
+        "wrong-sum":
+          "O que chegou não era a imagem do Tlonix e foi descartado. Baixe-a de novo, por favor.",
+        stopped: "O download parou. O que já está aqui fica guardado.",
+        "qemu-says": "O Tlonix não iniciou. O QEMU diz:",
+        "close-first": "Feche o Tlonix primeiro.",
+        "switch-refused": "O Windows não ativou.",
+        other: "Isso não funcionou:",
+        gone: "O Try Tlonix foi encerrado. Abra-o de novo para continuar.",
+        where: "O download fica em {folder}",
+      },
+    };
+    const lang = navigator.languages.map((l) => l.slice(0, 2)).find((l) => WORDS[l]) || "en";
+    const w = WORDS[lang];
+    const $ = (id) => document.getElementById(id);
+    const key = new URLSearchParams(location.search).get("key");
+    document.documentElement.lang = lang;
+    $("title").textContent = w.title;
+    $("lead").textContent = w.lead;
+    const say = (name, o = {}) => w[name].replace(/\{(\w+)\}/g, (_, k) => o[k]);
+    const gb = (n) =>
+      new Intl.NumberFormat(lang, {
+        style: "unit",
+        unit: "gigabyte",
+        maximumFractionDigits: 1,
+      }).format(n / 1e9);
+    const ask = (path, method = "GET") => fetch(path, { method, headers: { "x-key": key } });
+    let speed = [];
+
+    function trouble(text) {
+      const at = text.indexOf(": ");
+      const code = at < 0 ? text : text.slice(0, at);
+      if (code === "stopped" || !text) return w[code] || "";
+      return w[code] ? `${w[code]}${at < 0 ? "" : ` ${text.slice(at + 2)}`}` : `${w.other} ${text}`;
+    }
+
+    function show(s) {
+      const o = { have: gb(s.have), size: gb(s.size) };
+      let text;
+      let buttons = [];
+      if (s.running) text = say("running");
+      else if (s.can) {
+        text = say(s.can);
+        if (s.fix) buttons = [[s.fix === "qemu" ? "bQemu" : "bSwitch", s.fix, true]];
+      } else if (s.ready) {
+        text = say("ready");
+        buttons = [
+          ["bStart", "start", true],
+          ["bForget", "forget"],
+        ];
+      } else if (s.fetching) {
+        speed = [...speed, [Date.now(), s.have]].slice(-30);
+        const [t0, h0] = speed[0];
+        const rate = (s.have - h0) / (Date.now() - t0 || 1);
+        const n = Math.ceil((s.size - s.have) / rate / 60000);
+        text =
+          speed.length > 5 && rate > 0
+            ? say("on", { ...o, left: say("minutes", { n }) })
+            : say("begin", o);
+        buttons = [["bPause", "pause"]];
+      } else if (s.have) {
+        text = say("paused", o);
+        buttons = [
+          ["bGo", "fetch", true],
+          ["bForget", "forget"],
+        ];
+      } else {
+        text = say("fetch", o);
+        buttons = [["bFetch", "fetch", true]];
+      }
+      if (!s.fetching) speed = [];
+      if (s.trouble) text = `${trouble(s.trouble)} ${text}`;
+      if ($("say").textContent !== text) $("say").textContent = text;
+      $("bar").hidden = !s.fetching && !(s.have && !s.ready);
+      $("bar").value = s.have / s.size;
+      $("where").textContent = s.have ? say("where", s) : "";
+      const now = JSON.stringify(buttons);
+      if ($("row").dataset.now === now) return;
+      $("row").dataset.now = now;
+      $("row").replaceChildren(
+        ...buttons.map(([word, what, first]) => {
+          const b = document.createElement("button");
+          b.textContent = w[word];
+          if (first) b.className = "first";
+          b.onclick = async () => {
+            await ask(`/do/${what}`, "POST").catch(() => {});
+            look();
+          };
+          return b;
+        }),
+      );
+    }
+
+    async function look() {
+      try {
+        const r = await ask("/state");
+        if (!r.ok) throw new Error();
+        show(await r.json());
+      } catch {
+        $("say").textContent = w.gone;
+        $("row").replaceChildren();
+        $("row").dataset.now = "";
+        $("bar").hidden = true;
+      }
+    }
+    look();
+    setInterval(look, 1000);
+  </script>
+</html>

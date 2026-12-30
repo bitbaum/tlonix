@@ -1,0 +1,70 @@
+{
+  "id": "update-kept",
+  "at": "2026-12-23T22:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "An update could be put back by a change of your own, repaired",
+      "body": [
+        "<p>On 23 December an update arrived while a change made through Virgil (a program to install) was waiting for its yes. Saying yes then brought the program, and put the system from before the update back. The updater believed all was current, so the update stayed away.</p>",
+        "<p>Now Virgil looks before the switch: if the computer was updated meanwhile, he builds your change again on the new system first. And after every change of his, the updater looks again within the hour. Nothing to do on your side: the next update brings what was missed.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine eigene Änderung konnte eine Aktualisierung zurücknehmen, behoben",
+      "body": [
+        "<p>Am 23. Dezember kam eine Aktualisierung, während eine Änderung über Virgil (ein Programm installieren) auf ihr Ja wartete. Das Ja brachte dann das Programm, und das System von vor der Aktualisierung zurück. Die Aktualisierung hielt alles für aktuell und blieb aus.</p>",
+        "<p>Jetzt schaut Virgil vor dem Wechsel nach: Wurde der Computer inzwischen aktualisiert, baut er deine Änderung zuerst neu auf dem neuen System. Und nach jeder seiner Änderungen schaut die Aktualisierung innerhalb einer Stunde wieder nach. Du musst nichts tun: Die nächste Aktualisierung bringt, was gefehlt hat.</p>"
+      ]
+    },
+    "es": {
+      "title": "Un cambio tuyo podía deshacer una actualización, reparado",
+      "body": [
+        "<p>El 23 de diciembre llegó una actualización mientras un cambio hecho con Virgil (instalar un programa) esperaba su sí. Al decir que sí llegó el programa, y volvió el sistema de antes de la actualización. El actualizador creía que todo estaba al día, y la actualización no volvía.</p>",
+        "<p>Ahora Virgil mira antes del cambio: si el ordenador se actualizó entretanto, primero construye tu cambio de nuevo sobre el sistema nuevo. Y después de cada cambio suyo, el actualizador vuelve a mirar en menos de una hora. No tienes que hacer nada: la próxima actualización trae lo que faltó.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Un changement à vous pouvait annuler une mise à jour, réparé",
+      "body": [
+        "<p>Le 23 décembre, une mise à jour est arrivée pendant qu’un changement fait avec Virgil (installer un programme) attendait son oui. Le oui a apporté le programme, et remis le système d’avant la mise à jour. La mise à jour croyait que tout était à jour, et ne revenait pas.</p>",
+        "<p>Maintenant, Virgil regarde avant de changer : si l’ordinateur a été mis à jour entre-temps, il reconstruit d’abord votre changement sur le nouveau système. Et après chacun de ses changements, la mise à jour regarde de nouveau dans l’heure. Rien à faire de votre côté : la prochaine mise à jour apporte ce qui a manqué.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Uma mudança sua podia desfazer uma atualização, consertado",
+      "body": [
+        "<p>Em 23 de dezembro chegou uma atualização enquanto uma mudança feita com o Virgil (instalar um programa) esperava o seu sim. O sim trouxe o programa, e trouxe de volta o sistema de antes da atualização. O atualizador achava que estava tudo em dia, e a atualização não voltava.</p>",
+        "<p>Agora o Virgil olha antes da troca: se o computador foi atualizado nesse meio-tempo, ele primeiro constrói sua mudança de novo sobre o sistema novo. E depois de cada mudança dele, o atualizador olha de novo em até uma hora. Você não precisa fazer nada: a próxima atualização traz o que faltou.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Ваше собственное изменение могло отменить обновление — исправлено",
+      "body": [
+        "<p>23 декабря обновление пришло, пока изменение, сделанное через Virgil (установка программы), ждало своего «да». Согласие тогда принесло программу и вернуло систему в состояние до обновления. Обновлятор считал, что всё актуально, и обновление не возвращалось.</p>",
+        "<p>Теперь перед переключением Virgil проверяет: если компьютер тем временем обновился, он сначала заново собирает ваше изменение на новой системе. А после каждого его изменения обновлятор в течение часа проверяет ещё раз. С вашей стороны ничего делать не нужно: следующее обновление принесёт пропущенное.</p>"
+      ]
+    },
+    "ja": {
+      "title": "自分の変更で更新が巻き戻される不具合を修正しました",
+      "body": [
+        "<p>12月23日、Virgil経由の変更（プログラムのインストール）が「はい」を待っている間に、更新が届きました。その後「はい」と答えると、プログラムは入りましたが、更新前のシステムに戻ってしまいました。アップデーターはすべて最新だと思い込んだため、更新は戻りませんでした。</p>",
+        "<p>現在、Virgilは切り替えの前に確認します。その間にコンピューターが更新されていれば、まず新しいシステム上で変更をビルドし直します。また、Virgilが変更するたびに、アップデーターは1時間以内にもう一度確認します。あなたがすることはありません。逃した分は次の更新で届きます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "更新可能被你自己的改动换回旧版，已修复",
+      "body": [
+        "<p>12 月 23 日，一个更新到达时，一项通过 Virgil 提出的改动（安装某个程序）正在等待同意。这时点同意，程序装上了，但系统也换回了更新前的版本。更新器以为一切都是最新的，于是更新一直没有回来。</p>",
+        "<p>现在 Virgil 在切换前会先看一眼：如果电脑期间已更新，他会先在新系统上重新构建你的改动。而且在他每次改动之后，更新器会在一小时内再查一次。你什么都不用做：下一次更新会带来错过的内容。</p>"
+      ]
+    },
+    "ko": {
+      "title": "직접 한 변경 때문에 업데이트가 되돌려지던 문제를 고쳤습니다",
+      "body": [
+        "<p>12월 23일, Virgil을 통한 변경(프로그램 설치)이 동의를 기다리는 동안 업데이트가 도착했습니다. 그때 동의하면 프로그램이 설치되면서 시스템이 업데이트 전 상태로 돌아갔습니다. 업데이트 프로그램은 모두 최신이라고 여겨 업데이트가 다시 오지 않았습니다.</p>",
+        "<p>이제 Virgil은 전환하기 전에 확인합니다. 그 사이에 컴퓨터가 업데이트되었으면, 먼저 새 시스템 위에서 변경을 다시 빌드합니다. 그리고 Virgil이 변경을 할 때마다 업데이트 프로그램이 한 시간 안에 다시 확인합니다. 당신이 할 일은 없습니다. 다음 업데이트가 놓친 것을 가져옵니다.</p>"
+      ]
+    }
+  }
+}

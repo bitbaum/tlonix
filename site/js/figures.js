@@ -69,8 +69,10 @@ onPage(function figures(signal) {
       const near = (i) => E.filter((e) => e.includes(i)).map((e) => (e[0] === i ? e[1] : e[0]));
       let spin = 0.6, tilt = -0.35, from = 0, to = near(0)[0], cycle = 0, hover = -1;
       const PERIOD = 6;
+      // beside the words the box is upright and the globe fills it; above them it keeps some sky around it
+      const radius = () => Math.min(W, H) * (H > W ? 0.46 : 0.36);
       function project(t) {
-        const R = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2, ca = Math.cos(spin), sa = Math.sin(spin), cb = Math.cos(tilt), sb = Math.sin(tilt);
+        const R = radius(), cx = W / 2, cy = H / 2, ca = Math.cos(spin), sa = Math.sin(spin), cb = Math.cos(tilt), sb = Math.sin(tilt);
         return nodes.map((n) => {
           const [x0, y0, z0] = n.p, x = x0 * ca + z0 * sa, z1 = -x0 * sa + z0 * ca, y = y0 * cb - z1 * sb, z = y0 * sb + z1 * cb;
           return { x: cx + x * R, y: cy + y * R, z, m: n.m };
@@ -79,7 +81,7 @@ onPage(function figures(signal) {
       return function draw(t, dt) {
         if (!reduceMotion) spin += dt * (0.05 + (ptr.on ? (ptr.x / W - 0.5) * 0.25 : 0));
         if (ptr.on && !reduceMotion) tilt += ((ptr.y / H - 0.5) * 0.9 - 0.35 - tilt) * Math.min(1, dt * 2);
-        const P = project(t), R = Math.min(W, H) * 0.36;
+        const P = project(t), R = radius();
         // the globe's outline: a faint ring, as an orbit is drawn in the sky
         c.strokeStyle = rgba(ink, 0.12); c.lineWidth = 1; c.beginPath(); c.ellipse(W / 2, H / 2, R * 1.08, R * 1.08, 0, 0, TAU); c.stroke();
         c.strokeStyle = rgba(ink, 0.08); c.beginPath(); c.ellipse(W / 2, H / 2, R * 1.08, R * 1.08 * Math.abs(Math.sin(tilt)) + 2, 0, 0, TAU); c.stroke();
@@ -118,7 +120,7 @@ onPage(function figures(signal) {
       };
       const ORDER = ["laptop", "server", "robot"], PERIOD = 4.5;
       function layout() {
-        const wide = W > H * 1.15, s = wide ? Math.min(H * 0.17, W * 0.1) : Math.min(W * 0.13, H * 0.13);
+        const wide = W > H * 1.15, s = wide ? Math.min(H * 0.17, W * 0.1) : Math.min(W * 0.16, H * 0.13);
         if (wide) return { page: { x: W * 0.3, y: H / 2, s: s * 1.3 }, laptop: { x: W * 0.72, y: H * 0.2, s }, server: { x: W * 0.72, y: H * 0.5, s }, robot: { x: W * 0.72, y: H * 0.8, s } };
         return { page: { x: W / 2, y: H * 0.28, s: s * 1.3 }, laptop: { x: W * 0.2, y: H * 0.74, s }, server: { x: W * 0.5, y: H * 0.74, s }, robot: { x: W * 0.8, y: H * 0.74, s } };
       }

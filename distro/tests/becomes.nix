@@ -31,9 +31,31 @@ let
         tlonix.enable = true;
         tlonix.guide.systemSettings = ../template/tlonix.json;
         tlonix.guide.keptSettings = ../template/home/settings.json;
+        tlonix.loki.enable = true;
       }
     ];
   };
+  # Two files say again what the template switches on: this one (above) and the
+  # stick's (../iso/installed.nix). What one of them lacks is not in the store,
+  # and the machine then tries to build it with no network, for pages.
+  optionsIn =
+    file:
+    lib.concatMap (
+      line:
+      let
+        found = builtins.match " *(tlonix\\.([a-zA-Z.]+\\.)?enable|tlonix\\.guide\\.systemSettings) = .*" line;
+      in
+      lib.optional (found != null) (lib.head found)
+    ) (lib.splitString "\n" (builtins.readFile file));
+  same = lib.all (
+    file:
+    let
+      missing = lib.subtractLists (optionsIn file) (optionsIn ../template/flake.nix);
+    in
+    lib.assertMsg (
+      missing == [ ]
+    ) "${baseNameOf file} lacks what the template switches on: ${toString missing}"
+  ) [ ./becomes.nix ../iso/installed.nix ];
   id = packages.sky.pluginId;
   # As from a terminal on alice's desktop.
   asAlice =
@@ -87,6 +109,7 @@ let
     };
   };
 in
+assert same;
 {
   name = "tlonix-becomes";
 
@@ -233,6 +256,9 @@ in
             timeout=300,
         )
         fresh.succeed("grep -q Europe/Madrid /etc/nixos/configuration.nix || grep -q Europe/Madrid /etc/nixos/tlonix.json || timedatectl show -p Timezone --value | grep -q Madrid")
+
+    with subtest("the desktop never crashed"):
+        fresh.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: Main process exited, code=dumped\"")
 
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")

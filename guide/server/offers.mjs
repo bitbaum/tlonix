@@ -60,6 +60,12 @@ export function offerSource(readStatus, { every = 10 * 60 * 1000, now = Date.now
 // one of them is here, or until they say not now; `open` names the part of
 // the window that the offer leads to.
 const FIRST_APPS = ["zapzap", "telegram-desktop", "spotify", "discord", "slack", "zoom-us"];
+/** Speech set up before there was a quicker way: said once. */
+export function speechOffer({ now, best, models }) {
+  const m = now === "given" && models.find((x) => x.id === best);
+  return m && m.id !== "world" ? [{ id: "speech:quicker", text: "Virgil can hear you much faster than he does now.", ask: "", open: "speech" }] : [];
+}
+
 export function appOffer(installed = []) {
   if (installed.some((a) => FIRST_APPS.includes(a))) return [];
   return [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }];
@@ -81,6 +87,16 @@ export function updateOffer(pending, current) {
   const rest = first ? changes.length - 1 : 0;
   const text = named ? `An update is ready: ${named}${rest > 0 ? ` and ${rest} more` : ""}.` : "An update is ready.";
   return [{ id: `update:${pending.system.split("/").pop()}`, text, ask: "", action: "update" }];
+}
+
+/**
+ * Updates that wait because the connection counts as a phone's: said after a
+ * day, since until then nobody misses anything.
+ */
+export function heldOffer(held, now = Date.now()) {
+  const days = Math.floor((now - Date.parse(held?.since)) / 86400000);
+  if (!(days >= 1)) return [];
+  return [{ id: `held:${held.since}`, text: `No updates for ${days === 1 ? "a day" : `${days} days`}: they wait while you use a phone's connection.`, ask: "", action: "fetch" }];
 }
 
 /** The update waiting now, read from the file the update service writes. */

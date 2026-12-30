@@ -1,0 +1,70 @@
+{
+  "id": "virgil-knows-your-calendar",
+  "at": "2026-12-28T17:12:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil knows your calendar",
+      "body": [
+        "<p>Paste your Google Calendar’s private link once in Virgil’s settings and ask: “what is on tomorrow?”, “am I free on Friday?”. Other calendars that give you such a link work too.</p>",
+        "<p>For a new appointment he opens Google Calendar with everything filled in, and you press Save. He cannot change or delete anything. What he looks up goes to the model you chose for him.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil kennt Ihren Kalender",
+      "body": [
+        "<p>Fügen Sie den privaten Link Ihres Google Kalenders einmal in Virgils Einstellungen ein und fragen Sie: „Was steht morgen an?“, „Habe ich am Freitag Zeit?“. Andere Kalender, die so einen Link geben, gehen auch.</p>",
+        "<p>Für einen neuen Termin öffnet er Google Kalender, alles ist schon ausgefüllt, und Sie drücken auf Speichern. Ändern oder löschen kann er nichts. Was er nachschaut, geht an das Modell, das Sie für ihn gewählt haben.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil conoce su calendario",
+      "body": [
+        "<p>Pegue una vez el enlace privado de su Google Calendar en los ajustes de Virgil y pregunte: «¿qué hay mañana?», «¿estoy libre el viernes?». También sirven otros calendarios que dan un enlace así.</p>",
+        "<p>Para una cita nueva abre Google Calendar con todo rellenado y usted pulsa Guardar. No puede cambiar ni borrar nada. Lo que consulta va al modelo que usted eligió para él.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil connaît votre agenda",
+      "body": [
+        "<p>Collez une fois le lien privé de votre Google Agenda dans les réglages de Virgil et demandez : « qu’y a-t-il demain ? », « suis-je libre vendredi ? ». Les autres agendas qui donnent un tel lien marchent aussi.</p>",
+        "<p>Pour un nouveau rendez-vous, il ouvre Google Agenda avec tout déjà rempli, et vous appuyez sur Enregistrer. Il ne peut rien modifier ni supprimer. Ce qu’il consulte va au modèle que vous avez choisi pour lui.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil conhece a sua agenda",
+      "body": [
+        "<p>Cole uma vez o link privado do seu Google Agenda nas configurações do Virgil e pergunte: “o que tenho amanhã?”, “estou livre na sexta?”. Outras agendas que dão um link assim também funcionam.</p>",
+        "<p>Para um novo compromisso, ele abre o Google Agenda com tudo preenchido, e você clica em Salvar. Ele não pode mudar nem apagar nada. O que ele consulta vai para o modelo que você escolheu para ele.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Virgil знает ваш календарь",
+      "body": [
+        "<p>Один раз вставьте закрытую ссылку своего Google Календаря в настройках Virgil и спросите: «что у меня завтра?», «свободна ли пятница?». Подходят и другие календари, которые дают такую ссылку.</p>",
+        "<p>Для новой встречи он открывает Google Календарь, где всё уже заполнено, а вы нажимаете «Сохранить». Изменить или удалить он ничего не может. То, что он там находит, получает выбранная вами модель.</p>"
+      ]
+    },
+    "ja": {
+      "title": "Virgil が予定を把握します",
+      "body": [
+        "<p>Google カレンダーの非公開リンクを Virgil の設定に一度貼り付けて、「明日の予定は？」「金曜は空いてる？」と聞いてください。同じようなリンクを出すほかのカレンダーでも使えます。</p>",
+        "<p>新しい予定は、すべて記入済みの Google カレンダーを開くので、あなたが「保存」を押すだけです。Virgil が予定を変えたり消したりすることはできません。調べた内容は、あなたが選んだモデルに送られます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Virgil 了解您的日程",
+      "body": [
+        "<p>在 Virgil 的设置里粘贴一次 Google 日历的私密链接，然后问：“明天有什么安排？”“我周五有空吗？”。其他提供这种链接的日历也可以。</p>",
+        "<p>新建日程时，他会打开已填好内容的 Google 日历，由您点击“保存”。他不能更改或删除任何日程。他查到的内容会发给您为他选择的模型。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Virgil이 일정을 압니다",
+      "body": [
+        "<p>Google 캘린더의 비공개 링크를 Virgil 설정에 한 번 붙여 넣고 물어보세요. “내일 뭐 있어?”, “금요일에 시간 돼?”. 이런 링크를 주는 다른 캘린더도 됩니다.</p>",
+        "<p>새 일정은 내용이 모두 채워진 Google 캘린더를 열어 주고, 저장은 직접 누르시면 됩니다. Virgil은 일정을 바꾸거나 지울 수 없습니다. 찾아본 내용은 선택하신 모델로 전달됩니다.</p>"
+      ]
+    }
+  }
+}

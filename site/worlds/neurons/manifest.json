@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "neurons",
   "name": "Neuron forest",
+  "tagline": "A forest, thinking.",
+  "haiku": ["Dusk. A thought sets out", "branch to branch across the dark", "and comes back as two"],
   "description": "Trees that are neurons, thinking slowly. After dark you can watch a thought travel.",
   "prompt": "a forest whose trees are neurons, thinking slowly under the stars",
   "author": "Tlonix",

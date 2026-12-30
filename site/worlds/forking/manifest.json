@@ -2,6 +2,8 @@
   "spec": 1,
   "id": "forking",
   "name": "The garden of forking paths",
+  "tagline": "Take both.",
+  "haiku": ["At the fork I stopped", "Somewhere I am still walking", "down the other path"],
   "description": "One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.",
   "prompt": "a garden where the path forks and forks toward the horizon, under tall trees, lit by lanterns at dusk",
   "author": "Tlonix",

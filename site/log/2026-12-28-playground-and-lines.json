@@ -1,0 +1,70 @@
+{
+  "id": "playground-and-lines",
+  "at": "2026-12-28T13:59:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A new World, and a line for every one",
+      "body": [
+        "<p>The playground is the fourteenth World: a swing, a climbing rocket, birches in the asphalt and a Ferris wheel, in a town by Chernobyl. No lamp is lit there; at night you see only the stars.</p>",
+        "<p>Every World now has a line under its name and a haiku. On the Worlds page the haiku waits behind one tap. On the desktop both stand under the World you choose, in the wallpaper’s settings.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine neue Welt, und eine Zeile für jede",
+      "body": [
+        "<p>Der Spielplatz ist die vierzehnte Welt: eine Schaukel, eine Kletterrakete, Birken im Asphalt und ein Riesenrad, in einer Stadt bei Tschernobyl. Dort brennt keine Lampe; nachts siehst du nur die Sterne.</p>",
+        "<p>Jede Welt hat jetzt eine Zeile unter ihrem Namen und ein Haiku. Auf der Seite der Welten wartet das Haiku hinter einem Tippen. Auf dem Schreibtisch steht beides in den Einstellungen des Hintergrunds, unter der Welt, die du wählst.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Un nouveau Monde, et une phrase pour chacun",
+      "body": [
+        "<p>L’aire de jeux est le quatorzième Monde : une balançoire, une fusée à grimper, des bouleaux dans l’asphalte et une grande roue, dans une ville près de Tchernobyl. Aucune lampe n’y est allumée ; la nuit, vous ne voyez que les étoiles.</p>",
+        "<p>Chaque Monde a maintenant une phrase sous son nom et un haïku. Sur la page des Mondes, touchez une fois pour lire le haïku. Sur le bureau, les deux se trouvent dans les réglages du fond d’écran, sous le Monde que vous choisissez.</p>"
+      ]
+    },
+    "es": {
+      "title": "Un Mundo nuevo, y una frase para cada uno",
+      "body": [
+        "<p>El parque infantil es el Mundo número catorce: un columpio, un cohete para trepar, abedules en el asfalto y una noria, en una ciudad junto a Chernóbil. Allí no hay ninguna lámpara encendida; de noche solo ves las estrellas.</p>",
+        "<p>Cada Mundo tiene ahora una frase bajo su nombre y un haiku. En la página de los Mundos, el haiku espera tras un toque. En el escritorio, ambos están en los ajustes del fondo, bajo el Mundo que eliges.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Um Mundo novo, e uma frase para cada um",
+      "body": [
+        "<p>O parquinho é o décimo quarto Mundo: um balanço, um foguete para escalar, bétulas no asfalto e uma roda-gigante, em uma cidade perto de Chernobyl. Nenhuma lâmpada está acesa ali; à noite você vê apenas as estrelas.</p>",
+        "<p>Cada Mundo tem agora uma frase sob o nome e um haicai. Na página dos Mundos, o haicai espera atrás de um toque. Na área de trabalho, os dois ficam nas configurações do papel de parede, sob o Mundo que você escolhe.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Новый Мир и строка для каждого",
+      "body": [
+        "<p>Детская площадка — четырнадцатый Мир: качели, ракета-лазалка, берёзы в асфальте и колесо обозрения в городе у Чернобыля. Там не горит ни одна лампа; ночью видны только звёзды.</p>",
+        "<p>Теперь у каждого Мира есть строка под названием и хайку. На странице Миров хайку открывается одним нажатием. На рабочем столе и то и другое стоит в настройках обоев, под выбранным Миром.</p>"
+      ]
+    },
+    "ja": {
+      "title": "新しいワールドと、すべてに一行のことば",
+      "body": [
+        "<p>「遊び場」は14番目のワールドです。チョルノービリ近くの町に、ぶらんこ、ロケットの遊具、アスファルトから伸びた白樺、観覧車があります。灯りはひとつもなく、夜に見えるのは星だけです。</p>",
+        "<p>どのワールドにも、名前の下の一行と俳句がつきました。ワールドのページでは、一度タップすると俳句が開きます。デスクトップでは、壁紙の設定で選んだワールドの下に両方が表示されます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "一个新世界，以及每个世界的一句话",
+      "body": [
+        "<p>“游乐场”是第十四个世界：切尔诺贝利附近的一座小城里，有秋千、攀爬火箭、从沥青里长出的白桦和一座摩天轮。那里没有一盏灯亮着；夜里只看得见星星。</p>",
+        "<p>现在每个世界的名字下面都有一句话，还有一首俳句。在世界页面上，轻点一下就能看到俳句。在桌面上，两者都在壁纸设置里，位于你所选的世界下方。</p>"
+      ]
+    },
+    "ko": {
+      "title": "새로운 월드, 그리고 모든 월드에 한 줄",
+      "body": [
+        "<p>놀이터는 열네 번째 월드입니다. 체르노빌 인근 도시에 그네, 로켓 정글짐, 아스팔트를 뚫고 자란 자작나무, 대관람차가 있습니다. 그곳에는 켜진 등이 하나도 없어 밤에는 별만 보입니다.</p>",
+        "<p>이제 모든 월드의 이름 아래에 한 줄의 문구가 있고 하이쿠도 있습니다. 월드 페이지에서는 한 번 누르면 하이쿠가 열립니다. 데스크톱에서는 배경 화면 설정에서 선택한 월드 아래에 둘 다 표시됩니다.</p>"
+      ]
+    }
+  }
+}

@@ -78,6 +78,8 @@ async function makeWritable(dir) {
   }
 }
 
+const FORGET_BUILT = "rm -f /var/lib/tlonix/update/built 2>/dev/null || true";
+
 /**
  * The root-run part of an approval for a root-owned flake: check the staged
  * file is the one that was built and the original is unchanged, put it in
@@ -102,9 +104,37 @@ export const STAGED_SWITCH = [
   'each() { fn="$1"; shift; while [ $# -ge 4 ]; do "$fn" "$1" "$2" "$3" "$4"; shift 4; done; }',
   'check "$r1" "$s1" "$h1" "$w1"; each check "$@"',
   'put "$r1" "$s1" "$h1" "$w1"; each put "$@"',
+  // The hourly update builds again from what is written now, so what
+  // runs and what is described cannot stay apart.
+  FORGET_BUILT,
   'nix-env -p /nix/var/nix/profiles/system --set "$system"',
   'exec "$system/bin/switch-to-configuration" switch',
 ].join("\n");
+
+const isMap = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+/** `now` with the step from `before` to `after` taken out of it, and all else left as it is. */
+function back(now, before, after) {
+  if (JSON.stringify(before) === JSON.stringify(after)) return now;
+  if (isMap(now) && isMap(before) && isMap(after)) {
+    const out = { ...now };
+    for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      const v = back(now[k], before[k], after[k]);
+      if (v === undefined) delete out[k];
+      else out[k] = v;
+    }
+    return out;
+  }
+  if ([now, before, after].every(Array.isArray)) return [...now.filter((x) => before.includes(x) || !after.includes(x)), ...before.filter((x) => !after.includes(x) && !now.includes(x))];
+  return before;
+}
+/** The same for the text of a JSON file. Anything else goes back whole. */
+export function without(now, before, after) {
+  try {
+    return JSON.stringify(back(JSON.parse(now), JSON.parse(before), JSON.parse(after)), null, 2) + "\n";
+  } catch {
+    return before;
+  }
+}
 
 export class SystemChanges {
   /**
@@ -175,10 +205,13 @@ export class SystemChanges {
     if (!this.flakeDir || !this.host) throw new Error("no flake is configured for system changes");
     let edit;
     if (kind === "install") edit = await this.proposeInstall(value);
+    else if (kind === "remove") edit = await this.proposeRemove(value);
     else if (kind === "timezone") edit = await this.proposeZone(value);
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
+    else if (kind === "setup") edit = await this.proposeSetup(value);
     else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
+    else if (kind === "printing") edit = await this.proposePrinting(value);
     else if (kind === "terminal") edit = await this.proposeTerminal(value);
     else if (kind === "edit") edit = await this.proposeEdit(value);
     else if (kind === "undo") edit = await this.proposeUndo(value);
@@ -204,17 +237,52 @@ export class SystemChanges {
     } catch {
       throw new Error(`There is no package called "${attr}" in this system's nixpkgs`);
     }
-    const packages = [...current.packages, attr].sort();
-    const next = { ...current, packages };
     // An app from the catalogue is said in the catalogue's words, which were written for people.
     const known = CURATED_APPS.find((a) => a.attr === attr);
+    const packages = [...current.packages, attr].sort();
+    const next = { ...current, packages };
+    // A closed program is allowed by name, in the same yes that installs it,
+    // and no other with it (distro/modules/builders.nix). Some are made of
+    // several closed packages, and then the catalogue names them all.
+    const closed = !info.free && sys ? known?.closed || [info.name || attr] : [];
+    if (closed.length) next.unfree = [...new Set([...(current.unfree || []), ...closed])].sort();
+    // Said before the yes, because the yes covers it.
+    const notFree = info.free ? "" : ` It is not free software: ${known?.maker ? `the licence of ${known.maker}` : "its maker's licence"} applies, and your yes allows this one only.`;
     const sentence = known
-      ? `Install ${known.name}: ${known.summary.replace(/\.$/, "")}.${info.free ? "" : " It is not free software."}`
-      : `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${info.free ? "" : " It is not free software."}`;
-    const lines = [`  "packages": [`, ...packages.map((x) => `${x === attr ? "+" : " "}   "${x}",`), `  ]`].join("\n");
+      ? `Install ${known.name}: ${known.summary.replace(/\.$/, "")}.${notFree}`
+      : `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${notFree}`;
+    const lines = [`  "packages": [`, ...packages.map((x) => `${x === attr ? "+" : " "}   "${x}",`), `  ]`, ...(closed.length ? [`  "unfree": [`, ...next.unfree.map((x) => `${(current.unfree || []).includes(x) ? " " : "+"}   "${x}",`), `  ]`] : [])].join("\n");
     if (sys) return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
     const path = this.state.settingsFile;
     return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path, before: await readOr(path, null), after: this.state.serialise(next) };
+  }
+
+  /** Only what was installed through Virgil: the rest belongs to the system or to its owner's own files. */
+  async proposeRemove(value) {
+    const sys = await this.systemSettings();
+    const current = sys ? sys.data : await this.state.readSettings();
+    const said = String(value ?? "").trim();
+    const named = CURATED_APPS.find((a) => a.name.toLowerCase() === said.toLowerCase())?.attr ?? resolveAppAttr(said);
+    const has = current.packages.filter((x) => x === named || x.split(".").at(-1).toLowerCase() === String(named).toLowerCase());
+    if (has.length !== 1) throw new Error(has.length ? `"${said}" could be ${has.join(" or ")}; say which` : `"${said}" was not installed through Virgil. Installed through him: ${current.packages.join(", ") || "nothing"}`);
+    const [attr] = has;
+    const known = CURATED_APPS.find((a) => a.attr === attr);
+    const packages = current.packages.filter((x) => x !== attr);
+    const next = { ...current, packages };
+    // The licence that was accepted for it goes with it, unless another one needs it.
+    const lets = known?.closed || [attr, (await this.describePackage(attr).catch(() => null))?.name];
+    const needed = new Set(packages.flatMap((x) => CURATED_APPS.find((a) => a.attr === x)?.closed || [x]));
+    const gone = (current.unfree || []).filter((x) => lets.includes(x) && !needed.has(x));
+    if (gone.length) next.unfree = current.unfree.filter((x) => !gone.includes(x));
+    const edit = {
+      value: attr,
+      sentence: `Remove ${known?.name || attr}. The files you made with it stay, and so do its own settings.`,
+      lines: [`-   "packages": "${attr}"`, ...gone.map((x) => `-   "unfree": "${x}"`)].join("\n"),
+      commitMessage: `Remove ${attr}`,
+    };
+    if (sys) return { ...edit, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
+    const path = this.state.settingsFile;
+    return { ...edit, path, before: await readOr(path, null), after: this.state.serialise(next) };
   }
 
   async proposeZone(value) {
@@ -267,6 +335,38 @@ export class SystemChanges {
     });
   }
 
+  /** What suits this computer (setup.mjs), as one change: one build, one password. */
+  async proposeSetup({ light, localModel, chargeLimit } = {}) {
+    const sys = await this.systemSettings();
+    if (!sys) throw new Error("this is set in the NixOS configuration; add tlonix.guide.systemSettings so Virgil can change it");
+    const add = {};
+    const said = [];
+    if (light === true && !sys.data.light) {
+      add.light = true;
+      said.push("use the lighter desktop");
+    }
+    if (localModel === true && !sys.data.ai?.local) {
+      if (!this.localModel) throw new Error("no local model is named in this configuration (tlonix.ai.local.model)");
+      add.ai = { ...(sys.data.ai || {}), local: true };
+      said.push(`run a small AI model here (${this.localModel}, downloaded once, about a gigabyte)`);
+    }
+    if (chargeLimit !== undefined && sys.data.chargeLimit === undefined) {
+      add.chargeLimit = validate(this.state.setting("chargeLimit"), chargeLimit);
+      said.push(`stop charging the battery at ${add.chargeLimit}%`);
+    }
+    if (!said.length) throw new Error("that is already the setup");
+    const all = said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said.at(-1)}` : said[0];
+    return {
+      value: Object.keys(add).join(", "),
+      sentence: `Set up this computer: ${all}.`,
+      lines: Object.entries(add).map(([k, v]) => `+  "${k}": ${JSON.stringify(v)}`).join("\n"),
+      commitMessage: "Set up for this computer",
+      path: sys.file,
+      before: sys.text,
+      after: JSON.stringify({ ...sys.data, ...add }, null, 2) + "\n",
+    };
+  }
+
   async proposeChargeLimit(value) {
     const limit = validate(this.state.setting("chargeLimit"), value);
     return this.settingsEdit("chargeLimit", limit, {
@@ -275,6 +375,18 @@ export class SystemChanges {
           ? "Let the battery charge to 100% again."
           : `Stop charging the battery at ${limit}%. A battery kept below full lasts more years; you can lift the limit before a long day away from power.`,
       commitMessage: `Charge limit ${limit}%`,
+    });
+  }
+
+  /** Finding a printer speaks on the network around the computer, so it waits for a yes. */
+  async proposePrinting(value = "on") {
+    const on = !/^(off|false|no)$/i.test(String(value ?? ""));
+    if (!(await this.systemSettings())) throw new Error(`Printing is off on this computer. Its configuration switches it on: tlonix.printing.enable = true;`);
+    return this.settingsEdit("printing", on, {
+      sentence: on
+        ? "Let this computer find the printers on your network. To find them it asks the network around it which printers are there; nothing goes further than that. Afterwards they show up wherever you press Print."
+        : "Stop finding printers. Printing is off afterwards.",
+      commitMessage: on ? "Find printers" : "Printing off",
     });
   }
 
@@ -412,51 +524,9 @@ export class SystemChanges {
     const out = join(this.workDir, `result-${id.slice(0, 8)}`);
     p.link = out;
     try {
-      await new Promise((resolve, reject) => {
-        // The out-link is a GC root: the approved path cannot be collected before the switch.
-        const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
-        const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
-        p.child = child;
-        let tail = "";
-        let logText = "";
-        const onData = (b) => {
-          const chunk = b.toString();
-          logText += chunk;
-          tail = (tail + chunk).slice(-4000);
-          const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
-          const last = lines.at(-1);
-          if (last && last !== p.progress) {
-            p.progress = last.slice(0, 160);
-            this.emit(p);
-          }
-        };
-        child.stdout.on("data", onData);
-        child.stderr.on("data", onData);
-        child.on("error", reject);
-        child.on("close", (code) => {
-          p.child = null;
-          p.buildLog = logText;
-          if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
-          else if (code === 0) resolve();
-          else {
-            // The last lines are only "Cannot build …". The reason is earlier.
-            const why = logText
-              .split("\n")
-              .map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim())
-              .filter((l) => /error|failed|unable|No space|cannot/i.test(l))
-              .slice(-12)
-              .join("\n");
-            reject(new Error(why || `build failed (${code})`));
-          }
-        });
-      });
-      p.storePath = await readlink(out);
-      const diff = await exec("nix", ["store", "diff-closures", "/run/current-system", p.storePath]).catch(() => "");
-      p.closure = diff
-        .split("\n")
-        .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
-        .filter(Boolean)
-        .slice(0, 12);
+      await this.compile(p, flake);
+      // Stopped in the moment between the build and this.
+      if (p.cancelled) throw Object.assign(new Error("stopped"), { stopped: true });
       p.status = "built";
       p.progress = "Built. Nothing has changed yet.";
     } catch (e) {
@@ -465,6 +535,8 @@ export class SystemChanges {
       if (e.stopped || p.cancelled) {
         p.status = "cancelled";
         p.progress = "Stopped. Nothing changed.";
+        if (p.link) await rm(p.link, { force: true });
+        this.proposals.delete(p.id);
       } else {
         p.status = "failed";
         p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 1200);
@@ -474,6 +546,73 @@ export class SystemChanges {
     return this.view(p);
   }
 
+  /**
+   * Build the system the files in `flake` describe, and remember which
+   * inputs (flake.lock) it was built on: the hourly update may move them
+   * while a built change waits for its yes.
+   */
+  async compile(p, flake) {
+    p.lock = await this.lockSum();
+    await new Promise((resolve, reject) => {
+      // The out-link is a GC root: the approved path cannot be collected before the switch.
+      const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
+      const child = spawn("nix", ["build", "--print-out-paths", "--out-link", p.link, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
+      p.child = child;
+      let tail = "";
+      let logText = "";
+      const onData = (b) => {
+        const chunk = b.toString();
+        logText += chunk;
+        tail = (tail + chunk).slice(-4000);
+        const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
+        const last = lines.at(-1);
+        if (last && last !== p.progress) {
+          p.progress = last.slice(0, 160);
+          this.emit(p);
+        }
+      };
+      child.stdout.on("data", onData);
+      child.stderr.on("data", onData);
+      child.on("error", reject);
+      child.on("close", (code) => {
+        p.child = null;
+        p.buildLog = logText;
+        if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
+        else if (code === 0) resolve();
+        else {
+          // The last lines are only "Cannot build …". The reason is earlier.
+          const why = logText
+            .split("\n")
+            .map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim())
+            .filter((l) => /error|failed|unable|No space|cannot/i.test(l))
+            .slice(-12)
+            .join("\n");
+          reject(new Error(why || `build failed (${code})`));
+        }
+      });
+    });
+    p.storePath = await readlink(p.link);
+    const diff = await exec("nix", ["store", "diff-closures", "/run/current-system", p.storePath]).catch(() => "");
+    p.closure = diff
+      .split("\n")
+      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
+      .filter(Boolean)
+      .slice(0, 12);
+  }
+
+  /** The settings file as it is without the changes that still wait for a yes. */
+  approved(text) {
+    for (const p of [...this.proposals.values()].reverse()) {
+      if (!p.inPlace || !["building", "built", "switching"].includes(p.status)) continue;
+      for (const f of p.files) if (f.path === this.state.settingsFile && f.before !== null) text = text === f.after ? f.before : without(text, f.before, f.after);
+    }
+    return text;
+  }
+
+  lockSum() {
+    return readOr(join(this.flakeDir, "flake.lock"), "").then(sha256);
+  }
+
   /** Undo the edit (in place) or drop the copy (staged). */
   async putBack(p) {
     if (p.inPlace) {
@@ -481,7 +620,11 @@ export class SystemChanges {
         if (f.before === null) {
           await exec("git", ["-C", this.flakeDir, "rm", "-q", "--cached", "--force", "--", f.rel]).catch(() => {});
           await rm(f.path, { force: true });
-        } else await writeFile(f.path, f.before);
+        } else {
+          // Kept meanwhile by other changes: only this one is taken out.
+          const now = await readOr(f.path, null);
+          await writeFile(f.path, now === null || now === f.after ? f.before : without(now, f.before, f.after));
+        }
       }
     }
     if (p.stage) await rm(p.stage, { recursive: true, force: true });
@@ -491,11 +634,29 @@ export class SystemChanges {
   async approve(id) {
     const p = this.get(id);
     if (p.status !== "built" || !p.storePath?.startsWith("/nix/store/")) throw new Error("build it first");
+    // The update came in while this waited: switching to what was built
+    // would put the older system back (seen 2026-12-23). Built again first.
+    if (p.lock !== (await this.lockSum())) {
+      p.status = "building";
+      p.progress = "This computer was updated meanwhile. Building your change on the new one…";
+      this.emit(p);
+      try {
+        if (p.stage) await cp(join(this.flakeDir, "flake.lock"), join(p.stage, "flake.lock"));
+        await this.compile(p, p.stage || this.flakeDir);
+      } catch (e) {
+        await this.putBack(p);
+        p.status = "failed";
+        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+        await rm(p.link, { force: true });
+        this.emit(p);
+        return this.view(p);
+      }
+    }
     p.status = "switching";
     p.progress = "Waiting for your password in the system dialog…";
     this.emit(p);
     const args = p.inPlace
-      ? ["/bin/sh", "-c", 'set -e; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch', "switch", p.storePath]
+      ? ["/bin/sh", "-c", `set -e; ${FORGET_BUILT}; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch`, "switch", p.storePath]
       : (() => {
           const quad = (f) => [f.rel, join(p.stage, f.rel), sha256(f.after), f.before === null ? "absent" : sha256(f.before)];
           const [first, ...rest] = p.files;

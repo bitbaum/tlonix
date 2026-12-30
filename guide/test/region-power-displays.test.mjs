@@ -80,7 +80,7 @@ function screenState() {
 
 test("a display change goes back by itself unless kept; closing the window does not keep it", async () => {
   const { state, c, live } = screenState();
-  c.byId.get("resolution").confirm = 0.15; // seconds, for the test
+  c.byId.get("resolution").confirm = 1; // seconds, for the test
   await state.preview([{ id: "resolution", value: "1280x720" }, { id: "powerProfile", value: "power-saver" }]);
   const card = state.card();
   assert.ok(card.items.find((i) => i.id === "resolution").confirmUntil > Date.now());
@@ -89,7 +89,7 @@ test("a display change goes back by itself unless kept; closing the window does 
   await state.keep();
   assert.ok(state.pending.has("resolution"));
   assert.ok(!state.pending.has("powerProfile"));
-  await new Promise((r) => setTimeout(r, 300));
+  for (let i = 0; i < 100 && state.pending.size; i++) await new Promise((r) => setTimeout(r, 50));
   assert.equal(live().resolution, "1920x1080", "put back after the wait");
   assert.equal(live().powerProfile, "power-saver");
   assert.equal(state.pending.size, 0);
@@ -123,6 +123,9 @@ test("the language and the charge limit are each one edit of tlonix.json", async
   const limit = await sys.propose({ kind: "chargeLimit", value: 80 });
   assert.match(limit.sentence, /^Stop charging the battery at 80%/);
   assert.deepEqual(JSON.parse(sys.get(limit.id).after), { packages: [], chargeLimit: 80 });
+  const print = await sys.propose({ kind: "printing", value: "on" });
+  assert.match(print.sentence, /^Let this computer find the printers on your network/);
+  assert.deepEqual(JSON.parse(sys.get(print.id).after), { packages: [], printing: true });
   await assert.rejects(() => sys.propose({ kind: "language", value: "xx_XX.UTF-8" }));
 });
 

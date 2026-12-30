@@ -21,6 +21,10 @@
 <link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/whitepaper.html">
 <link rel="alternate" hreflang="es" href="https://tlonix.com/es/whitepaper.html">
 <link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/whitepaper.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/whitepaper.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/whitepaper.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/whitepaper.html">
 <link rel="alternate" hreflang="x-default" href="https://tlonix.com/whitepaper.html">
 <meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -49,7 +53,7 @@
 <script src="js/demos.js" defer></script>
 </head>
 <body class="paper-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/start.html">Premiers pas</a> · <a href="fr/install.html">Install</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/music.html">Musique</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/start.html">Premiers pas</a> · <a href="fr/install.html">Installation</a> · <a href="fr/apps.html">Applications et transition</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/sovereignty.html">Technologies de la liberté</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/frontier.html">Frontière</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
@@ -132,7 +136,7 @@
     <li><strong>Isolation.</strong> Sous Linux, les constructions tournent dans un bac à sable sans accès au réseau et avec un système de fichiers limité à leurs entrées déclarées. Les seules dérivations autorisées à atteindre le réseau sont les dérivations à sortie fixe, dont le résultat doit correspondre à un hash déclaré à l'avance ; c'est ainsi que les sources sont récupérées.</li>
     <li><strong>Comparabilité.</strong> Deux machines construisant la même dérivation devraient produire les mêmes octets. Quand c'est le cas, le résultat est <em>reproductible</em>, et un tiers peut vérifier une sortie annoncée en la reconstruisant (<code>nix build --rebuild</code>) et en comparant. Une large part de nixpkgs est reproductible bit pour bit, mais pas la totalité [6].</li>
   </ol>
-  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
+  <p>Les résultats préconstruits sont récupérés dans des caches binaires au lieu d'être reconstruits. Un substitut n'est accepté que s'il porte une signature d'une clé figurant dans <code>trusted-public-keys</code> ; par défaut, c'est la clé du cache du projet NixOS. C'est le seul endroit où des octets sont acceptés sans qu'une vérification locale soit exercée ; la section 7 y revient. Les définitions de paquets, les hashs des sources et la graine <code>bootstrap-tools</code> préconstruite en amont dans nixpkgs sont eux aussi crus sur parole (section 4 ; contrairement à GNU Guix, les constructions standard de nixpkgs pour Linux x86-64 partent encore d'une archive d'amorçage préconstruite).</p>
 </section>
 
 <section id="generations" data-index="Boucle de modification" aria-labelledby="loop-title">
@@ -209,8 +213,8 @@
 </section>
 
 <section id="safety" data-index="Sécurité" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>Le modèle de sécurité du guide <span class="st st-plan">prévu</span></h2>
-  <p>Aujourd'hui, Virgil exécute la boucle pour les applications et le fuseau horaire, dans le propre compte de la personne, et bascule via <code>run0</code>, qui demande le mot de passe de la personne dans la boîte de dialogue du système. Toute autre modification est exécutée par un agent dans un terminal sur la machine de référence, avec <code>sudo</code> saisi par la personne. La conception ci-dessous est prévue.</p>
+  <h2 id="safety-title"><span class="n">5</span>Le modèle de sécurité du guide <a class="st st-plan" href="fr/mission.html#rm-guide-safety">prévu</a></h2>
+  <p>Aujourd'hui, Virgil exécute la boucle pour les applications, le fuseau horaire et, avec un modèle, toute autre modification qu'il propose, dans le propre compte de la personne, et bascule via <code>run0</code>, qui demande le mot de passe de la personne dans la boîte de dialogue du système. Un agent dans un terminal peut aussi modifier le système, avec <code>sudo</code> saisi par la personne. La conception ci-dessous est prévue.</p>
   <h3>Séparation des privilèges</h3>
   <p>Écrit d'abord comme un processus non privilégié dans la session de la personne, le guide aurait l'autorité de ce compte, et un processus ayant le même identifiant utilisateur peut remplacer ou piloter l'agent d'authentification de la personne, ou dessiner une boîte de dialogue factice. La conception est donc la suivante : le guide tournera sous son propre identifiant utilisateur, sans accès au bus de session de la personne, à ses entrées ni à ses fichiers de démarrage automatique. Un assistant root active un seul chemin du store, nommé dans la requête ; la boîte de dialogue est dessinée du côté de cet assistant et montre la différence de closure calculée à partir de ce chemin, si bien que le flake ne peut pas changer entre l'approbation et l'activation. Savoir si un processus de la même session peut encore répondre à la boîte de dialogue est une expérience qui n'a pas été menée. Aujourd'hui, rien de tout cela n'existe : Virgil et l'agent tournent sous le compte du propriétaire (section 8).</p>
   <h3>Politique de pré-approbation</h3>
@@ -226,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="Réincarnation" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>Réincarnation <span class="st st-plan">prévu</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>Réincarnation <a class="st st-plan" href="fr/mission.html#rm-reincarnation-test">prévu</a></h2>
   <p>Une machine est restaurée sur un nouveau matériel à partir de trois éléments :</p>
   <dl class="kv">
     <dt>configuration</dt><dd>le flake, où que la personne le conserve. Reconstruire à partir de lui fonctionne aujourd'hui, en principe.</dd>
@@ -242,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="L&#x27;Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>L'Orbis : esquisse d'un protocole <span class="st st-idea">idée</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>L'Orbis : esquisse d'un protocole <a class="st st-idea" href="fr/mission.html#rm-orbis">idée</a></h2>
   <p>Un réseau dans lequel des machines faisant tourner le système se prêtent de la capacité de construction, vérifient les résultats au lieu de croire le constructeur sur parole, et règlent chaque tâche par un paiement Lightning. Rien dans cette section n'existe ; elle consigne l'espace de conception et les problèmes connus.</p>
   <h3>Rôles et messages</h3>
   <figure class="wp-fig">
@@ -289,14 +293,14 @@
       <thead><tr><th scope="col">Menace</th><th scope="col">Atténuation</th><th scope="col">État</th></tr></thead>
       <tbody>
         <tr><th scope="row">L'agent casse le système</th><td data-k="Mitigation">modifications par diff, construction et approbation, par convention : rien ne l'impose aujourd'hui ; retour arrière</td><td data-k="Status"><span class="st st-hand">fonctionne aujourd'hui, à la main</span></td></tr>
-        <tr><th scope="row">Une injection de prompt pousse l'agent à agir</th><td data-k="Mitigation">étiquettes de provenance ; le contenu est traité comme des données ; approbation pour les actions issues d'un contenu</td><td data-k="Status"><span class="st st-plan">prévu</span></td></tr>
-        <tr><th scope="row">L'agent supprime des données ou dépense de l'argent</th><td data-k="Mitigation">les catégories irréversibles exigent un oui explicite à chaque fois</td><td data-k="Status"><span class="st st-plan">prévu</span></td></tr>
-        <tr><th scope="row">Des secrets fuient vers un fournisseur de modèles</th><td data-k="Mitigation">secrets déchiffrés pour les services, pas pour l'agent ; consentement à chaque usage</td><td data-k="Status"><span class="st st-plan">prévu</span></td></tr>
+        <tr><th scope="row">Une injection de prompt pousse l'agent à agir</th><td data-k="Mitigation">étiquettes de provenance ; le contenu est traité comme des données ; approbation pour les actions issues d'un contenu</td><td data-k="Status"><a class="st st-plan" href="fr/mission.html#rm-guide-safety">prévu</a></td></tr>
+        <tr><th scope="row">L'agent supprime des données ou dépense de l'argent</th><td data-k="Mitigation">les catégories irréversibles exigent un oui explicite à chaque fois</td><td data-k="Status"><a class="st st-plan" href="fr/mission.html#rm-guide-safety">prévu</a></td></tr>
+        <tr><th scope="row">Des secrets fuient vers un fournisseur de modèles</th><td data-k="Mitigation">secrets déchiffrés pour les services, pas pour l'agent ; consentement à chaque usage</td><td data-k="Status"><a class="st st-plan" href="fr/mission.html#rm-guide-safety">prévu</a></td></tr>
         <tr><th scope="row">Un paquet de fournisseur altéré</th><td data-k="Mitigation">signature du dépôt vérifiée à la main à chaque mise à jour, puis hash figé dans le flake ; la construction n'impose que le hash. Intégrer la vérification de signature au téléchargement est prévu.</td><td data-k="Status"><span class="st st-hand">fonctionne aujourd'hui, à la main</span></td></tr>
-        <tr><th scope="row">Un cache binaire compromis</th><td data-k="Mitigation">non atténué aujourd'hui. Les signatures protègent le transport, pas le constructeur : un cache compromis signe avec la vraie clé. Prévu : reconstruire un échantillon et comparer. Idée : plusieurs constructeurs indépendants (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">prévu</span></td></tr>
-        <tr><th scope="row">Un portable volé</th><td data-k="Mitigation">chiffrement intégral du disque (LUKS) ; révocation des clés ; restauration ailleurs</td><td data-k="Status"><span class="st st-today">chiffrement : fonctionne aujourd'hui</span> <span class="st st-plan">le reste : prévu</span></td></tr>
+        <tr><th scope="row">Un cache binaire compromis</th><td data-k="Mitigation">non atténué aujourd'hui. Les signatures protègent le transport, pas le constructeur : un cache compromis signe avec la vraie clé. Prévu : reconstruire un échantillon et comparer. Idée : plusieurs constructeurs indépendants (Trustix [7]).</td><td data-k="Status"><a class="st st-plan" href="fr/mission.html#rm-cache-rebuild">prévu</a></td></tr>
+        <tr><th scope="row">Un portable volé</th><td data-k="Mitigation">chiffrement intégral du disque (LUKS) ; révocation des clés ; restauration ailleurs</td><td data-k="Status"><span class="st st-today">chiffrement : fonctionne aujourd'hui</span> <a class="st st-plan" href="fr/mission.html#rm-secrets-backup">le reste : prévu</a></td></tr>
         <tr><th scope="row">Télémétrie et pistage</th><td data-k="Mitigation">notre propre code fait de lui-même deux sortes de requêtes : la météo et, chaque heure, la recherche de mises à jour. Le registre recense ce que nous avons trouvé jusqu'ici ; il n'est pas complet (la synchronisation de l'heure, le trafic d'arrière-plan des navigateurs eux-mêmes et les journaux de Tailscale sont en cours d'ajout). Un test fondé sur une capture réseau est prévu.</td><td data-k="Status"><span class="st st-dev">en développement</span></td></tr>
-        <tr><th scope="row">Un constructeur malhonnête dans l'Orbis</th><td data-k="Mitigation">vérification aléatoire, comparaison par hash, paiement après vérification</td><td data-k="Status"><span class="st st-idea">idée</span></td></tr>
+        <tr><th scope="row">Un constructeur malhonnête dans l'Orbis</th><td data-k="Mitigation">vérification aléatoire, comparaison par hash, paiement après vérification</td><td data-k="Status"><a class="st st-idea" href="fr/mission.html#rm-orbis">idée</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -335,13 +339,13 @@
     <li><span>Paquets des fournisseurs : signature vérifiée à la main, hash figé</span><span class="st st-hand">fonctionne aujourd'hui, à la main</span></li>
     <li><span>La boucle de modification, exécutée par un agent dans un terminal (sur un portable, depuis le 2026-12-18 ; rien n'arrête l'agent aujourd'hui, hormis la convention)</span><span class="st st-hand">fonctionne aujourd'hui, à la main</span></li>
     <li><span>Module de distribution partagé (<a href="fr/install.html">version 0.1</a>), installé par-dessus NixOS</span><span class="st st-today">fonctionne aujourd'hui</span></li>
-    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
+    <li><span>Image d'installation en préversion (Calamares + chiffrement LUKS2 par défaut, testée en CI)</span><span class="st st-dev">aperçu</span></li>
     <li><span>La fenêtre du guide, avec approbation par la boîte de dialogue de mot de passe du système</span><span class="st st-today">fonctionne aujourd'hui</span></li>
-    <li><span>Le guide sous son propre identifiant utilisateur, politique de pré-approbation</span><span class="st st-plan">prévu</span></li>
-    <li><span>Secrets chiffrés, sauvegarde chiffrée, test de réincarnation</span><span class="st st-plan">prévu</span></li>
-    <li><span>Constructions à distance entre vos propres machines, guidées</span><span class="st st-plan">prévu</span></li>
-    <li><span>L'Orbis : calcul vérifié payé à la tâche</span><span class="st st-idea">idée</span></li>
-    <li><span>Améliorations partagées et relues entre guides</span><span class="st st-idea">idée</span></li>
+    <li><span>Le guide sous son propre identifiant utilisateur, politique de pré-approbation</span><a class="st st-plan" href="fr/mission.html#rm-guide-safety">prévu</a></li>
+    <li><span>Secrets chiffrés, sauvegarde par le réseau, test de réincarnation</span><a class="st st-plan" href="fr/mission.html#rm-secrets-backup">prévu</a></li>
+    <li><span>Constructions à distance entre vos propres machines, guidées</span><a class="st st-plan" href="fr/mission.html#rm-distributed">prévu</a></li>
+    <li><span>L'Orbis : calcul vérifié payé à la tâche</span><a class="st st-idea" href="fr/mission.html#rm-orbis">idée</a></li>
+    <li><span>Améliorations partagées et relues entre guides</span><a class="st st-idea" href="fr/mission.html#rm-shared-improvements">idée</a></li>
   </ul>
 </section>
 
@@ -360,10 +364,10 @@
 <section id="references" data-index="Références" aria-labelledby="refs-title">
   <h2 id="refs-title"><span class="n">11</span>Références</h2>
   <ol class="refs">
-    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. Thèse de doctorat, Université d'Utrecht, 2006.</li>
     <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
-    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rolling back configuration changes</a>.</li>
-    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: remote builds</a>.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">Manuel NixOS : revenir sur des modifications de configuration</a>.</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Manuel Nix : constructions distantes</a>.</li>
     <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
     <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
     <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>

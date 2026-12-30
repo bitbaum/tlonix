@@ -5,13 +5,15 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logPage, readEntries } from "./lib/log.mjs";
 
-// The website lives in site/; this checks it as the site design source does.
+// The website lives in site/.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const SKIP = new Set([".git", "node_modules", "repo-docs", "scripts"]);
 // Addresses the server answers itself rather than from a file in site/ (client/ask-loader.js,
-// app/ask/embed, client/account-loader.js): a page at the site root may point at them.
-const SERVED = new Set(["ask/loader.js", "ask/embed", "account/loader.js"]);
+// app/ask/embed, client/account-loader.js), and the one scripts/stage.mjs makes from a package:
+// a page at the site root may point at them.
+const SERVED = new Set(["ask/loader.js", "ask/embed", "account/loader.js", "js/vendor/soundkit.js"]);
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -22,13 +24,17 @@ const files = [];
   }
 })(ROOT);
 
+// The log's pages as they are served: with their entries (site/log/).
+const entries = readEntries(ROOT);
+const page = (f) => logPage(relative(ROOT, f).split("\\").join("/"), readFileSync(f, "utf8"), entries);
+
 const problems = [];
 const rel = (p) => relative(ROOT, p);
 const external = (u) => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u);
 const ids = new Map(); // page -> Set of ids, including ids that scripts write into every page
 const scriptIds = new Set();
 for (const f of files.filter((f) => f.endsWith(".js"))) for (const m of readFileSync(f, "utf8").matchAll(/\bid="([^"$]+)"/g)) scriptIds.add(m[1]);
-for (const f of files.filter((f) => f.endsWith(".html"))) ids.set(rel(f), new Set([...readFileSync(f, "utf8").matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])));
+for (const f of files.filter((f) => f.endsWith(".html"))) ids.set(rel(f), new Set([...page(f).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])));
 
 function check(from, url, base) {
   if (!url || external(url) || url.startsWith("data:") || url.startsWith("%23") || url.includes("${") || url.includes("<")) return;
@@ -45,7 +51,7 @@ function check(from, url, base) {
 }
 
 for (const f of files) {
-  const text = readFileSync(f, "utf8");
+  const text = page(f);
   const ext = extname(f);
   if (ext === ".html") {
     const noComments = text.replace(/<!--[\s\S]*?-->/g, "");
@@ -70,7 +76,8 @@ for (const f of files) {
 }
 
 // What the pages say Virgil knows is counted, not remembered: "32 settings" stayed on the site
-// until he knew 55. Every number before these words must be the catalogue's own.
+// until he knew 55. Every number before these words must be the catalogue's own; so must the number of
+// recordings, which said 111 in one place and 139 in another when there were 186.
 const counted = (file, key) => {
   const list = JSON.parse(readFileSync(join(ROOT, "..", "guide", file), "utf8"));
   return (Array.isArray(list) ? list : list[key]).length;
@@ -78,12 +85,13 @@ const counted = (file, key) => {
 const COUNTS = [
   [/\b(\d+) (?:settings|Einstellungen|ajustes|réglages|configurações)\b/g, counted("catalogue.json", "settings")],
   [/\b(\d+) (?:moods|Stimmungen|ambientes|ambiances|climas)\b/g, counted("moods.json", "moods")],
+  [/\b(\d+) (?:recordings|Aufnahmen|grabaciones|enregistrements|gravações)\b/g, counted("../site/data/music.json", "tracks")],
 ];
 for (const f of files.filter((f) => f.endsWith(".html") && !f.endsWith("log.html"))) {
   const text = readFileSync(f, "utf8");
   for (const [words, n] of COUNTS)
     for (const m of text.matchAll(words))
-      if (Number(m[1]) !== n) problems.push(`${rel(f)}: says "${m[0]}", Virgil knows ${n}`);
+      if (Number(m[1]) !== n) problems.push(`${rel(f)}: says "${m[0]}", there are ${n}`);
 }
 
 if (problems.length) {

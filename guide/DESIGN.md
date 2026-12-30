@@ -30,7 +30,7 @@ and suggestions are deleted.
 | R2 | Every change can be undone in one sentence. | 100 % of changes Virgil makes; an undo is a build from the cache | test: undo restores the file byte for byte |
 | R3 | Nothing switches without the person. | 0 paths from the model to `switch` | the model's tool list has no approve tool (test) |
 | R4 | A wrong edit cannot break the machine. | It must build before it can be approved | test: a failing build leaves the file as it was |
-| R5 | Simple requests are fast. | Session settings under 1 s from the end of speech | the service logs `first change at N ms` per turn |
+| R5 | Simple requests are fast. | Session settings under 1 s from the end of speech | the service logs `heard in N ms` and `first change at N ms` per turn |
 | R6 | It knows the machine. | Answers about state come from a tool reading it now, never from memory | prompt rule + `system_status` |
 | R7 | It sees what the person sees, only when asked. | The screen is read only for a request about it; the window says so | `look_at_screen` emits an event the window shows |
 | R8 | Secrets never reach a model. | Secret files are unreadable; secret values are redacted | test: a `.age` file and a `password = "…"` line |
@@ -96,6 +96,50 @@ that commit, through the same loop. Because the earlier system is still in
 the Nix store, the build is a cache hit and the undo takes seconds. Should the
 machine not boot, the boot menu lists every earlier generation; that is
 NixOS's own net and needs no Virgil.
+
+Plain words have a shorter way (`POST /api/take`). `reader.mjs` splits a
+sentence into parts and hands each to a hand: settings, windows, timers,
+alarms, programs, sound, music, the session. `acts.mjs` writes an act down
+before it is done, does it, reads the computer back, and keeps the way back on
+disk, so "undo" also works after a restart. Undo takes the newest thing:
+first what is still being tried in the window, then the newer of the last act
+and the last kept change. Screen settings keep their own timed question. A
+question changes nothing.
+
+The line (`server/line.mjs`, `server/listen.mjs`, `shell/line.py`) is how he
+is spoken to without a window. It is a program of its own, without a web
+engine, that only draws what the service tells it. Held, the microphone is open
+from the press to the release, and never longer than a minute; the sound stays
+in memory. Tapped, it is a conversation (below). Its surface takes no click and no
+key. While the key is held, one invisible pixel has the keyboard, or its
+repeats would be typed into the program in front; not over a full screen. With
+his window open, or without a speech model, the window listens as before. Not
+there yet: writing on the line.
+
+With ears on this computer the sound is read again and again while it is
+recorded (`Line.follow`). A clause happens early (`Takes.along`) when it is
+over, two readings in a row agree on it, and it can be taken back at once:
+settings, moods, windows, sound. Everything else waits for the end, in order.
+After "but", "only", "if" and their like nothing happens early. If the last
+reading differs from what was done, all of it goes back and the last reading
+is done as a whole. A computer that needs longer than 1.2 seconds for a
+reading, twice, reads only at the end.
+
+A tap opens a conversation. A take ends when the talking stops; he answers
+under the words and the microphone opens again. It is over with "that is all"
+(`server/talk.mjs`, five languages), the key, 30 seconds without a word, three
+takes in a row that were not for him, or after half an hour. What the reader
+does not do goes to the model through the same turn as in the window, with a
+note that it was spoken; the model answers "-" to words that were not said to
+it. Without a window there is no Keep: what a model changed is kept, and "undo"
+takes it back. Choices, changes that wait for a yes and long answers open the
+window at that conversation. A spoken yes approves nothing: that takes the
+button, and the password. There is no wake word.
+
+What else plays goes to a quarter while the key is held or a conversation is open, and comes back
+(`server/hush.mjs`): each program by itself, never the computer's volume, and
+nothing at all while another program records. The old volumes are written to
+`/run/user` first, so they come back after a crash too.
 
 ### 4.4 Knowing the machine
 
@@ -177,8 +221,30 @@ call; that is designed there, not here.
 
 ## 9. The window
 
-The requirement is "nothing between wanting and having", so the window is
-measured by what is NOT there.
+**It looks and works like ChatGPT, on purpose.** The owner, 28 December 2026:
+"I want you to literally copy ChatGPT's design. Everything about it … Don't
+reinvent the wheel. It's been invented." So the first question about anything
+in this window is what ChatGPT does there, and the answer is copied. An idea
+of our own needs his yes first. Measured that day on chatgpt.com (day) and in
+OpenAI's Linux program (night), and held by a test in `test/agent.test.mjs`:
+
+| Part | Measure |
+|---|---|
+| Side bar | 260 px; rows of 36 px, 10 px round, pictures of 20 px, letters 14/20 px; new chat, search, places, then the chats under one heading; at the foot who you are, with settings, models, changes and help behind it |
+| Column | 48rem in the middle; the head 52 px, with the model at the left and its menu under it |
+| Empty | one question, 24/28 px, over the box; things to say under it as pills |
+| The box | 52 px high, 28 px round; plus, words, microphone, and one round button of 36 px: it speaks while the box is empty, and sends when it is not |
+| What was said | the person's words in a bubble at the right, at most 70 % wide, 22 px round; his on the page itself, 16/28 px; under them small pictures without words |
+| Night | page `#212121`, side bar `#181818`, box and menus `#303030`, white letters |
+| Day | page and side bar `#fcfcfc`, box white, letters `#0d0d0d`; it follows the desktop |
+
+Not taken: OpenAI's name, logo and drawn pictures. What ChatGPT has no answer
+for (a change to keep, a build that waits for a yes, a slider) is drawn as one
+of its cards. Pages of the window (Settings, Models) are our own and use the
+same parts.
+
+Otherwise the requirement is "nothing between wanting and having", so the
+window is measured by what is NOT there.
 
 | # | Requirement | Number | Measured by |
 |---|---|---|---|
@@ -187,11 +253,15 @@ measured by what is NOT there.
 | W3 | Nothing is cut off at its edge. | the shadow's reach is inside the margin | the same script |
 | W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
 | W5 | A change to the system reads as a sentence. | the sentence, the risk if any and Approve are visible without opening anything; the lines are one tap away | state `07-ready-to-approve`, `08-careful` |
-| W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while away sends one notification | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs` |
+| W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while nobody looks at the window sends one notification, which stays until it is read; in the window it stands above everything else | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs`; state `35-app-choices-and-a-build` |
 | W7 | A click opens Virgil and he stays. | the menu, the panel's star, the sky and the welcome open the app window, which a click elsewhere does not close | `tlonix-guide open` in `server/main.mjs`; `"window"` in `shell/guide-shell.py` |
 | W8 | He goes where he is put. | the quick window moves by dragging Virgil's mark and opens there again; the app window moves and resizes like any other | `startSystemMove` in `shell/guide-shell.py`; `moved` in `shell/kwin-guide.js` |
 | W9 | Anything a chat takes, he takes. | pictures, screenshots (paste or drop) and text files go with the words to whichever model answers | chatkit's `attach` in `ui/main.tsx`; `server/model/attachments.mjs`; `test/attachments.test.mjs` |
-| W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get | `need` in `apps.json`; `withChoices` in `server/apps.mjs`; `test/agent.test.mjs` |
+| W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get; under an answer stand the apps it names | `need` in `apps.json`; `withChoices` and `choicesUnder` in `server/apps.mjs`; `test/agent.test.mjs`, `test/models.test.mjs` |
+| W11 | A model is chosen with its price and its reach in view. | each row: what it costs, where the words go, whether it is in use; a model for this computer only with numbers measured by `scripts/measure-model.mjs` | states `32` to `34a`; `test/models.test.mjs` |
+| W12 | Fetching a key does not lose the form. | a key is entered in the app window, which stays when the browser comes to the front | `stay` in `ui/main.tsx` |
+| W13 | As an app he reads like a chat. | one column; pages, search and earlier chats in a side bar that folds away; what waits for a yes stands under the words it belongs to; the question stays at the top while the answer grows | states `20` to `35`; `31c-app-long-chat` |
+| W14 | Nobody gets lost in the settings. | eight doors; every setting behind exactly one; the way back is always in view; every page can be asked, and the answer comes without leaving it | `areas` in `catalogue.json`; `test/settings.test.mjs`; states `36` to `36h` |
 
 **Two shapes, one window program.** Meta+Space opens the quick window:
 frameless, as tall as what it shows (W1, W2), gone on Escape or when focus
@@ -199,7 +269,9 @@ goes elsewhere, as a menu would be. A click (the "Virgil" entry in the menu,
 the star in the panel, "Open Virgil" on the sky) opens Virgil as an app: a
 normal window with the desktop's frame, in the task bar, moved and resized
 like any other, open until closed. The quick window's arrow button turns it
-into the app window. Before W7, a panel click opened the quick window and the
+into the app window. The app window shows one thing at a time, the
+conversation or a page (`ui/rail.tsx`), and never two halves: the second half
+mostly showed Worlds nobody had asked for, and took the room of the words. Before W7, a panel click opened the quick window and the
 panel kept the focus, so it vanished at once; the quick window now also
 ignores losing focus in the moments after it opens and while a file is being
 picked.
@@ -210,6 +282,21 @@ a second copy of Chromium and Node (about 200 MB), a second runtime to keep
 patched, and nothing Virgil needs: the page, the microphone, files, a frame,
 a task-bar entry and a web-app window are all there already. KDE's own window
 manager places it (`shell/kwin-guide.js`).
+
+**Settings** (`ui/settings.tsx`, asked for by the owner on 24 December 2026).
+Saying a wish stays the short way; the page is for whoever does not know the
+word, or wants to look around. Eight doors (`areas` in `catalogue.json`), most
+of them saying what is set now, and behind them the same live controls as everywhere,
+the pages that belong there (Worlds, Models, Keys) and the door to the page of
+KDE's System Settings. Virgil's line stays at the foot: typing finds a
+setting, one of Virgil's or a page of KDE's (`server/pages.mjs`), and Enter
+asks. A name alone opens its place, a wish ("bluetooth off")
+is done, a question is answered. The answer, and anything that waits for a yes,
+stands above the line, and the page stays where it is. With
+the question goes what the page shows (`server/where.mjs`), so "is this too
+bright?" needs no explaining; the names of networks and devices do not go.
+"This computer" and "Privacy" say facts (`server/computer.mjs`), and only what
+is so on the day.
 
 Deleted from the window: the tabs, the list of every setting, the welcome
 card, the controls that were always on show, the model badge, and, while idle,
@@ -233,14 +320,26 @@ install and nothing is installed before "Do it". Until one everyday app is
 here Virgil offers the shelf himself, once. Where the program is not made by
 the service it opens (WhatsApp), its line says so.
 
+**Models** (`ui/models.tsx`): one page for what thinks and what hears, in
+the order of how far the words travel: this computer, your Claude, a company
+you have a key for. It is reached from the side bar, from the model's name in
+the app window and by the word "models". A model on this computer works like
+the ones that hear: Get, progress, Stop, Use, Remove, no password. It is the
+person's own (`~/.local/share/tlonix-guide/thinking`), and if it fails nothing
+is asked online in its place. The model the system runs for everyone
+(`tlonix.ai.local`) is part of "What this computer was set up with". A saved
+key is checked again by the service, with the model, and an empty field means
+the key that is there. The comparison is OpenRouter's public list: prices are
+theirs, and what the list does not say is not shown.
+
 **The settings finder stays ours** (`shared/match.mjs`). `@bitbaum/searchkit`
 finds names with typos; this also reads which way a phrase wants a setting to
 move, in five languages, and gives the score that decides whether a model is
 asked at all. Forty assertions depend on that score. It is not a search box.
 
-**One brand, checked.** The window's colours and `distro/pkgs/desktop/shared/
-Brand.qml` (the locked screen and the login) are compared with the website's
-in `test/agent.test.mjs`; the three cannot drift apart again.
+**One brand, checked.** `distro/pkgs/desktop/shared/Brand.qml` (the locked
+screen and the login) is compared with the website's colours in
+`test/agent.test.mjs`. Virgil's window is not: it keeps to ChatGPT's.
 
 **The brief** (the house design process, step 1):
 
@@ -248,12 +347,11 @@ in `test/agent.test.mjs`; the three cannot drift apart again.
   something else, who wants a thing changed or explained and may not know a
   single technical word.
 - The one feeling: calm.
-- Direction: house. Tlonix's night ground, its mark, one gold accent, a
-  serif for what is said to the person.
+- Direction: ChatGPT's (above). Until 28 December 2026 it was "house", with a
+  gold accent and a serif, and the owner found it ugly.
 - The hero: the line; and when there is a decision, its sentence.
 - Left out: file paths and build output (one tap away, never in the way),
-  the name of the model, boxes inside the box, a gold button that is not
-  the decision.
+  boxes inside the box.
 
 **Words.** A person never has to know what a build, a configuration or a
 generation is. The window says "Getting it ready", "Ready. Nothing has

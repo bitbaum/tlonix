@@ -32,14 +32,20 @@ let
 
   # A machine as the installer leaves it (installed.nix). The stick carries
   # it, and what its parts are built from (live.nix).
-  installed =
+  machine =
+    extra:
     (nixpkgs.lib.nixosSystem {
       inherit system;
       modules = [
         self.nixosModules.tlonix
         ./installed.nix
+        extra
       ];
     }).config;
+  installed = machine { };
+  # Installed from the menu's line with the newest Linux: this line is what
+  # NixOS's job adds to configuration.nix then.
+  installedNewest = machine { boot.kernelPackages = pkgs.linuxPackages_latest; };
 
   # The image as a NixOS system; `extra` is for the tests, which add the
   # test driver's back door and pack the stick faster.
@@ -53,6 +59,7 @@ let
           nixpkgs
           installer
           installed
+          installedNewest
           art
           ;
       };
@@ -62,8 +69,13 @@ let
         extra
       ];
     };
+
+  # The same image packed in one minute instead of eighteen, and a tenth
+  # larger: for the checks of a change. What is released is never this one.
+  quick.isoImage.squashfsCompression = "zstd -Xcompression-level 3";
 in
 {
-  inherit installer live;
+  inherit installer live quick;
   iso = (live { }).config.system.build.isoImage;
+  isoQuick = (live quick).config.system.build.isoImage;
 }

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>快速上手 · Tlonix</title>
+<meta name="description" content="五步上手 Tlonix：下载预览版镜像，从 U 盘试用，安装，用 Virgil 做第一次改动，再退回。预览版，目前只在虚拟机中测试过。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="快速上手 · Tlonix">
+<meta property="og:description" content="五步上手 Tlonix：下载预览版镜像，从 U 盘试用，安装，用 Virgil 做第一次改动，再退回。预览版，目前只在虚拟机中测试过。">
+<meta property="og:url" content="https://tlonix.com/zh/start.html">
+<link rel="canonical" href="https://tlonix.com/zh/start.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/start.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/start.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/start.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/start.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/start.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来方向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>快速上手</span><span class="sep" aria-hidden="true"></span><span class="st st-dev">预览版</span></p>
+    <h1 id="page-title">从下载到第一次改动，<em>再退回来。</em></h1>
+    <p class="lede">五个简短步骤。<span data-os></span> 尚处早期：安装镜像是预览版，目前只在虚拟机中测试过，尚未在真实电脑上测试。这里的任何步骤都不需要账号或邮箱。</p>
+  </div>
+</section>
+
+<section id="steps" aria-labelledby="steps-title" data-index="五个步骤">
+  <div class="wrap">
+    <h2 class="sr" id="steps-title">五个步骤</h2>
+    <div class="prose">
+
+      <h3 id="download"><span class="n">1</span> 下载</h3>
+      <p>获取预览版镜像 <span data-os></span> 0.3.0-preview（4.8 GB）。需要一台以 UEFI 启动的 64 位（x86-64）电脑，并关闭 Secure Boot。</p>
+      <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">下载 Tlonix 0.3.0-preview ISO</a> <a class="btn" href="zh/install.html">Windows、Mac、Linux 或 NixOS 的步骤</a></div>
+      <p>写入 U 盘之前先校验下载文件。它的 SHA-256 是：</p>
+      <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627</code></pre></div>
+      <p>在 Linux 或 Mac 上，<code>sha256sum</code> 或 <code>shasum -a 256</code> 会打印你文件的指纹；在 Windows 上用 <code>Get-FileHash</code>。它应与上面那行一致。<a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256">校验和文件</a>。</p>
+
+      <h3 id="try"><span class="n">2</span> 先试用</h3>
+      <p>把镜像写入 8 GB 或更大的 U 盘，然后从 U 盘启动电脑。<span data-os></span> 从 U 盘在内存中运行。你电脑上的任何东西都不会改变：拔掉 U 盘，重启，原来的系统一如从前。四处看看，打开菜单，试试天空。</p>
+
+      <h3 id="install"><span class="n">3</span> 安装</h3>
+      <p>如果喜欢，从试用桌面启动安装程序。它会问几个问题，然后安装 <span data-os></span>，默认启用全盘加密。<b>安装会覆盖你所选磁盘上的内容</b>，所以请先备份想保留的东西，或装在一台备用电脑上。已经在用 NixOS？你也可以用<a href="zh/install.html#nixos">三行</a>添加 <span data-os></span>。</p>
+
+      <h3 id="virgil"><span class="n">4</span> 用 Virgil 做第一次改动</h3>
+      <p>按 <kbd>Meta</kbd>+<kbd>Space</kbd>。向导 Virgil 打开。说出或输入你想要什么，例如“文字大一点”或“更暖的傍晚”。桌面在你眼前改变，一张卡片询问<b>保留</b>还是<b>撤销</b>。“保留”把改动写下来；“撤销”让一切恢复原样。对整个系统的改动会先构建，并要求输入你的密码。<a href="zh/guide.html">进一步了解 Virgil</a>。</p>
+
+      <h3 id="rollback"><span class="n">5</span> 退回</h3>
+      <p>每次重建系统都会生成一个新世代，较早的保留下来。如果改动后有问题，退回一个世代：</p>
+      <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+      <p>或在电脑启动时从启动菜单选择较早的世代。回滚恢复的是系统，不是你自己的文件。<a href="zh/install.html#undo">进一步了解撤销</a>。</p>
+
+    </div>
+    <div class="cta"><a class="btn primary" href="zh/install.html">详细安装说明</a> <a class="btn" href="zh/manual.html">手册</a> <a class="btn quiet" href="zh/contribute.html">告诉我们哪里出了问题</a></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

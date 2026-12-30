@@ -1,0 +1,79 @@
+{
+  "id": "account-screens",
+  "at": "2026-12-23T23:55:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your account on the website is four plain screens",
+      "body": [
+        "<p>The account on tlonix.com was one long page, and parts of it were not true. It offered backups and favourite Worlds that nothing read, and it printed a setting for your own model that the system does not have, so a computer given those lines would not build.</p>",
+        "<p>Now there are four screens: You, Machine, Models and Account. On a phone they sit in a bar at the bottom, as in an app. Machine and Models need no account. Machine writes only lines the system has, and only the ones you chose, and a test now fails if the website ever prints a setting the system lacks.</p>",
+        "<p>Models now says where your key goes. It is kept in your browser, and with each question it passes through our server to the provider, which keeps no copy. The old page said it went directly, and that was wrong.</p>"
+      ]
+    },
+    "de": {
+      "title": "Dein Konto auf der Website sind vier einfache Ansichten",
+      "body": [
+        "<p>Das Konto auf tlonix.com war eine lange Seite, und Teile davon stimmten nicht. Es bot Backups und Lieblingswelten an, die nichts las, und es druckte für dein eigenes Modell eine Einstellung, die das System nicht hat; ein Computer mit diesen Zeilen hätte nicht gebaut.</p>",
+        "<p>Jetzt gibt es vier Ansichten: Du, Maschine, Modelle und Konto. Auf dem Telefon liegen sie in einer Leiste unten, wie in einer App. Maschine und Modelle brauchen kein Konto. Maschine schreibt nur Zeilen, die das System hat, und nur die, die du gewählt hast, und ein Test schlägt jetzt fehl, wenn die Website je eine Einstellung druckt, die dem System fehlt.</p>",
+        "<p>Modelle sagt jetzt, wohin dein Schlüssel geht. Er bleibt in deinem Browser, und mit jeder Frage geht er über unseren Server zum Anbieter; der Server behält keine Kopie. Die alte Seite sagte, er gehe direkt, und das war falsch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tu cuenta en la web son cuatro pantallas sencillas",
+      "body": [
+        "<p>La cuenta en tlonix.com era una página larga, y partes de ella no eran verdad. Ofrecía copias de seguridad y Mundos favoritos que nada leía, e imprimía para tu propio modelo un ajuste que el sistema no tiene, así que un ordenador con esas líneas no se habría construido.</p>",
+        "<p>Ahora hay cuatro pantallas: Tú, Máquina, Modelos y Cuenta. En un teléfono están en una barra abajo, como en una aplicación. Máquina y Modelos no necesitan cuenta. Máquina escribe solo líneas que el sistema tiene, y solo las que elegiste, y una prueba falla ahora si la web llega a imprimir un ajuste que al sistema le falta.</p>",
+        "<p>Modelos dice ahora adónde va tu clave. Se guarda en tu navegador, y con cada pregunta pasa por nuestro servidor hasta el proveedor; el servidor no guarda copia. La página antigua decía que iba directamente, y eso era falso.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Votre compte sur le site, ce sont quatre écrans simples",
+      "body": [
+        "<p>Le compte sur tlonix.com était une longue page, et des parties n’étaient pas vraies. Il proposait des sauvegardes et des Mondes favoris que rien ne lisait, et il imprimait pour votre propre modèle un réglage que le système n’a pas : un ordinateur avec ces lignes ne se serait pas construit.</p>",
+        "<p>Il y a maintenant quatre écrans : Vous, Machine, Modèles et Compte. Sur un téléphone, ils sont dans une barre en bas, comme dans une application. Machine et Modèles ne demandent pas de compte. Machine n’écrit que des lignes que le système a, et seulement celles que vous avez choisies, et un test échoue désormais si le site imprime un réglage qui manque au système.</p>",
+        "<p>Modèles dit maintenant où va votre clé. Elle reste dans votre navigateur, et avec chaque question elle passe par notre serveur jusqu’au fournisseur ; le serveur n’en garde aucune copie. L’ancienne page disait qu’elle partait directement, et c’était faux.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Sua conta no site são quatro telas simples",
+      "body": [
+        "<p>A conta em tlonix.com era uma página longa, e partes dela não eram verdade. Oferecia backups e Mundos favoritos que nada lia, e imprimia para o seu próprio modelo um ajuste que o sistema não tem; um computador com aquelas linhas não teria sido construído.</p>",
+        "<p>Agora há quatro telas: Você, Máquina, Modelos e Conta. No telefone elas ficam numa barra embaixo, como num aplicativo. Máquina e Modelos não precisam de conta. Máquina escreve só linhas que o sistema tem, e só as que você escolheu, e um teste agora falha se o site imprimir um ajuste que falta ao sistema.</p>",
+        "<p>Modelos agora diz para onde vai a sua chave. Ela fica no seu navegador, e a cada pergunta passa pelo nosso servidor até o provedor; o servidor não guarda cópia. A página antiga dizia que ia direto, e isso estava errado.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Ваша учётная запись на сайте — это четыре простых экрана",
+      "body": [
+        "<p>Учётная запись на tlonix.com была одной длинной страницей, и кое-что на ней не соответствовало действительности. Она предлагала резервные копии и любимые Миры, которые ничто не читало, и печатала настройку для своей модели, которой в системе нет, так что компьютер с этими строками не собрался бы.</p>",
+        "<p>Теперь экранов четыре: «Вы», «Машина», «Модели» и «Учётная запись». На телефоне они расположены в панели внизу, как в приложении. «Машине» и «Моделям» учётная запись не нужна. «Машина» пишет только те строки, что есть в системе, и только выбранные вами, и тест теперь падает, если сайт напечатает настройку, которой в системе нет.</p>",
+        "<p>«Модели» теперь говорят, куда уходит ваш ключ. Он хранится в вашем браузере и с каждым вопросом проходит через наш сервер к поставщику; копии сервер не сохраняет. На старой странице говорилось, что ключ уходит напрямую, и это было неверно.</p>"
+      ]
+    },
+    "ja": {
+      "title": "ウェブサイトのアカウントは、4つのシンプルな画面に",
+      "body": [
+        "<p>tlonix.comのアカウントは1つの長いページで、一部は事実と違っていました。何も読み込まないバックアップやお気に入りのワールドを提示し、システムにない独自モデル用の設定を出力していたため、その行を入れたコンピューターはビルドできませんでした。</p>",
+        "<p>現在は、You、Machine、Models、Accountの4画面です。スマートフォンでは、アプリのように下部のバーに並びます。MachineとModelsはアカウント不要です。Machineは、システムにあり、かつ自分で選んだ行だけを出力します。ウェブサイトがシステムにない設定を出力すると、テストが失敗するようになりました。</p>",
+        "<p>Modelsには、鍵がどこへ行くかが表示されるようになりました。鍵はブラウザーに保存され、質問のたびに私たちのサーバーを経由して提供者に送られます。サーバーは控えを残しません。以前のページには直接送られると書いていましたが、誤りでした。</p>"
+      ]
+    },
+    "zh": {
+      "title": "网站上的账户页现在是四个简洁的界面",
+      "body": [
+        "<p>tlonix.com 上的账户原本是一个很长的页面，其中有些内容并不属实。它提供备份和收藏的世界，却没有任何程序读取它们；它还打印出一项系统并不存在的自带模型设置，照这些行配置的电脑根本无法构建。</p>",
+        "<p>现在有四个界面：你、机器、模型和账户。在手机上它们位于底部栏，像应用一样。“机器”和“模型”无需账户。“机器”只写系统确实具有且你选中的行，现在一旦网站打印出系统没有的设置，就有测试会失败。</p>",
+        "<p>“模型”现在说明你的密钥去向何处。它保存在你的浏览器中，每次提问时经由我们的服务器传给提供商，服务器不留副本。旧页面说它是直接发送的，那是错的。</p>"
+      ]
+    },
+    "ko": {
+      "title": "웹사이트의 계정이 간단한 네 화면이 되었습니다",
+      "body": [
+        "<p>tlonix.com의 계정은 긴 페이지 하나였고, 일부는 사실이 아니었습니다. 아무것도 읽지 않는 백업과 즐겨찾는 월드를 제공했고, 시스템에 없는 자체 모델용 설정을 출력해, 그 줄을 넣은 컴퓨터는 빌드되지 않았습니다.</p>",
+        "<p>이제 화면은 네 개입니다. 나, 컴퓨터, 모델, 계정입니다. 휴대전화에서는 앱처럼 아래쪽 바에 있습니다. 컴퓨터와 모델에는 계정이 필요 없습니다. 컴퓨터 화면은 시스템에 있는 줄만, 그리고 당신이 고른 것만 작성하며, 웹사이트가 시스템에 없는 설정을 출력하면 이제 테스트가 실패합니다.</p>",
+        "<p>모델 화면은 이제 키가 어디로 가는지 알려 줍니다. 키는 브라우저에 보관되며, 질문할 때마다 우리 서버를 거쳐 제공 업체로 전달되고, 서버는 사본을 남기지 않습니다. 이전 페이지는 직접 전달된다고 했는데, 그것은 틀렸습니다.</p>"
+      ]
+    }
+  }
+}

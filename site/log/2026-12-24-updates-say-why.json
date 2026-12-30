@@ -1,0 +1,79 @@
+{
+  "id": "updates-say-why",
+  "at": "2026-12-24T09:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "When an update does not go through, the computer says why",
+      "body": [
+        "<p>Tlonix updates itself in the background. If that has not worked for a day, you are told once, and <code>tlonix status</code> gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.</p>",
+        "<p>On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.</p>",
+        "<p><code>tlonix doctor</code> names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Wenn ein Update nicht klappt, sagt der Computer, warum",
+      "body": [
+        "<p>Tlonix aktualisiert sich im Hintergrund. Hat das einen Tag lang nicht geklappt, erfährst du es einmal, und <code>tlonix status</code> nennt den Grund in einfachen Worten: kein Netz, zu wenig Platz, ein Laptop im Akkubetrieb, eine App, die es in NixOS nicht mehr gibt. Eine solche App wird ausgelassen und genannt, und der Rest geht weiter.</p>",
+        "<p>Auf Computern, die mit systemd-boot starten, wird eine neue Version, die es in drei Starts nicht bis zur Anmeldung schafft, beiseitegelegt, und die vorige läuft wieder. Alte Versionen werden einmal in der Woche aufgeräumt; die neuesten drei und alles, was jünger als zwei Wochen ist, bleiben.</p>",
+        "<p><code>tlonix doctor</code> nennt deine Grafikkarte und ihren Treiber. Ist die einzige Grafikkarte eine, die NVIDIAs Treiber noch unterstützen, druckt es die Zeilen, die NVIDIAs eigenen Treiber einschalten. Auf einer echten Karte haben wir diesen Treiber noch nicht ausprobiert.</p>"
+      ]
+    },
+    "es": {
+      "title": "Cuando una actualización no sale bien, el ordenador dice por qué",
+      "body": [
+        "<p>Tlonix se actualiza solo, en segundo plano. Si durante un día no lo consigue, te lo dice una vez, y <code>tlonix status</code> da el motivo en palabras sencillas: sin red, poco espacio, un portátil con batería, una aplicación que NixOS ya no tiene. Esa aplicación se deja fuera y se nombra, y lo demás sigue adelante.</p>",
+        "<p>En los ordenadores que arrancan con systemd-boot, una versión nueva que en tres arranques no llega al inicio de sesión se aparta, y vuelve la anterior. Las versiones viejas se limpian una vez por semana; quedan las tres más nuevas y todo lo que tenga menos de dos semanas.</p>",
+        "<p><code>tlonix doctor</code> nombra tu tarjeta gráfica y su controlador. Si la única tarjeta es una que los controladores de NVIDIA todavía admiten, imprime las líneas que activan el controlador propio de NVIDIA. Aún no hemos probado ese controlador en una tarjeta real.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Quand une mise à jour échoue, l’ordinateur dit pourquoi",
+      "body": [
+        "<p>Tlonix se met à jour en arrière-plan. Si cela échoue pendant une journée, vous l’apprenez une fois, et <code>tlonix status</code> donne la raison en mots simples : pas de réseau, pas assez de place, un portable sur batterie, une application que NixOS n’a plus. Cette application est laissée de côté et nommée, et le reste continue.</p>",
+        "<p>Sur les ordinateurs qui démarrent avec systemd-boot, une nouvelle version qui n’atteint pas l’écran de connexion en trois démarrages est mise de côté, et la précédente revient. Les anciennes versions sont nettoyées une fois par semaine ; les trois plus récentes, et tout ce qui a moins de deux semaines, restent.</p>",
+        "<p><code>tlonix doctor</code> nomme votre carte graphique et son pilote. Si la seule carte est de celles que les pilotes de NVIDIA prennent encore en charge, il affiche les lignes qui activent le pilote de NVIDIA. Nous n’avons pas encore essayé ce pilote sur une vraie carte.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Quando uma atualização não dá certo, o computador diz por quê",
+      "body": [
+        "<p>O Tlonix se atualiza sozinho, em segundo plano. Se isso falhar por um dia, você fica sabendo uma vez, e <code>tlonix status</code> dá o motivo em palavras simples: sem rede, pouco espaço, um notebook na bateria, um aplicativo que o NixOS não tem mais. Esse aplicativo fica de fora e é citado, e o resto segue.</p>",
+        "<p>Em computadores que iniciam com systemd-boot, uma versão nova que não chega à tela de entrada em três inícios é posta de lado, e a anterior volta. Versões antigas são limpas uma vez por semana; ficam as três mais novas e tudo o que tem menos de duas semanas.</p>",
+        "<p><code>tlonix doctor</code> diz qual é a sua placa de vídeo e o driver dela. Se a única placa é uma que os drivers da NVIDIA ainda aceitam, ele mostra as linhas que ligam o driver próprio da NVIDIA. Ainda não testamos esse driver em uma placa real.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Когда обновление не проходит, компьютер говорит почему",
+      "body": [
+        "<p>Tlonix обновляется сам в фоне. Если это не получалось целый день, вам сообщают об этом один раз, а <code>tlonix status</code> простыми словами называет причину: нет сети, не хватает места, ноутбук на батарее, приложения больше нет в NixOS. Исчезнувшее приложение пропускается и называется, а всё остальное идёт дальше.</p>",
+        "<p>На компьютерах, загружающихся через systemd-boot, новая версия, не дошедшая до экрана входа за три запуска, откладывается, и снова работает предыдущая. Старые версии удаляются раз в неделю; три самые новые и всё моложе двух недель остаётся.</p>",
+        "<p><code>tlonix doctor</code> называет вашу видеокарту и её драйвер. Для компьютера, где единственная видеокарта — та, что всё ещё поддерживается драйверами NVIDIA, он печатает строки, включающие собственный драйвер NVIDIA. На настоящей карте мы этот драйвер ещё не пробовали.</p>"
+      ]
+    },
+    "ja": {
+      "title": "更新が通らないとき、コンピューターが理由を伝えます",
+      "body": [
+        "<p>Tlonixはバックグラウンドで自身を更新します。1日うまくいかなければ一度だけ知らせ、<code>tlonix status</code>が理由を平易な言葉で示します。ネットワークがない、空き容量が足りない、ノートパソコンがバッテリー駆動、NixOSからなくなったアプリがある、などです。なくなったアプリは外して名前を挙げ、残りはそのまま進みます。</p>",
+        "<p>systemd-bootで起動するコンピューターでは、3回起動してもログイン画面に到達しない新バージョンは外し、前のバージョンが再び動きます。古いバージョンは週に一度整理し、新しい3つと、2週間以内のものはすべて残します。</p>",
+        "<p><code>tlonix doctor</code>は、グラフィックスカードとそのドライバーの名前を示します。NVIDIAのドライバーが今も対応するカードが唯一のグラフィックスカードであるコンピューターには、NVIDIA自身のドライバーを有効にする行を表示します。そのドライバーは実物のカードではまだ試していません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "更新没成功时，电脑会说明原因",
+      "body": [
+        "<p>Tlonix 在后台自行更新。如果一天没成功，会告诉你一次，<code>tlonix status</code> 用直白的话给出原因：没有网络、空间不足、笔记本在用电池、某个应用 NixOS 已不再提供。消失的应用会被略过并列出名称，其余照常进行。</p>",
+        "<p>在用 systemd-boot 启动的电脑上，新版本若三次启动都没到达登录界面，就会被搁置，之前的版本重新运行。旧版本每周清理一次；最新的三个以及不满两周的全部保留。</p>",
+        "<p><code>tlonix doctor</code> 列出你的显卡及其驱动。如果电脑唯一的显卡是 NVIDIA 驱动仍支持的型号，它会打印启用 NVIDIA 官方驱动的配置行。我们尚未在真实显卡上试过该驱动。</p>"
+      ]
+    },
+    "ko": {
+      "title": "업데이트가 안 되면 컴퓨터가 이유를 알려 줍니다",
+      "body": [
+        "<p>Tlonix는 백그라운드에서 스스로 업데이트합니다. 하루 동안 되지 않으면 한 번 알려 주며, <code>tlonix status</code>가 쉬운 말로 이유를 알려 줍니다. 네트워크 없음, 공간 부족, 배터리로 작동 중인 노트북, NixOS에 더는 없는 앱입니다. 사라진 앱은 빼고 이름을 알려 주며, 나머지는 계속 진행합니다.</p>",
+        "<p>systemd-boot로 시작하는 컴퓨터에서는, 세 번 시작하는 동안 로그인 화면에 이르지 못한 새 버전은 제쳐 두고 이전 버전이 다시 실행됩니다. 오래된 버전은 일주일에 한 번 정리하며, 최신 세 개와 2주가 안 된 것은 모두 남습니다.</p>",
+        "<p><code>tlonix doctor</code>는 그래픽 카드와 드라이버를 알려 줍니다. 그래픽 카드가 NVIDIA 드라이버가 아직 지원하는 것 하나뿐인 컴퓨터에는 NVIDIA 자체 드라이버를 켜는 줄을 출력합니다. 그 드라이버를 실제 카드에서 시험해 보지는 않았습니다.</p>"
+      ]
+    }
+  }
+}

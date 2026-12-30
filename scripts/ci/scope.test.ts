@@ -20,14 +20,17 @@ function parts(...files: string[]) {
 
 describe("what a change needs checked", () => {
   it("runs only what the files touch", () => {
-    expect(parts("site/log.html", "docs/install.md")).toEqual(["site"]);
+    expect(parts("site/log.html", "docs/install.md")).toEqual(["site", "deploy"]);
     expect(parts("guide/server/main.mjs")).toEqual(["distro", "guide"]);
     expect(parts("distro/tests/desktop.nix")).toEqual(["distro", "guide"]);
-    expect(parts("distro/modules/tlonix.nix")).toEqual(["distro", "guide", "image"]);
-    expect(parts("site/worlds/registry.json")).toEqual(["site", "guide"]);
-    expect(parts("site/js/music-mix.js")).toEqual(["site", "distro"]);
-    expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site"]);
-    expect(parts("pnpm-lock.yaml")).toEqual(["site", "audit"]);
+    // The site prints the system's options, so its tests read that file.
+    expect(parts("distro/modules/tlonix.nix")).toEqual(["site", "distro", "guide", "image"]);
+    expect(parts("distro/modules/other.nix")).toEqual(["distro", "guide", "image"]);
+    expect(parts("site/worlds/registry.json")).toEqual(["site", "guide", "deploy"]);
+    expect(parts("music/nix/player.json")).toEqual(["distro"]);
+    expect(parts("site/js/music.js", "lib/package.json.ts")).toEqual(["site", "deploy"]);
+    expect(parts("try/page.html")).toEqual(["try"]);
+    expect(parts("pnpm-lock.yaml")).toEqual(["site", "deploy", "audit"]);
   });
   it("runs everything when the checks themselves change", () => {
     expect(parts("flake.lock")).toEqual(["site", "distro", "guide", "image", "audit"]);
@@ -70,7 +73,7 @@ describe("whether a merge was tested as its pull request", () => {
   it("skips the long parts only for the very same tree and a whole run", () => {
     expect(tested(whole)).toBe("tested=true");
     expect(tested({ ...whole, "git/commits/head": "tree2" })).toBe("tested=false");
-    // A draft's run is green, but its `complete` was skipped.
+    // A draft's run is green, but it has no `complete`.
     expect(tested({ ...whole, "runs/7/jobs": "0" })).toBe("tested=false");
     expect(tested({ ...whole, "commits/merge/pulls": "" })).toBe("tested=false");
   });

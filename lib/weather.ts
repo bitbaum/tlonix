@@ -7,11 +7,13 @@
  * logged about who asked or where.
  */
 const WEATHER_TTL_MS = 10 * 60 * 1000;
+// While Open-Meteo does not answer, a sky up to two hours old is still a fair one.
+const WEATHER_STALE_MS = 2 * 60 * 60 * 1000;
 const WEATHER_MAX_CELLS = 500;
 const WEATHER_TIMEOUT_MS = 5000;
 // Every cache miss is one call to Open-Meteo's free, rate-limited API. A
 // script walking the grid would otherwise spend it for every visitor; past
-// this many misses a minute, new cells answer 503 until the minute turns.
+// this many misses a minute, new cells have no weather until the minute turns.
 const WEATHER_UPSTREAM_PER_MINUTE = 60;
 const WEATHER_FIELDS = "cloud_cover,precipitation,rain,snowfall,weather_code,visibility,is_day";
 
@@ -82,9 +84,18 @@ export function createWeather({
   }
 
   return async function weatherAt(lat, lon) {
-    const key = `${lat},${lon}`;
-    const hit = cache.get(key);
+    const hit = cache.get(`${lat},${lon}`);
     if (hit && now() - hit.at < WEATHER_TTL_MS) return hit.value;
+    try {
+      return await fresh(lat, lon);
+    } catch (error) {
+      if (hit && now() - hit.at < WEATHER_STALE_MS) return hit.value;
+      throw error;
+    }
+  };
+
+  async function fresh(lat: number, lon: number): Promise<Weather> {
+    const key = `${lat},${lon}`;
     const running = inflight.get(key);
     if (running) return running;
 
@@ -111,7 +122,7 @@ export function createWeather({
       .finally(() => inflight.delete(key));
     inflight.set(key, pending);
     return pending;
-  };
+  }
 }
 
 /** The route, with the lookup passed in so a test can stand in for Open-Meteo. */
@@ -138,9 +149,12 @@ export async function handleWeather(request: Request, weatherAt: WeatherAt): Pro
           ? error.message
           : "unknown";
     console.error("weather unavailable:", reason);
+    // An answer, not an error: the page then shows a sky of its own. A 503 is
+    // an error line in every visitor's browser, and on 2026-12-25 one took a
+    // good version off the site again (the check after a deploy counts them).
     return Response.json(
-      { error: "weather unavailable" },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+      { ...compactWeather(null), error: "weather unavailable" },
+      { headers: { "Cache-Control": "no-store" } },
     );
   }
 }

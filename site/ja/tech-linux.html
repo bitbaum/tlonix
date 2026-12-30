@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>開かれたLinuxコモンズ · Tlonix</title>
+<meta name="description" content="NixOSやDebianからArch、Alpine、Qubesまで、独立したLinuxディストリビューションが、パーソナルコンピューティングを自由で軽く、適応力のあるものに保つ理由。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="開かれたLinuxコモンズ · Tlonix">
+<meta property="og:description" content="NixOSやDebianからArch、Alpine、Qubesまで、独立したLinuxディストリビューションが、パーソナルコンピューティングを自由で軽く、適応力のあるものに保つ理由。">
+<meta property="og:url" content="https://tlonix.com/ja/tech-linux.html">
+<link rel="canonical" href="https://tlonix.com/ja/tech-linux.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/tech-linux.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/tech-linux.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/tech-linux.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/tech-linux.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/tech-linux.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/tech-linux.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/tech-linux.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/tech-linux.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/tech-linux.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/tech-linux.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの方向</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="spine" data-seed="71"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="ja/sovereignty.html">自由の技術</a><span class="sep" aria-hidden="true"></span><span>オペレーティングシステム</span></p>
+    <h1 id="page-title">開かれたLinuxコモンズ。<em>古いノートPCからスーパーコンピュータまで、あらゆるもので動く、誰のものでもない土台。</em></h1>
+    <p class="lede">このサイトのほかのすべての技術（AIエージェント、プライベートメッセンジャー、Bitcoinノード、ロボティクスの仕組み、地域でのものづくり）には、その下に信頼できる土台が必要です。Linuxは、どの企業も政府も所有しない唯一の汎用OSカーネルで、ディストリビューションの多様さがパーソナルコンピューティングを生かし続けています。</p>
+    <div class="cta">
+      <a class="btn primary" href="ja/tech-linux.html#what">入門を読む</a>
+      <button type="button" class="btn" data-ask="Tlonixはなぜ、ArchやUbuntuではなくNixOSとKDE Plasmaを選んだのですか？">Virgilに聞く</button>
+      <a class="btn quiet" href="ja/sovereignty.html">すべての技術</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="これは何か">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">これは何か</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">一つの共有カーネルと、多くの専門的な哲学。</h2>
+    <p class="intro reveal">Linuxは一つの製品ではなく、生きたコモンズです。<a href="https://www.debian.org/">Debian</a>は盤石な長期安定性を重んじ、<a href="https://archlinux.org/">Arch</a>は上級者にすっきりした簡潔さを与え、<a href="https://www.alpinelinux.org/">Alpine</a>はコンテナや組み込み機器向けにシステムを数メガバイトまで削り、<a href="https://www.qubes-os.org/">Qubes OS</a>はハードウェアで強制される仮想マシンの中に作業を隔離します。</p>
+    <p class="intro reveal"><a href="https://nixos.org/">NixOS</a>は構造上の突破口を開きました。OS全体を、テキストファイルの純粋で宣言的な関数として扱います。更新はアトミックで、ライブラリのバージョン衝突はなくなり、以前の起動可能なシステムはすべて、キー一つの距離にあります。</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="なぜ重要か">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">なぜ重要か</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">軽く開かれたOSの設計が、世界中の人の手に届く理由。</h2>
+    <p class="intro reveal">商用OSは、肥大化、強制テレメトリ、人為的なTPMの締め出しによって、まだ十分使えるハードウェアを数年ごとに静かに時代遅れにします。無駄がなく、よく作られたLinuxディストリビューションは、アフリカ、南米、アジア、そしてあらゆる場所で10年前のノートPCに新しい命を吹き込み、本格的なワークステーションとAIの作業台を誰の手にも届くようにします。</p>
+    <p class="intro reveal">同時に、商用の自由も重要です。自由なOSは、どのソフトウェアを使うかについて説教すべきではありません。オープンソースの道具を使っても、有料の商用アプリを使っても、マシンはあなたのものです。</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="私たちの世界では">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Tlonixと私たちのプロジェクトとの関わり</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">Tlonixと私たちのプロジェクトの位置づけ。</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">NixOS + KDE Plasma 6上のTlonix <span class="st st-today">現在動作</span></span><p>Tlonixは、NixOSのアトミックな信頼性に、落ち着いて磨かれたKDE Plasma 6のデスクトップ、Kitty + Zellijのターミナル、4 GBのノートPC向けのLightモード、そして初心者がNixの文法を覚えずに済むようにするVirgilを組み合わせています。</p></article>
+      <article class="sov-card"><span class="sov-k">アプリと乗り換えのガイド <span class="st st-today">現在動作</span></span><p>Photoshop、Office、Ableton、Steam/Proton、開発ツールを扱う、商用かどうかにこだわらない正直なソフトウェアガイドは<a href="ja/apps.html">アプリと乗り換え</a>にあります。</p></article>
+      <article class="sov-card"><span class="sov-k">ハードウェアのガイド <span class="st st-today">現在動作</span></span><p>開かれたノートPC、古いマシン、正直な計測は<a href="ja/hardware.html">ハードウェア</a>にあります。</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="さらに深く">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">一次資料と次の話題</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">原典を読む。<span class="soft">残りの技術も見る。</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://nixos.org/">NixOS — 宣言的で再現可能なLinux</a></li>
+      <li><a href="https://kde.org/plasma-desktop/">KDE Plasma — 柔軟で速いオープンなデスクトップ</a></li>
+      <li><a href="https://www.qubes-os.org/">Qubes OS — 区画化によるセキュリティ</a></li>
+      <li><a href="ja/technology.html#compare">Tlonixをほかのシステムと比較する</a></li>
+      <li><a href="ja/install.html">USBメモリからTlonixを試す</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="ja/tech-money.html">← 健全な通貨と暗号学的プライバシー</a> <a class="btn" href="ja/sovereignty.html">10の技術すべて</a> <a class="btn primary" href="ja/tech-robotics.html">自律ロボティクスとドローン →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

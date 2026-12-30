@@ -1,7 +1,7 @@
 "use client";
 
 import { authLabelsFor, type SignInMethods } from "@bitbaum/accountkit/auth";
-import { AccountPanel, SignInForm } from "@bitbaum/accountkit/auth/react";
+import { AccountPanel, SignInForm, type AccountSection } from "@bitbaum/accountkit/auth/react";
 import { authClient } from "@/lib/auth-client";
 
 /**
@@ -10,7 +10,12 @@ import { authClient } from "@/lib/auth-client";
  * accountkit's `acct-auth-*` classes on the --acct-* variables that
  * app/globals.css maps onto the site's tokens.
  */
-const labels = authLabelsFor("en");
+const words = authLabelsFor("en");
+// Everybody here is the same kind of person, so the line that names a role is left out.
+const labels = {
+  ...words,
+  account: { ...words.account, roles: { ...words.account.roles, customer: "", user: "" } },
+};
 
 export function PortalSignIn({
   methods,
@@ -32,6 +37,8 @@ export function PortalSignIn({
       // Passwordless: the link is the sign-up, so the form shows no sign-up link.
       signUpLink={null}
       initialError={initialError}
+      // Only the ways that work: no list of ones that are "not connected yet".
+      moreWays={false}
     />
   );
 }
@@ -40,7 +47,12 @@ export function PortalAccountPanel({
   methods,
   user,
   linked,
+  path,
+  sections,
 }: {
+  /** The page this stands on: where a way in that leaves it comes back to. */
+  path: string;
+  sections: AccountSection[];
   methods: SignInMethods;
   user: {
     name: string;
@@ -48,6 +60,7 @@ export function PortalAccountPanel({
     emailVerified: boolean;
     role: string;
     twoFactorEnabled: boolean;
+    image: string | null;
   };
   linked: string[];
 }) {
@@ -59,11 +72,14 @@ export function PortalAccountPanel({
       locale="en"
       user={user}
       linked={linked}
-      accountPath="/me"
+      accountPath={path}
+      sections={sections}
+      // One person, one way in, and it is said which: nobody has to add a second provider.
+      linking={false}
+      signInPath="/sign-in"
       homePath="/"
       deletedPath="/sign-in?deleted=1"
-      // The name is edited in the profile above, so one person has one name.
-      ownProfile
+      picture
     />
   );
 }

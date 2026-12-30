@@ -66,6 +66,21 @@
             # Virgil leaves the computer.
             # tlonix.ai.local.enable = true;
 
+            # Containers, without root: docker, docker compose, podman.
+            # tlonix.containers.enable = true;
+
+            # An NVIDIA card: "tlonix doctor" says whether you need these two
+            # lines, and which. The driver is not free software; the second
+            # line is your yes to NVIDIA's licence.
+            # tlonix.graphics.nvidia = "current";
+            # nixpkgs.config.allowUnfreePackages = [ "nvidia-x11" "nvidia-settings" ];
+
+            # Loki's part, asleep: nothing of it runs and nothing is sent
+            # until you say yes ("connect this computer to my Loki", to
+            # Virgil). Then you can send this computer work from anywhere.
+            # Without this line it is not on the computer at all (200 MB).
+            tlonix.loki.enable = true;
+
             # Virgil, the guide on Meta+Space. This line removes him.
             # tlonix.guide.enable = false;
           }

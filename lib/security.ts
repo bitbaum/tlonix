@@ -38,9 +38,12 @@ function headers(frameAncestors: FrameAncestors): Header[] {
       key: "Permissions-Policy",
       // microphone=(self): the Ask panel's composer has a microphone (the
       // fleet's chat standard), and a frame may only use what its page may.
+      // geolocation=(self): "Use my location" in the site's place chooser. The
+      // browser still asks the visitor each time; with () it refused without
+      // asking, so the button never worked for anybody (until 2026-12-25).
       // Everything else stays off for every frame.
       value:
-        "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
+        "camera=(), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
     },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     { key: "Cross-Origin-Resource-Policy", value: "same-origin" },

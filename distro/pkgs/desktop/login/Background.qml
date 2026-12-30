@@ -25,5 +25,9 @@ FocusScope {
         lat: given ? @latitude@ : place.latitude
         lon: given ? @longitude@ : place.longitude
         weather: false
+        // Named, not measured: a login is over before the measuring is, and it
+        // would be done again at every one. The World stands, its sky moves;
+        // with no graphics card, nothing does.
+        look: software ? "still" : "calm"
     }
 }

@@ -127,20 +127,31 @@
   // The frame is the control's exact size while closed, so the header lays out
   // as if it were a button. Opened, it grows down and towards the start from
   // the control's corner, so the control does not move and the panel has room.
+  // On a phone the language and the menu button stand after the control, so
+  // there it grows past the corner too, as far as the screen goes, and the page
+  // in it leaves the same room at its end: the control stays under the finger.
   function fit() {
     if (!frame || !slot) return;
     if (!open) {
       frame.style.width = "";
       frame.style.height = "";
+      endRoom(0);
       slot.style.width = closedSize.width + "px";
       slot.style.height = closedSize.height + "px";
       return;
     }
     var rect = slot.getBoundingClientRect();
-    var width = Math.min(320, rect.right - 8);
+    var phone = window.innerWidth < 480;
+    var width = phone ? window.innerWidth - 16 : Math.min(320, rect.right - 8);
     var height = Math.max(closedSize.height, Math.min(520, window.innerHeight - rect.top - 8));
     frame.style.width = Math.max(width, closedSize.width) + "px";
     frame.style.height = height + "px";
+    endRoom(phone ? Math.max(0, window.innerWidth - 8 - rect.right) : 0);
+  }
+  function endRoom(px) {
+    frame.style.insetInlineEnd = px ? -px + "px" : "";
+    var body = frame.contentDocument && frame.contentDocument.body;
+    if (body) body.style.paddingInlineEnd = px ? px + "px" : "";
   }
 
   function mountMenu(summary) {

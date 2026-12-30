@@ -11,7 +11,9 @@ export function defaultPortalDeps(): PortalDeps {
     open: portalOpen(),
     session: async (request) => {
       const session = await sessionFor(request.headers);
-      return session ? { id: session.user.id, name: session.user.name ?? "" } : null;
+      if (!session) return null;
+      const { id, name, image } = session.user;
+      return { id, name: name ?? "", image: image ?? null };
     },
     setName: async (request, name) => {
       try {

@@ -14,9 +14,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&
 const LANG = document.documentElement.lang || "en";
 const t = langkit.createFormatter({ locale: LANG, messages: self.MSG });
 
-// music.html is an app, not a page of the site: <html data-app> has no header, menu, footer or Ask, and is entered and
-// left by a whole load. The desktop runs the same page in a window of its own (bitbaum/tlonix, music/).
-const APP = document.documentElement.dataset.app != null;
+// A page the server renders (signing in, a person's own screens; components/site-frame.tsx): the same header and footer,
+// but its <main> is not swapped for a file's, and it has no translated files to switch to yet.
+const OWN = document.documentElement.dataset.own != null;
 
 const REPO = "https://github.com/bitbaum/tlonix";
 // Loki's feedback widget, off until a token is set here. Turning it on is the site's one request to another
@@ -38,6 +38,9 @@ function onPage(fn) {
 // The menu: three groups, each item a page, a line, and a small drawn sign.
 const GLYPH = {
   worlds: '<circle cx="10" cy="10" r="6.5"/><path d="M3.5 11.5c3-1.6 10-1.6 13 0"/>',
+  sky: '<circle cx="10" cy="11.5" r="3"/><path d="M2.5 15.5h15M10 3.5v2.5M4.3 6l1.7 1.7M15.7 6 14 7.7"/>',
+  ahead: '<path d="M4 16 16 4M8.5 4H16v7.5"/>',
+  books: '<path d="M4 3.5h3.5v13H4zM7.5 3.5H11v13H7.5zM11.8 4.6l3-.8 3 12-3 .8z"/>',
   guide: '<path d="M10 3.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5 3.6-.6 5.9-2.9 6.5-6.5z"/>',
   hardware: '<rect x="5" y="5" width="10" height="10" rx="1.5"/><path d="M8 2.5v2.5M12 2.5v2.5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/>',
   orbis: '<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5c-2.6 2.2-2.6 10.8 0 13M10 3.5c2.6 2.2 2.6 10.8 0 13M3.5 10h13"/>',
@@ -49,6 +52,7 @@ const GLYPH = {
   road: '<path d="M4 17c0-5 12-3 12-8 0-3-3-5.5-6-5.5"/><circle cx="10" cy="3.5" r="1"/>',
   hand: '<path d="M10 4v12M4 10h12"/>',
   log: '<path d="M4 4.5h12M4 8.5h12M4 12.5h8M4 16.5h5"/>',
+  frontier: '<path d="M3 16.5h14M5 16.5c0-6 3-10 7-12M9 16.5c0-4 2-7 5-8.5M13 16.5c0-2 1-3.5 3-4.5"/>',
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
   spiral: '<circle cx="10" cy="10" r="6.5"/><circle cx="11.4" cy="9.3" r="4.3"/><circle cx="12.3" cy="9.4" r="2.2"/>',
   music: '<path d="M8.5 15V5.5l8-1.5V13.5"/><circle cx="6.5" cy="15" r="2"/><circle cx="14.5" cy="13.5" r="2"/>',
@@ -57,9 +61,9 @@ const GLYPH = {
 };
 const MENU = [
   { name: t("See it"), items: [
-    { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "worlds" },
+    { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "sky" },
     { href: "worlds.html", label: t("Worlds"), line: t("A description becomes a place, one a day"), g: "worlds" },
-    { href: "music.html", label: t("Music"), line: t("Free recordings to work to, on @bitbaum/soundkit"), g: "music" },
+    { href: "music.html", label: t("Music"), line: t("Klangy: say what you feel, hear it, mix it, change it"), g: "music" },
     { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
   ] },
   { name: t("Use it"), items: [
@@ -74,9 +78,10 @@ const MENU = [
     { href: "mission.html", label: t("Mission and roadmap"), line: t("Why, in what order, what comes next"), g: "mission" },
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
     { href: "sovereignty.html", label: t("Technologies of freedom"), line: t("Data resilience, open AI, private networks, robotics and energy"), g: "shield" },
-    { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
+    { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "ahead" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
-    { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },
+    { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "books" },
+    { href: "frontier.html", label: t("Frontier"), line: t("New research, as it is published"), g: "frontier" },
     { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
   ] },
   { name: t("Join"), items: [
@@ -89,7 +94,7 @@ const here = location.pathname.split("/").pop() || "index.html";
 // The languages of the site (i18n/locales.json; tools/i18n/build.py --check keeps the two equal). English is the root;
 // every other language is a folder one level down whose pages carry <base href="../">, so shared files are found
 // from either. A link this script writes to a page is pointed into the reader's language with local().
-const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português"]];
+const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português"],["ru","Русский"],["ja","日本語"],["zh","中文"],["ko","한국어"]];
 const LOC = document.documentElement.dataset.locale || "";
 const local = (href) => (LOC && /^[\w.-]+\.html(#.*)?$/.test(href) ? `${LOC}/${href}` : href);
 
@@ -105,7 +110,6 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 
 /* ------------------------------------------------------------------ the header, its menu, and the footer */
 (function chrome() {
-  if (APP) return;
   const cur = (href) => (href === here ? ' aria-current="page"' : "");
   const groups = MENU.map((g, i) => `<div class="mm-col" data-group="${i}"><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}"${cur(it.href)}><svg class="glyph" viewBox="0 0 20 20" aria-hidden="true">${GLYPH[it.g]}</svg><span><b>${esc(it.label)}</b><small>${esc(it.line)}</small></span></a></li>`).join("")}</ul></div>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `
@@ -115,9 +119,9 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   <div class="wrap">
     <a class="brand" href="index.html"><span class="sr" data-os></span>${MARK}${WORDMARK}</a>
     <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
+    <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a></span>
+    <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").slice(0, 2).toUpperCase())}</summary></details>
     <span data-account-slot></span>
-    <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a><a href="log.xml" type="application/atom+xml">${esc(t("Feed"))}</a></span>
-    <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").toUpperCase())}</summary></details>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
   <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>
@@ -138,6 +142,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
       <span>${esc(t("Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool."))}</span>
       <details class="foot-music"><summary><span>${t("Music: {count} recordings, free to share", { count: "<span data-music-count>34</span>" })}</span></summary><ul data-music-credits></ul><p>${t("Details in {file}.", { file: '<a href="audio/CREDITS.txt">audio/CREDITS.txt</a>' })}</p></details>
       <span>${t("{privacy}: reading this site stores nothing about you.", { privacy: `<a href="privacy.html">${esc(t("Privacy"))}</a>` })}</span>
+      <span><a href="glossary.html">${esc(t("Glossary"))}</a></span>
       <span class="quiet">${esc(t("Privacy is necessary for an open society in the electronic age."))}</span>
       <span class="quiet">height 0 · 2009-01-03 18:15:05 UTC</span>
     </div>
@@ -146,7 +151,11 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   window.applyBrandText?.();
   // in another language, the links written above lead to that language's pages; with more than one language, a switcher
   if (LOC) $$("body > .top a[href], body > footer a[href]").forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));
-  if (LOCALES.length > 1) {
+  if (OWN) {
+    $(".top-lang")?.remove();
+    $(".skip").setAttribute("href", `${location.pathname}${location.search}#main`); // (the base is the site's root)
+  }
+  if (LOCALES.length > 1 && !OWN) {
     const lang = LOC || "en";
     // Smart browser-locale detection: match navigator.languages against available site locales without forcing redirects.
     const navLangs = [...(navigator.languages || [navigator.language || ""])].map((s) => String(s).toLowerCase());
@@ -196,7 +205,6 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 /* ------------------------------------------------------------------ Ask and sign-up: mounted now, switched on when their endpoints exist */
 // FLAGS turns each on; ?preview=ask,signup shows them on one visit, for review.
 (function askAndSignup() {
-  if (APP) return;
   const preview = new URLSearchParams(location.search).get("preview")?.split(",") || [];
   const on = (k) => FLAGS[k] || preview.includes(k);
   document.body.insertAdjacentHTML("beforeend", '<div id="ask-root"></div>');
@@ -214,6 +222,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   // the guide's name, as the visitor called it (demos.js keeps it), wherever the page names it
   onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
+    // what its button says, in the page's language
+    window.tlonixAskWords = (name) => ({ ask: t("Ask {name}", { name }), page: t("Ask {name} about this page", { name }), verb: t("Ask") });
     // the panel itself is the server's (/ask/loader.js): it defines window.tlonixAskPanel(question?) and .close(),
     // mounts the single floating Ask pill into #ask-root and sets html.ask-open; survives soft navigation
     document.head.append(Object.assign(document.createElement("script"), { src: "ask/loader.js", defer: true }));
@@ -317,7 +327,6 @@ onPage(function quietImages() {
 
 /* ------------------------------------------------------------------ header, progress, section index */
 onPage(function scrolling(signal) {
-  if (APP) return;
   const header = $(".top"), progress = $(".progress"), index = $(".index");
   const sections = $$("main > section[data-index]");
   index.innerHTML = sections.map((s, i) => `<a href="#${s.id}"><span>${esc(s.dataset.index)}</span>${String(i + 1).padStart(2, "0")}</a>`).join("");
@@ -372,7 +381,7 @@ onPage(function reveal(signal) {
 /* ------------------------------------------------------------------ an outbound link's arrow stays with its last word */
 onPage(() => $$('a[href^="http"]').forEach((a) => {
   const last = a.lastChild;
-  if (!last || last.nodeType !== 3 || a.querySelector(".lw")) return;
+  if (!last || last.nodeType !== 3 || a.querySelector(".lw") || a.matches(".btn, .chip")) return; // a button carries no arrow
   const m = /(\S{1,8})\s*$/.exec(last.data); // the last few letters only: a long address still wraps before them
   if (!m) return;
   const span = document.createElement("span");
@@ -452,8 +461,8 @@ let worldsIndex = null;
 const todaysWorld = () => (worldsIndex ||= import(new URL("worlds/index.js", document.baseURI).href)).then((m) => m.worldOfDay(siteMoment().date));
 
 // the Worlds' names as the Worlds page writes them (worlds/registry.json is the source), in the page's language
-const WORLD_NAMES = { babel: t("The Library of Babel"), brutalist: t("Rain quarter"), cathedral: t("Biomechanical cathedral"), forking: t("The garden of forking paths"),
-  foundry: t("The steam works"), garden: t("Molecule garden"), lake: t("Lake of stars"), neurons: t("Neuron forest"), playa: "Uqbar", rotorelief: t("The wheel over the sea"), village: t("Hearth lane") };
+const WORLD_NAMES = { babel: t("The Library of Babel"), brutalist: t("Rain quarter"), cathedral: t("Biomechanical cathedral"), cyclical: t("The cyclical night"), doorway: t("The lit doorway"), forking: t("The garden of forking paths"),
+  foundry: t("The steam works"), garden: t("Molecule garden"), lake: t("Lake of stars"), neurons: t("Neuron forest"), playa: "Uqbar", playground: t("The playground"), rotorelief: t("The wheel over the sea"), village: t("Hearth lane") };
 onPage(function todayWorld(signal) {
   const hero = $("#hero-world");
   if (!hero) return;
@@ -483,14 +492,22 @@ onPage(function dockFold(signal) {
   b.addEventListener("click", () => set(!dock.classList.contains("folded"), true), { signal });
 });
 
-/* ------------------------------------------------------------------ a stage that steps back: words greet once, controls sleep when you only watch */
+/* ------------------------------------------------------------------ a stage that steps back when you only watch, and comes back whole when you move:
+   the controls after 3.5 s, the words after 7. On a touch screen nothing moves by itself, so nothing leaves by itself: a tap on the picture clears it, a tap brings it back. */
 onPage(function film(signal) {
   for (const st of $$("[data-film]")) {
-    let t = 0;
-    const wake = () => { st.classList.remove("idle"); clearTimeout(t); t = setTimeout(() => { if (!st.contains(document.activeElement)) st.classList.add("idle"); }, 3500); };
-    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { passive: true, signal });
+    let t = 0, told = 0;
+    const touch = matchMedia("(hover: none)").matches;
+    const rest = () => st.classList.add("idle", "told");
+    const wake = () => {
+      st.classList.remove("idle", "told"); clearTimeout(t); clearTimeout(told);
+      if (touch) return;
+      t = setTimeout(() => { if (!st.contains(document.activeElement)) st.classList.add("idle"); }, 3500);
+      told = setTimeout(() => st.classList.add("told"), 7000);
+    };
+    if (touch) st.addEventListener("click", (e) => { if (!e.target.closest(".stage-ctl,a,button,input,select,summary,label")) (st.classList.contains("told") ? wake : rest)(); }, { signal });
+    else for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { passive: true, signal });
     st.addEventListener("focusin", wake, { signal });
-    const told = setTimeout(() => st.classList.add("told"), 7000);
     signal.addEventListener("abort", () => { clearTimeout(t); clearTimeout(told); });
     wake();
   }
@@ -510,7 +527,7 @@ onPage(function film(signal) {
 // A same-site link fetches its page and swaps <main>, the title and the page's own scripts; the header, the footer,
 // the music and its controls are never torn down. Anything unexpected falls back to an ordinary page load.
 (function softNavigation() {
-  if (APP || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
+  if (OWN || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
   history.scrollRestoration = "manual";
   const live = document.createElement("p");
   live.className = "sr"; live.setAttribute("aria-live", "polite");
@@ -524,7 +541,6 @@ onPage(function film(signal) {
     if (!a || a.target && a.target !== "_self" || a.hasAttribute("download") || a.dataset.hard != null) return null;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || !/(\.html|\/)$/.test(u.pathname)) return null;
-    if (/\/music\.html$/.test(u.pathname)) return null; // the app has its own frame
     if (u.pathname === location.pathname && u.search === location.search) return null; // a jump within the page
     if (u.pathname.replace(/[^/]*$/, "") !== location.pathname.replace(/[^/]*$/, "")) return null; // another language
     return u;
@@ -605,3 +621,50 @@ onPage(function film(signal) {
   });
   addEventListener("pagehide", remember);
 })();
+
+// The manual's three small things to try. Each is whole without a script: the generations stand still, the steps are
+// plain links, and the keys are four tables.
+onPage(function manualFigures() {
+  for (const fig of $$("[data-gens]")) {
+    const row = $(".gen-row", fig), now = $("[data-gen-now]", fig), back = $('[data-gen="back"]', fig);
+    let gens = $$("li", row).map((li) => +li.textContent), cur = gens[gens.length - 1], top = cur;
+    const draw = () => {
+      row.replaceChildren(...gens.map((g) => { const li = document.createElement("li"); li.textContent = g; if (g === cur) li.className = "on"; return li; }));
+      now.textContent = cur;
+      back.disabled = gens.indexOf(cur) === 0;
+    };
+    fig.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-gen]")?.dataset.gen;
+      if (!act) return;
+      if (act === "build") { cur = ++top; gens.push(cur); if (gens.length > 15) gens = gens.slice(-15); } // the reference laptop keeps fifteen
+      else if (gens.indexOf(cur) > 0) cur = gens[gens.indexOf(cur) - 1];
+      draw();
+    });
+    draw();
+  }
+  const find = $("[data-key-find]");
+  if (find) {
+    const sec = find.closest("section"), none = $(".key-none", sec);
+    const tables = $$("table.keys", sec).map((tb) => ({ wrap: tb.closest(".apps-wrap") || tb, rows: $$("tr", tb) }));
+    const STOP = ["apps-wrap", "key-none", "key-find", "lead"];
+    for (const tb of tables) { // its heading, and anything said between the heading and the table, go with it
+      tb.with = [];
+      for (let el = tb.wrap.previousElementSibling; el && !STOP.some((c) => el.classList.contains(c)); el = el.previousElementSibling) { tb.with.push(el); if (el.matches("h3")) { tb.head = el; break; } }
+      if (!tb.head) tb.with = [];
+    }
+    find.parentElement.hidden = false;
+    find.addEventListener("input", () => {
+      const words = find.value.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      let any = false;
+      sec.classList.toggle("finding", words.length > 0); // while finding, only keys are shown, not the notes between them
+      for (const tb of tables) {
+        let shown = 0;
+        const under = (tb.head?.textContent || "").toLocaleLowerCase(); // a word in the heading finds every key under it
+        for (const tr of tb.rows) { const text = under + " " + tr.textContent.toLocaleLowerCase(), hit = words.every((w) => text.includes(w)); tr.hidden = !hit; if (hit) shown++; }
+        tb.wrap.hidden = !shown; for (const el of tb.with) el.hidden = !shown;
+        any ||= shown > 0;
+      }
+      none.hidden = any;
+    });
+  }
+});
