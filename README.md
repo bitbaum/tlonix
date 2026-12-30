@@ -1,5 +1,9 @@
 # Tlonix
 
+created_date: 2026-12-18
+last_modified_date: 2026-12-23
+last_modified_summary: Points at docs/PRD.md, the plan of what is done and what is left.
+
 Tlonix is a Linux distribution built on NixOS. It is early: the ideas are
 further along than the code.
 
@@ -33,6 +37,8 @@ for how it is built and checked).
     Library. See [The portal](#the-portal).
 - `docs/privacy.md` is the privacy text: what is stored, why, and how to
   delete it.
+- `docs/PRD.md` is the plan: what is done, what is left, and how heavy each
+  item is.
 - `distro/`, with `flake.nix` and `flake.lock` beside this file, is Tlonix
   0.1 as a Nix flake: the module, the sky, a template and their tests. It
   shares nothing with the website's code: the website's checks skip it, and

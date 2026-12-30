@@ -125,13 +125,13 @@ environment.systemPackages = [ pkgs.blender ];
 <section id="apps" data-index="Приложения" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">работает сегодня</span></span>Установка и удаление приложений</h2>
   <p class="lead">Программы — часть описания. Чтобы добавить приложение, добавьте строку и пересоберите; чтобы удалить, уберите строку. Его файлы в домашней папке остаются, пока вы их не удалите; сам пакет исчезает с диска при следующей сборке мусора.</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>Найдите имя пакета на <a href="https://search.nixos.org/packages">search.nixos.org</a> или из терминала:</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>Попробовать один раз без установки</h3>
@@ -221,7 +221,7 @@ home.packages = with pkgs; [
 <section id="update" data-index="Обновление" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">работает сегодня</span></span>Обновление</h2>
   <p class="lead">Обновление — такое же изменение, как любое другое: новый lock-файл, пробная сборка, переключение и поколение, от которого можно отступить назад.</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
 <span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
@@ -246,12 +246,12 @@ home.packages = with pkgs; [
   <ul class="loop-key"><li>Работающая система не затрагивается</li><li class="touch">Работающая система меняется</li></ul>
   <ol class="loop-list">
     <li id="loop-intent"><strong>Намерение.</strong> Фраза, голосом или текстом. Ничего не запускается.</li>
-    <li id="loop-plan"><strong>План.</strong> Правка flake и ничего больше. Изменение — это diff, который может прочитать человек. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li id="loop-build"><strong>Сборка.</strong> Новая система собирается без активации. Если вычисление или сборка не удаётся, работающая система не затронута. Сборка доказывает, что изменение собирается, а не что оно работает. Затем сравните два замыкания, пакет за пакетом. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+    <li id="loop-plan"><strong>План.</strong> Правка flake и ничего больше. Изменение — это diff, который может прочитать человек. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>Сборка.</strong> Новая система собирается без активации. Если вычисление или сборка не удаётся, работающая система не затронута. Сборка доказывает, что изменение собирается, а не что оно работает. Затем сравните два замыкания, пакет за пакетом. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li id="loop-explain"><strong>Объяснение.</strong> Одна-две простые фразы о том, что изменится; diff и разница замыканий — в одном клике.</li>
     <li id="loop-approve"><strong>Одобрение.</strong> Virgil: пароль человека, который система запрашивает через <code>run0</code>; root у проводника не бывает никогда. Агент в терминале: <code>sudo</code>, набранное человеком. <a class="st st-plan" href="ru/mission.html#rm-guide-safety">в планах</a>: проводник под собственным идентификатором пользователя, чтобы ни один его процесс не мог ответить на диалог, и политика, которую человек пишет для мелких обратимых изменений.</li>
-    <li id="loop-switch"><strong>Переключение.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Сначала задаётся загрузка по умолчанию, затем идёт активация, так что, если активация сорвётся на полпути, система останется переключённой частично; автоматический возврат запланирован (проверка работоспособности и подсчёт загрузок systemd, на эталонном ноутбуке не включённый).</li>
+    <li id="loop-switch"><strong>Переключение.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> Сначала задаётся загрузка по умолчанию, затем идёт активация, так что, если активация сорвётся на полпути, система останется переключённой частично; автоматический возврат запланирован (проверка работоспособности и подсчёт загрузок systemd, на эталонном ноутбуке не включённый).</li>
     <li id="loop-check"><strong>Проверка.</strong> Затем на эталонном ноутбуке агент проверяет результат так, как это сделал бы человек: смотрит на снимок экрана.</li>
     <li id="loop-undo"><strong>Отмена.</strong> Один шаг, пока существует предыдущее поколение (эталонный ноутбук хранит две недели). Он возвращает систему, но не ваши файлы, данные приложений или что-либо отправленное: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
@@ -265,7 +265,7 @@ home.packages = with pkgs; [
   <p class="lead">Большинство проблем в этой системе решается одинаково: отступите на одно поколение, а потом не спеша исправьте описание.</p>
   <dl class="faqlist">
     <dt>После переключения что-то сломалось.</dt>
-    <dd>Сначала вернитесь, думать будете потом: <code>sudo nixos-rebuild switch --rollback</code> или, если рабочий стол не запускается, выберите предыдущую запись в меню загрузки. Затем прочитайте <code>git -C ~/nixos-config diff HEAD~1</code>, чтобы увидеть, что это было за изменение.</dd>
+    <dd>Сначала вернитесь, думать будете потом: <code>sudo nixos-rebuild switch --rollback</code> или, если рабочий стол не запускается, выберите предыдущую запись в меню загрузки. Затем прочитайте <code>git -C /etc/nixos diff HEAD~1</code>, чтобы увидеть, что это было за изменение.</dd>
     <dt>Новая конфигурация не собирается.</dt>
     <dd>Значит, ничего не изменилось: неудачная сборка никогда не трогает работающую систему. Прочитайте последние строки ошибки; чтобы увидеть всю цепочку, добавьте <code>--show-trace</code>.</dd>
     <dt>«path … does not exist» для файла, который вы только что создали.</dt>

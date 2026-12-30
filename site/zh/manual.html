@@ -125,13 +125,13 @@ environment.systemPackages = [ pkgs.blender ];
 <section id="apps" data-index="应用" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">现已可用</span></span>安装和删除应用</h2>
   <p class="lead">软件是描述的一部分。要添加应用，加一行再重新构建；要删除，删掉那一行。它在你主文件夹里的文件会保留，直到你删除；软件包本身会在下一次垃圾回收时从磁盘移除。</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>在 <a href="https://search.nixos.org/packages">search.nixos.org</a> 上或在终端里查找软件包名称：</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>试用一次，不安装</h3>
@@ -221,7 +221,7 @@ home.packages = with pkgs; [
 <section id="update" data-index="更新" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">现已可用</span></span>更新</h2>
   <p class="lead">更新和其他改动一样：一个新的锁文件、一次测试构建、一次切换，以及一个可以退回的世代。</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
 <span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
@@ -246,12 +246,12 @@ home.packages = with pkgs; [
   <ul class="loop-key"><li>正在运行的系统不受影响</li><li class="touch">正在运行的系统发生变化</li></ul>
   <ol class="loop-list">
     <li id="loop-intent"><strong>意图。</strong>一句话，语音或文字。什么都不运行。</li>
-    <li id="loop-plan"><strong>计划。</strong>对 flake 的一处编辑，仅此而已。这一改动是一份人能读懂的差异。<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li id="loop-build"><strong>构建。</strong>构建新系统但不启用。如果求值或构建失败，正在运行的系统丝毫未动。构建成功只证明改动能构建出来，不代表它能正常工作。然后逐个软件包比较两个闭包。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+    <li id="loop-plan"><strong>计划。</strong>对 flake 的一处编辑，仅此而已。这一改动是一份人能读懂的差异。<pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>构建。</strong>构建新系统但不启用。如果求值或构建失败，正在运行的系统丝毫未动。构建成功只证明改动能构建出来，不代表它能正常工作。然后逐个软件包比较两个闭包。<pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li id="loop-explain"><strong>说明。</strong>用一两句平实的话说明将发生什么变化；差异和闭包差别一键可看。</li>
     <li id="loop-approve"><strong>批准。</strong>Virgil：由系统通过 <code>run0</code> 询问本人的密码；他从不持有 root 权限。终端中的智能体：由本人输入 <code>sudo</code>。<a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a>：向导以独立的用户 ID 运行，使他的任何进程都无法应答该对话框；并由本人为可撤销的小改动编写策略。</li>
-    <li id="loop-switch"><strong>切换。</strong><pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>先设置启动默认项，再激活，因此如果激活中途失败，系统会停在部分切换的状态；自动退回尚在计划中（健康检查和 systemd 的启动计数，参考笔记本电脑上未启用）。</li>
+    <li id="loop-switch"><strong>切换。</strong><pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>先设置启动默认项，再激活，因此如果激活中途失败，系统会停在部分切换的状态；自动退回尚在计划中（健康检查和 systemd 的启动计数，参考笔记本电脑上未启用）。</li>
     <li id="loop-check"><strong>检查。</strong>在参考笔记本电脑上，智能体随后像人一样检查结果：它查看一张截图。</li>
     <li id="loop-undo"><strong>撤销。</strong>只需一步，前提是上一个世代还在（参考笔记本电脑保留两周）。它退回的是系统，不包括你的文件、应用数据或任何已发出的内容：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
@@ -265,7 +265,7 @@ home.packages = with pkgs; [
   <p class="lead">这个系统上的大多数问题，解决方式都一样：退回一个世代，再从容地修改描述。</p>
   <dl class="faqlist">
     <dt>切换之后出了问题。</dt>
-    <dd>先退回，再思考：<code>sudo nixos-rebuild switch --rollback</code>，如果桌面起不来，就在启动菜单里选上一个条目。然后阅读 <code>git -C ~/nixos-config diff HEAD~1</code>，看改动是什么。</dd>
+    <dd>先退回，再思考：<code>sudo nixos-rebuild switch --rollback</code>，如果桌面起不来，就在启动菜单里选上一个条目。然后阅读 <code>git -C /etc/nixos diff HEAD~1</code>，看改动是什么。</dd>
     <dt>新配置构建失败。</dt>
     <dd>那么什么都没变：构建失败绝不会影响正在运行的系统。看错误信息的最后几行；要看完整链条，加上 <code>--show-trace</code>。</dd>
     <dt>刚建的文件却报“path … does not exist”。</dt>

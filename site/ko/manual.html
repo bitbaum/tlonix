@@ -125,13 +125,13 @@ environment.systemPackages = [ pkgs.blender ];
 <section id="apps" data-index="앱" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">현재 작동</span></span>앱 설치와 제거</h2>
   <p class="lead">소프트웨어는 기술의 일부입니다. 앱을 추가하려면 한 줄을 넣고 다시 빌드하고, 제거하려면 그 줄을 지웁니다. 홈 폴더의 파일은 직접 지울 때까지 남고, 패키지 자체는 다음 가비지 컬렉션 때 디스크에서 사라집니다.</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>패키지 이름은 <a href="https://search.nixos.org/packages">search.nixos.org</a>에서 찾거나 터미널에서 찾습니다:</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>설치하지 않고 한 번 써 보기</h3>
@@ -221,7 +221,7 @@ home.packages = with pkgs; [
 <section id="update" data-index="업데이트" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">현재 작동</span></span>업데이트</h2>
   <p class="lead">업데이트도 다른 변경과 같습니다. 새 lock 파일, 시험 빌드, 전환, 그리고 되돌아갈 수 있는 세대입니다.</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
 <span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
@@ -246,12 +246,12 @@ home.packages = with pkgs; [
   <ul class="loop-key"><li>실행 중인 시스템은 건드리지 않습니다</li><li class="touch">실행 중인 시스템이 바뀝니다</li></ul>
   <ol class="loop-list">
     <li id="loop-intent"><strong>의도.</strong> 음성이나 글로 하는 한 문장. 아무것도 실행되지 않습니다.</li>
-    <li id="loop-plan"><strong>계획.</strong> flake를 편집할 뿐 그 밖에는 아무것도 하지 않습니다. 변경은 사람이 읽을 수 있는 diff입니다. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li id="loop-build"><strong>빌드.</strong> 새 시스템을 활성화하지 않고 빌드합니다. 평가나 빌드가 실패하면 실행 중인 시스템은 건드리지 않은 상태입니다. 빌드는 변경이 빌드된다는 것을 증명할 뿐, 작동한다는 것을 증명하지는 않습니다. 그런 다음 두 closure를 패키지별로 비교합니다. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+    <li id="loop-plan"><strong>계획.</strong> flake를 편집할 뿐 그 밖에는 아무것도 하지 않습니다. 변경은 사람이 읽을 수 있는 diff입니다. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>빌드.</strong> 새 시스템을 활성화하지 않고 빌드합니다. 평가나 빌드가 실패하면 실행 중인 시스템은 건드리지 않은 상태입니다. 빌드는 변경이 빌드된다는 것을 증명할 뿐, 작동한다는 것을 증명하지는 않습니다. 그런 다음 두 closure를 패키지별로 비교합니다. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li id="loop-explain"><strong>설명.</strong> 무엇이 바뀌는지 쉬운 문장 한두 개로 알려 줍니다. diff와 closure 차이는 클릭 한 번이면 볼 수 있습니다.</li>
     <li id="loop-approve"><strong>승인.</strong> Virgil: <code>run0</code>을 통해 시스템이 묻는 사용자의 암호를 씁니다. Virgil은 root 권한을 갖지 않습니다. 터미널의 에이전트: 사람이 직접 입력하는 <code>sudo</code>. <a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획 중</a>: 안내자를 자체 사용자 id로 실행해 어떤 프로세스도 대화 상자에 대신 답할 수 없게 하고, 작고 되돌릴 수 있는 변경에는 사람이 작성하는 정책을 둡니다.</li>
-    <li id="loop-switch"><strong>전환.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> 먼저 부팅 기본값을 설정한 뒤 활성화하므로, 활성화가 중간에 실패하면 시스템이 일부만 전환된 상태로 남습니다. 스스로 되돌아가는 기능은 계획 중입니다(상태 점검과 systemd의 부팅 횟수 세기, 기준 노트북에서는 켜지 않음).</li>
+    <li id="loop-switch"><strong>전환.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> 먼저 부팅 기본값을 설정한 뒤 활성화하므로, 활성화가 중간에 실패하면 시스템이 일부만 전환된 상태로 남습니다. 스스로 되돌아가는 기능은 계획 중입니다(상태 점검과 systemd의 부팅 횟수 세기, 기준 노트북에서는 켜지 않음).</li>
     <li id="loop-check"><strong>확인.</strong> 기준 노트북에서는 그다음 에이전트가 사람처럼 결과를 확인합니다. 스크린샷을 봅니다.</li>
     <li id="loop-undo"><strong>되돌리기.</strong> 이전 세대가 남아 있는 동안에는 한 단계면 됩니다(기준 노트북은 2주치를 보관합니다). 시스템은 되돌아가지만 파일, 앱 데이터, 이미 보낸 것은 되돌아가지 않습니다: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
@@ -265,7 +265,7 @@ home.packages = with pkgs; [
   <p class="lead">이 시스템의 문제는 대부분 같은 방식으로 끝납니다. 세대를 하나 되돌린 다음, 여유 있게 기술을 고칩니다.</p>
   <dl class="faqlist">
     <dt>전환한 뒤 무언가 고장 났습니다.</dt>
-    <dd>먼저 되돌리고 생각은 나중에: <code>sudo nixos-rebuild switch --rollback</code>, 데스크톱이 시작되지 않으면 부팅 메뉴에서 이전 항목을 고릅니다. 그런 다음 <code>git -C ~/nixos-config diff HEAD~1</code>를 읽어 무엇이 바뀌었는지 확인합니다.</dd>
+    <dd>먼저 되돌리고 생각은 나중에: <code>sudo nixos-rebuild switch --rollback</code>, 데스크톱이 시작되지 않으면 부팅 메뉴에서 이전 항목을 고릅니다. 그런 다음 <code>git -C /etc/nixos diff HEAD~1</code>를 읽어 무엇이 바뀌었는지 확인합니다.</dd>
     <dt>새 구성이 빌드되지 않습니다.</dt>
     <dd>그렇다면 아무것도 바뀌지 않았습니다. 실패한 빌드는 실행 중인 시스템을 절대 건드리지 않습니다. 오류의 마지막 줄을 읽고, 전체 흐름이 필요하면 <code>--show-trace</code>를 덧붙입니다.</dd>
     <dt>방금 만든 파일인데 “path … does not exist”가 나옵니다.</dt>

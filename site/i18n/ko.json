@@ -3624,7 +3624,6 @@
  "94af6b51f9": "부정직한 Orbis 빌더",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "Tlonix가 작정한 공격자를 막을 만큼 안전하다는 것. Tlonix는 누구도 검증하지 않은 부트스트랩 시드, 커널, 펌웨어, 프로세서, 모델 가중치를 신뢰합니다.",
- "94d43aa95d": "<0>Virgil</0>은 쉬운 말을 검증 가능한 Nix 구성 diff로 바꿉니다. Ollama를 통해 로컬로, 또는 OpenAI 호환, Anthropic, Gemini, DeepSeek, Groq 엔드포인트에 종속 없이 실행됩니다. 모든 변경은 되돌릴 수 있습니다.",
  "94e0e830e0": "하늘 엔진은 해, 달, 밝은 행성 다섯, 88개 별자리 전체를 포함한 성표의 별 9,096개, 은하수를 계산해 캔버스에 그립니다. 더 정확하고 더 가볍게 만들 여지는 언제나 있습니다. <0>현재 작동</0>",
  "94e96c9d07": "Ethereum 백서",
  "94f861105f": "<0>읽기</0> 공개: <1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), pp. 484–489, 2016년 1월 27일",
  "ffe9554569": "<0>요지</0> 사전 학습된 2D 이미지 확산 모델을 길잡이로 삼아, 3D 학습 데이터 없이 텍스트 프롬프트에서 3D 모델을 만듭니다.",
  "fff35597ea": "여기에서 세 가지 성질이 나오며, 설계의 나머지는 이에 기댑니다:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0>은 쉬운 말을 기계 설명의 확인된 변경으로 바꿉니다. 로컬 모델에는 계정이 필요 없습니다. OpenAI 호환 키나 Anthropic 형식의 키도 같은 길을 갑니다. 절차는 대역으로 시험했고, 실제 제공자 키는 이 저장소에서 시험하지 않았습니다. 모든 변경은 되돌릴 수 있습니다."
 }

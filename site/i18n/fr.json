@@ -3624,7 +3624,6 @@
  "94af6b51f9": "Un constructeur malhonnête dans l'Orbis",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "Que Tlonix soit sûr face à un attaquant déterminé. Il fait confiance à une graine d'amorçage, à un noyau, à un firmware, à un processeur et à des poids de modèle que personne n'a vérifiés.",
- "94d43aa95d": "<0>Virgil</0> transforme le langage courant en diffs vérifiables de configuration Nix, en local via Ollama ou avec n'importe quel point d'accès compatible OpenAI, Anthropic, Gemini, DeepSeek ou Groq, sans aucun enfermement. Chaque modification est réversible.",
  "94e0e830e0": "Le moteur de ciel calcule le soleil, la lune, les cinq planètes brillantes, les 9 096 étoiles du catalogue avec les 88 constellations, et la Voie lactée dans un canvas. Il peut toujours être plus fidèle, et plus léger. <0>fonctionne aujourd'hui</0>",
  "94e96c9d07": "le livre blanc d'Ethereum",
  "94f861105f": "<0>Lire</0> en libre accès : <1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), p. 484–489, 27 janvier 2016",
  "ffe9554569": "<0>Dit</0> Produit un modèle 3D à partir d'un texte en utilisant un modèle de diffusion d'images 2D préentraîné comme guide, sans aucune donnée d'entraînement 3D.",
  "fff35597ea": "Trois propriétés en découlent, et le reste de la conception s'appuie sur elles :",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0> transforme le langage courant en une modification vérifiée de la description de la machine. Un modèle local n'a besoin d'aucun compte. Une clé compatible OpenAI ou de forme Anthropic suit le même chemin ; le protocole est testé avec un substitut, et une vraie clé de fournisseur n'a pas été essayée dans ce dépôt. Chaque modification est réversible."
 }

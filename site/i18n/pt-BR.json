@@ -3624,7 +3624,6 @@
  "94af6b51f9": "Um builder desonesto no Orbis",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "Que o Tlonix é seguro contra um atacante determinado. Ele confia numa semente de bootstrap, num kernel, num firmware, num processador e em pesos de modelo que ninguém verificou.",
- "94d43aa95d": "O <0>Virgil</0> transforma linguagem simples em diffs verificáveis da configuração do Nix, rodando localmente via Ollama ou com qualquer endpoint compatível com OpenAI, Anthropic, Gemini, DeepSeek ou Groq, sem nenhuma dependência de fornecedor. Toda mudança é reversível.",
  "94e0e830e0": "O motor do céu calcula o sol, a lua, os cinco planetas brilhantes, 9.096 estrelas de catálogo com todas as 88 constelações, e a Via Láctea num canvas. Ele sempre pode ser mais fiel, e mais leve. <0>funciona hoje</0>",
  "94e96c9d07": "o whitepaper do Ethereum",
  "94f861105f": "<0>Ler</0> aberto: <1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), pp. 484–489, 27 de janeiro de 2016",
  "ffe9554569": "<0>Diz</0> Cria um modelo 3D a partir de um prompt de texto usando um modelo de difusão de imagens 2D pré-treinado como guia, sem precisar de dados de treinamento 3D.",
  "fff35597ea": "Daí seguem três propriedades, e o resto do projeto se apoia nelas:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0> transforma linguagem simples numa mudança conferida da descrição da máquina. Um modelo local não precisa de conta. Uma chave compatível com OpenAI ou no formato Anthropic segue o mesmo caminho; o protocolo é testado com um substituto, e uma chave real de provedor não foi experimentada neste repositório. Toda mudança é reversível."
 }

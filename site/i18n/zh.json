@@ -3624,7 +3624,6 @@
  "94af6b51f9": "不诚实的 Orbis 构建方",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "没有主张 Tlonix 能抵御决心坚定的攻击者。它信任一个引导种子、一个内核、固件、处理器和模型权重，这些都没有人核验过。",
- "94d43aa95d": "<0>Virgil</0> 把平常话变成可验证的 Nix 配置差异——可经 Ollama 在本地运行，或对接任何兼容 OpenAI 的端点以及 Anthropic、Gemini、DeepSeek、Groq 端点，毫无锁定。每项改动都可撤销。",
  "94e0e830e0": "天空引擎在画布上计算太阳、月亮、五颗亮行星、9,096 颗星表恒星（含全部 88 个星座）以及银河。它总还能更真实、更轻巧。<0>现已可用</0>",
  "94e96c9d07": "Ethereum 白皮书",
  "94f861105f": "<0>阅读</0> 开放获取：<1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587)，第 484–489 页，2016 年 1 月 27 日",
  "ffe9554569": "<0>内容</0> 用预训练的二维图像扩散模型作引导，根据文字提示生成三维模型，无需任何三维训练数据。",
  "fff35597ea": "由此得出三条性质，设计的其余部分都倚赖它们：",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0> 把平常话变成对机器描述的一次核对过的改动。本地模型不需要账户。兼容 OpenAI 或 Anthropic 形式的密钥走同一条路；协议用替身测过，真正的供应商密钥在这个仓库里没有试过。每项改动都可撤销。"
 }

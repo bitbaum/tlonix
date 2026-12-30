@@ -1,5 +1,9 @@
 # Tlonix 0.1
 
+created_date: 2026-12-18
+last_modified_date: 2026-12-30
+last_modified_summary: Brought onto current main. Kept settings stay in the flake, and the becomes test still builds a time-zone change.
+
 Tlonix is a NixOS whose desktop follows the real sky. Version 0.1 is the
 first one somebody else can install. It is two things:
 
@@ -779,8 +783,11 @@ Virgil, unless `tlonix.guide.enable = false`:
 - **Settings**, in the side bar of the window, has every setting the machine
   has in eight areas, and searches them and KDE's own pages.
 - **Desktop settings are each person's own**: Keep (or closing the window) writes
-  `~/.config/tlonix/settings.json`, and the service applies it at every
-  login. Undo of a kept change is one more line in
+  `/etc/nixos/home/settings.json` when the template's `keptSettings` is set
+  (the file is writable by the `users` group), and the service applies it at
+  every login. A rebuild of the same flake puts those settings back. If that
+  file is not writable, Keep falls back to `~/.config/tlonix/settings.json`.
+  Undo of a kept change is one more line in
   `~/.local/state/tlonix-guide/history.jsonl`; nothing is erased.
 - **System changes** (an app; the local model; the time zone) are proposed as
   one exact edit, built from a copy of `/etc/nixos` with nothing switched,
@@ -1230,7 +1237,7 @@ Measured, not estimated; where a number is missing it says so.
 - **Disk**: the Tlonix test system is 7.6 GiB (`nix path-info -Sh`), against
   1.0 GiB for the plain machine without a desktop it was switched from.
   Nearly all of that is Plasma. NixOS keeps the earlier system as well.
-- **The sky itself** is 1.1 MiB installed, the eight Worlds and their small
+- **The sky itself** is 1.1 MiB installed, the eleven Worlds and their small
   pictures for the settings page included, and depends on nothing but the Qt
   and Plasma already on a Plasma desktop.
 - **The switch** from a plain NixOS to Tlonix took one to two minutes on the
@@ -1386,7 +1393,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The locked screen tells numbers and no words | `cat $XDG_RUNTIME_DIR/tlonix-waiting.ini` after it was locked | `desktop` |
 | The login, the locked screen, the launcher, the notices, the player and the clock's panel fit every screen from 800x480 up (the login and the locked screen to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
-| Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `/etc/nixos/home/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| A system change is built first, leaves the running system alone, and switches only after approval | `tlonix-guide propose timezone Europe/Madrid`, then approve | `becomes` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
 | Every app Virgil offers is in this NixOS, not broken, runs here, and has the licence the shop says; one that needs more than its package says so before the yes and gets that and no more: the ports named and no other, nobody in a group | `nix build .#checks.x86_64-linux.apps` | `apps` |
@@ -1444,8 +1452,12 @@ inside); at night it is packed as it is released (`.#iso`).
   exercised by a test: the request's address and its switch are checked by
   reading the code (`ledger`), the drawing of each weather by `preview`.
   For Virgil the same: the local model and a provider are exercised against
-  stand-ins in his own tests (`guide/test`), not for real, and a system
-  change (build, password, switch) is not run in a test machine.
+  stand-ins in his own tests (`guide/test`), not against a real vendor key.
+  The `becomes` test writes a lock that names the copies already in the
+  store, builds a time-zone change, checks that nothing switched yet, then
+  approves and types the password. Those store paths have no signatures, so
+  this machine turns the signature check off; a real machine gets signed
+  paths from the cache.
 - **The boot menu** is NixOS's own and waits two seconds here. The `updates` test starts with
   systemd-boot; the other test machines start without a menu, and GRUB is
   not tried.

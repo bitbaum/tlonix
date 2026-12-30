@@ -3624,7 +3624,6 @@
  "94af6b51f9": "不正なOrbisのビルド担当",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "Tlonixが本気の攻撃者に対して安全だということ。誰も検証していないブートストラップの種、カーネル、ファームウェア、プロセッサー、モデルの重みを信頼しています。",
- "94d43aa95d": "<0>Virgil</0>は平易な言葉を、検証できるNix構成の差分に変えます。Ollamaでローカルに動かすことも、OpenAI互換、Anthropic、Gemini、DeepSeek、Groqのどのエンドポイントにつなぐこともでき、囲い込みはありません。すべての変更は元に戻せます。",
  "94e0e830e0": "空のエンジンは、太陽、月、明るい五つの惑星、9,096個のカタログ恒星と全88星座、そして天の川を計算してcanvasに描きます。もっと正確に、もっと軽くする余地はいつもあります。<0>現在動作</0>",
  "94e96c9d07": "Ethereumのホワイトペーパー",
  "94f861105f": "<0>読む</0> 公開：<1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587)、484–489ページ、2016年1月27日",
  "ffe9554569": "<0>内容</0> 事前訓練した2D画像拡散モデルを手引きにして、3Dの訓練データなしに、テキストの指示から3Dモデルを作ります。",
  "fff35597ea": "ここから3つの性質が導かれ、設計の残りの部分はそれに依拠します。",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0>は平易な言葉を、機械の記述への確認済みの変更に変えます。ローカルのモデルにアカウントは要りません。OpenAI互換、またはAnthropic形式の鍵も同じ道を通ります。手順は代役で試しており、本物の提供者の鍵はこのリポジトリでは試していません。すべての変更は元に戻せます。"
 }

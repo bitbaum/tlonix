@@ -1,5 +1,9 @@
 # Virgil, the guide
 
+created_date: 2026-12-19
+last_modified_date: 2026-12-30
+last_modified_summary: Brought onto current main. Kept settings still live in the flake on a template install.
+
 Press Meta+Space and say or touch what you want: "bigger text", "night light
 warmer", "make it feel like a dark forest". The change happens on the desktop
 as you type or drag, and a card asks: Keep, or Undo.
@@ -21,7 +25,9 @@ is the same as Meta+Alt+Space.
   to put it back. A matcher on this machine finds them as you type.
 - **A model for everything else.** What the matcher cannot place goes to a
   model (a local one, any OpenAI-compatible API, your own Anthropic key or
-  your own Claude Code). It can read the machine (its state, its
+  your own Claude Code). Tests in `guide/test` drive Ollama, an
+  OpenAI-compatible API and an Anthropic-shaped API through stand-ins, with
+  no cloud account. A real vendor key is not part of those tests. It can read the machine (its state, its
   configuration with secrets redacted, NixOS options, and the screen when you
   ask about it) and propose any change to the configuration as exact
   replacements. It gets no shell, and it cannot approve or switch anything:
@@ -33,10 +39,11 @@ is the same as Meta+Alt+Space.
   from what was read back (`server/takes.mjs`). "Undo" takes back the newest
   thing of any kind (`server/acts.mjs`); what has no way back says so. What is
   not plain goes to the model.
-- **Kept means written down.** Keep writes the setting to one file in your
-  flake (`home/settings.json`) and commits it ("Text size 10 pt → 13 pt").
-  Home Manager applies the file on every activation. Undo is a new commit;
-  history is never rewritten.
+- **Kept means written down.** Keep writes the setting to one file in the
+  machine's flake (`home/settings.json`). On a Home Manager setup that is a
+  commit ("Text size 10 pt → 13 pt"); on a template install the file sits in
+  `/etc/nixos` and is applied at every login. Undo puts the earlier values
+  back. History is never rewritten.
 - **System changes are approved, not trusted.** Installing an app, turning on
   a service or any other edit shows the exact lines, builds the system first, then asks for
   your password through the system's own dialog (`run0`) to switch to exactly

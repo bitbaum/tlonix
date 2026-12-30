@@ -22,10 +22,11 @@ describe("what a change needs checked", () => {
   it("runs only what the files touch", () => {
     expect(parts("site/log.html", "docs/install.md")).toEqual(["site", "deploy"]);
     expect(parts("guide/server/main.mjs")).toEqual(["distro", "guide"]);
-    expect(parts("distro/tests/desktop.nix")).toEqual(["distro"]);
+    expect(parts("distro/tests/desktop.nix")).toEqual(["distro", "guide"]);
     // The site prints the system's options, so its tests read that file.
-    expect(parts("distro/modules/tlonix.nix")).toEqual(["site", "distro", "image"]);
-    expect(parts("distro/modules/other.nix")).toEqual(["distro", "image"]);
+    expect(parts("distro/modules/tlonix.nix")).toEqual(["site", "distro", "guide", "image"]);
+    expect(parts("distro/modules/other.nix")).toEqual(["distro", "guide", "image"]);
+    expect(parts("site/worlds/registry.json")).toEqual(["site", "guide", "deploy"]);
     expect(parts("music/nix/player.json")).toEqual(["distro"]);
     expect(parts("site/js/music.js", "lib/package.json.ts")).toEqual(["site", "deploy"]);
     expect(parts("try/page.html")).toEqual(["try"]);

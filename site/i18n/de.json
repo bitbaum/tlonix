@@ -3624,7 +3624,6 @@
  "94af6b51f9": "Ein unehrlicher Orbis-Builder",
  "94bc50f86d": "<0>P17</0> <1>Amusing Ourselves to Death: Public Discourse in the Age of Show Business</1>",
  "94cce2370b": "Dass Tlonix gegen einen entschlossenen Angreifer sicher ist. Es vertraut einem Bootstrap-Seed, einem Kernel, Firmware, einem Prozessor und Modellgewichten, die niemand geprüft hat.",
- "94d43aa95d": "<0>Virgil</0> verwandelt einfache Sprache in prüfbare Nix-Konfigurations-Diffs und läuft lokal über Ollama oder mit jedem OpenAI-kompatiblen, Anthropic-, Gemini-, DeepSeek- oder Groq-Endpunkt, ohne jede Anbieterbindung. Jede Änderung ist umkehrbar.",
  "94e0e830e0": "Die Himmels-Engine berechnet die Sonne, den Mond, die fünf hellen Planeten, 9096 Katalogsterne mit allen 88 Sternbildern und die Milchstrasse in einem Canvas. Sie kann immer noch wahrer werden, und leichter. <0>funktioniert heute</0>",
  "94e96c9d07": "das Ethereum-Whitepaper",
  "94f861105f": "<0>Lesen</0> frei: <1>ted.com/talks/elon_musk_the_mind_behind_tesla…</1>",
@@ -6237,5 +6236,6 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), S. 484–489, 27. Januar 2016",
  "ffe9554569": "<0>Sagt</0> Erzeugt ein 3D-Modell aus einem Text-Prompt, indem ein vortrainiertes 2D-Bilddiffusionsmodell als Anleitung dient, ohne dass 3D-Trainingsdaten nötig sind.",
  "fff35597ea": "Daraus folgen drei Eigenschaften, und der Rest des Entwurfs stützt sich auf sie:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "e371af7469": "<0>Virgil</0> macht aus einfachen Worten eine geprüfte Änderung der Beschreibung der Maschine. Ein lokales Modell braucht kein Konto. Ein OpenAI-kompatibler oder Anthropic-förmiger Schlüssel nimmt denselben Weg; das Protokoll ist mit einem Stellvertreter getestet, und ein echter Anbieterschlüssel wurde in diesem Repository nicht ausprobiert. Jede Änderung ist umkehrbar."
 }

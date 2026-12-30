@@ -125,13 +125,13 @@ environment.systemPackages = [ pkgs.blender ];
 <section id="apps" data-index="Apps" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">funktioniert heute</span></span>Apps installieren und entfernen</h2>
   <p class="lead">Software ist Teil der Beschreibung. Um eine App hinzuzufügen, füge eine Zeile hinzu und baue neu; um sie zu entfernen, lösch die Zeile. Ihre Dateien in deinem Home-Ordner bleiben, bis du sie löschst; das Paket selbst verlässt die Platte bei der nächsten Garbage Collection.</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>Den Namen eines Pakets findest du auf <a href="https://search.nixos.org/packages">search.nixos.org</a> oder im Terminal:</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>Etwas einmal ausprobieren, ohne es zu installieren</h3>
@@ -221,7 +221,7 @@ home.packages = with pkgs; [
 <section id="update" data-index="Aktualisieren" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">funktioniert heute</span></span>Aktualisieren</h2>
   <p class="lead">Ein Update ist eine Änderung wie jede andere: eine neue Lock-Datei, ein Test-Build, ein Umschalten und eine Generation, die du zurücknehmen kannst.</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
 <span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
@@ -246,12 +246,12 @@ home.packages = with pkgs; [
   <ul class="loop-key"><li>Das laufende System wird nicht angefasst</li><li class="touch">Das laufende System ändert sich</li></ul>
   <ol class="loop-list">
     <li id="loop-intent"><strong>Absicht.</strong> Ein Satz, per Stimme oder Text. Nichts wird ausgeführt.</li>
-    <li id="loop-plan"><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li id="loop-build"><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+    <li id="loop-plan"><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li id="loop-explain"><strong>Erklären.</strong> Ein oder zwei einfache Sätze darüber, was sich ändern wird; der Diff und der Closure-Unterschied einen Klick entfernt.</li>
     <li id="loop-approve"><strong>Zustimmen.</strong> Virgil: das Passwort des Menschen, vom System über <code>run0</code> abgefragt; er hat nie Root-Rechte. Ein Agent in einem Terminal: <code>sudo</code>, vom Menschen eingetippt. <a class="st st-plan" href="de/mission.html#rm-guide-safety">geplant</a>: der Guide unter einer eigenen Benutzer-ID, sodass kein Prozess von ihm den Dialog beantworten kann, und eine Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
-    <li id="loop-switch"><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
+    <li id="loop-switch"><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
     <li id="loop-check"><strong>Prüfen.</strong> Auf dem Referenz-Laptop prüft der Agent das Ergebnis dann so, wie ein Mensch es täte: Er schaut sich einen Screenshot an.</li>
     <li id="loop-undo"><strong>Rückgängig.</strong> Ein Schritt, solange die vorherige Generation existiert (der Referenz-Laptop behält zwei Wochen). Er bringt das System zurück, nicht deine Dateien, App-Daten oder irgendetwas, das verschickt wurde: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
@@ -265,7 +265,7 @@ home.packages = with pkgs; [
   <p class="lead">Die meisten Probleme auf diesem System enden gleich: eine Generation zurückgehen und dann in Ruhe die Beschreibung reparieren.</p>
   <dl class="faqlist">
     <dt>Nach einem Umschalten ist etwas kaputt.</dt>
-    <dd>Zuerst zurückgehen, später nachdenken: <code>sudo nixos-rebuild switch --rollback</code>, oder wähle den vorherigen Eintrag im Bootmenü, wenn der Desktop nicht startet. Dann lies <code>git -C ~/nixos-config diff HEAD~1</code>, um zu sehen, was die Änderung war.</dd>
+    <dd>Zuerst zurückgehen, später nachdenken: <code>sudo nixos-rebuild switch --rollback</code>, oder wähle den vorherigen Eintrag im Bootmenü, wenn der Desktop nicht startet. Dann lies <code>git -C /etc/nixos diff HEAD~1</code>, um zu sehen, was die Änderung war.</dd>
     <dt>Die neue Konfiguration lässt sich nicht bauen.</dt>
     <dd>Dann hat sich nichts geändert: Ein fehlgeschlagener Build rührt das laufende System nie an. Lies die letzten Zeilen des Fehlers; für die ganze Kette füge <code>--show-trace</code> hinzu.</dd>
     <dt>«path … does not exist» für eine Datei, die du gerade angelegt hast.</dt>

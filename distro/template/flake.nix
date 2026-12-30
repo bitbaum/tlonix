@@ -36,6 +36,11 @@
             # It does not exist until then.
             tlonix.guide.systemSettings = ./tlonix.json;
 
+            # Desktop settings you Keep with Virgil live here, in the flake,
+            # so a rebuild of this machine (or of another from the same
+            # files) puts them back. Keep and Undo write this file.
+            tlonix.guide.keptSettings = ./home/settings.json;
+
             # Everything below is optional. Remove a "#" to use a line.
 
             # Where the sky is. Without this it is the city your time zone is

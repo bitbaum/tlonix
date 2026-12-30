@@ -125,13 +125,13 @@ environment.systemPackages = [ pkgs.blender ];
 <section id="apps" data-index="Aplicativos" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">funciona hoje</span></span>Instalar e remover aplicativos</h2>
   <p class="lead">O software faz parte da descrição. Para adicionar um aplicativo, acrescente uma linha e reconstrua; para removê-lo, apague a linha. Os arquivos dele na sua pasta pessoal ficam até você apagá-los; o próprio pacote sai do disco na próxima coleta de lixo.</p>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = with pkgs; [
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = with pkgs; [
   blender
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>Encontre o nome de um pacote em <a href="https://search.nixos.org/packages">search.nixos.org</a>, ou pelo terminal:</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>Experimentar algo uma vez, sem instalar</h3>
@@ -221,7 +221,7 @@ home.packages = with pkgs; [
 <section id="update" data-index="Atualização" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">funciona hoje</span></span>Atualização</h2>
   <p class="lead">Uma atualização é uma mudança como qualquer outra: um arquivo de lock novo, um build de teste, uma troca e uma geração da qual você pode voltar.</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
 <span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
@@ -246,12 +246,12 @@ home.packages = with pkgs; [
   <ul class="loop-key"><li>O sistema em execução não é tocado</li><li class="touch">O sistema em execução muda</li></ul>
   <ol class="loop-list">
     <li id="loop-intent"><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
-    <li id="loop-plan"><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li id="loop-build"><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+    <li id="loop-plan"><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
+    <li id="loop-build"><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li id="loop-explain"><strong>Explicação.</strong> Uma ou duas frases simples sobre o que vai mudar; o diff e a diferença de closure a um clique de distância.</li>
     <li id="loop-approve"><strong>Aprovação.</strong> Virgil: a senha da pessoa, pedida pelo sistema por meio do <code>run0</code>; ele nunca tem root. Um agente num terminal: <code>sudo</code>, digitado pela pessoa. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a>: o guia com o seu próprio id de usuário, para que nenhum processo dele possa responder à caixa de diálogo, e uma política que a pessoa escreve para mudanças pequenas e reversíveis.</li>
-    <li id="loop-switch"><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
+    <li id="loop-switch"><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
     <li id="loop-check"><strong>Verificação.</strong> No laptop de referência, o agente então confere o resultado do jeito que uma pessoa faria: olha uma captura de tela.</li>
     <li id="loop-undo"><strong>Desfazer.</strong> Um passo, enquanto a geração anterior existir (o laptop de referência guarda duas semanas). Ele restaura o sistema, não os seus arquivos, os dados dos aplicativos nem nada que tenha sido enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
@@ -265,7 +265,7 @@ home.packages = with pkgs; [
   <p class="lead">A maioria dos problemas neste sistema termina do mesmo jeito: volte uma geração e depois conserte a descrição com calma.</p>
   <dl class="faqlist">
     <dt>Algo quebrou depois de uma troca.</dt>
-    <dd>Volte primeiro, pense depois: <code>sudo nixos-rebuild switch --rollback</code>, ou escolha a entrada anterior no menu de inicialização se a área de trabalho não subir. Depois leia <code>git -C ~/nixos-config diff HEAD~1</code> para ver qual foi a mudança.</dd>
+    <dd>Volte primeiro, pense depois: <code>sudo nixos-rebuild switch --rollback</code>, ou escolha a entrada anterior no menu de inicialização se a área de trabalho não subir. Depois leia <code>git -C /etc/nixos diff HEAD~1</code> para ver qual foi a mudança.</dd>
     <dt>A nova configuração não compila.</dt>
     <dd>Então nada mudou: um build que falha nunca toca no sistema em execução. Leia as últimas linhas do erro; para a cadeia completa, acrescente <code>--show-trace</code>.</dd>
     <dt>“path … does not exist” para um arquivo que você acabou de criar.</dt>
