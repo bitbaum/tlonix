@@ -71,8 +71,8 @@
         # nix build .#iso         as it is released
         # nix build .#iso-quick   the same, packed fast, for the checks
         // lib.optionalAttrs (system == "x86_64-linux") {
-          inherit (import ./distro/iso { inherit self nixpkgs system; }) iso installer;
-          iso-quick = (import ./distro/iso { inherit self nixpkgs system; }).isoQuick;
+          inherit (import ./distro/iso { inherit self nixpkgs loki system; }) iso installer;
+          iso-quick = (import ./distro/iso { inherit self nixpkgs loki system; }).isoQuick;
         }
       );
 
@@ -120,6 +120,7 @@
             system
             self
             nixpkgs
+            loki
             ;
           packages = self.packages.${system};
           module = self.nixosModules.tlonix;

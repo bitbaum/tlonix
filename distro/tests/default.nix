@@ -15,6 +15,7 @@
   # the documented commands inside a machine.
   self,
   nixpkgs,
+  loki,
 }:
 
 let
@@ -2026,7 +2027,7 @@ in
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
-  becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
+  becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self loki packages; });
 }
 # The image: `installer` needs no machine; `live` and `install` start the
 # image in one (image.nix).
@@ -2037,6 +2038,7 @@ in
       lib
       self
       nixpkgs
+      loki
       system
       ;
   }

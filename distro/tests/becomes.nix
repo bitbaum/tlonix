@@ -8,13 +8,15 @@
 # The machine has no network, so two things stand in for it: the template is
 # read from this repository instead of from GitHub, and the two inputs of the
 # new flake (NixOS and Tlonix) are pointed at copies already in the machine's
-# store (--override-input). Everything else is what happens on a real machine:
+# store (--override-input). Loki's source, which Tlonix's lock names, is in
+# that store too. Everything else is what happens on a real machine:
 # Nix evaluates the flake inside the machine and switches to the result.
 #
 #   nix build .#checks.x86_64-linux.becomes -L     # result/became.png
 {
   nixpkgs,
   self,
+  loki,
   packages,
 }:
 { lib, ... }:
@@ -72,6 +74,7 @@ assert same;
       target.config.system.build.toplevel
       nixpkgs.outPath
       self.outPath
+      loki.outPath
     ];
   };
 

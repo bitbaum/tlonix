@@ -13,6 +13,9 @@
 {
   self,
   nixpkgs,
+  # Loki's source, which this flake's lock pins: the stick carries it so an
+  # install with no network can evaluate Tlonix.
+  loki,
   system,
 }:
 
@@ -56,6 +59,7 @@ let
         inherit
           self
           nixpkgs
+          loki
           installer
           installed
           installedNewest

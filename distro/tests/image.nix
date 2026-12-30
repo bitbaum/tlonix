@@ -13,11 +13,12 @@
   lib,
   self,
   nixpkgs,
+  loki,
   system,
 }:
 
 let
-  image = import ../iso { inherit self nixpkgs system; };
+  image = import ../iso { inherit self nixpkgs loki system; };
   inherit (image) installer;
 
   python = pkgs.python3;
@@ -400,6 +401,7 @@ in
       with subtest("what an installed machine is built from is on the stick"):
           stick.succeed("test -e ${nixpkgs.outPath}/flake.nix")
           stick.succeed("test -e ${self.outPath}/flake.nix")
+          stick.succeed("test -e ${loki.outPath}/nix/desktop.nix")
           stick.succeed("cmp ${installer.settings}/share/tlonix-installer/flake.nix ${self.outPath}/distro/template/flake.nix")
 
       # Plasma draws its panel a while after it starts, and Virgil's welcome

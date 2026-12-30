@@ -295,7 +295,9 @@ packages as it is, started by `tlonix-installer` with settings of our own:
   one change, `the-machine-is-a-flake.patch`: beside `configuration.nix` it
   writes `flake.nix` (the file of `distro/template/`, unchanged) and a
   `flake.lock` that names the NixOS and the Tlonix the image was built from,
-  and it installs that flake (`nixos-install --flake`). Logging in
+  and it installs that flake (`nixos-install --flake`). The stick also
+  carries Loki's source, which Tlonix's own lock names, so that install
+  needs no network. Logging in
   automatically, if ticked, is set for the desktop and not for the text
   console, and only if the disk is encrypted. Nix is told to keep copying from the stick's store when there is
   no network (`--option substitute true`: with no network at all it stops
@@ -1591,7 +1593,7 @@ inside); at night it is packed as it is released (`.#iso`).
 ## Layout
 
 ```
-flake.nix, flake.lock     the flake (repository root); NixOS 26.11, pinned
+flake.nix, flake.lock     the flake (repository root); NixOS 26.11 and Loki, pinned
 distro/modules/tlonix.nix the module
 distro/modules/app-needs.nix  the apps that need more than their package, and
                           what (apps.nix switches it on)
@@ -1624,7 +1626,8 @@ distro/template/          what `nix flake init -t` writes, and what the
                           image's installer writes
 distro/iso/               the image: live.nix is the system on the stick,
                           installed.nix a machine as the installer leaves it
-                          (the stick carries what that is built from),
+                          (the stick carries what that is built from,
+                          including Loki's source),
                           lock.nix the flake.lock an installed machine starts
                           with, art.nix the pictures (the emblem, and the
                           name drawn as a logo), installer/ Calamares's
