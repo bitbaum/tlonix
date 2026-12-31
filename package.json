@@ -34,9 +34,9 @@
     "@better-auth/passkey": "^1.7.31",
     "@bitbaum/accountkit": "^0.50.1",
     "@bitbaum/adminkit": "^0.12.0",
-    "@bitbaum/ai-kit": "^1.48.1",
+    "@bitbaum/ai-kit": "^1.49.0",
     "@bitbaum/chartkit": "^0.10.2",
-    "@bitbaum/chatkit": "^0.71.1",
+    "@bitbaum/chatkit": "^0.71.2",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
     "@bitbaum/sciencekit": "^0.3.0",
@@ -49,7 +49,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@bitbaum/bip-kit": "^0.18.0",
+    "@bitbaum/bip-kit": "^0.20.0",
     "@bitbaum/soundkit": "^0.44.0",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
