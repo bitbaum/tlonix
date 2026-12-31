@@ -1,0 +1,79 @@
+{
+  "id": "library-many-minds",
+  "at": "2026-12-31T17:16:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Library asks whether many can think as one",
+      "body": [
+        "<p><a href=\"library.html\">The Library</a> has 31 more works, 495 in all. Fifteen of the new ones stand on the shelf “Minds joined”: how bees choose a home and termites build with no plan, when a crowd is wiser than its members and when it is a mob, and whether a whole made of minds could have a mind of its own. Among the authors are Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi and Ned Block, and two novels stand beside them, by Olaf Stapledon and Stanisław Lem.</p>",
+        "<p>The engineering is there too: Paul Baran’s network with no centre, John von Neumann on reliable machines built from unreliable parts, Plan 9, the Grid, BitTorrent, and a language model that runs on volunteers’ computers. So is the strongest case against spreading computing out: a book on how thousands of servers in one building are run as a single machine.</p>",
+        "<p>Twenty-one of the 31 can be read free of charge, and each entry says where.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Bibliothek fragt, ob viele wie ein Einziger denken können",
+      "body": [
+        "<p><a href=\"de/library.html\">Die Bibliothek</a> hat 31 weitere Werke, insgesamt 495. Fünfzehn der neuen stehen im Regal «Verbundene Geister»: wie Bienen ein Zuhause wählen und Termiten ohne Plan bauen, wann eine Menschenmenge klüger ist als ihre Mitglieder und wann sie ein Mob ist, und ob ein Ganzes aus Geistern einen eigenen Geist haben könnte. Zu den Autoren gehören Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi und Ned Block, und neben ihnen stehen zwei Romane, von Olaf Stapledon und Stanisław Lem.</p>",
+        "<p>Auch die Technik ist dabei: Paul Barans Netz ohne Zentrum, John von Neumann über zuverlässige Maschinen aus unzuverlässigen Teilen, Plan 9, das Grid, BitTorrent und ein Sprachmodell, das auf den Computern von Freiwilligen läuft. Ebenso das stärkste Plädoyer dagegen, das Rechnen zu verteilen: ein Buch darüber, wie Tausende Server in einem Gebäude als eine einzige Maschine betrieben werden.</p>",
+        "<p>Einundzwanzig der 31 lassen sich kostenlos lesen, und jeder Eintrag sagt, wo.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La Bibliothèque demande si beaucoup peuvent penser comme un seul",
+      "body": [
+        "<p><a href=\"fr/library.html\">La Bibliothèque</a> compte 31 œuvres de plus, 495 en tout. Quinze des nouvelles se trouvent sur l'étagère « Des esprits reliés » : comment les abeilles choisissent un logis et comment les termites construisent sans plan, quand une foule est plus sage que ses membres et quand elle est une meute, et si un tout fait d'esprits pourrait avoir un esprit à lui. Parmi les auteurs figurent Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi et Ned Block, et deux romans se tiennent à leurs côtés, d'Olaf Stapledon et de Stanisław Lem.</p>",
+        "<p>L'ingénierie est là aussi : le réseau sans centre de Paul Baran, John von Neumann sur les machines fiables construites à partir de pièces peu fiables, Plan 9, le Grid, BitTorrent, et un modèle de langage qui tourne sur les ordinateurs de bénévoles. Le plaidoyer le plus solide contre la dispersion du calcul est là, lui aussi : un livre sur la façon dont des milliers de serveurs d'un même bâtiment sont exploités comme une seule machine.</p>",
+        "<p>Vingt et une des 31 peuvent être lues gratuitement, et chaque entrée dit où.</p>"
+      ]
+    },
+    "es": {
+      "title": "La Biblioteca pregunta si muchos pueden pensar como uno solo",
+      "body": [
+        "<p><a href=\"es/library.html\">La Biblioteca</a> tiene 31 obras más, 495 en total. Quince de las nuevas están en el estante «Mentes unidas»: cómo eligen un hogar las abejas y cómo construyen las termitas sin ningún plan, cuándo una multitud es más sabia que sus miembros y cuándo es una turba, y si un todo hecho de mentes podría tener una mente propia. Entre los autores están Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi y Ned Block, y junto a ellos hay dos novelas, de Olaf Stapledon y Stanisław Lem.</p>",
+        "<p>También está la ingeniería: la red sin centro de Paul Baran, John von Neumann sobre máquinas fiables construidas con piezas poco fiables, Plan 9, la Grid, BitTorrent y un modelo de lenguaje que funciona en computadoras de voluntarios. Y está el argumento más fuerte contra repartir el cómputo: un libro sobre cómo miles de servidores de un mismo edificio se gestionan como una sola máquina.</p>",
+        "<p>Veintiuna de las 31 se pueden leer gratis, y cada entrada dice dónde.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A Biblioteca pergunta se muitos podem pensar como um só",
+      "body": [
+        "<p><a href=\"pt-BR/library.html\">A Biblioteca</a> tem mais 31 obras, 495 ao todo. Quinze das novas ficam na estante “Mentes unidas”: como as abelhas escolhem uma casa e os cupins constroem sem plano nenhum, quando uma multidão é mais sábia que os seus membros e quando é uma turba, e se um todo feito de mentes poderia ter uma mente própria. Entre os autores estão Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi e Ned Block, e ao lado deles ficam dois romances, de Olaf Stapledon e Stanisław Lem.</p>",
+        "<p>A engenharia também está lá: a rede sem centro de Paul Baran, John von Neumann sobre máquinas confiáveis feitas de peças pouco confiáveis, Plan 9, o Grid, BitTorrent e um modelo de linguagem que roda em computadores de voluntários. E está lá também o argumento mais forte contra espalhar a computação: um livro sobre como milhares de servidores num mesmo prédio são operados como uma única máquina.</p>",
+        "<p>Vinte e uma das 31 podem ser lidas de graça, e cada verbete diz onde.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Библиотека спрашивает, могут ли многие думать как одно целое",
+      "body": [
+        "<p>В <a href=\"ru/library.html\">Библиотеке</a> стало на 31 работу больше, всего их 495. Пятнадцать новых работ стоят на полке «Соединённые умы»: как пчёлы выбирают себе дом и как термиты строят без всякого плана; когда толпа мудрее тех, из кого она состоит, а когда это просто толпа, потерявшая голову; и может ли у целого, составленного из умов, быть собственный ум. Среди авторов — Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi и Ned Block, а рядом с ними стоят два романа: их написали Olaf Stapledon и Stanisław Lem.</p>",
+        "<p>Есть и инженерия: Paul Baran и его сеть без центра, John von Neumann о надёжных машинах из ненадёжных частей, Plan 9, Grid, BitTorrent и языковая модель, которая работает на компьютерах добровольцев. Есть и самый сильный довод против того, чтобы рассредоточивать вычисления: книга о том, как тысячами серверов в одном здании управляют как единой машиной.</p>",
+        "<p>Двадцать одну из 31 можно читать бесплатно, а где — сказано в каждой записи.</p>"
+      ]
+    },
+    "ja": {
+      "title": "ライブラリは、多数がひとつになって考えられるのかを問います",
+      "body": [
+        "<p><a href=\"ja/library.html\">ライブラリ</a>に31作品が加わり、全部で495作品になりました。新しい作品のうち15作品は「結ばれた知性」の棚に並んでいます。蜂がすみかをどう選び、シロアリが計画もなしにどう巣を作るのか。群衆がその一人ひとりよりも賢くなるのはどんなときで、暴徒になるのはどんなときか。そして、心が集まってできた全体は、それ自身の心を持ちうるのか。著者にはMaurice Maeterlinck、Thomas Seeley、Francis Galton、Gustave Le Bon、Marvin Minsky、Michael Polanyi、Ned Blockらがいて、その隣にはOlaf StapledonとStanisław Lemの小説二作が並んでいます。</p>",
+        "<p>工学の仕事も並んでいます。Paul Baranの中心のないネットワーク、信頼できない部品から信頼できる機械を作ることを論じたJohn von Neumann、Plan 9、Grid、BitTorrent、そしてボランティアのコンピューターで動く言語モデル。計算を分散させることへの最も強力な反論もあります。一つの建物にある何千台ものサーバーが、どのように一台の機械として運用されているかを説く本です。</p>",
+        "<p>31作品のうち21作品は無料で読めます。どこで読めるかは、それぞれの項目に書いてあります。</p>"
+      ]
+    },
+    "zh": {
+      "title": "文库在问：许多个体能否像一个整体那样思考",
+      "body": [
+        "<p><a href=\"zh/library.html\">文库</a>又添了 31 部作品，现在共有 495 部。新作品中有 15 部放在“心智相连”书架上：蜜蜂怎样挑选安家之处，白蚁怎样不靠任何计划筑巢；一群人什么时候比其中的每个人更有智慧，什么时候只是乌合之众；以及由心智组成的整体，能否拥有自己的心智。作者中有 Maurice Maeterlinck、Thomas Seeley、Francis Galton、Gustave Le Bon、Marvin Minsky、Michael Polanyi 和 Ned Block，旁边还立着两部小说，分别出自 Olaf Stapledon 和 Stanisław Lem。</p>",
+        "<p>工程的一面也在其中：Paul Baran 的无中心网络、John von Neumann 论用不可靠的部件造出可靠的机器、Plan 9、Grid、BitTorrent，以及一个在志愿者电脑上运行的语言模型。反对把计算分散开来的最有力论据也在其中：一本书，讲的是一栋楼里的数千台服务器怎样被当作一台机器来运行。</p>",
+        "<p>这 31 部中有 21 部可以免费阅读，每个条目都注明了在哪里可以读到。</p>"
+      ]
+    },
+    "ko": {
+      "title": "여럿이 하나처럼 생각할 수 있는지 라이브러리가 묻습니다",
+      "body": [
+        "<p><a href=\"ko/library.html\">라이브러리</a>에 작품 31편이 더해져 모두 495편이 되었습니다. 새 작품 가운데 열다섯 편은 “이어진 마음” 서가에 있습니다. 벌이 어떻게 보금자리를 고르고 흰개미가 어떻게 아무 계획 없이 집을 짓는지, 군중이 언제 구성원보다 현명하고 언제 폭도가 되는지, 마음들로 이루어진 전체가 자기만의 마음을 가질 수 있는지를 다루는 서가입니다. 저자 가운데에는 Maurice Maeterlinck, Thomas Seeley, Francis Galton, Gustave Le Bon, Marvin Minsky, Michael Polanyi, Ned Block이 있고, 그 곁에는 Olaf Stapledon과 Stanisław Lem의 소설 두 편이 놓여 있습니다.</p>",
+        "<p>공학도 있습니다. Paul Baran의 중심 없는 네트워크, 신뢰할 수 없는 부품으로 만든 신뢰할 수 있는 기계를 다룬 John von Neumann, Plan 9, Grid, BitTorrent, 그리고 자원봉사자들의 컴퓨터에서 돌아가는 언어 모델입니다. 컴퓨팅을 흩어 놓는 데 반대하는 가장 강력한 논거도 있습니다. 한 건물에 있는 수천 대의 서버를 하나의 기계로 운영하는 방법을 다룬 책입니다.</p>",
+        "<p>31편 가운데 스물한 편은 무료로 읽을 수 있으며, 어디에서 읽을 수 있는지는 항목마다 적혀 있습니다.</p>"
+      ]
+    }
+  }
+}
