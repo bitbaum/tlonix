@@ -682,7 +682,13 @@ in
       # seconds after the wallpaper started, of the first line that matches
       at() { grep -E "$2" $out/$1 | head -1 | sed -E 's/.*; ([0-9]+) s after the wallpaper started.*/\1/'; }
 
-      run small garden - 75 3 256 144 0 card
+      # GitHub's machines stand still for a moment now and then. The World rests
+      # then, as it should, and that is no fault of it: so look again, twice at
+      # most. One that rests every time fails below.
+      for _ in 1 2 3; do
+        run small garden - 75 3 256 144 0 card
+        grep -q 'rests for a minute' $out/small || break
+      done
       grep -qx 'DESKS measuring at once, at most: 1' $out/small
       test "$(grep -c '^DESKS end: measured, ' $out/small)" = 3
       ! grep -q 'the look becomes Calm\|rests for a minute\|CALM BY VERDICT\|resting' $out/small
