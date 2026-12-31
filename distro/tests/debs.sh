@@ -39,14 +39,23 @@ grok=downloads.cursor.com/aptrepo
 checksum=$(printf 'the app' | sha256sum | cut -d' ' -f1)
 
 # What a maker offers: serve <repository> <suite> <app> <who signs> <version>...
+# As with the real ones, Claude's list can be asked for by its checksum too.
 serve() {
-  local suite=$2 app=$3 who=$4 version at=$SERVED/$1/dists/$2
+  local suite=$2 app=$3 who=$4 version sum at=$SERVED/$1/dists/$2 list=main/binary-amd64
   shift 4
-  mkdir -p "$at/main/binary-amd64"
+  mkdir -p "$at/$list/by-hash/SHA256"
   for version in "$@"; do
     printf 'Package: %s\nVersion: %s\nArchitecture: amd64\nFilename: pool/%s_%s_amd64.deb\nSize: 7\nSHA256: %s\n\n' "$app" "$version" "$app" "$version" "$checksum"
-  done >"$at/main/binary-amd64/Packages"
-  printf 'Suite: %s\nSHA256:\n %s %s main/binary-amd64/Packages\n' "$suite" "$(sha256sum <"$at/main/binary-amd64/Packages" | cut -d' ' -f1)" "$(wc -c <"$at/main/binary-amd64/Packages")" >"$at/Release"
+  done >"$at/$list/Packages"
+  sum=$(sha256sum <"$at/$list/Packages" | cut -d' ' -f1)
+  {
+    echo "Suite: $suite"
+    if [ "$app" = claude-desktop ]; then
+      echo "Acquire-By-Hash: yes"
+      cp "$at/$list/Packages" "$at/$list/by-hash/SHA256/$sum"
+    fi
+    printf 'SHA256:\n %s %s %s/Packages\n' "$sum" "$(wc -c <"$at/$list/Packages")" "$list"
+  } >"$at/Release"
   key --yes --local-user "$who@localhost" --armor --detach-sign -o "$at/Release.gpg" "$at/Release"
 }
 
@@ -81,10 +90,17 @@ is "it is said" "$(grep -c '^::warning::Claude' "$work/said")" 1
 is "Claude stays" "$(has claude-desktop)" 1.9.0
 
 here
+cp "$SERVED/$claude/dists/stable/main/binary-amd64/Packages" "$work/before"
 serve $claude stable claude-desktop maker 2.0.0
-sed -i 's/2\.0\.0/3.0.0/' "$SERVED/$claude/dists/stable/main/binary-amd64/Packages"
+cp "$work/before" "$SERVED/$claude/dists/stable/main/binary-amd64/Packages"
+is "minutes after a release, when the list of that name is still the old one, the signed one is taken" "$(newest)" "claude-desktop 1.9.0 2.0.0"
+
+here
+serve $claude stable claude-desktop maker 2.0.0
+serve $grok grok-bot grok-bot maker 2.0.0
+sed -i 's/2\.0\.0/3.0.0/' "$SERVED/$claude"/dists/stable/main/binary-amd64/by-hash/SHA256/* "$SERVED/$grok/dists/grok-bot/main/binary-amd64/Packages"
 is "a list changed after it was signed is not taken" "$(newest)" ""
-is "it is said" "$(grep -c '^::warning::Claude' "$work/said")" 1
+is "it is said, for both" "$(grep -c '^::warning::' "$work/said")" 2
 
 here
 serve $claude stable claude-desktop maker 1.8.0

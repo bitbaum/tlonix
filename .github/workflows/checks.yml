@@ -10,6 +10,8 @@ name: Checks
 #                            the long parts when the merge is exactly the tree
 #                            that passed (scripts/ci/scope.sh tested), all of
 #                            it otherwise. Then `stable` moves.
+#   carried                  the distro checks, on the newest apps
+#                            (claude-code.yml). Then main and `stable` take them.
 #   every day                the scans: secrets, CodeQL, vulnerable dependencies
 #   by hand                  gh workflow run checks.yml --ref BRANCH [-f what=distro]
 #
@@ -215,3 +217,23 @@ jobs:
           fi
           git push origin "$SHA:refs/heads/stable"
           echo "stable is now $SHA"
+
+  # The newest apps, handed in on the branch `carried`: once they passed, main
+  # and `stable` take that very commit (scripts/ci/carried.sh).
+  land:
+    needs: complete
+    if: >-
+      ${{ !cancelled() && needs.complete.result == 'success'
+      && github.ref == 'refs/heads/carried' && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: stable
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: bash scripts/ci/carried.sh land
