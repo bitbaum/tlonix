@@ -6527,6 +6527,647 @@
    }
   },
   {
+   "id": "nihilore-hunger",
+   "title": "Hunger",
+   "work": "Hunger",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/drum-n-bass",
+   "checked": "2026-12-31",
+   "seconds": 235,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.4
+   }
+  },
+  {
+   "id": "nihilore-monolithic",
+   "title": "Monolithic",
+   "work": "Monolithic",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/drum-n-bass",
+   "checked": "2026-12-31",
+   "seconds": 428,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.5
+   }
+  },
+  {
+   "id": "nihilore-parasite",
+   "title": "Parasite",
+   "work": "Parasite",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/drum-n-bass",
+   "checked": "2026-12-31",
+   "seconds": 262,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.3
+   }
+  },
+  {
+   "id": "nihilore-wabi-sabi",
+   "title": "Wabi-Sabi",
+   "work": "Wabi-Sabi",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/drum-n-bass",
+   "checked": "2026-12-31",
+   "seconds": 478,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -6.6
+   }
+  },
+  {
+   "id": "nihilore-port-in-a-storm",
+   "title": "Port In A Storm",
+   "work": "Port In A Storm",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/dubstep",
+   "checked": "2026-12-31",
+   "seconds": 377,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.7
+   }
+  },
+  {
+   "id": "nihilore-warmth",
+   "title": "Warmth",
+   "work": "Warmth",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/dubstep",
+   "checked": "2026-12-31",
+   "seconds": 448,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.6
+   }
+  },
+  {
+   "id": "nihilore-shapes-within-the-jade",
+   "title": "Shapes Within the Jade",
+   "work": "Shapes Within the Jade",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/dubstep",
+   "checked": "2026-12-31",
+   "seconds": 303,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.9
+   }
+  },
+  {
+   "id": "nihilore-solipsism",
+   "title": "Solipsism",
+   "work": "Solipsism",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/dubstep",
+   "checked": "2026-12-31",
+   "seconds": 345,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Dubstep",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.4
+   }
+  },
+  {
+   "id": "nihilore-semantic-satiation",
+   "title": "Semantic Satiation",
+   "work": "Semantic Satiation",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/glitch",
+   "checked": "2026-12-31",
+   "seconds": 311,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.6
+   }
+  },
+  {
+   "id": "nihilore-the-murky-deep",
+   "title": "The Murky Deep",
+   "work": "The Murky Deep",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/glitch",
+   "checked": "2026-12-31",
+   "seconds": 317,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7
+   }
+  },
+  {
+   "id": "nihilore-evening-drum",
+   "title": "Evening Drum",
+   "work": "Evening Drum",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/glitch",
+   "checked": "2026-12-31",
+   "seconds": 145,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Playful"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.2
+   }
+  },
+  {
+   "id": "nihilore-brocken-spectre",
+   "title": "Brocken Spectre",
+   "work": "Brocken Spectre",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/glitch",
+   "checked": "2026-12-31",
+   "seconds": 284,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Dark"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7
+   }
+  },
+  {
+   "id": "nihilore-dissent",
+   "title": "Dissent",
+   "work": "Dissent",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/trance-and-techno",
+   "checked": "2026-12-31",
+   "seconds": 290,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Dark"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6
+   }
+  },
+  {
+   "id": "nihilore-eigengrau",
+   "title": "Eigengrau",
+   "work": "Eigengrau",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/trance-and-techno",
+   "checked": "2026-12-31",
+   "seconds": 300,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.9
+   }
+  },
+  {
+   "id": "nihilore-dasein",
+   "title": "Dasein",
+   "work": "Dasein",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/trance-and-techno",
+   "checked": "2026-12-31",
+   "seconds": 315,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -5.1
+   }
+  },
+  {
+   "id": "nihilore-breaking-point",
+   "title": "Breaking Point",
+   "work": "Breaking Point",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/trance-and-techno",
+   "checked": "2026-12-31",
+   "seconds": 371,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Playful"
+   ],
+   "genres": [
+    "Techno",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.7
+   }
+  },
+  {
+   "id": "nihilore-lore",
+   "title": "Lore",
+   "work": "Lore",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/ambient",
+   "checked": "2026-12-31",
+   "seconds": 285,
+   "mood": "Night",
+   "vibes": [
+    "Dark",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Ambient",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.9
+   }
+  },
+  {
+   "id": "nihilore-do-not-look-back",
+   "title": "Do Not Look Back",
+   "work": "Do Not Look Back",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/drum-n-bass",
+   "checked": "2026-12-31",
+   "seconds": 283,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Playful"
+   ],
+   "genres": [
+    "Drum & Bass",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.1
+   }
+  },
+  {
+   "id": "nihilore-closest-strangers",
+   "title": "Closest Strangers",
+   "work": "Closest Strangers",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/glitch",
+   "checked": "2026-12-31",
+   "seconds": 507,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "IDM",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.6
+   }
+  },
+  {
+   "id": "nihilore-satellites-and-waterfalls",
+   "title": "Satellites and Waterfalls",
+   "work": "Satellites and Waterfalls",
+   "composer": "Nihilore",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://www.nihilore.com/ambient",
+   "checked": "2026-12-31",
+   "seconds": 324,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Ambient",
+    "Electronic"
+   ],
+   "region": "Oceania",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -7
+   }
+  },
+  {
    "id": "tlonix-the-cyclical-night",
    "title": "The cyclical night",
    "work": "Music for the World \"The cyclical night\", 2026",
