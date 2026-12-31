@@ -1,5 +1,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -8,7 +15,8 @@ const script = join(__dirname, "carried.sh");
 const grokBot = "distro/pkgs/debs/grok-bot.json";
 const versions = ["distro/pkgs/claude-code/manifest.json", grokBot, "music/nix/player.json"];
 
-// A folder in the place of GitHub, and a `gh` that writes down what it is asked.
+// A folder in the place of GitHub, with its rule for main: only what `complete`
+// was reported for. And a `gh` that writes down what it is asked.
 let dir: string;
 let copies: number;
 const env = () => ({
@@ -37,12 +45,18 @@ function write(to: string, file: string, text: string) {
   mkdirSync(dirname(join(to, file)), { recursive: true });
   writeFileSync(join(to, file), text);
 }
-/** Somebody's change, straight on a branch. */
+function program(file: string, text: string) {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `#!/bin/sh\n${text}\n`);
+  chmodSync(file, 0o755);
+}
+/** Somebody's change, straight on a branch; on main its checks have passed. */
 function change(branch: string, ...files: string[]) {
   const to = copy();
   for (const file of files) write(to, file, `${copies}`);
   git(to, "add", ".");
   git(to, "commit", "-q", "-m", "a change");
+  if (branch === "main") appendFileSync(join(dir, "passed"), `${git(to, "rev-parse", "HEAD")}\n`);
   git(to, "push", "-q", "origin", `HEAD:refs/heads/${branch}`);
 }
 function run(to: string, ...args: string[]) {
@@ -70,12 +84,19 @@ beforeEach(() => {
   copies = 0;
   writeFileSync(join(dir, "asked"), "");
   lastRun("");
-  writeFileSync(
+  program(
     join(dir, "gh"),
-    `#!/bin/sh\nif [ "$1 $2" = "run list" ]; then cat "$DIR/run"; else echo "$*" >>"$DIR/asked"; fi\n`,
+    `case "$*" in
+      "run list "*) cat "$DIR/run" ;;
+      "api "*"/statuses/"*" -f state=success -f context=complete "*) sha=\${3##*/}; echo "$sha" >>"$DIR/passed" ;;
+      *) echo "$*" >>"$DIR/asked" ;;
+    esac`,
   );
-  chmodSync(join(dir, "gh"), 0o755);
   git(dir, "init", "-q", "--bare", "-b", "main", "hub");
+  program(
+    join(dir, "hub", "hooks", "update"),
+    `[ "$1" != refs/heads/main ] || grep -qx "$3" "$DIR/passed"`,
+  );
   change("main", "flake.nix", ...versions);
   git(join(dir, "hub"), "branch", "stable", "main");
 });
@@ -152,5 +173,6 @@ describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
     }
     expect(at("main")).toBe(before);
     expect(asked()).toEqual([]);
+    expect(readFileSync(join(dir, "passed"), "utf8")).not.toContain(at("carried"));
   });
 });
