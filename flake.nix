@@ -8,7 +8,7 @@
   # (distro/pkgs/loki/source.json). flake = false: only the source is used,
   # so evaluating the helper does not import-from-derivation a fetch.
   inputs.loki = {
-    url = "github:bitbaum/loki/293911d803b76a95235e9a8875fe419369477b83";
+    url = "github:bitbaum/loki/4ba6aaa678284713d8b884aee80886eba8bbaae3";
     flake = false;
   };
 

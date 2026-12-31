@@ -87,6 +87,21 @@ Repo-only notes live below this line.
   `verify`), which fails on a text some language lacks. The no-script menu on
   every page is written by `scripts/site/noscript-nav.py` from the menu in
   `site/js/common.js`.
+- **A work joins the Library through two scripts, not by hand.** Put the works
+  in a list (`scripts/site/library-add.py` says how), each fact read first at
+  its publisher or at one of the records the page's "How?" names, and the day
+  it was read: a work whose facts could not be seen there stays off the page.
+  `python3 -I scripts/site/library-add.py works.json` writes every entry in
+  the page's form onto its shelf, recounts the shelves, names a work on the
+  other shelves it belongs to, and renews the page's total and the days on
+  which it says its entries were checked (`--check` only checks, as
+  `lib/library-page.test.ts` does). After `i18n.py`,
+  `python3 -I scripts/site/library-sync.py` writes in each language what
+  follows from the page's own conventions, in the words that shelf already
+  uses, and lists what is left for a translator. Show the translator the lines
+  that shelf already has: the languages were translated in batches that chose
+  different forms (page numbers are « pp. » on one French shelf and « p. » on
+  the next), and a new line follows its own shelf, not the page's majority.
 - **The Frontier page lists what a program found, and says so.**
   `/api/frontier` (`lib/frontier.ts`) asks arXiv and OpenAlex through
   `@bitbaum/sciencekit` every six hours, about the topics in

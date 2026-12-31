@@ -8,7 +8,7 @@
 # computer collects its own key. That key is kept in one file in your home
 # folder that only you can read, where the agent looks for it. Pairing also
 # keeps the machine id and the machine key Loki issues, in ~/.loki, where the
-# 0.8.110 agent reads them. None of these is shown, and none is an argument of
+# agent reads them (since 0.8.110). None of these is shown, and none is an argument of
 # a program (others could read it there).
 # `sign-in --key` takes a key you made in Loki instead.
 # `sign-in --repair` asks for a new machine key by code, for a computer that

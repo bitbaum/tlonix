@@ -452,7 +452,7 @@ session, started with `--screen-helper` and outside `safety-start`. It is
 Loki's own desktop package from the same commit as the agent, with PipeWire
 on its library path. It does not start a second agent. `loki-agent` forwards
 a remote session to that helper. Pairing by code keeps the machine id and
-key the 0.8.110 agent reads. Firefox on a Tlonix machine sends
+key the agent reads (since 0.8.110). Firefox on a Tlonix machine sends
 `Tlonix/0.1` at the end of its user agent, so
 [loki.orangecat.ch/download](https://loki.orangecat.ch/download) can tell
 this computer from another Linux.

@@ -3,17 +3,17 @@
     "loki": {
       "flake": false,
       "locked": {
-        "lastModified": 1798633480,
-        "narHash": "sha256-LTm23lQ89P34G/RUS+Q3k5T10AZcR1VmlfGFAnhKVTw=",
+        "lastModified": 1798731463,
+        "narHash": "sha256-3XEzwpVId8/WFtW4AdZzlv8geatoJKkiIZKNzgJaz+M=",
         "owner": "bitbaum",
         "repo": "loki",
-        "rev": "293911d803b76a95235e9a8875fe419369477b83",
+        "rev": "4ba6aaa678284713d8b884aee80886eba8bbaae3",
         "type": "github"
       },
       "original": {
         "owner": "bitbaum",
         "repo": "loki",
-        "rev": "293911d803b76a95235e9a8875fe419369477b83",
+        "rev": "4ba6aaa678284713d8b884aee80886eba8bbaae3",
         "type": "github"
       }
     },
