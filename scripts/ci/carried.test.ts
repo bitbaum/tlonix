@@ -61,7 +61,9 @@ function handIn(version: string) {
 }
 const land = () => run(copy("--branch", "carried"), "land");
 
-const start = "workflow run checks.yml --ref carried -f what=distro";
+const start = "workflow run checks.yml --ref carried -f what=apps";
+const longChecks = "workflow run checks.yml --ref main -f what=distro";
+const lookAgain = "workflow run claude-code.yml --ref main";
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "carried-"));
@@ -81,7 +83,7 @@ beforeEach(() => {
 // Every step is a real copy of a real repository; a busy machine takes its time.
 describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
   it("hands them in beside main, which takes the very commit that passed", () => {
-    const before = at("main");
+    const [before, stable] = [at("main"), at("stable")];
     expect(handIn("2").status).toBe(0);
     expect(asked()).toEqual([start]);
     expect(at("main")).toBe(before);
@@ -90,7 +92,9 @@ describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
 
     expect(land().status).toBe(0);
     expect(at("main")).toBe(at("carried"));
-    expect(at("stable")).toBe(at("carried"));
+    // `stable` waits for the long checks.
+    expect(asked()).toEqual([start, longChecks]);
+    expect(at("stable")).toBe(stable);
   });
 
   it("hands in the same only once, and tries what failed three times", () => {
@@ -123,14 +127,13 @@ describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
     expect(asked()).toEqual([start, start]);
   });
 
-  it("waits for the next look when main has moved on", () => {
+  it("looks again at once when main has moved on", () => {
     handIn("2");
     change("main", "flake.nix");
-    const [main, stable] = [at("main"), at("stable")];
-    const late = land();
-    expect(late.status).toBe(0);
-    expect(late.said).toContain("::warning::");
-    expect([at("main"), at("stable")]).toEqual([main, stable]);
+    const main = at("main");
+    expect(land().status).toBe(0);
+    expect(at("main")).toBe(main);
+    expect(asked()).toEqual([start, lookAgain]);
 
     lastRun("7 1 success");
     expect(handIn("2").status).toBe(0);
@@ -142,9 +145,12 @@ describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
   it("lets nothing through but versions", () => {
     const before = at("main");
     change("carried", "flake.nix", grokBot);
-    const { status, said } = land();
-    expect(status).toBe(1);
-    expect(said).toContain("flake.nix");
+    for (const step of ["only-versions", "land"]) {
+      const { status, said } = run(copy("--branch", "carried"), step);
+      expect(status).toBe(1);
+      expect(said).toContain("flake.nix");
+    }
     expect(at("main")).toBe(before);
+    expect(asked()).toEqual([]);
   });
 });
