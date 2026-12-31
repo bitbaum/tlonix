@@ -315,15 +315,33 @@ in
         (`nixpkgs.pkgs`), as in NixOS's own tests.
       '';
     };
+
+    desktopApps = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Make `pkgs.claude-desktop` and `pkgs.grok-bot` their makers' newest
+        releases, which Tlonix carries: these apps cannot renew themselves on
+        NixOS. Each is installed only if you install it. For x86_64 computers,
+        and with the same exception as `claudeCode`.
+      '';
+    };
   };
 
   config = lib.mkMerge [
-    (lib.mkIf (config.tlonix.enable && cfg.claudeCode && !options.nixpkgs.pkgs.isDefined) {
-      nixpkgs.overlays = [
-        (final: prev: {
-          claude-code = prev.callPackage ../pkgs/claude-code { inherit (prev) claude-code; };
-        })
-      ];
+    (lib.mkIf (config.tlonix.enable && !options.nixpkgs.pkgs.isDefined) {
+      nixpkgs.overlays =
+        lib.optional cfg.claudeCode (
+          final: prev: {
+            claude-code = prev.callPackage ../pkgs/claude-code { inherit (prev) claude-code; };
+          }
+        )
+        ++ lib.optional cfg.desktopApps (
+          final: prev:
+          lib.optionalAttrs (prev.stdenv.hostPlatform.system == "x86_64-linux") (
+            import ../pkgs/debs { pkgs = prev; }
+          )
+        );
     })
 
     (lib.mkIf on {
