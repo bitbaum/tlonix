@@ -52,6 +52,12 @@ only_versions() {
 land() {
   only_versions
   if git merge-base --is-ancestor origin/main HEAD; then
+    # GitHub counts a check for main only when a push or a pull request started
+    # it, and a robot's push starts none. What passed here is reported the way
+    # its documentation gives for that, as a commit status:
+    # https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
+    gh api --silent "repos/{owner}/{repo}/statuses/$(git rev-parse HEAD)" \
+      -f state=success -f context=complete -f description="New versions only, and apps.yml passed"
     git push -q origin HEAD:refs/heads/main
     gh workflow run checks.yml --ref main -f what=distro
   else

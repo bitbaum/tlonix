@@ -2,7 +2,7 @@
 # is Loki's own nix/desktop.nix: PipeWire is on its library path, which
 # Wayland capture needs. Tlonix does not keep a second copy of that file.
 # The source is the flake input `loki`, so evaluating the module does not
-# fetch a derivation (nix flake check --no-build).
+# build anything (distro/ci/evaluate.sh).
 {
   callPackage,
   fetchNpmDeps,

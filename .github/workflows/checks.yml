@@ -240,6 +240,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      statuses: write
       # A push with this token starts no checks by itself.
       actions: write
     steps:

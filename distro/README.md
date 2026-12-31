@@ -1435,7 +1435,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | On two processors with fourteen programs wanting all of them, the desktop's own work gets over five times what the programs get; after a power-off without a shutdown the next start says so and names the busiest; an ordinary restart leaves no report | `tlonix-steady report` | `steady` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
-| It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
+| It evaluates for 64-bit Intel/AMD and 64-bit ARM | `bash distro/ci/evaluate.sh x86_64-linux`, `bash distro/ci/evaluate.sh aarch64-linux` | the `sky` jobs |
 
 The image's lines are run by
 [`.github/workflows/image.yml`](../.github/workflows/image.yml): when the
@@ -1653,7 +1653,7 @@ included.
 ## Run the checks
 
 ```sh
-nix flake check --all-systems --no-build         # everything evaluates
+bash distro/ci/evaluate.sh x86_64-linux          # everything evaluates; aarch64-linux too
 nix build .#sky .#sky-plasmoid .#install-sky .#look
 nix build .#cli .#checks.x86_64-linux.cli && cat result   # the `tlonix` command
 nix build .#checks.x86_64-linux.loki && cat result        # a computer joins Loki
