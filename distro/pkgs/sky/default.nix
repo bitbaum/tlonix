@@ -78,7 +78,7 @@ stdenvNoCC.mkDerivation {
         -o contents/shaders/$own.frag.qsb ${./shaders}/$own.frag
     done
 
-    cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/passersby.js built/qml/today.js contents/ui/
+    cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/today.js contents/ui/
     {
       echo ".pragma library"
       echo "// The Worlds this wallpaper holds: made by the build from each World's manifest."

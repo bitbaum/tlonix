@@ -10,8 +10,7 @@
 const TlonixWorlds = (() => {
   const base = new URL("./", document.currentScript.src).href;
   const engine = import(`${base}engine.js`);
-  const visitors = import(`${base}lib/visitors.js`); // who passes by, and how they are drawn
-  const api = { ids: [], today: null, visitors, entry: (id) => engine.then((E) => E.byId(id)), ready: engine.then((E) => { api.ids = E.WORLDS.map((w) => w.id); api.today = E.worldOfDay().id; return api; }), mount };
+  const api = { ids: [], today: null, ready: engine.then((E) => { api.ids = E.WORLDS.map((w) => w.id); api.today = E.worldOfDay().id; return api; }), mount };
   // ids the site's markup may still carry, and the World that answers to them
   const ALIAS = { forest: "neurons" };
 

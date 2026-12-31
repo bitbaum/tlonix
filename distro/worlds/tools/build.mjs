@@ -20,7 +20,6 @@ import { readFile, writeFile, readdir, mkdir, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, resolve, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ANYWHERE, KINDS } from "../lib/visitors.js";
 import { assemble, includesOf, UNIFORMS, SAMPLERS, LIB_CHUNKS } from "../lib/assemble.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -89,7 +88,6 @@ export async function readWorld(dir) {
     if (!Array.isArray(c.safe) || !c.safe.length || c.safe.some((p) => !(p?.length === 2 && p.every((v) => v >= 0 && v <= 1)))) errs.push(`composition.${o}.safe must list at least one [x, y] where words may stand`);
   }
   if (m.calmFps != null && !(m.calmFps >= 0.2 && m.calmFps <= 30)) errs.push("manifest.calmFps must be 0.2..30: frames a second the World needs when nothing falls");
-  if (m.visitors != null && (!Array.isArray(m.visitors) || !m.visitors.length || m.visitors.some((v) => !KINDS.includes(v?.kind) || (["cat", "fox"].includes(v.kind) && !(v.z >= 2 && v.z <= 60 && v.eye >= 0.3 && v.eye <= 20)) || (v.back != null && !["left", "right"].includes(v.back)) || (v.lamp != null && !(v.lamp >= 0 && v.lamp <= 1))))) errs.push(`manifest.visitors must list who may pass by (${KINDS.join(", ")}); one that walks says how far away (z, 2..60 m) and how high the eye stands (eye)`);
   const world = await read(join(dir, "world.frag")).catch(() => null);
   if (world == null) errs.push("world.frag is missing"); else checkSource(world, "world.frag", "world", errs);
   let bake = null;
@@ -160,8 +158,6 @@ async function derived() {
   return {
     "SkyState.js": qmlLibrary(await read(join(root, "lib", "skystate.js")), "lib/skystate.js",
       `// import "SkyState.js" as SkyState;  worldEffect.apply(SkyState.uniformsFrom(state, { aspect: width / height, fov, horizon }))\n// state: { sunAlt, sunHa | sunX, moonAlt, moonHa | moonX, moonFrac, moonPhase, cloud, rain, snow, fog, wind, wet, snowCover, seed, lat, lst }`),
-    "passersby.js": qmlLibrary(await read(join(root, "lib", "visitors.js")), "lib/visitors.js",
-      `// import "passersby.js" as Passersby;  Passersby.drawVisit(context, visit, seconds, { sunElev, calm })`),
     "WorldEffect.qml": qmlWorldEffect(),
   };
 }
@@ -203,7 +199,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const reg = worlds.filter((w) => w.manifest.status === "registered" && !w.errors.length);
   const REGISTRY = {
     spec: 1,
-    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, tagline: m.tagline, haiku: m.haiku, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, visitors: m.visitors ?? ANYWHERE, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
+    worlds: reg.map(({ manifest: m, hash }) => ({ id: m.id, name: m.name, tagline: m.tagline, haiku: m.haiku, description: m.description, prompt: m.prompt, music: m.music, tier: m.tier ?? 1, calmFps: m.calmFps ?? 8, bake: m.bake === "frame" ? { size: "frame" } : m.bake ? { size: m.bake.size, wrap: m.bake.wrap ?? "clamp" } : false, composition: m.composition, preview: m.preview ?? null, hash })),
   };
   const json = JSON.stringify(REGISTRY, null, 2) + "\n";
   if (!flag("--no-registry")) {

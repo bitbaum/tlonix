@@ -10,7 +10,6 @@
   "licence": "MIT",
   "tier": 1,
   "calmFps": 2,
-  "visitors": [{"kind": "fox", "z": 9.5, "eye": 1.55}, {"kind": "birds"}],
   "music": [
     "still",
     "nocturnal",

@@ -54,26 +54,6 @@
       "description": "The quality tier it was made for: 0 low, 1 mid, 2 high.",
       "enum": [0, 1, 2]
     },
-    "visitors": {
-      "description": "Who may pass by now and then. One that walks says how far away (z) and how high the World's eye stands (eye), in metres; lamp is the light it walks in after dark. Left out: a plane or a few birds.",
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": ["kind"],
-        "additionalProperties": false,
-        "properties": {
-          "kind": { "enum": ["plane", "birds", "cat", "fox"] },
-          "z": { "type": "number", "minimum": 2, "maximum": 60 },
-          "eye": { "type": "number", "minimum": 0.3, "maximum": 20 },
-          "back": {
-            "description": "It comes in from this side, looks, and goes back that way: for a World with something in front of the path.",
-            "enum": ["left", "right"]
-          },
-          "lamp": { "type": "number", "minimum": 0, "maximum": 1 }
-        }
-      }
-    },
     "calmFps": {
       "description": "Frames a second it needs when nothing falls from the sky.",
       "type": "number",
