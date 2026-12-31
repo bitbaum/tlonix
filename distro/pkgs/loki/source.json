@@ -1,8 +1,8 @@
 {
-  "version": "0.8.110",
-  "rev": "293911d803b76a95235e9a8875fe419369477b83",
-  "hash": "sha256-UkR8aLTJ5KvwsrGIAeyn1VIXbppQUnFK0itvh4cebUc=",
-  "desktopHash": "sha256-LTm23lQ89P34G/RUS+Q3k5T10AZcR1VmlfGFAnhKVTw=",
+  "version": "0.8.112",
+  "rev": "4ba6aaa678284713d8b884aee80886eba8bbaae3",
+  "hash": "sha256-8LFAx3t8QlfjcRyADofe90PxGwCPELwbs3d/ZEG3VQE=",
+  "desktopHash": "sha256-3XEzwpVId8/WFtW4AdZzlv8geatoJKkiIZKNzgJaz+M=",
   "sparseCheckout": [
     "desktop/src",
     "home",
