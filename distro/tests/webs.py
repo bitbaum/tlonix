@@ -52,7 +52,11 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 AT = f"http://localhost:{server.server_port}"
 (W / "bin").mkdir()
-env = {**os.environ, "HOME": str(W), "XDG_DATA_HOME": str(W / "share"), "TLONIX_CONF": str(W / "conf")}
+env = {**os.environ, "HOME": str(W), "XDG_DATA_HOME": str(W / "share"), "TLONIX_CONF": str(W / "conf"), "PATH": f"{W}/desk{os.pathsep}{os.environ['PATH']}"}
+# (A desktop of the test's own: the real one is not told anything.)
+(W / "desk").mkdir()
+(W / "desk/busctl").write_text(f'#!/bin/sh\necho "$@" >> {W}/told\n')
+(W / "desk/busctl").chmod(0o755)
 if not TLONIX:  # beside the sources, without a build
     here = Path(__file__).resolve().parent.parent / "pkgs/agents"
     env["PYTHONPATH"] = str(here)
@@ -74,6 +78,8 @@ check("the entry holds a command and an address, not a path of the system", "Exe
 picture = W / "share/icons/hicolor/256x256/apps/tlonix-site-post-co.png"
 check("with the picture it has for this", picture.exists() and picture.read_bytes() == PNG and "Icon=tlonix-site-post-co\n" in text, text)
 check("the site was asked for the page and the picture, and no more", asked[0] == "/" and set(asked) <= {"/", "/touch.png", "/no.ico"}, asked)
+told = (W / "told").read_text().splitlines() if (W / "told").exists() else []
+check("the desktop is told once to look for the new picture", told == ["--user emit /KIconLoader org.kde.KIconLoader iconChanged i 0"], told)
 
 code, out = web("add", AT + "/plain")
 check("without a name of its own, the title's first part", (apps / "tlonix-site-only-a-title.desktop").exists(), out)
@@ -115,6 +121,10 @@ check("it opens in a window of its own", got == ["--web", AT + "/", "tlonix-site
 (W / "bin/chromium").chmod(0o755)
 code, got = opened("Post & Co", PATH=f"{W}/bin{os.pathsep}{base}")
 check("or in the browser's, if there is one that can", got == [f"--app={AT}/", "--class=tlonix-site-post-co"], got)
+# Chromium's own name for that window, which the desktop looks its picture up by.
+window = apps / "chrome-localhost__-Default.desktop"
+text = window.read_text() if window.exists() else ""
+check("whose window has the website's picture, and no place in the menu", "Icon=tlonix-site-post-co\n" in text and "NoDisplay=true\n" in text and "StartupWMClass" not in text, text)
 (apps / "tlonix-site-bent.desktop").write_text("[Desktop Entry]\nName=Bent\nX-Tlonix-Address=file:///etc/passwd\n")
 code, got = opened("bent", PATH=base)
 check("an entry bent by hand opens nothing but a website", code == 1 and "no website" in got, got)
@@ -123,7 +133,7 @@ code, out = web("list", "--json")
 rows = {r["id"]: r["address"] for r in json.loads(out)["websites"]}
 check("the list, for a program", rows.get("post-co") == AT + "/" and "mine" in rows, out)
 code, out = web("remove", "Post & Co")
-check("removed, the entry and the picture are gone", code == 0 and not entry.exists() and not picture.exists() and (apps / "tlonix-site-mine.desktop").exists(), out)
+check("removed, the entry, its window's name and the picture are gone", code == 0 and not entry.exists() and not window.exists() and not picture.exists() and (apps / "tlonix-site-mine.desktop").exists(), out)
 code, out = web("remove", "nothing-here")
 check("nothing to remove is said", code == 1 and "no website" in out, out)
 

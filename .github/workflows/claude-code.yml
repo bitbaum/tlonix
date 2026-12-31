@@ -1,16 +1,17 @@
-name: Claude Code
+name: Newest apps
 
-# Keeps distro/pkgs/claude-code/manifest.json on Anthropic's newest release,
-# so every Tlonix machine gets it at its next hourly update
-# (distro/modules/updates.nix), once the distro checks passed on it and
-# moved the `stable` channel (checks.yml). Anthropic releases several times a week, and
-# a new model is only offered by a new release.
+# Keeps what Tlonix carries on its makers' newest releases: Claude Code
+# (distro/pkgs/claude-code/manifest.json), and Claude and Grok Bot on the
+# desktop (distro/pkgs/debs/*.json). Every Tlonix machine gets them at its next
+# hourly update (distro/modules/updates.nix), once the distro checks passed on
+# them and moved the `stable` channel (checks.yml). Anthropic releases several
+# times a week, and a new model is only offered by a new release.
 #
-# Every two hours: if Anthropic's latest is newer, take its manifest, build
-# the package from it (the download must match the manifest's checksum and
-# the binary must say the new version), and commit it to main. The build here
-# is its check. Klangy's newest player goes along in the same commit, so that
-# keeping it fresh costs no run of its own.
+# Every two hours: if a maker's latest is newer, take it, build the package
+# from it (the download must match the checksum the maker published, and Claude
+# Code must say the new version), and commit it to main, all in one commit. The
+# build here is its check. Klangy's newest player goes along with a new Claude
+# Code, so that keeping it fresh costs no run of its own.
 on:
   schedule:
     - cron: "23 */2 * * *"
@@ -50,10 +51,19 @@ jobs:
           [ "$(jq -r .version manifest.json)" = "$latest" ]
           jq -e '.platforms["linux-x64"].checksum and .platforms["linux-arm64"].checksum' manifest.json >/dev/null
           mv manifest.json distro/pkgs/claude-code/manifest.json
-          { echo "new=true"; echo "current=$current"; echo "latest=$latest"; } >> "$GITHUB_OUTPUT"
+          { echo "new=true"; echo "latest=$latest"; } >> "$GITHUB_OUTPUT"
+          echo "claude-code $current -> $latest" >> "$RUNNER_TEMP/moved"
+
+      # Only what the makers signed (distro/tests/debs.sh).
+      - name: Are there newer desktop apps?
+        id: apps
+        run: |
+          set -euo pipefail
+          bash distro/pkgs/debs/newest.sh | tee "$RUNNER_TEMP/apps"
+          if [ -s "$RUNNER_TEMP/apps" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Install Nix
-        if: steps.check.outputs.new == 'true'
+        if: steps.check.outputs.new == 'true' || steps.apps.outputs.new == 'true'
         run: bash distro/ci/install-nix.sh
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -66,7 +76,20 @@ jobs:
           "$out/bin/claude" --version | tee version
           grep -qF "${{ steps.check.outputs.latest }}" version
 
-      # One that does not build stays away, and Claude Code goes on without it.
+      # One that does not build stays away, and the others go on without it.
+      - name: Build the desktop apps that moved
+        if: steps.apps.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          while read -r app was is; do
+            if nix build ".#$app" --no-link -L </dev/null; then
+              echo "$app $was -> $is" >> "$RUNNER_TEMP/moved"
+            else
+              echo "::warning::$app $is does not build; $was stays"
+              git checkout -- "distro/pkgs/debs/$app.json"
+            fi
+          done < "$RUNNER_TEMP/apps"
+
       - name: Klangy's newest player with it
         if: steps.check.outputs.new == 'true'
         run: |
@@ -79,18 +102,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Commit it
-        if: steps.check.outputs.new == 'true'
+        id: commit
+        if: steps.check.outputs.new == 'true' || steps.apps.outputs.new == 'true'
         run: |
           set -euo pipefail
+          [ -s "$RUNNER_TEMP/moved" ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add distro/pkgs/claude-code/manifest.json music/nix/player.json
-          git commit -m "chore(claude-code): ${{ steps.check.outputs.current }} -> ${{ steps.check.outputs.latest }}"
+          git add distro/pkgs/claude-code/manifest.json distro/pkgs/debs music/nix/player.json
+          git commit -m "chore(carried): $(paste -sd, "$RUNNER_TEMP/moved" | sed 's/,/, /g')"
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "done=true" >> "$GITHUB_OUTPUT"
 
       - name: Check it as every commit is checked, so stable can move to it
-        if: steps.check.outputs.new == 'true'
+        if: steps.commit.outputs.done == 'true'
         run: gh workflow run checks.yml --ref main -f what=distro
         env:
           GH_TOKEN: ${{ github.token }}
