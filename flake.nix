@@ -73,6 +73,25 @@
         // lib.optionalAttrs (system == "x86_64-linux") {
           inherit (import ./distro/iso { inherit self nixpkgs loki system; }) iso installer;
           iso-quick = (import ./distro/iso { inherit self nixpkgs loki system; }).isoQuick;
+          # Claude and Grok Bot on the desktop, their makers' newest releases
+          # (unfree: the makers' licences). A Tlonix machine's
+          # pkgs.claude-desktop and pkgs.grok-bot are these
+          # (tlonix.updates.desktopApps).
+          inherit
+            (import ./distro/pkgs/debs {
+              pkgs = import nixpkgs {
+                inherit system;
+                config.allowUnfreePredicate =
+                  p:
+                  lib.elem (lib.getName p) [
+                    "claude-desktop"
+                    "grok-bot"
+                  ];
+              };
+            })
+            claude-desktop
+            grok-bot
+            ;
         }
       );
 

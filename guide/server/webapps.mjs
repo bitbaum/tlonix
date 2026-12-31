@@ -5,11 +5,12 @@
 // addresses himself: `tlonix-guide web ID` hands them to a browser window.
 
 import { spawn } from "node:child_process";
-import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WEB_APPS, webApp } from "./apps.mjs";
+import { call, signal } from "./dbus.mjs";
 import { isOurs } from "./ourapps.mjs";
 
 const PREFIX = "tlonix-web-";
@@ -27,15 +28,39 @@ const iconPlaces = (id, dir) => [
   { from: join(ICONS, `${id}.svg`), to: join(dir, "../icons/hicolor/scalable/apps", `${PREFIX}${id}.svg`) },
   { from: join(ICONS, `${id}.png`), to: join(dir, "../icons/hicolor/128x128/apps", `${PREFIX}${id}.png`) },
 ];
-async function putIcon(id, dir) {
+/** Puts it there and names it; `tell` hears of one that was not there before. */
+async function putIcon(id, dir, tell) {
   for (const { from, to } of iconPlaces(id, dir)) {
-    if (!(await access(from).then(() => true, () => false))) continue;
-    await mkdir(dirname(to), { recursive: true });
-    await copyFile(from, to);
+    const icon = await readFile(from).catch(() => null);
+    if (!icon) continue;
+    if (!(await readFile(to).catch(() => null))?.equals(icon)) {
+      await mkdir(dirname(to), { recursive: true });
+      // Never copied over the one before: what the guide carries is read-only on
+      // a Tlonix machine, a copy of it is too, and the second one failed unseen.
+      await rm(to, { force: true });
+      await writeFile(to, icon);
+      await tell();
+    }
     return `${PREFIX}${id}`;
   }
   return undefined;
 }
+
+// The desktop reads which icon folders there are when it starts. In one made
+// later it finds nothing, and the app is an empty page in the menu and in the
+// taskbar until the next login. So it is told to read them again, as Plasma's
+// own settings tell it of another set of icons.
+async function lookAgain() {
+  try {
+    signal("/KIconLoader", "org.kde.KIconLoader", "iconChanged", "i", [0]);
+    // `tlonix-guide web` ends right after this: once the bus has answered, the word is out.
+    await call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetId", "", [], undefined, 2000);
+  } catch {
+    /* no desktop to tell: it reads them when it starts */
+  }
+}
+// (Only the person's own folder is one the desktop looks into.)
+const teller = (dir) => (dir === applicationsDir() ? lookAgain : async () => {});
 
 /** The desktop entry for one web app. Exec names the command, not a store
  *  path, so the entry keeps working after every update. */
@@ -65,12 +90,12 @@ export function windowName(browser, url) {
   return `${NAMES[browser]}-${`${u.hostname}_${u.pathname}`.replace(/[^A-Za-z0-9._-]/g, "_")}-Default`;
 }
 /** Before a web app opens in a browser: its window gets its own name and icon. */
-export async function nameWindow(id, cmd, dir = applicationsDir(), at) {
+export async function nameWindow(id, cmd, dir = applicationsDir(), at, tell = teller(dir)) {
   const browser = basename(cmd);
   const app = webApp(id);
   if (!app || !NAMES[browser]) return;
   await mkdir(dir, { recursive: true });
-  const entry = desktopEntry(app, await putIcon(id, dir)).replace(/^StartupWMClass=.*$/m, "NoDisplay=true");
+  const entry = desktopEntry(app, await putIcon(id, dir, tell)).replace(/^StartupWMClass=.*$/m, "NoDisplay=true");
   await writeFile(join(dir, `${windowName(browser, at ?? app.web)}.desktop`), entry);
 }
 
@@ -80,11 +105,13 @@ export async function addedWebApps(dir = applicationsDir()) {
   return names.filter((n) => n.startsWith(PREFIX) && n.endsWith(".desktop")).map((n) => n.slice(PREFIX.length, -".desktop".length));
 }
 
-export async function addWebApp(id, dir = applicationsDir()) {
+export async function addWebApp(id, dir = applicationsDir(), tell = teller(dir)) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
   await mkdir(dir, { recursive: true });
-  await writeFile(fileOf(id, dir), desktopEntry(app, await putIcon(id, dir)));
+  let fresh = false;
+  await writeFile(fileOf(id, dir), desktopEntry(app, await putIcon(id, dir, async () => { fresh = true; })));
+  if (fresh) await tell();
   return { added: id, sentence: `${app.name} is in your apps now. It opens in a window of its own.` };
 }
 
@@ -102,11 +129,12 @@ export async function removeWebApp(id, dir = applicationsDir()) {
 /** The apps every Tlonix comes with: ours. Each is put in the menu once, and
  *  `file` remembers which, so one that was removed stays removed and one that
  *  joins the list later still arrives. Returns the ids added now. */
-export async function addStandardApps(file, dir = applicationsDir()) {
+export async function addStandardApps(file, dir = applicationsDir(), tell = teller(dir)) {
   const given = new Set((await readFile(file, "utf8").catch(() => "")).split("\n").filter(Boolean));
   const fresh = WEB_APPS.filter((a) => a.category === "bitbaum" && !given.has(a.id)).map((a) => a.id);
   if (!fresh.length) return [];
-  for (const id of fresh) await addWebApp(id, dir);
+  for (const id of fresh) await addWebApp(id, dir, async () => {});
+  await tell(); // once, for all of them
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, [...given, ...fresh].join("\n") + "\n");
   return fresh;

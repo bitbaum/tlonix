@@ -39,6 +39,13 @@ class Choice(unittest.TestCase):
         self.assertEqual(wp.choose(["a", "b"], ["b"], {"b"}), "b")
         self.assertIsNone(wp.choose(["a"], [], set()))
 
+    def test_without_a_network_next_is_another_piece_while_there_is_one(self):
+        every = ["a", "b", "c"]
+        self.assertEqual(wp.without_a_network(["a", "b"], every, ["c"], {"b", "c"}), "b", "what suits comes first")
+        self.assertEqual(wp.without_a_network(["a", "b"], every, ["c", "b"], {"b", "c"}), "c", "nothing else that suits is here")
+        self.assertEqual(wp.without_a_network(["a"], every, ["b"], {"b"}), "b", "it is the only one here")
+        self.assertIsNone(wp.without_a_network(["a"], every, [], set()))
+
     def test_every_hour_has_a_part_of_the_day(self):
         self.assertEqual([wp.part_of_day(h) for h in (0, 5, 6, 11, 12, 17, 18, 21, 22, 23)], ["night"] * 2 + ["morning"] * 2 + ["day"] * 2 + ["evening"] * 2 + ["night"] * 2)
 

@@ -73,6 +73,12 @@ def choose(order, heard, here=None):
     return min((i for i in order if here is None or i in here), key=lambda i: last.get(i, -1), default=None)
 
 
+def without_a_network(order, tracks, heard, here):
+    """From what is on this computer, what suits; but not the piece that just played while there is another one here."""
+    suits = choose(order, heard, here)
+    return suits if suits and suits not in heard[-1:] else choose(tracks, heard, here)
+
+
 def read(path, otherwise):
     try:
         with open(path, encoding="utf-8") as f:
@@ -112,9 +118,9 @@ class Player(QObject):
     def pick(self, only_here=False):
         order = order_for(list(self.tracks.values()), self.by_hour, shown_world(self.settings), part_of_day(time.localtime().tm_hour))
         heard = self.heard + ([self.id] if self.id else [])
-        away = only_here or time.monotonic() < self.offline
-        here = self.here() if away else None
-        return choose(order, heard, here) or (choose(list(self.tracks), heard, here) if away else None)
+        if only_here or time.monotonic() < self.offline:
+            return without_a_network(order, list(self.tracks), heard, self.here())
+        return choose(order, heard)
 
     def fetch_next(self):
         """The next piece is on this computer before this one ends: no gap, and none is lost without a network."""

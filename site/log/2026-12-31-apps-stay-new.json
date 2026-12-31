@@ -1,0 +1,70 @@
+{
+  "id": "apps-stay-new",
+  "at": "2026-12-31T17:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Claude and Grok Bot stay up to date",
+      "body": [
+        "<p>Neither app can renew itself on NixOS; Claude only tells you to do it with a package manager. Tlonix now carries both. It looks for newer versions every two hours, takes only what the makers signed, and you get them with the next update of your system. They are installed only if you add them: <code>pkgs.claude-desktop</code> and <code>pkgs.grok-bot</code>, for Intel and AMD computers.</p>",
+        "<p>Loki and the other web apps show their own emblem from the start, in the panel and on their window. Before, some had a blank page there until the computer was started again.</p>"
+      ]
+    },
+    "de": {
+      "title": "Claude und Grok Bot bleiben aktuell",
+      "body": [
+        "<p>Auf NixOS kann sich keine der beiden Apps selbst erneuern; Claude sagt nur, man solle es mit einer Paketverwaltung tun. Tlonix hält jetzt beide bereit. Es sucht alle zwei Stunden nach neuen Versionen, nimmt nur, was die Hersteller signiert haben, und Sie bekommen sie mit der nächsten Aktualisierung Ihres Systems. Installiert werden sie nur, wenn Sie sie hinzufügen: <code>pkgs.claude-desktop</code> und <code>pkgs.grok-bot</code>, für Computer mit Intel oder AMD.</p>",
+        "<p>Loki und die anderen Web-Apps zeigen von Anfang an ihr eigenes Emblem, in der Leiste und an ihrem Fenster. Bisher stand dort bei manchen ein leeres Blatt, bis der Computer neu gestartet wurde.</p>"
+      ]
+    },
+    "es": {
+      "title": "Claude y Grok Bot se mantienen al día",
+      "body": [
+        "<p>En NixOS ninguna de las dos aplicaciones puede renovarse sola; Claude solo dice que se haga con un gestor de paquetes. Ahora Tlonix tiene listas las dos. Busca versiones nuevas cada dos horas, toma solo lo que firmaron sus creadores, y usted las recibe con la próxima actualización de su sistema. Solo se instalan si usted las añade: <code>pkgs.claude-desktop</code> y <code>pkgs.grok-bot</code>, para ordenadores con Intel o AMD.</p>",
+        "<p>Loki y las demás aplicaciones web muestran su propio emblema desde el principio, en el panel y en su ventana. Antes, algunas tenían ahí una hoja en blanco hasta que se reiniciaba el ordenador.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Claude et Grok Bot restent à jour",
+      "body": [
+        "<p>Sur NixOS, aucune des deux applications ne peut se renouveler seule ; Claude dit seulement de le faire avec un gestionnaire de paquets. Tlonix les tient maintenant prêtes toutes les deux. Il cherche de nouvelles versions toutes les deux heures, ne prend que ce que leurs éditeurs ont signé, et vous les recevez avec la prochaine mise à jour de votre système. Elles ne sont installées que si vous les ajoutez : <code>pkgs.claude-desktop</code> et <code>pkgs.grok-bot</code>, pour les ordinateurs Intel et AMD.</p>",
+        "<p>Loki et les autres applications web montrent leur propre emblème dès le début, dans le panneau et sur leur fenêtre. Avant, certaines y avaient une page blanche jusqu’au redémarrage de l’ordinateur.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Claude e Grok Bot ficam sempre atualizados",
+      "body": [
+        "<p>No NixOS nenhum dos dois aplicativos consegue se renovar sozinho; o Claude só diz para fazer isso com um gerenciador de pacotes. Agora o Tlonix mantém os dois prontos. Ele procura versões novas a cada duas horas, aceita só o que os fabricantes assinaram, e você as recebe com a próxima atualização do seu sistema. Eles só são instalados se você os adicionar: <code>pkgs.claude-desktop</code> e <code>pkgs.grok-bot</code>, para computadores Intel e AMD.</p>",
+        "<p>O Loki e os outros aplicativos web mostram o próprio emblema desde o início, no painel e na janela. Antes, alguns tinham ali uma página em branco até o computador ser reiniciado.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Claude и Grok Bot не устаревают",
+      "body": [
+        "<p>В NixOS ни одно из этих приложений не может обновить себя само; Claude лишь советует сделать это через менеджер пакетов. Теперь Tlonix держит наготове оба. Он ищет новые версии каждые два часа, берёт только то, что подписали их создатели, и вы получаете их со следующим обновлением системы. Устанавливаются они, только если вы их добавите: <code>pkgs.claude-desktop</code> и <code>pkgs.grok-bot</code>, для компьютеров с Intel и AMD.</p>",
+        "<p>Loki и другие веб-приложения с самого начала показывают свою эмблему, на панели и в окне. Раньше у некоторых там был пустой лист, пока компьютер не перезапускали.</p>"
+      ]
+    },
+    "ja": {
+      "title": "ClaudeとGrok Botがいつも最新に",
+      "body": [
+        "<p>NixOSでは、どちらのアプリも自分で更新できません。Claudeはパッケージマネージャーで更新するよう伝えるだけです。これからはTlonixが両方を用意します。2時間ごとに新しい版を探し、開発元が署名したものだけを受け取り、次のシステム更新でお手元に届きます。インストールされるのは、追加したときだけです：<code>pkgs.claude-desktop</code>と<code>pkgs.grok-bot</code>（IntelとAMDのコンピューター向け）。</p>",
+        "<p>Lokiなどのウェブアプリは、最初からパネルにもウィンドウにも自分のエンブレムを表示します。これまでは、コンピューターを再起動するまで白紙のままのものがありました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Claude 和 Grok Bot 保持最新",
+      "body": [
+        "<p>在 NixOS 上，这两个应用都无法自行更新；Claude 只会提示你用软件包管理器来更新。现在 Tlonix 为你备好这两个应用：每两小时查找一次新版本，只接受开发商签名的版本，并随系统的下一次更新送到你手中。只有你自己添加时才会安装：<code>pkgs.claude-desktop</code> 和 <code>pkgs.grok-bot</code>，适用于 Intel 和 AMD 电脑。</p>",
+        "<p>Loki 和其他网页应用从一开始就在面板和窗口上显示自己的徽标。以前，有些应用在重启电脑之前只显示一张空白页。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Claude와 Grok Bot이 늘 최신 버전으로",
+      "body": [
+        "<p>NixOS에서는 두 앱 모두 스스로 업데이트할 수 없고, Claude는 패키지 관리자로 업데이트하라고만 알려 줍니다. 이제 Tlonix가 두 앱을 준비해 둡니다. 두 시간마다 새 버전을 찾고, 제작사가 서명한 것만 받아들이며, 다음 시스템 업데이트와 함께 전달합니다. 직접 추가할 때만 설치됩니다: <code>pkgs.claude-desktop</code>과 <code>pkgs.grok-bot</code>, Intel 및 AMD 컴퓨터용입니다.</p>",
+        "<p>Loki를 비롯한 웹 앱은 이제 처음부터 패널과 창에 자기 엠블럼을 보여 줍니다. 전에는 컴퓨터를 다시 시작할 때까지 빈 종이만 보이는 앱이 있었습니다.</p>"
+      ]
+    }
+  }
+}

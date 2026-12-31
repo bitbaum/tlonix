@@ -100,7 +100,9 @@ export async function startChrome() {
   try {
     const endpoint = await new Promise((resolve, reject) => {
       let seen = "";
-      const timer = setTimeout(() => reject(new Error(`Chrome did not start\n${seen}`)), 20_000);
+      // A minute: on a busy GitHub machine it once needed more than twenty
+      // seconds, and a finished change stood still for it (2026-12-31).
+      const timer = setTimeout(() => reject(new Error(`Chrome did not start\n${seen}`)), 60_000);
       child.once("error", (error) => reject(new Error(`cannot run ${CHROME}: ${error.message}`)));
       child.stderr.on("data", (chunk) => {
         seen += chunk;

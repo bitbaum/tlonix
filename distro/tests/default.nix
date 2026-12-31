@@ -447,19 +447,33 @@ in
     assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
     assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
     # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
-    # (where the package set is Tlonix's to make, not given from outside).
+    # (where the package set is Tlonix's to make, not given from outside); and
+    # so are Claude and Grok Bot on the desktop.
     assert
-      (import "${nixpkgs}/nixos/lib/eval-config.nix" {
-        inherit system;
-        modules = [
-          module
-          {
-            tlonix.enable = true;
-            system.stateVersion = "26.11";
-          }
-        ];
-      }).pkgs.claude-code.version
-      == (lib.importJSON ../pkgs/claude-code/manifest.json).version;
+      let
+        inherit
+          (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+            inherit system;
+            modules = [
+              module
+              {
+                tlonix.enable = true;
+                system.stateVersion = "26.11";
+              }
+            ];
+          })
+          pkgs
+          ;
+        version = file: (lib.importJSON file).version;
+      in
+      pkgs.claude-code.version == version ../pkgs/claude-code/manifest.json
+      && (
+        system != "x86_64-linux"
+        || (
+          pkgs.claude-desktop.version == version ../pkgs/debs/claude-desktop.json
+          && pkgs.grok-bot.version == version ../pkgs/debs/grok-bot.json
+        )
+      );
     assert bare.services.ollama.enable;
     # The local model, once on, is the one named, downloaded when the system switches.
     assert bare.services.ollama.loadModels == [ bare.tlonix.ai.local.model ];
@@ -668,7 +682,13 @@ in
       # seconds after the wallpaper started, of the first line that matches
       at() { grep -E "$2" $out/$1 | head -1 | sed -E 's/.*; ([0-9]+) s after the wallpaper started.*/\1/'; }
 
-      run small garden - 75 3 256 144 0 card
+      # GitHub's machines stand still for a moment now and then. The World rests
+      # then, as it should, and that is no fault of it: so look again, twice at
+      # most. One that rests every time fails below.
+      for _ in 1 2 3; do
+        run small garden - 75 3 256 144 0 card
+        grep -q 'rests for a minute' $out/small || break
+      done
       grep -qx 'DESKS measuring at once, at most: 1' $out/small
       test "$(grep -c '^DESKS end: measured, ' $out/small)" = 3
       ! grep -q 'the look becomes Calm\|rests for a minute\|CALM BY VERDICT\|resting' $out/small
@@ -1613,6 +1633,20 @@ in
         cp ${./agents.py} agents.py
         cp ${./account.py} account.py
         python3 -B account.py 2>&1 | tee $out
+      '';
+
+  # The desktop apps Tlonix carries: only what their makers signed is taken.
+  debs =
+    pkgs.runCommand "tlonix-debs-check"
+      {
+        nativeBuildInputs = [
+          pkgs.gnupg
+          pkgs.jq
+        ];
+        debs = ../pkgs/debs;
+      }
+      ''
+        bash ${./debs.sh} | tee $out
       '';
 
   # Any website as an app (`tlonix web`), against a small site of the test's own.

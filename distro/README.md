@@ -341,6 +341,7 @@ only.
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
 | `tlonix.updates.operation` | `"boot"` | `boot`: the update is used from the next start, or when the person says "Use it now". `switch`: at once, as soon as it is built (services restart under whoever is working). |
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
+| `tlonix.updates.desktopApps` | `true` | `pkgs.claude-desktop` and `pkgs.grok-bot` are their makers' newest releases, carried the same way: neither can renew itself on NixOS. Installed only if you install them; for x86_64 computers. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
@@ -989,7 +990,7 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `raw.githubusercontent.com` or `cdn.jsdelivr.net` (the languages the screenshot tool reads), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `raw.githubusercontent.com` or `cdn.jsdelivr.net` (the languages the screenshot tool reads), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`), `downloads.claude.ai` (Claude Code, and Claude for the desktop) and `downloads.cursor.com` (Grok Bot), each only if you installed it | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.
