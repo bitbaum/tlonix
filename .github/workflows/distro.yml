@@ -64,18 +64,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      # Everything the flake offers, without building it: a mistake in the
-      # module or a package stops here. Each machine looks at its own kind of
-      # computer; both kinds in one go were more than the ARM one's memory held.
-      # It takes four minutes. On 2026-12-28 and 2026-12-31 it never ended, and
-      # the machine left no log. So it gets eight and a second go, and prints
-      # what it took (gc.heapSize is the memory), to find out why.
+      # Everything the flake offers, without building it. Each machine looks at
+      # its own kind of computer, and at one thing after the other.
       - name: Evaluate the flake for ${{ matrix.system }}
-        run: |
-          evaluate() { timeout --kill-after=20 480 nix flake check --no-build; }
-          evaluate || { [ $? -ge 124 ] && echo "::warning::Not done after eight minutes; once more" && evaluate; }
-        env:
-          NIX_SHOW_STATS: 1
+        run: bash distro/ci/evaluate.sh ${{ matrix.system }}
 
       # Every update of every machine downloads GitHub's archive of this
       # repository. It was 204 MB, the website's music and pictures, until
