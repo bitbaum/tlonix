@@ -24,8 +24,9 @@ import urllib.request
 
 PREFIX = "tlonix-site-"
 CONF = os.environ.get("TLONIX_CONF", "/etc/tlonix/cli.conf")
-# Browsers that open a page as an app's window (--app), as Virgil's web apps do.
-BROWSERS = ("chromium", "brave", "google-chrome-stable", "google-chrome", "vivaldi", "microsoft-edge")
+# Browsers that open a page as an app's window (--app), as Virgil's web apps do,
+# and what each calls itself in that window's name (guide/server/webapps.mjs).
+BROWSERS = {"chromium": "chrome", "brave": "brave", "google-chrome-stable": "chrome", "google-chrome": "chrome", "vivaldi": "vivaldi", "microsoft-edge": "msedge"}
 MOST = 2_000_000
 
 
@@ -140,6 +141,30 @@ def _write(path, content):
     os.replace(fresh, path)
 
 
+def _look_again():
+    """The desktop reads which icon folders there are when it starts, and shows an
+    empty page for a picture in one made later. So it is told to read them again."""
+    try:
+        subprocess.run(["busctl", "--user", "emit", "/KIconLoader", "org.kde.KIconLoader", "iconChanged", "i", "0"], capture_output=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        pass  # (no desktop to tell: it reads them when it starts)
+
+
+def _named(browser, url):
+    """The entry the desktop looks for when the browser shows this address. On Wayland
+    a Chromium browser takes no name for a window from --class; it makes its own."""
+    parts = urllib.parse.urlsplit(url)
+    window = re.sub(r"[^A-Za-z0-9._-]", "_", f"{parts.hostname}_{parts.path}")
+    return _data("applications", f"{BROWSERS[browser]}-{window}-Default.desktop")
+
+
+def _name_window(browser, web):
+    """That entry, kept out of the menu: the website's own, so its window has its picture."""
+    with open(_entry(web["id"]), encoding="utf-8", errors="replace") as f:
+        rows = [line for line in f if not line.startswith("StartupWMClass=")]
+    _write(_named(browser, web["address"]), ("".join(rows) + "NoDisplay=true\n").encode())
+
+
 def added():
     out = []
     try:
@@ -178,6 +203,7 @@ def add(where, name):
                 os.remove(old)
         end, size = kind
         _write(_data("icons/hicolor", f"{size}x{size}" if size else "scalable", "apps", f"{PREFIX}{key}.{end}"), seen[1])
+        _look_again()
         icon = f"{PREFIX}{key}"
     lines = [
         "[Desktop Entry]",
@@ -204,9 +230,10 @@ def remove(words):
     if not web:
         return _no(f"no website '{' '.join(words)}' was added here (see: tlonix web list)")
     os.remove(_entry(web["id"]))
-    for picture in _pictures(web["id"]):
-        if os.path.exists(picture):
-            os.remove(picture)
+    windows = [_named(browser, web["address"]) for browser in BROWSERS if address(web["address"])]
+    for file in {*_pictures(web["id"]), *windows}:
+        if os.path.exists(file):
+            os.remove(file)
     print(f"{web['name']} is gone from your apps. What the site keeps in your browser stays there.")
     return 0
 
@@ -216,6 +243,7 @@ def launch(web):
     for browser in BROWSERS:
         path = shutil.which(browser)
         if path:
+            _name_window(browser, web)
             return [path, f"--app={web['address']}", f"--class={PREFIX}{web['id']}"]
     try:
         with open(CONF, encoding="utf-8") as f:

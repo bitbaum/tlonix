@@ -2,7 +2,7 @@
 // opened in a window of its own by whatever can do that on this machine.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { access, chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WEB_APPS } from "../server/apps.mjs";
@@ -78,6 +78,37 @@ test("another program that wants a web app gone is not the person: they are aske
   await go(false, false);
   assert.deepEqual([gone.length, asked.length], [2, 2], "the person's own word to Virgil is enough");
   assert.ok((await go(true, false, "gimp")).proposed, "a program waits for its yes as before");
+});
+
+test("a window has its name where the icon is there already and read-only, as every copy was on a Tlonix machine", async () => {
+  const dir = join(await mkdtemp(join(tmpdir(), "again-")), "applications");
+  await addWebApp("loki", dir);
+  const icon = join(dir, "../icons/hicolor/scalable/apps/tlonix-web-loki.svg");
+  const entry = join(dir, "brave-loki.orangecat.ch__-Default.desktop");
+  const ours = await readFile(icon);
+  for (const before of [ours, "<svg/>"]) {
+    await rm(icon);
+    await writeFile(icon, before, { mode: 0o444 });
+    await rm(entry, { force: true });
+    await nameWindow("loki", "/x/bin/brave", dir);
+    assert.match(await readFile(entry, "utf8"), /^Icon=tlonix-web-loki$/m);
+    assert.deepEqual(await readFile(icon), ours, "and it is the guide's own of today");
+  }
+});
+
+test("the desktop is told of new icons, once for all of them, and of nothing else", async () => {
+  const home = await mkdtemp(join(tmpdir(), "told-"));
+  const dir = join(home, "applications");
+  let told = 0;
+  const tell = async () => { told++; };
+  await addStandardApps(join(home, "state", "standard-apps"), dir, tell);
+  assert.equal(told, 1);
+  await addWebApp("loki", dir, tell);
+  await nameWindow("loki", "/x/bin/brave", dir, undefined, tell);
+  assert.equal(told, 1, "these it has seen");
+  await removeWebApp("loki", dir);
+  await nameWindow("loki", "/x/bin/brave", dir, undefined, tell);
+  assert.equal(told, 2);
 });
 
 test("a browser's own name for the window leads to the app's icon, stays out of the menu and goes with the app", async () => {
