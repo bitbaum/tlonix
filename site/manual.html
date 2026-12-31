@@ -355,7 +355,6 @@ home.packages = with pkgs; [
         ├── stars.js         <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i>
         ├── molecules.js     <i>thirteen skeletal formulas, in bond lengths</i>
         ├── today.js         <i>daily World rotation across the fourteen shipped Worlds</i>
-        ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
         └── config.qml</div>
   <h3>The sun and moon</h3>
   <p>The desktop sky uses low-precision Astronomical Almanac solar coordinates and Meeus ch. 47 lunar parallax (checked within 0.03° against PyEphem in CI), reading your place from your time zone or <code>tlonix.sky.location</code>. On machines without GPU acceleration, or when set to Calm or Still look, the shader redraws only when the sky changes (under 1% CPU in Still mode).</p>
@@ -379,7 +378,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
   <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="sky.html#desktop">Sky page</a> were made this way.</p>
 <pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
-<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, latitude, longitude, [World]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>The sky on this website</h3>
   <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, and asked of the browser only if you press "Use my location"; only its rounded cell goes to this site's own server, for the weather. Sun, moon and the five bright planets come from low-precision ephemerides, checked against PyEphem before every change; the stars are the Yale Bright Star Catalogue, precessed to the date; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>

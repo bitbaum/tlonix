@@ -3,7 +3,7 @@
 // looking at a change before installing it. Run from a folder that holds this
 // file next to the plugin's contents/:
 //
-//   qml preview.qml -- <out.png> <ISO time> <weather> <width> <height> <lat> <lon> [plane|birds|-] [world] [tier]
+//   qml preview.qml -- <out.png> <ISO time> <weather> <width> <height> <lat> <lon> [world] [tier]
 //
 // weather: clear, clouds, wind, mist, rain, snow. Nothing is fetched.
 // world: "today" (the World of that day, as on any desktop), a World's id, or
@@ -27,9 +27,8 @@ Window {
         weather: false
         animate: false
         clock: 37
-        forceVisitor: win.args[7] && win.args[7] !== "-" ? win.args[7] : ""
-        world: win.args[8] || "today"
-        quality: win.args[9] === undefined ? 2 : Number(win.args[9])
+        world: win.args[7] || "today"
+        quality: win.args[8] === undefined ? 2 : Number(win.args[8])
     }
     // In software a World's first frame can take seconds; the picture is
     // taken two whole frames after everything has been drawn once.

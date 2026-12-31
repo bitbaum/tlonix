@@ -1169,8 +1169,7 @@ What that does not say:
   sky; its grain is a pattern.
 - **Planets**: Mercury, Venus, Mars, Jupiter and Saturn, where they are.
 - **No eclipses**, no height above the sea.
-- The World under the sky, the birds, the aeroplane and the
-  molecules' places are imagined; the molecules' structures are real. The weather is what Open-Meteo reports for the
+- The World under the sky and the molecules' places are imagined; the molecules' structures are real. The weather is what Open-Meteo reports for the
   cell, or, with the weather off or the network away, a calm sky with a few
   clouds.
 

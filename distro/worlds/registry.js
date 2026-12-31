@@ -20,14 +20,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -80,14 +72,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": {
         "size": "frame"
       },
@@ -142,14 +126,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -202,14 +178,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 12,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -262,21 +230,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
-      "visitors": [
-        {
-          "kind": "cat",
-          "z": 10.5,
-          "eye": 1.6,
-          "lamp": 0.7,
-          "back": "left"
-        },
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -309,7 +262,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "b1394e7621150f8c3f8bc2bc34697c51215474058b1c525d51f820d901e6dd8c"
+      "hash": "5f02ca331ea964a56c082fbd1e5d90c7998e05bc592f8f982ca67edc755ad8e5"
     },
     {
       "id": "forking",
@@ -329,14 +282,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -389,14 +334,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": {
         "size": "frame"
       },
@@ -451,14 +388,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 8,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -511,14 +440,6 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -571,14 +492,6 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 12,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": {
         "size": [
           2048,
@@ -637,14 +550,6 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -697,16 +602,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 2,
-      "visitors": [
-        {
-          "kind": "fox",
-          "z": 9.5,
-          "eye": 1.55
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -739,7 +634,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "07ad20596e366de4f797baa3e79028e32cd52409fbbca38a6cafbdffec83b367"
+      "hash": "4b1cdec7c2ee0707b095072c3316c7053f580cd8d6c47cd39e334509989de28e"
     },
     {
       "id": "rotorelief",
@@ -759,14 +654,6 @@ export const REGISTRY = {
       ],
       "tier": 2,
       "calmFps": 8,
-      "visitors": [
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": false,
       "composition": {
         "landscape": {
@@ -819,21 +706,6 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "visitors": [
-        {
-          "kind": "cat",
-          "z": 7.6,
-          "eye": 1.7,
-          "lamp": 0.8,
-          "back": "right"
-        },
-        {
-          "kind": "plane"
-        },
-        {
-          "kind": "birds"
-        }
-      ],
       "bake": {
         "size": "frame"
       },
@@ -868,7 +740,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "439c1fd0433bcf4c0a1adec2f146ffb81c477e88a9c4c9d395f80e4b3d33805b"
+      "hash": "634dad1b314d96b91b045a174f4d9499ed3caf9c962a3e1c60930e8bfc32c5b5"
     }
   ]
 };

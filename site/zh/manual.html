@@ -329,7 +329,7 @@ home.packages = with pkgs; [
 <section id="sky" data-index="天空" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">现已可用</span></span>活的天空内部</h2>
   <p class="lead"><span data-brand></span> Sky 是一个 Plasma 6 壁纸插件 <code>com.tlonix.sky</code>：QML、一个片段着色器、一份星表和十四个世界。</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the fourteen shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper，版本 0.1</i> ├── preview.qml <i>无需屏幕即可绘制任意时刻</i> └── <b>contents/</b> ├── config/main.xml <i>世界、外观（完整 / 平静 / 静止）和地点设置</i> ├── shaders/sky.frag <i>整幅画面，一次绘制完成</i> └── <b>ui/</b> ├── main.qml <i>Plasma 外壳；选出今天的世界</i> ├── Sky.qml <i>太阳、月亮、天气、配色、投影、时钟</i> ├── astro.js <i>Astronomical Almanac 与 Meeus 第 47 章视差（与 PyEphem 相差不到 0.03°）</i> ├── stars.js <i>亮星（赤经、赤纬、星等）、星座连线、银道面</i> ├── molecules.js <i>十三个骨架式，以键长为单位</i> ├── today.js <i>在自带的十四个世界中每天轮换</i> └── config.qml</div>
   <h3>太阳和月亮</h3>
   <p>桌面天空使用 Astronomical Almanac 的低精度太阳坐标和 Meeus 第 47 章的月球视差（在 CI 中与 PyEphem 对比，误差在 0.03° 以内），从你的时区或 <code>tlonix.sky.location</code> 读取你的位置。在没有 GPU 加速的机器上，或设为 Calm 或 Still 外观时，着色器只在天空变化时重绘（Still 模式下 CPU 占用低于 1%）。</p>
   <h3>恒星</h3>
@@ -352,7 +352,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
   <p>插件自带的预览工具可以离屏渲染任意时间和天气的静帧。<a href="zh/sky.html#desktop">天空页面</a>上的静帧就是这样制作的。</p>
 <pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
-<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, latitude, longitude, [World]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>本网站上的天空</h3>
   <p>首页以及其他几个页面的顶部，在画布上为你所在的任何地方绘制同样的构想。你的位置根据时区推测，只有当你点“使用我的位置”时才向浏览器询问；只有取整后的网格单元会发往本站自己的服务器以查询天气。太阳、月亮和五颗亮行星来自低精度星历，每次改动前都与 PyEphem 核对；恒星取自 Yale Bright Star Catalogue，并按岁差换算到当日；月亮是桌面所用的同一张绘制月面，按月相照亮。视图是一个球极投影，对准你地平线上方最丰富的一段银河，避开文字；银河本身由银经和银纬计算得出，用噪声表现其结构和暗裂缝。指向某个星座图形，或群星间画出的某个分子，它会告诉你名称。首页上的滑块可调节时刻；任何页面上的 <code>?at=2026-07-15T23:30</code> 会把天空和页面光线定格在那一刻。</p>

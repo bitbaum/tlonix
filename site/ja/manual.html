@@ -329,7 +329,7 @@ home.packages = with pkgs; [
 <section id="sky" data-index="空" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">現在動作</span></span>生きた空の内側</h2>
   <p class="lead"><span data-brand></span> SkyはPlasma 6の壁紙プラグイン<code>com.tlonix.sky</code>です。QML、フラグメントシェーダー1つ、星表、そして14のワールドでできています。</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the fourteen shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper、バージョン 0.1</i> ├── preview.qml <i>任意の瞬間を画面なしで描画</i> └── <b>contents/</b> ├── config/main.xml <i>ワールド、見え方（フル／穏やか／静止）、場所の設定</i> ├── shaders/sky.frag <i>画面全体を一度の処理で</i> └── <b>ui/</b> ├── main.qml <i>Plasma 用の外枠。今日のワールドを選ぶ</i> ├── Sky.qml <i>太陽、月、天気、配色、投影、時計</i> ├── astro.js <i>Astronomical Almanac と Meeus 第47章の視差（PyEphem との差 0.03° 未満）</i> ├── stars.js <i>明るい星（赤経、赤緯、等級）、星座線、銀河面</i> ├── molecules.js <i>十三の骨格式、結合長を単位に</i> ├── today.js <i>付属する十四のワールドを日替わりで</i> └── config.qml</div>
   <h3>太陽と月</h3>
   <p>デスクトップの空は、Astronomical Almanacの低精度の太陽座標と、Meeus第47章の月の視差を使います（CIでPyEphemと照合し0.03°以内）。場所はタイムゾーンか<code>tlonix.sky.location</code>から読み取ります。GPUアクセラレーションのないマシンや、外観をCalmかStillにした場合、シェーダーは空が変化するときだけ描き直します（StillモードではCPU使用率1%未満）。</p>
   <h3>星</h3>
@@ -352,7 +352,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
   <p>プラグイン自体のプレビューツールが、任意の時刻と天気の静止画を画面外で描画します。<a href="ja/sky.html#desktop">空のページ</a>の静止画はこうして作りました。</p>
 <pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
-<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, latitude, longitude, [World]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>このウェブサイトの空</h3>
   <p>最初のページと、ほかのいくつかのページの上部は、同じ考え方でcanvasに、あなたのいる場所の空を描きます。場所はタイムゾーンから推定し、「現在地を使う」を押した場合にのみブラウザに尋ねます。天気のために、丸めた区画だけがこのサイト自身のサーバーに送られます。太陽、月、明るい5つの惑星は低精度の天体暦から計算し、変更のたびに事前にPyEphemと照合します。星はYale Bright Star Catalogueを当日の歳差に合わせたものです。月はデスクトップと同じ描かれた顔を、月相に合わせて照らしています。表示はステレオ投影で、地平線上で天の川が最も豊かな部分を、文字を避けて向いています。天の川自体は銀緯と銀経から計算し、構造と暗黒帯にはノイズを使います。図形や、星の間に描かれた分子にポインタを合わせると、名前が表示されます。最初のページのスライダーは時刻を動かします。どのページでも<code>?at=2026-07-15T23:30</code>で、空とページの光をその瞬間で止められます。</p>

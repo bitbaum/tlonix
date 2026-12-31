@@ -593,7 +593,6 @@ in
         node worlds/tools/build.mjs --check | tee built
         if grep -v '^ok ' built | grep -q .; then exit 1; fi
         cmp worlds/qml/SkyState.js $plugin/contents/ui/SkyState.js
-        cmp worlds/qml/passersby.js $plugin/contents/ui/passersby.js
 
         # 2. one light model, two engines
         node worlds/tools/qml-parity.mjs | tee parity
@@ -848,7 +847,7 @@ in
         }
         # shot <name> <moment> <weather> <latitude> <longitude> [World]: no World named is that day's own
         shot() {
-          timeout 300 qml preview.qml -- "$out/$1.png" "$2" "$3" 1280 800 "$4" "$5" - ''${6:-today} >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
+          timeout 300 qml preview.qml -- "$out/$1.png" "$2" "$3" 1280 800 "$4" "$5" ''${6:-today} >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
           grep -q 'Tlonix Sky: the shader is running' log
           # the World asked for is the one that was drawn
           case "''${6:-today}" in

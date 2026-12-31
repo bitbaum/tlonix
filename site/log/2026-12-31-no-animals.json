@@ -1,0 +1,61 @@
+{
+  "id": "no-animals",
+  "at": "2026-12-31T09:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The animals are gone from the Worlds",
+      "body": [
+        "<p>The fox, the cat, the birds and the plane are taken out, on the website and on the desktop. The fox looked cut out of paper, and the birds flew in front of things they should have passed behind. Better nothing than something badly made.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Tiere sind aus den Welten verschwunden",
+      "body": [
+        "<p>Fuchs, Katze, Vögel und Flugzeug sind wieder draußen, auf der Website und auf dem Desktop. Der Fuchs sah aus wie aus Papier geschnitten, und die Vögel flogen vor Dingen, hinter denen sie hätten fliegen müssen. Lieber nichts als etwas schlecht Gemachtes.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Les animaux ont quitté les Mondes",
+      "body": [
+        "<p>Le renard, le chat, les oiseaux et l’avion sont retirés, du site et du bureau. Le renard avait l’air découpé dans du papier, et les oiseaux volaient devant des choses derrière lesquelles ils auraient dû passer. Mieux vaut rien que quelque chose de mal fait.</p>"
+      ]
+    },
+    "es": {
+      "title": "Los animales ya no están en los Mundos",
+      "body": [
+        "<p>El zorro, el gato, los pájaros y el avión se han quitado, de la web y del escritorio. El zorro parecía recortado en papel, y los pájaros volaban por delante de cosas por detrás de las cuales debían pasar. Mejor nada que algo mal hecho.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Os animais saíram dos Mundos",
+      "body": [
+        "<p>A raposa, o gato, os pássaros e o avião foram retirados, do site e da área de trabalho. A raposa parecia recortada em papel, e os pássaros voavam na frente de coisas por trás das quais deveriam passar. Melhor nada do que algo malfeito.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Животных в Мирах больше нет",
+      "body": [
+        "<p>Лиса, кошка, птицы и самолёт убраны и с сайта, и с рабочего стола. Лиса выглядела вырезанной из бумаги, а птицы летали перед тем, за чем должны были пролетать. Лучше ничего, чем сделанное плохо.</p>"
+      ]
+    },
+    "ja": {
+      "title": "ワールドから動物たちを外しました",
+      "body": [
+        "<p>キツネ、猫、鳥、飛行機を、ウェブサイトからもデスクトップからも外しました。キツネは紙を切り抜いたように見え、鳥は後ろを通るはずのものの前を飛んでいました。出来の悪いものなら、ないほうがましです。</p>"
+      ]
+    },
+    "zh": {
+      "title": "世界里的动物已经移除",
+      "body": [
+        "<p>狐狸、猫、鸟和飞机都已移除，网站和桌面上都是如此。狐狸看起来像纸剪出来的，鸟则飞在本该从后面经过的东西前面。与其做得不好，不如没有。</p>"
+      ]
+    },
+    "ko": {
+      "title": "월드에서 동물들을 뺐습니다",
+      "body": [
+        "<p>여우, 고양이, 새, 비행기를 웹사이트와 데스크톱에서 모두 뺐습니다. 여우는 종이를 오려 낸 것처럼 보였고, 새들은 뒤로 지나가야 할 것들 앞으로 날았습니다. 잘못 만든 것이 있느니 없는 편이 낫습니다.</p>"
+      ]
+    }
+  }
+}

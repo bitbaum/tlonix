@@ -50,7 +50,6 @@ Item {
     // Previews: a fixed moment / weather instead of now / live.
     property var at: null
     property string forceWeather: ""
-    property string forceVisitor: ""
     // Which World: "today" (the day's, by lot), a World's id, or "none" (the sky alone).
     // ("auto" and "drawn" say the same as "today" and "none": Virgil's words for them.)
     property string world: "today"
@@ -931,18 +930,6 @@ Item {
         if (probing || settling || (worldLive && (!falling || Math.abs(wall - worldAt) >= 1 / worldFps - 0.5 / fps))) redraw();
         else if (veilFx.item) veilOut.scheduleUpdate();
         if (settling && settle >= 1) landed();
-    }
-
-    Visitors {
-        parent: scene; z: 4
-        anchors.fill: parent
-        sunElev: sky.sun.elev
-        calm: sky.rain === 0 && sky.snow === 0 && sky.fog === 0
-        // Only in Full: whoever passes is drawn many times a second while they cross, the World behind is not.
-        animate: sky.moving && sky.worldLive
-        force: sky.forceVisitor
-        list: sky.entry ? sky.entry.visitors : undefined
-        fov: sky.comp.fov; horizon: sky.comp.horizon
     }
 
     // ── the emblem: the Tlonix rotorelief, small, faint, turning slowly ──

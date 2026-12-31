@@ -68,11 +68,6 @@ at something that is not planned.
   sentence under the name, at most 60 characters. The haiku is three lines, shown
   only when somebody asks for it. A registered World has all three
   ([`build.mjs --check`](../../distro/worlds/tools/build.mjs) fails without them).
-- **Today.** Now and then somebody passes by: a plane, a few birds, a fox, a cat.
-  A World says who may come in `visitors`; the desktop and the website draw them
-  with [the same lines](../../distro/worlds/lib/visitors.js), over the picture, so
-  the World itself is not drawn again. Nobody comes in rain, snow or fog, or to a
-  person who asked for less movement.
 - **Today.** The schema also allows `parent`, `lineage` and `credits`. They are
   optional, so older manifests stay valid. The lit doorway names its painter
   ([`manifest.schema.json`](manifest.schema.json)).

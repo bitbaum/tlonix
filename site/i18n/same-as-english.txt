@@ -4,7 +4,6 @@
 1bbbe76195: Virgil (Meta+Space) changes 59 settings with Keep and Undo; a change to the system is buil
 2c890bbdf4: Privacy is necessary for an open society in the electronic age.
 2d5d408ace: Virgil (Meta+Space) changes 59 settings with Keep and Undo. He can propose any other chang
-3f064b5b27: <0>distro/pkgs/sky/package/</0> ├── metadata.json <1>Plasma/Wallpaper, version 0.1</1> ├──
 418088d0f9: Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via co
 7eba3b8639: Honest note: the 0.3.0-preview USB installer is for Intel & AMD processors. Native Apple S
 83d464eb9e: <0>tlonix/</0> ├── <1>flake.nix</1> <2>inputs: nixpkgs nixos-26.11; outputs: nixosModules.
