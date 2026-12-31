@@ -1,7 +1,7 @@
 Music on this site
 ==================
 
-186 recordings, each one hosted here under a licence that lets a site with paid
+206 recordings, each one hosted here under a licence that lets a site with paid
 services share it: public domain, CC0, CC BY or CC BY-SA, never NonCommercial or
 NoDerivatives. Each licence was read on the page named under Source on the date the
 catalogue records (data/music.json, field "checked"). The site plays them only when
@@ -1316,6 +1316,126 @@ patrick-walker-irradiation.mp3
   Licence: CC BY-SA 2.0
   https://creativecommons.org/licenses/by-sa/2.0/
   Source: https://archive.org/details/avxmp3_001_irradiation_ep
+
+nihilore-hunger.mp3
+  Nihilore, Hunger
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/drum-n-bass
+
+nihilore-monolithic.mp3
+  Nihilore, Monolithic
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/drum-n-bass
+
+nihilore-parasite.mp3
+  Nihilore, Parasite
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/drum-n-bass
+
+nihilore-wabi-sabi.mp3
+  Nihilore, Wabi-Sabi
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/drum-n-bass
+
+nihilore-port-in-a-storm.mp3
+  Nihilore, Port In A Storm
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/dubstep
+
+nihilore-warmth.mp3
+  Nihilore, Warmth
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/dubstep
+
+nihilore-shapes-within-the-jade.mp3
+  Nihilore, Shapes Within the Jade
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/dubstep
+
+nihilore-solipsism.mp3
+  Nihilore, Solipsism
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/dubstep
+
+nihilore-semantic-satiation.mp3
+  Nihilore, Semantic Satiation
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/glitch
+
+nihilore-the-murky-deep.mp3
+  Nihilore, The Murky Deep
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/glitch
+
+nihilore-evening-drum.mp3
+  Nihilore, Evening Drum
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/glitch
+
+nihilore-brocken-spectre.mp3
+  Nihilore, Brocken Spectre
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/glitch
+
+nihilore-dissent.mp3
+  Nihilore, Dissent
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/trance-and-techno
+
+nihilore-eigengrau.mp3
+  Nihilore, Eigengrau
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/trance-and-techno
+
+nihilore-dasein.mp3
+  Nihilore, Dasein
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/trance-and-techno
+
+nihilore-breaking-point.mp3
+  Nihilore, Breaking Point
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/trance-and-techno
+
+nihilore-lore.mp3
+  Nihilore, Lore
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/ambient
+
+nihilore-do-not-look-back.mp3
+  Nihilore, Do Not Look Back
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/drum-n-bass
+
+nihilore-closest-strangers.mp3
+  Nihilore, Closest Strangers
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/glitch
+
+nihilore-satellites-and-waterfalls.mp3
+  Nihilore, Satellites and Waterfalls
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.nihilore.com/ambient
 
 tlonix-the-cyclical-night.mp3
   Tlonix, Music for the World "The cyclical night", 2026
