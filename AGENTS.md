@@ -199,3 +199,7 @@ Repo-only notes live below this line.
   `gh pr merge NUMBER --auto --merge` once. It lands by itself when `complete`
   is green. No sweep and no timer. To hold one back: keep it a draft, or
   `gh pr merge NUMBER --disable-auto`.
+- **The branch `carried` belongs to a robot.** The newest Claude Code, Claude and
+  Grok Bot come without a pull request: `.github/workflows/claude-code.yml` hands
+  them in there, and once `complete` is green on that commit, main takes it
+  (`scripts/ci/carried.sh`).

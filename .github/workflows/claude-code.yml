@@ -3,15 +3,15 @@ name: Newest apps
 # Keeps what Tlonix carries on its makers' newest releases: Claude Code
 # (distro/pkgs/claude-code/manifest.json), and Claude and Grok Bot on the
 # desktop (distro/pkgs/debs/*.json). Every Tlonix machine gets them at its next
-# hourly update (distro/modules/updates.nix), once the distro checks passed on
-# them and moved the `stable` channel (checks.yml). Anthropic releases several
-# times a week, and a new model is only offered by a new release.
+# hourly update (distro/modules/updates.nix). Anthropic releases several times a
+# week, and a new model is only offered by a new release.
 #
 # Every two hours: if a maker's latest is newer, take it, build the package
 # from it (the download must match the checksum the maker published, and Claude
-# Code must say the new version), and commit it to main, all in one commit. The
-# build here is its check. Klangy's newest player goes along with a new Claude
-# Code, so that keeping it fresh costs no run of its own.
+# Code must say the new version), and hand it in, all in one commit: on the
+# branch `carried`, where the distro checks run on it and then bring it to main
+# and to `stable` (scripts/ci/carried.sh). Klangy's newest player goes along with
+# a new Claude Code, so that keeping it fresh costs no run of its own.
 on:
   schedule:
     - cron: "23 */2 * * *"
@@ -24,12 +24,12 @@ concurrency:
 permissions:
   contents: write
   # To start the distro checks on the new commit: a push made with this
-  # workflow's token starts no workflow by itself, and `stable` (what
-  # machines follow) moves only after those checks pass.
+  # workflow's token starts no workflow by itself.
   actions: write
 
 jobs:
   bump:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -101,22 +101,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Commit it
-        id: commit
+      - name: Hand it in, and start its checks
         if: steps.check.outputs.new == 'true' || steps.apps.outputs.new == 'true'
         run: |
           set -euo pipefail
           [ -s "$RUNNER_TEMP/moved" ] || exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add distro/pkgs/claude-code/manifest.json distro/pkgs/debs music/nix/player.json
-          git commit -m "chore(carried): $(paste -sd, "$RUNNER_TEMP/moved" | sed 's/,/, /g')"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          echo "done=true" >> "$GITHUB_OUTPUT"
-
-      - name: Check it as every commit is checked, so stable can move to it
-        if: steps.commit.outputs.done == 'true'
-        run: gh workflow run checks.yml --ref main -f what=distro
+          bash scripts/ci/carried.sh hand-in "chore(carried): $(paste -sd, "$RUNNER_TEMP/moved" | sed 's/,/, /g')"
         env:
           GH_TOKEN: ${{ github.token }}

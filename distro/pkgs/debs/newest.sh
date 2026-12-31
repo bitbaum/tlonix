@@ -19,12 +19,16 @@ newest() { # NAME KEY REPOSITORY SUITE
   local name=$1 at=$3/dists/$4 list=main/binary-amd64/Packages
   local dir=$work/$1 sum version file had
   mkdir "$dir"
-  curl -fsS --connect-timeout 10 --max-time 30 --retry 2 \
-    -o "$dir/Release" "$at/Release" -o "$dir/Release.gpg" "$at/Release.gpg" -o "$dir/Packages" "$at/$list" || return 1
+  get() { curl -fsS --connect-timeout 10 --max-time 30 --retry 2 "$@"; }
+  get -o "$dir/Release" "$at/Release" -o "$dir/Release.gpg" "$at/Release.gpg" || return 1
   gpg --homedir "$work" --batch --quiet --dearmor <"$here/keys/$2.asc" >"$dir/key" || return 1
   gpgv --quiet --keyring "$dir/key" "$dir/Release.gpg" "$dir/Release" 2>"$dir/said" || { cat "$dir/said" >&2; return 1; }
-  sum=$(sha256sum <"$dir/Packages" | cut -d' ' -f1)
-  grep -qE "^ $sum +[0-9]+ $list\$" "$dir/Release" || { echo "$list is not the one that was signed" >&2; return 1; }
+  sum=$(awk -v list="$list" '{ sub(/\r$/, "") } /^[^ ]/ { is = /^SHA256:/ } is && $3 == list { print $1 }' "$dir/Release")
+  # Asked for by its checksum where the maker offers that: for some minutes after
+  # a release, the list of that name can still be the one before.
+  if grep -q '^Acquire-By-Hash: yes' "$dir/Release"; then at=$at/${list%/*}/by-hash/SHA256/$sum; else at=$at/$list; fi
+  get -o "$dir/Packages" "$at" || return 1
+  [ "$(sha256sum <"$dir/Packages" | cut -d' ' -f1)" = "$sum" ] || { echo "$list is not the one that was signed" >&2; return 1; }
 
   read -r version file sum < <(awk -v name="$name" '
     { sub(/\r$/, "") }
