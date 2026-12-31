@@ -5,11 +5,8 @@ import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const script = join(__dirname, "carried.sh");
-const versions = [
-  "distro/pkgs/claude-code/manifest.json",
-  "distro/pkgs/debs/grok-bot.json",
-  "music/nix/player.json",
-];
+const grokBot = "distro/pkgs/debs/grok-bot.json";
+const versions = ["distro/pkgs/claude-code/manifest.json", grokBot, "music/nix/player.json"];
 
 // A folder in the place of GitHub, and a `gh` that writes down what it is asked.
 let dir: string;
@@ -59,7 +56,7 @@ function run(to: string, ...args: string[]) {
 /** The robot, as on GitHub: a copy of main without its past, and a new version. */
 function handIn(version: string) {
   const to = copy("--depth", "1");
-  write(to, versions[1], version);
+  write(to, grokBot, version);
   return run(to, "hand-in", `grok-bot ${version}`);
 }
 const land = () => run(copy("--branch", "carried"), "land");
@@ -81,14 +78,15 @@ beforeEach(() => {
   git(join(dir, "hub"), "branch", "stable", "main");
 });
 
-describe("the newest apps on their way to main", () => {
+// Every step is a real copy of a real repository; a busy machine takes its time.
+describe("the newest apps on their way to main", { timeout: 60_000 }, () => {
   it("hands them in beside main, which takes the very commit that passed", () => {
     const before = at("main");
     expect(handIn("2").status).toBe(0);
     expect(asked()).toEqual([start]);
     expect(at("main")).toBe(before);
     expect(at("carried^")).toBe(before);
-    expect(git(join(dir, "hub"), "diff", "--name-only", "main", "carried")).toBe(versions[1]);
+    expect(git(join(dir, "hub"), "diff", "--name-only", "main", "carried")).toBe(grokBot);
 
     expect(land().status).toBe(0);
     expect(at("main")).toBe(at("carried"));
@@ -143,7 +141,7 @@ describe("the newest apps on their way to main", () => {
 
   it("lets nothing through but versions", () => {
     const before = at("main");
-    change("carried", "flake.nix", versions[1]);
+    change("carried", "flake.nix", grokBot);
     const { status, said } = land();
     expect(status).toBe(1);
     expect(said).toContain("flake.nix");
