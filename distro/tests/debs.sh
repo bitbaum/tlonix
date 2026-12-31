@@ -20,7 +20,7 @@ export SERVED=$work/served
 mkdir -m 700 "$work/ring"
 mkdir "$work/bin"
 cat >"$work/bin/curl" <<'SH'
-#!/usr/bin/env bash
+#!/bin/sh
 while [ $# -gt 0 ]; do
   case $1 in
     -o) file=$2 && shift ;;
