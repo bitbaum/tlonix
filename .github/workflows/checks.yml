@@ -10,8 +10,9 @@ name: Checks
 #                            the long parts when the merge is exactly the tree
 #                            that passed (scripts/ci/scope.sh tested), all of
 #                            it otherwise. Then `stable` moves.
-#   carried                  the distro checks, on the newest apps
-#                            (claude-code.yml). Then main and `stable` take them.
+#   carried                  the newest apps, from claude-code.yml: what a version
+#                            can change (apps.yml). Then main takes them, and
+#                            `stable` after the distro checks there.
 #   every day                the scans: secrets, CodeQL, vulnerable dependencies
 #   by hand                  gh workflow run checks.yml --ref BRANCH [-f what=distro]
 #
@@ -30,7 +31,7 @@ on:
       what:
         description: "What to check"
         type: choice
-        options: [everything, distro]
+        options: [everything, distro, apps]
         default: everything
 
 # On main the group is keyed per COMMIT: a newer merge must never cancel an
@@ -59,6 +60,7 @@ jobs:
       distro: ${{ steps.scope.outputs.distro }}
       image: ${{ steps.scope.outputs.image }}
       try: ${{ steps.scope.outputs.try }}
+      apps: ${{ steps.scope.outputs.apps }}
       machines: ${{ steps.scope.outputs.machines }}
       tested: ${{ steps.scope.outputs.tested }}
     steps:
@@ -98,8 +100,12 @@ jobs:
               all audit
               ;;
             *)
-              all distro machines
-              if [ "$WHAT" = everything ]; then all site audit guide image try; fi
+              case "$WHAT" in
+                apps) all apps ;;
+                distro) all distro ;;
+                *) all distro site audit guide image try ;;
+              esac
+              all machines
               echo tested=false
               ;;
           esac > scope.txt
@@ -116,11 +122,11 @@ jobs:
     uses: ./.github/workflows/composition.yml
 
   secrets:
-    if: inputs.what != 'distro'
+    if: inputs.what != 'distro' && inputs.what != 'apps'
     uses: ./.github/workflows/secret-scan.yml
 
   codeql:
-    if: inputs.what != 'distro'
+    if: inputs.what != 'distro' && inputs.what != 'apps'
     permissions:
       contents: read
       security-events: write
@@ -154,6 +160,11 @@ jobs:
     if: needs.scope.outputs.try == 'true' && needs.scope.outputs.tested != 'true'
     uses: ./.github/workflows/try.yml
 
+  apps:
+    needs: scope
+    if: needs.scope.outputs.apps == 'true'
+    uses: ./.github/workflows/apps.yml
+
   # The website, on a merge that changes it, once everything above that looks
   # at it has passed. The pull request ran the site's own checks.
   deploy:
@@ -171,7 +182,7 @@ jobs:
   # skipped: where the virtual machines were held back it has another name.
   complete:
     name: ${{ needs.scope.outputs.machines == 'true' && 'complete' || 'complete but for the machines' }}
-    needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image, try]
+    needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image, try, apps]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -219,7 +230,7 @@ jobs:
           echo "stable is now $SHA"
 
   # The newest apps, handed in on the branch `carried`: once they passed, main
-  # and `stable` take that very commit (scripts/ci/carried.sh).
+  # takes that very commit (scripts/ci/carried.sh).
   land:
     needs: complete
     if: >-
@@ -229,11 +240,12 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    concurrency:
-      group: stable
-      cancel-in-progress: false
+      # A push with this token starts no checks by itself.
+      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: bash scripts/ci/carried.sh land
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -9,9 +9,10 @@ name: Newest apps
 # Every two hours: if a maker's latest is newer, take it, build the package
 # from it (the download must match the checksum the maker published, and Claude
 # Code must say the new version), and hand it in, all in one commit: on the
-# branch `carried`, where the distro checks run on it and then bring it to main
-# and to `stable` (scripts/ci/carried.sh). Klangy's newest player goes along with
-# a new Claude Code, so that keeping it fresh costs no run of its own.
+# branch `carried`, where a short check runs on it (apps.yml), and then main
+# takes it (scripts/ci/carried.sh). `stable` follows after the distro checks, as
+# with every commit. Klangy's newest player goes along with a new Claude Code, so
+# that keeping it fresh costs no run of its own.
 on:
   schedule:
     - cron: "23 */2 * * *"
@@ -23,8 +24,8 @@ concurrency:
 
 permissions:
   contents: write
-  # To start the distro checks on the new commit: a push made with this
-  # workflow's token starts no workflow by itself.
+  # To start the checks on the new commit: a push made with this workflow's token
+  # starts no workflow by itself.
   actions: write
 
 jobs:

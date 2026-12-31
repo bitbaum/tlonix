@@ -4,9 +4,11 @@
 #
 #   carried.sh hand-in MESSAGE   what .github/workflows/claude-code.yml moved, as
 #                                one commit on the branch `carried`, and the
-#                                distro checks on it
-#   carried.sh land              once they passed (checks.yml): main and `stable`
-#                                take that very commit
+#                                short check on it (apps.yml)
+#   carried.sh only-versions     whether it brings nothing else
+#   carried.sh land              once it passed: main takes that very commit, and
+#                                the distro checks begin there. `stable` moves
+#                                after them, as with every commit (checks.yml).
 set -euo pipefail
 
 # All that comes to main this way: the files that say which version.
@@ -37,23 +39,30 @@ hand_in() {
   else
     git push -q --force origin HEAD:refs/heads/carried
   fi
-  gh workflow run checks.yml --ref carried -f what=distro
+  gh workflow run checks.yml --ref carried -f what=apps
 }
 
-land() {
+only_versions() {
   local other
   git fetch -q origin main
   other=$(git diff --name-only origin/main...HEAD -- . "${VERSIONS[@]/#/:(exclude)}")
   [ -z "$other" ] || { echo "::error::More than versions: ${other//$'\n'/, }"; return 1; }
+}
+
+land() {
+  only_versions
   if git merge-base --is-ancestor origin/main HEAD; then
-    git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/stable
+    git push -q origin HEAD:refs/heads/main
+    gh workflow run checks.yml --ref main -f what=distro
   else
-    echo "::warning::Main has moved on meanwhile; the next look hands it in again."
+    echo "::warning::Main has moved on meanwhile; looking again."
+    gh workflow run claude-code.yml --ref main
   fi
 }
 
 case "${1:-}" in
   hand-in) hand_in "$2" ;;
+  only-versions) only_versions ;;
   land) land ;;
-  *) echo "usage: carried.sh hand-in MESSAGE | land" >&2; exit 2 ;;
+  *) echo "usage: carried.sh hand-in MESSAGE | only-versions | land" >&2; exit 2 ;;
 esac

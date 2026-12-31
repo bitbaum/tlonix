@@ -1,0 +1,34 @@
+name: Apps
+
+# The newest Claude Code, Claude and Grok Bot, handed in on the branch `carried`
+# (claude-code.yml): what a version can change, in a few minutes. No virtual
+# machine of the distro checks has one of them in it; those checks run on main
+# afterwards, before `stable` moves.
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  carried:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Nothing but versions changed
+        run: bash scripts/ci/carried.sh only-versions
+
+      - name: Install Nix
+        run: bash distro/ci/install-nix.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Each one builds
+        run: nix build .#claude-code .#claude-desktop .#grok-bot .#music --no-link -L
+
+      - name: A Tlonix computer gets these versions
+        run: nix build .#checks.x86_64-linux.options --no-link -L
