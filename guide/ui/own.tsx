@@ -587,3 +587,8 @@ function Own() {
 }
 
 createRoot(document.getElementById("root")!).render(<StrictMode><Own /></StrictMode>);
+
+const daylight = matchMedia("(prefers-color-scheme: light)");
+const syncTheme = () => { document.documentElement.dataset.theme = daylight.matches ? "light" : "dark"; };
+syncTheme();
+daylight.addEventListener("change", syncTheme);

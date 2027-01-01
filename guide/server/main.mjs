@@ -60,7 +60,7 @@ import { openRouterKey } from "./signin.mjs";
 import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
 import { market } from "./model/market.mjs";
-import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
+import { openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { TlonixHere } from "./tlonixhere.mjs";
 import { Calendars } from "./calendar.mjs";
@@ -82,7 +82,7 @@ import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
 import { choicesUnder, isAppName, removeWish, searchApps, shelves, withChoices } from "./apps.mjs";
-import { addedWebApps, addStandardApps, addWebApp, nameWindow, openWebApp, removeWebApp, webLaunch } from "./webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, localClient, nameWindow, openWebApp, removeWebApp, webLaunch } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer, healthWords } from "./computer.mjs";
 import { findToOpen, launch, menuApps, openThing } from "./open.mjs";
@@ -160,16 +160,17 @@ if (cmd === "ask") {
   process.exit(0);
 }
 // A web app's menu entry runs this (server/webapps.mjs): no service needed.
-// Ours have a window of their own (server/ourapps.mjs), drawn by the service;
-// when it is not running, their website opens as before.
+// OrangeCat and Loki's local chat history use the guide. Normal Loki launches
+// use the full workspace, without asking the guide for a session token.
 if (cmd === "web") {
   const id = String(process.argv[3] || "");
-  const at = isOurs(id) && env.TLONIX_GUIDE_SHELL && (await viaSocket("/api/our/there").catch(() => null));
+  const action = process.argv[4];
+  const at = localClient(id, action) && env.TLONIX_GUIDE_SHELL && (await viaSocket("/api/our/there").catch(() => null));
   if (at) {
     openOurs(id, { port: at.port, token: (await readFile(TOKEN_FILE, "utf8")).trim() });
     process.exit(0);
   }
-  await openWebApp(id).catch((e) => {
+  await openWebApp(id, env, action).catch((e) => {
     console.error(e.message);
     process.exit(1);
   });

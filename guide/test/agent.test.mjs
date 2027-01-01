@@ -417,7 +417,7 @@ test("one brand: the screens drawn in QML use the website's colours", async () =
 
 test("Virgil's window keeps to ChatGPT's measures, and to nothing of our own", async () => {
   const win = await readFile(new URL("../ui/styles.css", import.meta.url), "utf8");
-  const [night, day] = win.split("@media (prefers-color-scheme: light)");
+  const [night, day] = win.split(':root[data-theme="light"]');
   for (const [name, value] of Object.entries({ ground: "#181818", "surface-1": "#212121", "surface-3": "#303030" })) assert.match(night, new RegExp(`--${name}: ${value};`), `night, --${name}`);
   for (const [name, value] of Object.entries({ ground: "#fcfcfc", "surface-1": "#fcfcfc", "ink-1": "#0d0d0d" })) assert.match(day, new RegExp(`--${name}: ${value};`), `day, --${name}`);
   assert.match(win, /--g-column: 48rem; --g-rail: 260px;/);

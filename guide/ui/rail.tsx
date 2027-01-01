@@ -1,5 +1,5 @@
 // The side bar of Virgil's app window, laid out as ChatGPT's: a new chat, the
-// search, a few places, the chats before this one, and at the foot a row that
+// a few places, search, the chats before this one, and at the foot a row that
 // opens the rest (settings, models, changes, help). The list is chatkit's
 // (ChatHistory); the places stand in its slot, above the chats.
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
@@ -81,7 +81,10 @@ const UNDER_ME: Page[] = ["settings", "models", "recent", "help"];
 export function Pages({ now, without, onPick }: { now: string | null; without: Page[]; onPick: (p: Page) => void }) {
   return (
     <nav className="g-pages" aria-label="Pages">
-      {PAGES.filter((p) => !UNDER_ME.includes(p.id) && !without.includes(p.id)).map((p) => (
+      <a href="https://loki.orangecat.ch/compute" target="_blank" rel="noopener noreferrer" title="Open your computers in Loki">
+        <Icon d="M3 4h18v12H3zM12 16v4M7 20h10" />Compute <small>Loki ↗</small>
+      </a>
+      {PAGES.filter((p) => (!UNDER_ME.includes(p.id) || p.id === "settings" || p.id === "models") && !without.includes(p.id)).map((p) => (
         <button key={p.id} type="button" aria-current={now === p.id ? "page" : undefined} onClick={() => onPick(p.id)}>
           <Icon d={p.icon} />
           {p.name}

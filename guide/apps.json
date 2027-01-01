@@ -1895,7 +1895,7 @@
    ]
   },
   {
-   "web": "https://loki.orangecat.ch",
+   "web": "https://loki.orangecat.ch/loki",
    "id": "loki",
    "name": "Loki",
    "category": "bitbaum",

@@ -76,6 +76,13 @@ export function desktopEntry(app, icon = "applications-internet") {
     "Categories=Network;",
     `StartupWMClass=${PREFIX}${app.id}`,
     "X-Tlonix-Added-By=Virgil",
+    ...(app.id === "loki" ? [
+      "Actions=Compute;",
+      "",
+      "[Desktop Action Compute]",
+      "Name=Compute",
+      "Exec=tlonix-guide web loki compute",
+    ] : []),
     "",
   ].join("\n");
 }
@@ -132,6 +139,16 @@ export async function removeWebApp(id, dir = applicationsDir()) {
 export async function addStandardApps(file, dir = applicationsDir(), tell = teller(dir)) {
   const given = new Set((await readFile(file, "utf8").catch(() => "")).split("\n").filter(Boolean));
   const fresh = WEB_APPS.filter((a) => a.category === "bitbaum" && !given.has(a.id)).map((a) => a.id);
+  // Existing menu entries already invoke the new launcher. Add the Compute
+  // shortcut only to an unchanged, generated entry, never to a custom one.
+  if (given.has("loki")) {
+    const file = fileOf("loki", dir);
+    const entry = desktopEntry(webApp("loki"), "tlonix-web-loki");
+    const old = entry.slice(0, entry.indexOf("Actions="));
+    const saved = await readFile(file, "utf8").catch(() => null);
+    // Earlier versions omitted the full stop at the end of the comment.
+    if (saved === old || saved === old.replace(/^(Comment=.*)\.$/m, "$1")) await writeFile(file, entry);
+  }
   if (!fresh.length) return [];
   for (const id of fresh) await addWebApp(id, dir, async () => {});
   await tell(); // once, for all of them
@@ -156,8 +173,12 @@ export async function onPath(name, env = process.env) {
 // Browsers that can open a page as an app window of its own (--app).
 const APP_BROWSERS = ["chromium", "brave", "google-chrome-stable", "google-chrome", "vivaldi", "microsoft-edge"];
 
-/** Ours open in a window of their own, by the same command as from the menu. */
-export const ownWindow = (id, env = process.env) => (isOurs(id) && env.TLONIX_GUIDE_SHELL ? { cmd: "tlonix-guide", args: ["web", id] } : null);
+// The local Loki client has a separate text-only history. Keep it available
+// explicitly. The main icon opens the full workspace with the browser session.
+export const localClient = (id, action) => isOurs(id) && (id !== "loki" || action === "local");
+export const appPage = (id, action) => id === "loki" && action === "compute" ? new URL("/compute", webApp(id).web).href : undefined;
+
+export const ownWindow = (id, env = process.env) => (localClient(id) && env.TLONIX_GUIDE_SHELL ? { cmd: "tlonix-guide", args: ["web", id] } : null);
 
 /** How a web app is opened: a Chromium-family browser's app window if one is
  *  installed, else Virgil's own window program in its web-app shape. */
@@ -173,8 +194,9 @@ export async function webLaunch(id, env = process.env, at) {
   return { cmd: "xdg-open", args: [url] };
 }
 
-export async function openWebApp(id, env = process.env) {
-  const { cmd, args } = await webLaunch(id, env);
-  await nameWindow(id, cmd, applicationsDir(env)).catch(() => {}); // (without it only the icon is plain)
+export async function openWebApp(id, env = process.env, action) {
+  const page = appPage(id, action);
+  const { cmd, args } = await webLaunch(id, env, page);
+  await nameWindow(id, cmd, applicationsDir(env), page).catch(() => {}); // (without it only the icon is plain)
   spawn(cmd, args, { detached: true, stdio: "ignore" }).unref();
 }

@@ -245,6 +245,7 @@ const theme = {
     }
     if (v !== "auto") await applyScheme(v === "dark" ? night : day);
     await reapplyAccent();
+    if (await theme.read(s) !== v) throw new Error("The desktop did not confirm this colour mode.");
   },
   async restore(s, snap) {
     for (const [u, active] of Object.entries(snap.timers)) await run("systemctl", ["--user", active ? "start" : "stop", `${u}.timer`]);
@@ -534,15 +535,21 @@ const worldsIn = (text) => {
   }
 };
 
+// A single selected tile represents the whole desktop, including other displays.
+export function commonWorld(desktops, plugins) {
+  const choices = desktops.map((d) => {
+    if (!plugins.includes(d.plugin)) return null;
+    if (d.day > 0 && d.day !== Math.floor(Date.now() / 86400000)) return "auto";
+    const raw = (d.world || "").trim();
+    if (!raw || raw === "today") return "auto";
+    return raw === "none" ? "drawn" : raw;
+  });
+  return new Set(choices).size === 1 ? choices[0] : null;
+}
+
 const world = {
   async read(s) {
-    const st = await wallpaperState();
-    const sky = st.find((d) => s.params.plugins.includes(d.plugin));
-    if (!sky) return null;
-    const raw = (sky.world || "").trim();
-    if (!raw || raw === "today") return "auto";
-    if (raw === "none") return "drawn";
-    return raw;
+    return commonWorld(await wallpaperState(), s.params.plugins);
   },
   snapshot: wallpaperState,
   async apply(s, v) {
@@ -552,6 +559,11 @@ const world = {
     // The list goes first: a World that is not in it yet is not one.
     await setWallpapers([{ plugin, own }]);
     await setWallpapers([{ plugin, world: v }]);
+    // The pending card stores the requested value. Verify Plasma itself instead.
+    const actual = await wallpaperState();
+    if (!actual.length || actual.some((d) => d.plugin !== plugin || d.world !== v || d.day !== 0)) {
+      throw new Error("The desktop did not confirm the new wallpaper on every display. Try again.");
+    }
   },
   async restore(s, snap) {
     // What was made since stays in the list; the World that stood comes back as the draft it was.
@@ -588,7 +600,9 @@ const skyLook = {
   // turn a still picture into the sky (setWallpapers would).
   async apply(s, v) {
     const n = await plasmaScript(`var on=${JSON.stringify(s.params.plugins)},n=0;desktops().forEach(function(d){if(on.indexOf(d.wallpaperPlugin)<0)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("Look",${JSON.stringify(v)});n++});print(n)`);
-    if (!Number(n)) throw new Error("the sky is not the wallpaper");
+    if (!Number(n)) throw new Error("Choose a World before changing its motion.");
+    const actual = (await wallpaperState()).filter((d) => s.params.plugins.includes(d.plugin));
+    if (actual.length !== Number(n) || actual.some((d) => d.look !== v)) throw new Error("The desktop did not confirm the new motion setting.");
   },
   async restore(s, snap) {
     await setWallpapers(snap);
