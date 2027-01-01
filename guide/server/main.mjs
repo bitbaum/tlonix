@@ -43,7 +43,7 @@ import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
-import { homedir } from "node:os";
+import { cpus, homedir, hostname, loadavg } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -61,6 +61,7 @@ import { ChatGpt } from "./model/chatgpt.mjs";
 import { claudePlan } from "./model/claude-cli.mjs";
 import { market } from "./model/market.mjs";
 import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
+import { offloadSuggestion } from "./offload.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { TlonixHere } from "./tlonixhere.mjs";
 import { Calendars } from "./calendar.mjs";
@@ -726,18 +727,41 @@ async function serve() {
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
 
-  // After a freeze: said once, when the computer is back (server/struggle.mjs).
+  // After a freeze AND during live low-capacity pressure: check whether this
+  // Tlonix computer is struggling and whether another online computer or
+  // always-on Hetzner server in Loki can take some of the work.
   const struggleFile = join(stateDir, "struggle-told");
+  let lastOffloadTold = { id: "", at: 0 };
+  const readFleetDevices = async () => {
+    const who = await account.view().catch(() => ({ signedIn: false }));
+    if (!who.signedIn) return [];
+    const r = await ourApps.call("loki", "loki_machines", {}).catch(() => null);
+    return Array.isArray(r?.structured?.machines) ? r.structured.machines : [];
+  };
   const lookForStruggle = async () => {
     const toldAt = Number(await readFile(struggleFile, "utf8").catch(() => 0)) || 0;
-    const { struggles } = await computer();
-    if (!struggles?.length) return;
-    const apps = await menuApps();
-    const s = struggleSays(struggles, toldAt, undefined, (id) => apps.find((a) => basename(a.file, ".desktop") === id)?.name);
-    if (!s) return;
-    await mkdir(stateDir, { recursive: true });
-    await writeFile(struggleFile, String(s.at));
-    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} To look into it, open my window: Settings, then “This computer”.`, [], asVirgil(), s.stays ? 0 : 12000]);
+    const health = await computer();
+    const { struggles } = health;
+    if (struggles?.length) {
+      const apps = await menuApps();
+      const s = struggleSays(struggles, toldAt, undefined, (id) => apps.find((a) => basename(a.file, ".desktop") === id)?.name);
+      if (s) {
+        await mkdir(stateDir, { recursive: true });
+        await writeFile(struggleFile, String(s.at));
+        await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} To look into it, open my window: Settings, then “This computer”.`, [], asVirgil(), s.stays ? 0 : 12000]);
+      }
+    }
+    // Live low-capacity offload check (at most once per 30 minutes per target).
+    const nowMs = Date.now();
+    const devices = await readFleetDevices();
+    const advice = offloadSuggestion(health, devices, {
+      hostname: hostname(),
+      load: { load1: loadavg()[0], cpus: cpus().length },
+    });
+    if (advice && (advice.id !== lastOffloadTold.id || nowMs - lastOffloadTold.at > 30 * 60 * 1000)) {
+      lastOffloadTold = { id: advice.id, at: nowMs };
+      await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", advice.title, advice.body, [], asVirgil(), 14000]).catch((e) => log(`offload notify: ${e.message}`));
+    }
   };
   const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
   setTimeout(struggled, 30 * 1000).unref();
@@ -1216,6 +1240,14 @@ async function serve() {
     "GET /api/pages": async () => ({ pages: await systemPages() }),
     "POST /api/pages/open": async (req) => ({ opened: (await openSystemPage(String((await readJson(req)).id || ""))).name }),
     "GET /api/computer": () => computer(),
+    "GET /api/devices": async () => {
+      const [health, devices] = await Promise.all([computer(), readFleetDevices()]);
+      const advice = offloadSuggestion(health, devices, {
+        hostname: hostname(),
+        load: { load1: loadavg()[0], cpus: cpus().length },
+      });
+      return { devices, offload: advice ? { title: advice.title, body: advice.body, target: advice.target } : null };
+    },
     "POST /api/keep": () => state.keep(),
     "POST /api/confirm": () => state.confirm(),
     "POST /api/put-back": async (req) => {

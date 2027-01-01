@@ -193,11 +193,16 @@ export function SettingsArea({ area, focus, ctx, onRefresh, children }: { area: 
   );
 }
 
-/** Health in sentences: what it is, and Virgil for what is wrong. */
+/** Health in sentences: what it is, other online computers/servers, and Virgil for what is wrong. */
 export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrouble: Ctx["onTrouble"] }) {
   const [c, setC] = useState<Computer | null>(null);
+  const [fleet, setFleet] = useState<{
+    devices: Array<{ id: string; name: string; kind: string; online: boolean; memFreeGb: number | null; memTotalGb: number | null; terminalUrl: string }>;
+    offload: { title: string; body: string; target: { name: string; terminalUrl?: string } } | null;
+  } | null>(null);
   useEffect(() => {
     api<Computer>("/api/computer").then(setC).catch((e) => onTrouble((e as Error).message));
+    api<typeof fleet>("/api/devices").then(setFleet).catch(() => {});
   }, [onTrouble]);
   if (!c) return <div className="g-shimmer" />;
   const on = { area: "computer" };
@@ -205,6 +210,7 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
   const slow = c.memory.free < c.memory.total * 0.1;
   const struck = c.struggles?.[0];
   const how = struck && { stopped: "stopped without shutting down", slow: "struggled", closed: "ran out of memory and closed a program" }[struck.kind];
+  const otherDevices = fleet?.devices ?? [];
   return (
     <section className="g-place g-facts" aria-label="Health">
       <header>
@@ -224,6 +230,22 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
         />
       ) : null}
       {c.version ? <Fact name="Version" say={`${c.version}${c.earlier ? `. The start menu can go back to ${c.earlier} earlier one${c.earlier > 1 ? "s" : ""}.` : ""}`} fix={null} /> : null}
+      {fleet?.offload ? (
+        <Fact
+          name="Offload"
+          say={fleet.offload.body}
+          fix={() => onAsk(`This computer is tight on capacity. Help me switch tasks to ${fleet.offload!.target.name}.`, on)}
+        />
+      ) : null}
+      {otherDevices.length > 0 ? (
+        <Fact
+          name="Your devices"
+          say={otherDevices
+            .map((d) => `${d.name} (${d.online ? "online" : "offline"}${d.memFreeGb !== null ? `, ${d.memFreeGb} GB free` : ""})`)
+            .join(" · ")}
+          fix={null}
+        />
+      ) : null}
     </section>
   );
 }
