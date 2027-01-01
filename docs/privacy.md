@@ -45,7 +45,7 @@ choose to be called (any name, or none), the letter you pick for your avatar,
 the languages you say you read, the works you save from the Library, and the
 public half of your passkeys. A passkey's private half never leaves your
 device. Signing in with Google or GitHub goes through our own sign-in service,
-morulia.orangecat.ch. It asks them only who you are, not for your name or your
+heteronymous.orangecat.ch. It asks them only who you are, not for your name or your
 email address, and gives Tlonix an identifier that no other site gets; Google
 or GitHub learns that you used our sign-in service. If you sign in with
 OrangeCat we keep which OrangeCat account it is, not its password and not its

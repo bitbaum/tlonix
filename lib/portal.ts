@@ -14,7 +14,7 @@ import { mailConfigured } from "@/lib/mail";
  *   TLONIX_ORANGECAT=on     and ORANGECAT_OAUTH_CLIENT_ID/_SECRET: the
  *                           OrangeCat button (off until tlonix has its own client)
  *   SIGNIN_CLIENT_ID=tlonix and SIGNIN_ISSUER, SIGNIN_CLIENT_SECRET: Google and
- *                           GitHub, through the shared sign-in (bitbaum/morulia)
+ *                           GitHub, through the shared sign-in (bitbaum/heteronymous)
  *
  * "off": every portal address answers 404 and the site shows nothing.
  * "unconfigured": the switch is on but something it needs is missing; the
