@@ -25,7 +25,15 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   mkdirSync(run, { mode: 0o700 });
   const standIn = (name) => {
     const file = join(dir, name);
-    writeFileSync(file, `#!${process.execPath}\nrequire("node:fs").writeFileSync(${JSON.stringify(`${file}.called`)}, JSON.stringify({ argv: process.argv, url: process.env.TLONIX_GUIDE_URL }));\nprocess.stdin.resume();\n`);
+    writeFileSync(file, `#!${process.execPath}
+const args = process.argv.slice(2);
+require("node:fs").appendFileSync(${JSON.stringify(`${file}.called`)}, JSON.stringify({ argv: process.argv, url: process.env.TLONIX_GUIDE_URL }) + "\\n");
+if (args[0] === "auth" && args[1] === "status") {
+  console.log(JSON.stringify({ loggedIn: true, authMethod: "claude.ai" }));
+} else {
+  process.stdin.resume();
+}
+`);
     chmodSync(file, 0o755);
     return file;
   };
@@ -51,13 +59,15 @@ test("the token is on no command line, and what needs it still gets it", { timeo
       req.end(JSON.stringify(body));
     });
   await post("/api/toggle", { open: true });
-  const called = async (file) => {
-    await until(file, () => existsSync(`${file}.called`) && readFileSync(`${file}.called`, "utf8"));
-    return JSON.parse(readFileSync(`${file}.called`, "utf8"));
+  const calls = (file) => {
+    const log = `${file}.called`;
+    if (!existsSync(log)) return [];
+    return readFileSync(log, "utf8").split("\n").slice(0, -1).map((line) => JSON.parse(line));
   };
-  const w = await called(window);
-  const c = await called(claude);
-  for (const x of [w, c]) assert.ok(!x.argv.join(" ").includes(token), `the token is on the command line of ${x.argv[1]}`);
+  const w = await until("the window call", () => calls(window)[0]);
+  const c = await until("the Claude session", () => calls(claude).find(({ argv }) => argv.includes("--mcp-config")));
+  await until("the Claude auth-status probe", () => calls(claude).some(({ argv }) =>
+    argv[2] === "auth" && argv[3] === "status" && argv[4] === "--json"));
   assert.ok(w.url.endsWith(`#t=${token}`), "the window is told its address");
   const mcp = JSON.parse(c.argv[c.argv.indexOf("--mcp-config") + 1]).mcpServers.virgil;
   assert.equal(readFileSync(mcp.env.TLONIX_GUIDE_TOKEN_FILE, "utf8").trim(), token, "the tools find the token in its file");
@@ -85,4 +95,8 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [], page: "privacy" });
   await post("/api/toggle", { open: true, mode: "app", page: "../x" });
   assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [] });
+
+  for (const { argv } of [...calls(window), ...calls(claude)]) {
+    assert.ok(!argv.join(" ").includes(token), `the token is on the command line of ${argv[1]}`);
+  }
 });

@@ -72,27 +72,44 @@ is the same as Meta+Alt+Space.
 - **Models** is a page of the window (its side bar, the model's name at the top
   of the app window, or "models", typed or said): what thinks and what hears, on this
   computer, with a plan they already pay for, or online with their own key. Each
-  says what it costs, where the words go and which is in use. **A plan comes
-  before a key that pays for each answer**: in what automatic asks
-  (`server/model/provider.mjs`), on the page, and in one line with a button when
-  a key is about to pay although there is a plan. Two plans work. ChatGPT:
-  "Continue with ChatGPT" and a yes in the browser, OpenAI's own way for open
-  programs on a person's computer (`server/model/chatgpt.mjs` signs in,
-  `server/model/plan.mjs` asks, `server/signin.mjs` is shared with OrangeCat).
-  Claude: their own, unchanged Claude Code, if the configuration names it;
-  Virgil offers no Claude sign-in of his own, for Anthropic does not allow that.
-  **Free models online** need no copied key: "Continue with OpenRouter" and a
-  yes in the browser (`openRouterKey` in `server/signin.mjs`). Those our own
-  products were seen to work with come first; when one is overloaded before it
-  said a word, the next free one answers (`server/model/falls.mjs`), and its
-  name stands under the answer. There is room for a key of every company at
-  once, and every model stands in one menu at the top left, by where it comes
-  from (`bySource` in `ui/models.tsx`).
+  says what it costs, where the words go and which is in use. By default Virgil
+  tries Claude Code and Codex on their signed-in subscriptions, then chosen
+  Anthropic and OpenAI models on keys you added, free OpenRouter variants,
+  and local models. You can enable an xAI key or the separate ChatGPT plan
+  connection in the order list. Use **Switch engines automatically** to
+  control switching, and move or turn engines on and off on the Models page.
+  An enabled engine pinned by the computer comes first. Choosing a model
+  explicitly tries that model first, including if its engine is off for
+  automatic use. A downloaded model picked under **On this computer** keeps
+  the question on the machine. Online fallback sends the question and its
+  conversation context to the next engine.
+
+  Claude Code uses `claude auth status` and Codex uses `codex login status`
+  to check for a subscription sign-in. Codex must be on the service PATH or
+  configured through `tlonix.guide.provider.codex`. It runs an ephemeral
+  read-only session with shell tools and Virgil’s tools disabled. It can
+  answer in words from the conversation and attached text. Screenshots and
+  desktop actions are unavailable through Codex. The separate **Continue
+  with ChatGPT** sign-in uses Virgil’s usual tools.
+
+  When a limit stops a turn, Virgil continues the same question. If a
+  previous engine already tried to make changes, later engines can explain
+  or read state so the earlier actions are not repeated. The reply shows
+  which engine answered, its billing source and its reported model. If the
+  engine gives a reset, Virgil skips it until then. Known reset times are
+  saved with their engine IDs in `engine-resets.json`. A date by itself is
+  read as midnight on that date. A time without a zone uses the computer’s
+  clock. A reset without a time leaves the exact wait unknown.
+
+  **Continue with OpenRouter** in the browser adds a key for free online
+  models. The free engine asks only free variants, with a zero-price filter.
+  Paid OpenRouter models and other keyed vendors can still be picked
+  directly. Virgil has no hosted key in the automatic pool.
   `server/think.mjs` fetches Ollama and a model from `models.json` without a
   password and runs them as the person, on `127.0.0.1`; only models measured
   with `scripts/measure-model.mjs` are in that list. `server/compare.mjs` asks
-  for OpenRouter's public price list when the comparison is opened, never
-  before. At its end stands what the models have used, by month
+  for OpenRouter's public price list when you open the comparison or refresh
+  the free models. At its end stands what the models have used, by month
   (`server/spent.mjs`, kept in `spent.json` beside the conversations): counted
   from what each company sends back (`server/model/used.mjs`), in money where
   the company names it or its price is in `@bitbaum/ai-kit`, else in tokens

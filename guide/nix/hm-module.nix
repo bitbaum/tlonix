@@ -57,14 +57,19 @@ in
         default = "claude-cli";
         description = ''
           Who answers requests the local matcher cannot: "claude-cli" (Claude
-          Code, signed in with your own account; it gets the catalogue's tools
-          and nothing else) or "none" (settings by name only, no model).
+          Code on your subscription, then the engines enabled in Models) or
+          "none" (settings by name until you set up a model in Virgil).
         '';
       };
       model = mkOption {
         type = types.nullOr types.str;
         default = null;
         description = "A model name or alias for the provider; null for its default.";
+      };
+      codex = mkOption {
+        type = types.nullOr types.package;
+        default = null;
+        description = "An optional Codex CLI package. By default Virgil finds codex on the service PATH.";
       };
       claude = mkOption {
         type = types.package;
@@ -163,6 +168,7 @@ in
             "TLONIX_GUIDE_SETTINGS=${cfg.flake.settingsPath}"
             "TLONIX_GUIDE_VOICE_LANGUAGE=${cfg.voice.language}"
           ]
+          ++ lib.optional (cfg.provider.codex != null) "TLONIX_GUIDE_CODEX=${lib.getExe cfg.provider.codex}"
           ++ lib.optional (cfg.provider.model != null) "TLONIX_GUIDE_MODEL=${cfg.provider.model}"
           ++ lib.optional (cfg.flake.dir != null) "TLONIX_GUIDE_FLAKE=${cfg.flake.dir}"
           ++ lib.optional (cfg.flake.host != null) "TLONIX_GUIDE_HOST=${cfg.flake.host}"

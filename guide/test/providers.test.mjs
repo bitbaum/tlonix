@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { AnthropicApi } from "../server/model/anthropic.mjs";
 import { Ollama } from "../server/model/ollama.mjs";
 import { OpenAiCompat } from "../server/model/openai-compat.mjs";
-import { makeProvider, NOT_PLACED } from "../server/model/provider.mjs";
+import { makeProvider } from "../server/model/provider.mjs";
 import { drivers } from "../server/drivers.mjs";
 import { State } from "../server/state.mjs";
 import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
@@ -181,16 +181,16 @@ test("OpenAiCompat: calls tools and answers via any OpenAI-compatible endpoint",
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });
 
-test("auto: local first, then a key, then none with the offer to turn on the local model", async () => {
+test("automatic skips an unavailable installed model and offers Models", async () => {
   const { srv, url } = await serve((req, res) => res.end(JSON.stringify({ models: [] })));
   const p = makeProvider("auto", { systemPrompt: "", runTool: async () => ({}), ollama: { url, model: "small:4b" }, canOfferLocal: true });
   const events = [];
   const r = await p.ask("make it feel like autumn", (e) => events.push(e));
   srv.close();
   assert.equal(r.provider, "none");
-  assert.equal(r.text, NOT_PLACED);
+  assert.equal(r.text, "No AI is set up. Settings by name still work.");
   assert.equal(r.offer, "localModel");
-  assert.equal(p.name, "none");
+  assert.equal(p.name, "auto", "automatic can try again when a model becomes ready");
 });
 
 function fakeCatalogue() {

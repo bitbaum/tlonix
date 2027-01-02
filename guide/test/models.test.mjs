@@ -50,7 +50,7 @@ http.createServer(async (req, res) => {
     return res.end();
   }
   if (req.url === "/api/delete") { fs.rmSync(at(body.model)); return res.end(); }
-  if (req.url === "/api/chat") return res.end(JSON.stringify({ message: { role: "assistant", content: "No setting fits." }, done: true }) + "\\n");
+  if (req.url === "/api/chat") return res.end(JSON.stringify({ model: body.model, message: { role: "assistant", content: "No setting fits." }, done: true }) + "\\n");
   res.statusCode = 404; res.end();
 }).listen(+port, host);
 `;
@@ -173,8 +173,9 @@ test("a model on this computer that fails is not answered for online", async () 
   t.rest();
   writeFileSync(join(t.dir, "engine/bin/ollama"), "#!/bin/sh\nexit 1\n");
   const r = await c.ask("hello", () => {});
-  assert.equal(r.ok, false);
-  assert.match(r.error, /did not start/);
+  assert.equal(r.unavailable, true);
+  assert.equal(r.offer, "localModel");
+  assert.doesNotMatch(r.text, /did not start/);
 });
 
 test("stopping ends the download without a complaint; a cut one says what to do", async () => {
